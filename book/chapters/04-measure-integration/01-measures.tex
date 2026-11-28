@@ -1355,6 +1355,14 @@ intersection spreads to everything that family generates.
 
 \section{Measurable maps and push-forwards}\label{measures:sec:maps}
 
+To integrate a function $f$, Lebesgue's sum of \cref{measures:sec:why}
+needs the size of the slices $\{c_k\leq f < c_{k+1}\}$, that is, of the
+sets $f^{-1}([c_k, c_{k+1}))$. To speak of the probability
+$P(Z\in B)$ that a random variable $Z$ lands in a set $B$, the set
+$\{Z\in B\} = Z^{-1}(B)$ must have a probability. In both cases, the
+preimages of the sets one cares about must be measurable. This is the
+definition of a measurable map.
+
 \begin{definition}[Measurable map]\label{measures:def:measurable}
 A map $f:X\to Y$ between measurable spaces $(X, \mathcal M)$ and
 $(Y, \mathcal N)$ is \emph{measurable} if
@@ -1378,15 +1386,69 @@ meant.
 \end{proposition}
 
 \begin{proof}
-(1) The sets $B$ with $f^{-1}(B)\in\mathcal M$ form a $\sigma$-algebra,
-because preimages commute with complements and unions; it contains
-$\mathcal C$, hence $\sigma(\mathcal C)$. (2) is clear. (3) The preimage
-of an open set is open; apply (1). (4) For a half-open box,
-$f^{-1}\bigl(\prod_i[a_i, b_i)\bigr) = \bigcap_if_i^{-1}([a_i, b_i))$,
-and boxes generate (\cref{measures:prop:boxes}); conversely $f_i$ is $f$
-followed by a continuous projection. (5) Compose $(f, g):X\to\R^2$ with
-the continuous maps $(s, t)\mapsto s + t$, $st$, $\max(s, t)$. The set
-$\{1_A\in B\}$ is one of $\emptyset$, $A$, $X\setminus A$, $X$.
+Item~(1) is the tool, and the other items follow from it.
+\begin{enumerate}[nosep]
+  \item \emph{It is enough to check generators.} The $\sigma$-algebra
+        $\mathcal N$ usually cannot be listed, the Borel sets for
+        instance, while $\mathcal C$ can: open sets, boxes, half-lines.
+        The argument is the pattern of the good sets.
+        \begin{itemize}[nosep]
+          \item Let $\mathcal G$ be the family of the good sets, the
+                $B\subset Y$ with $f^{-1}(B)\in\mathcal M$.
+          \item $\mathcal G$ is a $\sigma$-algebra, because preimages
+                respect the operations on sets.
+                $f^{-1}(Y) = X\in\mathcal M$. A point $x$ satisfies
+                $f(x)\notin B$ if and only if $x\notin f^{-1}(B)$, so
+                $f^{-1}(Y\setminus B) = X\setminus f^{-1}(B)$. And $f(x)$
+                lies in some $B_n$ if and only if $x$ lies in some
+                $f^{-1}(B_n)$, so
+                $f^{-1}(\bigcup_nB_n) = \bigcup_nf^{-1}(B_n)$.
+          \item $\mathcal G$ contains $\mathcal C$, by assumption; so it
+                contains the $\sigma$-algebra $\sigma(\mathcal C) =
+                \mathcal N$ that $\mathcal C$ generates. That is,
+                $f^{-1}(B)\in\mathcal M$ for every $B\in\mathcal N$.
+        \end{itemize}
+  \item \emph{Compositions.} Let $f:X\to Y$ and $g:Y\to Z$ be
+        measurable, and $C$ a measurable set of $Z$. Then
+        $(g\circ f)^{-1}(C) = f^{-1}\bigl(g^{-1}(C)\bigr)$. The set
+        $g^{-1}(C)$ is measurable in $Y$, since $g$ is measurable, and
+        then its preimage by $f$ is measurable in $X$.
+  \item \emph{Continuous maps.} For a continuous $f$, the preimage of an
+        open set is open, hence a Borel set. The open sets generate the
+        Borel sets by \cref{measures:def:borel}, so~(1) applies with
+        $\mathcal C$ the family of open sets.
+  \item \emph{Maps into $\R^n$.} If $f$ is measurable, each
+        $f_i = \pi_i\circ f$ is, where $\pi_i(y) = y_i$ is the $i$-th
+        coordinate: $\pi_i$ is continuous, hence measurable by~(3), and
+        (2) applies. Conversely, suppose that each $f_i$ is measurable,
+        and apply~(1) with $\mathcal C$ the half-open boxes, which
+        generate $\mathcal B(\R^n)$ (\cref{measures:prop:boxes}). A
+        point $x$ lies in $f^{-1}\bigl(\prod_i[a_i, b_i)\bigr)$ when
+        $f_i(x)\in[a_i, b_i)$ for every $i$, so
+        \[
+          f^{-1}\Bigl(\prod_i[a_i, b_i)\Bigr)
+          = \bigcap_{i=1}^nf_i^{-1}\bigl([a_i, b_i)\bigr) ,
+        \]
+        a finite intersection of measurable sets.
+  \item \emph{Operations.} The map $h = (f, g):X\to\R^2$ is measurable
+        by~(4). Then $f + g = s\circ h$ with $s(u, v) = u + v$, which is
+        continuous, so $f + g$ is measurable by~(3) and~(2). In the same
+        way $fg$ and $\max(f, g)$ come from the continuous maps
+        $(u, v)\mapsto uv$ and $(u, v)\mapsto\max(u, v)$, and $\abs f$
+        from $u\mapsto\abs u$. For the indicator, the preimage of a set
+        $B\subset\R$ depends only on which of the values $0$ and $1$
+        lie in $B$:
+        \[
+          1_A^{-1}(B) = \begin{cases}
+            \emptyset & \text{if } 0\notin B,\ 1\notin B,\\
+            A & \text{if } 0\notin B,\ 1\in B,\\
+            X\setminus A & \text{if } 0\in B,\ 1\notin B,\\
+            X & \text{if } 0\in B,\ 1\in B.
+          \end{cases}
+        \]
+        All four are measurable when $A$ is; conversely
+        $1_A^{-1}(\{1\}) = A$ must be measurable when $1_A$ is.
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[Limits of measurable functions]\label{measures:thm:limits}
