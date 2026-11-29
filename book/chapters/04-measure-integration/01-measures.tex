@@ -1699,12 +1699,126 @@ Item~(1) is the tool, and the other items follow from it.
 \end{enumerate}
 \end{example}
 
+\paragraph{Why limits.} The integral of \cref{ch:lebesgue-integral} is
+built by limits, and its main theorems are about limits: the integral of
+a non-negative function is the limit of the integrals of increasing
+simple functions below it (\cref{lebesgue-integral:def:simple}), and the
+convergence theorems say when
+$\int\lim_nf_n = \lim_n\int f_n$. For such a statement even to make sense,
+$\lim_nf_n$ must have an integral, hence be measurable. This is exactly
+where the older notions fail.
+\begin{itemize}[nosep]
+  \item \emph{Continuous functions are not closed under limits.} The
+        functions $x^n$ on $[0, 1]$ are continuous, and their limit, the
+        indicator of $\{1\}$, is not (\cref{measures:ex:limsup}~(3)).
+  \item \emph{Riemann integrable functions are not either.} The
+        indicators of finite sets of rationals are Riemann integrable, and
+        their increasing limit, the indicator of the rationals of
+        $[0, 1]$, is not (\cref{measures:sec:why}).
+\end{itemize}
+The theorem below says that measurable functions do not have this
+defect: suprema, infima, upper and lower limits and limits of sequences
+of measurable functions are measurable. So is every quantity built from
+countably many of them, such as a series $\sum_nf_n$ of non-negative
+functions, the supremum of its partial sums; or the largest loss
+$\sup_nZ_n$ over a training run (\cref{measures:ex:limits}~(2)). Once
+this is known, limits can be taken freely, and the questions of
+\cref{ch:lebesgue-integral} are only about integrals, not about whether
+they exist.
+
 A supremum of real numbers may be $\infty$, and an infimum $-\infty$, so
 the next theorem allows the values $\pm\infty$. A set
 $B\subset[-\infty, \infty]$ is called a Borel set when $B\cap\R$ is a
 Borel set of $\R$; adding or removing the points $\pm\infty$ does not
 matter. A map $f:X\to[-\infty, \infty]$ is measurable when the preimage
 of every such set is measurable.
+
+Recall what these limits are for a sequence of numbers $a_n$ in
+$[-\infty, \infty]$. The supremum $\sup_na_n$ is the smallest upper bound
+of all the terms, and the infimum $\inf_na_n$ the largest lower bound.
+The \emph{upper limit} looks only at the far terms: the supremum of the
+tail from $n$ on, $\sup_{k\geq n}a_k$, decreases as $n$ grows, since it is
+taken over fewer and fewer terms, and
+\[
+  \limsup_na_n = \lim_n\sup_{k\geq n}a_k = \inf_n\sup_{k\geq n}a_k ,
+  \qquad
+  \liminf_na_n = \lim_n\inf_{k\geq n}a_k = \sup_n\inf_{k\geq n}a_k .
+\]
+They always exist in $[-\infty, \infty]$, and the sequence converges
+exactly when they are equal, its limit being their common value. For
+functions, all four are taken point by point:
+$(\sup_nf_n)(x) = \sup_nf_n(x)$, and so on.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.0, yscale=1.1]
+  \draw[gray, ->] (0,0) -- (6.6,0) node[right] {\small$n$};
+  \draw[gray, ->] (0,-2.2) -- (0,1.8);
+  \foreach \y in {-2,-1,1} \node[left] at (0,\y) {\small$\y$};
+  \draw[gray, dashed] (0,1) -- (6.4,1) (0,-1) -- (6.4,-1);
+  \draw[bookdef, thick] (0.25,1.5000) -- (0.75,1.5000) -- (0.75,1.5000)
+    -- (1.25,1.5000) -- (1.25,1.2500) -- (1.75,1.2500) -- (1.75,1.2500)
+    -- (2.25,1.2500) -- (2.25,1.1667) -- (2.75,1.1667) -- (2.75,1.1667)
+    -- (3.25,1.1667) -- (3.25,1.1250) -- (3.75,1.1250) -- (3.75,1.1250)
+    -- (4.25,1.1250) -- (4.25,1.1000) -- (4.75,1.1000) -- (4.75,1.1000)
+    -- (5.25,1.1000) -- (5.25,1.0833) -- (5.75,1.0833) -- (5.75,1.0833)
+    -- (6.25,1.0833);
+  \draw[bookpitfall, thick] (0.25,-2.0000) -- (0.75,-2.0000) -- (0.75,-1.3333)
+    -- (1.25,-1.3333) -- (1.25,-1.3333) -- (1.75,-1.3333) -- (1.75,-1.2000)
+    -- (2.25,-1.2000) -- (2.25,-1.2000) -- (2.75,-1.2000) -- (2.75,-1.1429)
+    -- (3.25,-1.1429) -- (3.25,-1.1429) -- (3.75,-1.1429) -- (3.75,-1.1111)
+    -- (4.25,-1.1111) -- (4.25,-1.1111) -- (4.75,-1.1111) -- (4.75,-1.0909)
+    -- (5.25,-1.0909) -- (5.25,-1.0909) -- (5.75,-1.0909) -- (5.75,-1.0769)
+    -- (6.25,-1.0769);
+  \foreach \x/\y in {%
+    0.50/-2.0000,1.00/1.5000,1.50/-1.3333,2.00/1.2500,2.50/-1.2000,%
+    3.00/1.1667,3.50/-1.1429,4.00/1.1250,4.50/-1.1111,5.00/1.1000,%
+    5.50/-1.0909,6.00/1.0833
+  } {
+    \fill (\x,\y) circle (1.6pt);
+  }
+  \node[bookdef, right] at (6.4,1.2) {\small$\sup_{k\geq n}a_k\downarrow1$};
+  \node[bookpitfall, right] at (6.4,-1.2) {\small$\inf_{k\geq n}a_k\uparrow-1$};
+\end{tikzpicture}
+\caption{The sequence $a_n = (-1)^n(1 + \frac1n)$ (dots), the supremum of
+its tail from $n$ on (upper staircase) and the infimum of that tail
+(lower staircase). The suprema of the tails decrease to
+$\limsup_na_n = 1$, the infima increase to $\liminf_na_n = -1$; the
+whole sequence has $\sup_na_n = a_2 = \frac32$ and
+$\inf_na_n = a_1 = -2$.}
+\label{measures:fig:limsup}
+\end{figure}
+
+\begin{example}[Suprema and upper limits of functions]
+\label{measures:ex:limsup}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A sequence of numbers} (\cref{measures:fig:limsup}).
+        $a_n = (-1)^n(1 + \frac1n)$ takes the values $-2, \frac32,
+        -\frac43, \frac54, \dots$. Its supremum $\frac32$ and infimum $-2$
+        are set by the first terms; its upper and lower limits $1$ and
+        $-1$ by the far ones. It does not converge.
+  \item \emph{Signs that alternate.} On $[0, 1]$, let
+        $f_n(x) = (-1)^nx$. At each $x$ the values are $-x, x, -x, \dots$,
+        so $\sup_nf_n = \limsup_nf_n = x$ and
+        $\inf_nf_n = \liminf_nf_n = -x$. The two limits agree only at
+        $x = 0$, the only point where $f_n(x)$ converges.
+  \item \emph{The supremum is not the limit.} On $[0, 1]$, let
+        $f_n(x) = x^n$. For fixed $x$ the values decrease with $n$, so
+        $\sup_nf_n(x) = f_1(x) = x$, while
+        $\lim_nf_n(x) = 0$ for $x < 1$ and $1$ at $x = 1$. Here the limit
+        exists everywhere and equals $\inf_nf_n = \limsup_nf_n =
+        \liminf_nf_n$: the indicator of $\{1\}$, a discontinuous limit of
+        continuous functions.
+  \item \emph{A bump that runs away.} On $\R$, let $f_n = 1_{[n, n + 1)}$.
+        Then $\sup_nf_n = 1_{[1, \infty)}$, since every $x\geq1$ lies in
+        one of the intervals, and $\inf_nf_n = 0$. At each $x$ the values
+        are eventually $0$, since the bump moves past $x$: so
+        $\limsup_nf_n = \liminf_nf_n = \lim_nf_n = 0$, although every
+        $f_n$ has integral $1$. This example comes back with the
+        convergence theorems of \cref{ch:lebesgue-integral}.
+\end{enumerate}
+\end{example}
 
 \begin{theorem}[Limits of measurable functions]\label{measures:thm:limits}
 Let $f_n:X\to[-\infty, \infty]$ be measurable. Then $\sup_nf_n$,
@@ -1762,26 +1876,45 @@ supremum.
         $\{1_A > c\}$ is $X$ if $c < 0$, $A$ if $0\leq c < 1$ and
         $\emptyset$ if $c\geq1$: the test gives back
         \cref{measures:prop:measurable}~(5).
-  \item \emph{The supremum.} Let $g = \sup_nf_n$. For a point $x$,
-        $g(x) > c$ means that $c$ is not an upper bound of the numbers
-        $f_n(x)$, that is, $f_n(x) > c$ for some $n$. So
+  \item \emph{The supremum.} Let $g = \sup_nf_n$, and fix $c\in\R$. For a
+        point $x$, $g(x) > c$ means that $c$ is not an upper bound of the
+        numbers $f_n(x)$, that is, $f_n(x) > c$ for at least one $n$. So
         \[
           \{g > c\} = \bigcup_n\{f_n > c\} ,
         \]
         a countable union of measurable sets, and $g$ is measurable by
-        step~1.
-  \item \emph{The infimum.} First, $-f$ is measurable when $f$ is:
-        $\{-f > c\} = \{f < -c\}$ is the complement of
-        $\{f\geq-c\} = \bigcap_k\{f > -c - \frac1k\}$. Then
-        $\inf_nf_n = -\sup_n(-f_n)$ is measurable by step~2.
-  \item \emph{Upper and lower limits.} By definition,
-        $\limsup_nf_n = \inf_ng_n$ with $g_n = \sup_{k\geq n}f_k$, the
-        supremum of the tail of the sequence from $n$ on. Each $g_n$ is
-        measurable by step~2, and their infimum by step~3. In the same
-        way, $\liminf_nf_n = \sup_n\inf_{k\geq n}f_k$ is measurable.
-  \item \emph{The limit.} Where the limit exists, it equals the upper
-        limit: $\lim_nf_n = \limsup_nf_n$, which is measurable by
-        step~4.
+        step~1. The strict inequality matters: $\{g\geq c\}$ is not
+        $\bigcup_n\{f_n\geq c\}$ in general, since a supremum need not be
+        reached. For $f_n = 1 - \frac1n$, constant functions,
+        $\sup_nf_n = 1$, but no $f_n$ is $\geq1$.
+  \item \emph{The infimum.} Two remarks reduce it to the supremum.
+        \begin{itemize}[nosep]
+          \item \emph{$-f$ is measurable when $f$ is.} We have
+                $\{-f > c\} = \{f < -c\}$, the complement of
+                $\{f\geq-c\}$. And $f(x)\geq-c$ exactly when
+                $f(x) > -c - \frac1k$ for every $k\geq1$, so
+                $\{f\geq-c\} = \bigcap_k\{f > -c - \frac1k\}$, a countable
+                intersection of measurable sets. So $\{-f > c\}$ is
+                measurable, and $-f$ is measurable by step~1.
+          \item \emph{An infimum is minus a supremum:}
+                $\inf_nf_n(x) = -\sup_n\bigl(-f_n(x)\bigr)$, since changing
+                signs reverses the order and turns lower bounds into upper
+                bounds.
+        \end{itemize}
+        So $\inf_nf_n = -\sup_n(-f_n)$ is measurable by step~2.
+  \item \emph{Upper and lower limits.} For each $n$, let
+        $g_n = \sup_{k\geq n}f_k$, the supremum of the tail of the
+        sequence from $n$ on. It is the supremum of the measurable
+        functions $f_n, f_{n+1}, \dots$, hence measurable by step~2. The
+        $g_n$ decrease with $n$, and by definition
+        $\limsup_nf_n = \inf_ng_n$, which is measurable by step~3. In the
+        same way $h_n = \inf_{k\geq n}f_k$ is measurable by step~3, the
+        $h_n$ increase, and $\liminf_nf_n = \sup_nh_n$ is measurable by
+        step~2. In \cref{measures:ex:limsup}~(1), the $g_n$ and $h_n$ are
+        the two staircases of \cref{measures:fig:limsup}.
+  \item \emph{The limit.} At a point where $f_n(x)$ converges, its limit
+        equals $\limsup_nf_n(x)$. So, if the limit exists at every point,
+        $\lim_nf_n = \limsup_nf_n$, which is measurable by step~4.
 \end{enumerate}
 \end{proof}
 
@@ -1789,11 +1922,6 @@ supremum.
 \label{measures:ex:limits}
 \leavevmode
 \begin{enumerate}[nosep]
-  \item \emph{A limit of continuous functions.} On $[0, 1]$, the
-        functions $f_n(x) = x^n$ are continuous, and they converge to the
-        function equal to $0$ on $[0, 1)$ and to $1$ at $x = 1$. The
-        limit is not continuous, but it is measurable, by the theorem,
-        or directly as the indicator of the closed set $\{1\}$.
   \item \emph{The rationals again.} List the rationals of $[0, 1]$ as
         $q_1, q_2, \dots$, and let $f_n$ be the indicator of the finite
         set $\{q_1, \dots, q_n\}$. Each $f_n$ is Riemann integrable,
