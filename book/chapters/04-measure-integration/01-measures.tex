@@ -135,10 +135,39 @@ The pair $(X, \mathcal M)$ is a \emph{measurable space} and the elements
 of $\mathcal M$ are the \emph{measurable sets}.
 \end{definition}
 
-A $\sigma$-algebra also contains $\emptyset$, countable intersections
-(the complement of the union of the complements), finite unions and
-intersections, and differences $A\setminus B$. The smallest one is
-$\{\emptyset, X\}$ and the largest is the family of all subsets.
+The three conditions give the other operations on sets, one after the
+other.
+\begin{itemize}[nosep]
+  \item \emph{The empty set:} $\emptyset = X\setminus X$, by (1)
+        and~(2).
+  \item \emph{Finite unions:} $A\cup B = A\cup B\cup\emptyset\cup
+        \emptyset\cup\cdots$, a countable union, by~(3).
+  \item \emph{Countable intersections:} a point lies in every $A_n$
+        exactly when it lies in none of the complements, so
+        $\bigcap_nA_n = X\setminus\bigcup_n(X\setminus A_n)$, by (2),
+        (3) and~(2) again. Finite intersections are a special case.
+  \item \emph{Differences:} $A\setminus B = A\cap(X\setminus B)$.
+\end{itemize}
+
+\begin{example}[$\sigma$-algebras]\label{measures:ex:sigma}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The two extremes.} The smallest $\sigma$-algebra on $X$
+        is $\{\emptyset, X\}$; the largest is the family of all subsets
+        of $X$.
+  \item \emph{One set.} For a subset $A$, the family
+        $\{\emptyset, A, X\setminus A, X\}$ is a $\sigma$-algebra:
+        complements and unions of its members stay in it. It is the
+        information ``whether $A$ happened'', in the sense of
+        \cref{measures:ex:partition} below, with the two blocks $A$
+        and $X\setminus A$.
+  \item \emph{Not a $\sigma$-algebra.} On $\R$, the finite unions of
+        intervals are stable under complements and finite unions, but
+        not under countable unions: the union of the single points
+        $\{\frac1n\}$ is an infinite set of isolated points, not a
+        finite union of intervals.
+\end{enumerate}
+\end{example}
 
 \begin{proposition}[Generated $\sigma$-algebra]\label{measures:prop:generated}
 For every family $\mathcal C$ of subsets of $X$ there is a smallest
@@ -146,10 +175,31 @@ $\sigma$-algebra containing $\mathcal C$, written $\sigma(\mathcal C)$.
 \end{proposition}
 
 \begin{proof}
-An intersection of $\sigma$-algebras is a $\sigma$-algebra, and the
-family of all subsets is one that contains $\mathcal C$. Take the
-intersection of all the $\sigma$-algebras that contain $\mathcal C$.
+The idea is to intersect all the candidates.
+\begin{enumerate}[nosep]
+  \item \emph{There is at least one candidate:} the family of all
+        subsets of $X$ is a $\sigma$-algebra containing $\mathcal C$.
+  \item \emph{An intersection of $\sigma$-algebras is a
+        $\sigma$-algebra.} Let $\mathcal S$ be the family of the sets
+        that belong to every $\sigma$-algebra containing $\mathcal C$.
+        Each of them contains $X$, so $\mathcal S$ does. If
+        $A\in\mathcal S$, then $A$ lies in each of them, hence so does
+        $X\setminus A$, and $X\setminus A\in\mathcal S$. Countable
+        unions are handled in the same way.
+  \item \emph{It is the smallest.} $\mathcal S$ contains $\mathcal C$,
+        and it is contained in every $\sigma$-algebra containing
+        $\mathcal C$, by its definition. So $\sigma(\mathcal C) =
+        \mathcal S$.
+\end{enumerate}
 \end{proof}
+
+For instance, $\sigma(\{A\})$ is the family
+$\{\emptyset, A, X\setminus A, X\}$ of \cref{measures:ex:sigma}~(2): it
+is a $\sigma$-algebra containing $A$, and every $\sigma$-algebra that
+contains $A$ contains these four sets. The definition from above, as an
+intersection, says nothing about what the members look like; for the
+Borel sets below this is unavoidable, and \cref{measures:sec:pilambda}
+shows how to work with it.
 
 On $\R^n$, which sets should have a size? The answer is chosen in three
 steps.
@@ -570,17 +620,30 @@ Two points of this definition need a word.
         sum, and the definition would depend on the numbering.
 \end{itemize}
 
-\begin{example}\label{measures:ex:measures}
+\begin{example}[Measures]\label{measures:ex:measures}
+In each case $\mu(\emptyset) = 0$ is clear, and the point is countable
+additivity.
 \begin{enumerate}[nosep]
-  \item The \emph{counting measure} on any set: $\mu(A)$ is the number
-        of elements of $A$, or $\infty$.
-  \item The \emph{Dirac measure} at a point $a$: $\delta_a(A) = 1$ if
-        $a\in A$ and $0$ otherwise.
-  \item Non-negative combinations $\sum_iw_i\delta_{a_i}$. With weights
-        summing to $1$ this is a discrete probability distribution; for
-        a sample $x_1,\dots,x_N$, the \emph{empirical measure}
-        $\frac1N\sum_i\delta_{x_i}$ gives to a set the fraction of the
-        sample that falls in it.
+  \item \emph{The counting measure} on any set, with all subsets
+        measurable: $\mu(A)$ is the number of elements of $A$, or
+        $\infty$ if $A$ is infinite. The number of elements of a
+        disjoint union is the sum of the numbers of elements of the
+        pieces, with the value $\infty$ as soon as one piece is
+        infinite or infinitely many pieces are non-empty.
+  \item \emph{The Dirac measure} at a point $a$:
+        $\delta_a(A) = 1$ if $a\in A$ and $0$ otherwise. Among pairwise
+        disjoint sets $A_n$, at most one contains $a$; so both sides
+        of countable additivity are $1$ if $a$ lies in one of them, and
+        $0$ otherwise. All the mass sits at $a$.
+  \item \emph{Non-negative combinations} $\sum_iw_i\delta_{a_i}$, with
+        $w_i\geq0$. A sum of measures with non-negative weights is a
+        measure, since the sums can be added term by term. With weights
+        summing to $1$ this is a discrete probability distribution: a
+        fair die is $\frac16(\delta_1 + \dots + \delta_6)$ on $\R$, and
+        gives the set $\{2, 4, 6\}$, or the interval $[1.5, 6.5]$, the
+        mass $\frac12$ and $\frac56$. For a sample $x_1,\dots,x_N$ the
+        \emph{empirical measure} $\frac1N\sum_i\delta_{x_i}$ gives to a
+        set the fraction of the sample that falls in it.
 \end{enumerate}
 \end{example}
 
@@ -596,11 +659,53 @@ Let $\mu$ be a measure and $A, B, A_n$ measurable sets.
 \end{proposition}
 
 \begin{proof}
-(1) $B$ is the disjoint union of $A$ and $B\setminus A$. (2) Both sides
-equal $\mu(A\setminus B) + 2\mu(A\cap B) + \mu(B\setminus A)$. (3) The
-sets $B_n = A_n\setminus(A_1\cup\dots\cup A_{n-1})$ are pairwise
-disjoint with the same union, and $\mu(B_n)\leq\mu(A_n)$.
+Each item cuts sets into disjoint pieces and applies additivity to the
+pieces.
+\begin{enumerate}[nosep]
+  \item $B$ is the disjoint union of $A$ and $B\setminus A$, so
+        $\mu(B) = \mu(A) + \mu(B\setminus A)\geq\mu(A)$. When $\mu(A)$
+        is finite it can be subtracted from both sides:
+        $\mu(B\setminus A) = \mu(B) - \mu(A)$. When $\mu(A) = \infty$,
+        the difference would be $\infty - \infty$ and has no meaning.
+  \item Cut $A\cup B$ into the three disjoint pieces $A\setminus B$,
+        $A\cap B$ and $B\setminus A$. Then $A$ is the union of the first
+        two, $B$ of the last two, and $A\cup B$ of all three. So
+        \begin{align*}
+          \mu(A) + \mu(B)
+          &= \mu(A\setminus B) + 2\mu(A\cap B) + \mu(B\setminus A) ,\\
+          \mu(A\cup B) + \mu(A\cap B)
+          &= \mu(A\setminus B) + 2\mu(A\cap B) + \mu(B\setminus A) .
+        \end{align*}
+  \item The sets $A_n$ may overlap, so remove from each what was
+        already counted: $B_n = A_n\setminus(A_1\cup\dots\cup A_{n-1})$.
+        The $B_n$ are pairwise disjoint, since a point lies in $B_n$
+        only for the first $n$ with $x\in A_n$; they have the same union
+        as the $A_n$, since every point of the union has such a first
+        $n$; and $B_n\subset A_n$. So, by countable additivity and~(1),
+        $\mu(\bigcup_nA_n) = \sum_n\mu(B_n)\leq\sum_n\mu(A_n)$. If all
+        $\mu(A_n)$ are $0$, the right-hand side is $0$.
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Using the basic properties]\label{measures:ex:basic}
+Throw a fair die, $\mu = \frac16(\delta_1 + \dots + \delta_6)$, and let
+$A = \{2, 4, 6\}$ (``even'') and $B = \{4, 5, 6\}$ (``at least 4'').
+\begin{enumerate}[nosep]
+  \item Item~(2) gives the probability of ``even or at least 4'' from
+        the others: $\mu(A\cup B) = \mu(A) + \mu(B) - \mu(A\cap B)
+        = \frac12 + \frac12 - \frac13 = \frac23$, since
+        $A\cap B = \{4, 6\}$. Adding $\mu(A)$ and $\mu(B)$ alone would
+        count the outcomes $4$ and $6$ twice.
+  \item Item~(3), applied to $A$ and $B$, says only
+        $\mu(A\cup B)\leq1$: the bound forgets the overlap. It is used
+        when the overlaps are unknown, as in the union bound
+        $P(\text{some } A_n)\leq\sum_nP(A_n)$ of probability.
+  \item Item~(1) with $\mu(A) = \infty$ fails: for the counting measure
+        on $\N$, the even numbers $A$ and $B = \N$ both have measure
+        $\infty$, while $B\setminus A$, the odd numbers, also has
+        measure $\infty$; no subtraction gives it.
+\end{enumerate}
+\end{example}
 
 The next theorem concerns sequences of sets that grow, or shrink, step
 by step.
@@ -2065,18 +2170,68 @@ $\mathcal B(\Aff)$.
 \end{proposition}
 
 \begin{proof}
-The coordinates in two frames are related by $x' = P^{-1}x + c$
-(\cref{duality:prop:vector-change}), so
-$\varphi'(A) = P^{-1}\varphi(A) + c$ and, by
-\cref{measures:thm:translation,measures:thm:linear},
-$\lambda(\varphi'(A)) = \abs{\det P}^{-1}\lambda(\varphi(A))$: this is
-(2), and (1) is the case $P = I$ together with
-$\varphi(A + v) = \varphi(A) + [v]$. (3) Between two orthonormal bases
-$P$ is orthogonal and $\abs{\det P} = 1$. If $P$ is the matrix from an
-orthonormal basis to the given one, $G = P^\top P$, so
-$\abs{\det P} = \sqrt{\det G}$, and (2) gives
-$\operatorname{vol} = \abs{\det P}\,\lambda_\varphi$.
+Let $(O; e)$ be a frame, with origin $O$ and basis
+$e = (e_1, \dots, e_n)$ of $V$: $\varphi(p) = [p - O]$ is the column of
+components of $p - O$ in $e$. Everything follows from how $\varphi$
+changes, and from \cref{measures:thm:translation,measures:thm:linear}.
+\begin{enumerate}[nosep]
+  \item \emph{Translations and origins.} For $v\in V$,
+        $\varphi(p + v) = [p + v - O] = [p - O] + [v]$, so
+        $\varphi(A + v) = \varphi(A) + [v]$, a translate of $\varphi(A)$,
+        and $\lambda_\varphi(A + v) = \lambda(\varphi(A))
+        = \lambda_\varphi(A)$. Moving the origin to $O'$ gives
+        $[p - O'] = [p - O] - [O' - O]$: the new coordinates are the old
+        ones translated, and the measure is the same.
+  \item \emph{Change of basis.} Let $(O'; e')$ be a second frame, and
+        $P$ the change of basis matrix from $e$ to $e'$, whose $j$-th
+        column holds the components of $e'_j$ in $e$. Components change
+        by $[v]' = P^{-1}[v]$ (\cref{duality:prop:vector-change}), so the
+        coordinates of the second frame are
+        $\varphi'(p) = P^{-1}\varphi(p) + c$ for a constant column $c$,
+        coming from the change of origin. Then
+        \[
+          \lambda_{\varphi'}(A) = \lambda\bigl(P^{-1}\varphi(A) + c\bigr)
+          = \lambda\bigl(P^{-1}\varphi(A)\bigr)
+          = \abs{\det P}^{-1}\lambda\bigl(\varphi(A)\bigr) ,
+        \]
+        by \cref{measures:thm:translation} for the second equality and
+        \cref{measures:thm:linear} for the third.
+  \item \emph{Orthonormal frames.} Between two orthonormal bases, $P$ is
+        orthogonal, so $\abs{\det P} = 1$ and step~2 gives the same
+        measure: this is $\operatorname{vol}$. For any basis $e$, let
+        $P$ be the change of basis matrix from an orthonormal basis $u$
+        to $e$. The columns of $P$ hold the components of the $e_j$ in
+        $u$, where inner products are computed as dot products, so
+        $G_{ij} = \langle e_i, e_j\rangle = (P^\top P)_{ij}$. Hence
+        $\det G = (\det P)^2$, and step~2, from $u$ to $e$, gives
+        $\lambda_\varphi = \abs{\det P}^{-1}\operatorname{vol}$, that
+        is, $\operatorname{vol} = \sqrt{\det G}\,\lambda_\varphi$.
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Units of volume]\label{measures:ex:units}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Changing units.} Points of a plane of measurements,
+        (time, temperature), have coordinates in hours and degrees, or
+        in minutes and degrees. The second frame has the basis
+        $e'_1 = \frac1{60}e_1$, $e'_2 = e_2$: one minute is a sixtieth
+        of an hour. So $P = \operatorname{diag}(\frac1{60}, 1)$ and
+        $\lambda_{\varphi'} = 60\,\lambda_\varphi$: a region of area
+        $1$ in hour-degrees has area $60$ in minute-degrees. There is no
+        inner product here, and no preferred unit: each frame gives a
+        measure, and they differ by constants.
+  \item \emph{An oblique frame in the Euclidean plane.} In the plane
+        with its usual inner product, take the basis $e_1 = (2, 0)$,
+        $e_2 = (1, 1)$. Its Gram matrix is
+        $G = \begin{psmallmatrix}4 & 2\\ 2 & 2\end{psmallmatrix}$, with
+        $\det G = 4$, so $\operatorname{vol} = 2\lambda_\varphi$. In the
+        coordinates of this frame, the parallelogram spanned by $e_1$
+        and $e_2$ is the unit square, of measure $1$ for
+        $\lambda_\varphi$; its true area, base $2$ times height $1$, is
+        $2$.
+\end{enumerate}
+\end{example}
 
 \begin{keyidea}
 Lebesgue measure passes the origin test and fails the basis test in the
@@ -2120,16 +2275,47 @@ that generates $\mathcal B(\R)$ (\cref{measures:cor:uniqueness}).
 Similarly the law of a random vector is determined by the probabilities
 of boxes.
 
+\begin{example}[Two dice]\label{measures:ex:dice}
+Throw two dice: $\Omega = \{1, \dots, 6\}^2$, with the probability
+$P$ that gives $\frac1{36}$ to each of the $36$ outcomes
+$\omega = (\omega_1, \omega_2)$. The total $Z(\omega) = \omega_1 +
+\omega_2$ is a random variable with values in $\{2, \dots, 12\}$, and
+its law is the push-forward $Z_\#P$. For instance
+\[
+  P_Z(\{7\}) = P\bigl(\{(1, 6), (2, 5), (3, 4), (4, 3), (5, 2),
+  (6, 1)\}\bigr) = \tfrac6{36} ,
+\]
+and in the same way $P_Z(\{2\}) = P_Z(\{12\}) = \frac1{36}$. The law
+lives on the eleven totals, and every question about the total, such as
+$P(Z\geq10) = P_Z(\{10, 11, 12\}) = \frac6{36}$, is answered by it
+without returning to $\Omega$.
+\end{example}
+
 \begin{example}[Sampling by push-forward]\label{measures:ex:inverse}
 On $\Omega = [0, 1)$ with Lebesgue measure, $U(\omega) = \omega$ is a
-\emph{uniform} random variable. The random variable
-$Z = -\ln(1 - U)$ satisfies, for $t\geq0$,
-\[
-  P(Z\leq t) = \lambda\{\omega : \omega\leq1 - e^{-t}\} = 1 - e^{-t} :
-\]
-its law is the exponential distribution. Every distribution on $\R$ is
-the push-forward of the uniform one by a suitable non-decreasing map;
-this is how random number generators produce non-uniform samples.
+\emph{uniform} random variable: $P(U\leq u) = u$ for $0\leq u\leq1$.
+Almost surely $U$ is irrational, since the rationals form a null set
+(\cref{measures:prop:lebesgue}).
+\begin{enumerate}[nosep]
+  \item \emph{An exponential variable.} Let $Z = -\ln(1 - U)$. For
+        $t\geq0$, the inequality $-\ln(1 - U)\leq t$ means
+        $1 - U\geq e^{-t}$, that is, $U\leq1 - e^{-t}$. So
+        \[
+          P(Z\leq t) = P(U\leq1 - e^{-t}) = 1 - e^{-t} ,
+        \]
+        the distribution function of the exponential distribution. By
+        \cref{measures:ex:uniqueness}~(2), the law of $Z$ is the
+        exponential distribution.
+  \item \emph{Any distribution.} The same computation works for any
+        continuous, strictly increasing distribution function $F$: for
+        $Z = F^{-1}(U)$, the inequality $F^{-1}(U)\leq t$ means
+        $U\leq F(t)$, so $P(Z\leq t) = F(t)$. The exponential case is
+        $F(t) = 1 - e^{-t}$, whose inverse is $u\mapsto-\ln(1 - u)$.
+        With a suitable generalized inverse, every distribution on $\R$
+        is the push-forward of the uniform one by a non-decreasing map;
+        this is how random number generators produce non-uniform
+        samples.
+\end{enumerate}
 \end{example}
 
 The statistical models of \cref{ch:natural-gradient} are families of
