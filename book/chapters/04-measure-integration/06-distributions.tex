@@ -1,0 +1,1170 @@
+\begin{notechapter}
+\chapter{Distributions and Weak Derivatives}
+\label{ch:distributions}
+\chaptersubtitle{%
+  Differentiating what has no derivative}
+
+\begin{chapterintro}
+The ReLU function has no derivative at $0$, the distribution function of
+a die has no derivative at its six jumps, and yet both are differentiated
+every day: by automatic differentiation in a neural network, and by
+anyone who says that the density of a die is a sum of six point masses.
+This chapter gives these derivatives a meaning. The idea, due to
+S.~Sobolev and L.~Schwartz, is to read a function through its integrals
+against smooth test functions, as \cref{change-of-variables:sec:functionals}
+did for measures, and to define the derivative by integration by parts.
+Every locally integrable function, and every measure, then has
+derivatives of all orders; the derivative of a jump is a point mass, and
+point masses have derivatives too. You will learn
+\begin{itemize}[nosep]
+  \item how to build test functions, and what it means for test
+        functions to converge;
+  \item what a distribution is, why functions and measures are
+        distributions, and why positive distributions behave like
+        measures;
+  \item the derivative of a distribution, and how to compute it for
+        functions with kinks and jumps: $H' = \delta$,
+        $\mathrm{ReLU}'' = \delta$, and the derivative of a distribution
+        function is the law;
+  \item convergence of distributions, smoothing by convolution, and why
+        a distribution with derivative $0$ is a constant;
+  \item what this says about ReLU networks, smooth activations, and
+        gradients of expectations of non-smooth functions.
+\end{itemize}
+\prerequisites{\cref{ch:lebesgue-integral,ch:fubini}, convolution and
+smoothing kernels (\cref{lp-spaces:sec:convolution}), and the measures
+known by their integrals of \cref{change-of-variables:sec:functionals},
+where test functions and distributions were introduced. Integrals over
+subsets of $\R^n$ are for Lebesgue measure $\lambda$, written $\dd x$.}
+\end{chapterintro}
+
+\section{Derivatives that do not exist}\label{distributions:sec:why}
+
+Three functions show the problem.
+\begin{itemize}[nosep]
+  \item \emph{The Heaviside step} $H$, equal to $0$ on $(-\infty, 0)$
+        and to $1$ on $[0, \infty)$. Its derivative is $0$ everywhere
+        except at $0$, where it does not exist. Yet $H$ climbs by $1$:
+        the whole increase happens at a single point, which a derivative
+        that is $0$ almost everywhere cannot record. The fundamental
+        theorem of calculus $H(1) - H(-1) = \int_{-1}^1H'$ fails.
+  \item \emph{The ReLU function} $\mathrm{ReLU}(x) = \max(x, 0)$. Its
+        derivative is $H$, except at $0$. Its second derivative is $0$
+        except at $0$, so by the same token it ``should'' be affine; it
+        is not, because its slope jumps from $0$ to $1$ at $0$.
+  \item \emph{The distribution function of a die}, $F(t) = P(Z\leq t)$
+        with $Z$ uniform on $\{1, \dots, 6\}$. It is a staircase with
+        six steps of height $\frac16$, so $F' = 0$ wherever it exists,
+        while the law of $Z$ lives exactly at the six jumps.
+\end{itemize}
+In each case the derivative exists almost everywhere and misses what
+matters, which sits at a few points. The way out is integration by parts.
+For a function $f$ of class $C^1$ on $\R$ and a test function $\varphi$,
+which vanishes outside a bounded interval $[-R, R]$,
+\begin{equation}\label{distributions:eq:ibp}
+  \int f'(x)\,\varphi(x)\,\dd x = -\int f(x)\,\varphi'(x)\,\dd x ,
+\end{equation}
+with no boundary term, since $f\varphi$ is $0$ at $\pm R$. The right-hand
+side makes sense for any $f$ integrable on bounded sets: the derivative
+has moved onto $\varphi$, which has as many derivatives as one likes. For
+$f = H$ it gives
+\[
+  -\int H(x)\,\varphi'(x)\,\dd x = -\int_0^\infty\varphi'(x)\,\dd x
+  = \varphi(0) - \lim_{x\to\infty}\varphi(x) = \varphi(0) ,
+\]
+which is $\int\varphi\,\dd\delta_0$. So $H$ has a derivative in this
+sense, and it is the Dirac measure $\delta_0$: mass $1$ at the jump,
+exactly the increase of $H$ (\cref{distributions:fig:derivatives}). This
+chapter makes the idea systematic.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  % column 1: H and delta
+  \begin{scope}
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-0.2) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,0) -- (0,0);
+    \draw[bookaccent, very thick] (0,1) -- (1.3,1);
+    \fill[bookaccent] (0,1) circle (1.5pt);
+    \node at (0,-0.55) {$H$};
+  \end{scope}
+  \begin{scope}[yshift=-2.4cm]
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-0.2) -- (0,1.4);
+    \draw[bookpitfall, very thick, ->] (0,0) -- (0,1.2);
+    \node[bookpitfall, right] at (0.1,0.6) {\small mass $1$};
+    \node at (0,-1.35) {$H' = \delta_0$};
+  \end{scope}
+  % column 2: ReLU and H
+  \begin{scope}[xshift=4.2cm]
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-0.2) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,0) -- (0,0) -- (1.3,1.3);
+    \node at (0,-0.55) {$\mathrm{ReLU}$};
+  \end{scope}
+  \begin{scope}[xshift=4.2cm, yshift=-2.4cm]
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-0.2) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,0) -- (0,0);
+    \draw[bookaccent, very thick] (0,1) -- (1.3,1);
+    \node[align=center] at (0,-1.55)
+      {$\mathrm{ReLU}' = H$\\$\mathrm{ReLU}'' = \delta_0$};
+  \end{scope}
+  % column 3: |x| and sign
+  \begin{scope}[xshift=8.4cm]
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-0.2) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,1.3) -- (0,0) -- (1.3,1.3);
+    \node at (0,-0.55) {$\abs x$};
+  \end{scope}
+  \begin{scope}[xshift=8.4cm, yshift=-2.4cm]
+    \draw[gray, ->] (-1.4,0) -- (1.5,0);
+    \draw[gray, ->] (0,-1.0) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,-0.7) -- (0,-0.7);
+    \draw[bookaccent, very thick] (0,0.7) -- (1.3,0.7);
+    \node[align=center] at (0,-1.55)
+      {$\abs x' = \sign$\\$\abs x'' = 2\delta_0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Three functions (top) and their derivatives in the sense of
+distributions (bottom). A jump of height $h$ in a function gives the
+point mass $h\,\delta$ in its derivative, drawn as an arrow; a kink
+gives a jump in the first derivative, hence a point mass in the second.}
+\label{distributions:fig:derivatives}
+\end{figure}
+
+\section{Test functions}\label{distributions:sec:test}
+
+Recall from \cref{change-of-variables:def:distribution} that a
+\emph{test function} on $\R^n$ is a function of class $C^\infty$ that
+vanishes outside a bounded set, and that $\mathcal D(\R^n)$ is the space
+of test functions. The \emph{support} of a function $\varphi$, written
+$\operatorname{supp}\varphi$, is the closure of the set where
+$\varphi\neq0$; a test function is a $C^\infty$ function with bounded,
+hence compact, support. \Cref{change-of-variables:lem:bump} produced
+one: the bump $\beta(x) = e^{-1/(1 - x^2)}$ on $(-1, 1)$, extended by
+$0$. Everything else is built from it.
+
+\begin{proposition}[Building test functions]\label{distributions:prop:building}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item Sums, products and derivatives of test functions are test
+        functions, and so is the product $g\varphi$ of a test function
+        $\varphi$ with any $C^\infty$ function $g$.
+  \item If $\varphi\in\mathcal D(\R^n)$, $a\in\R^n$ and $\epsilon > 0$,
+        then $x\mapsto\varphi((x - a)/\epsilon)$ is a test function, with
+        support $a + \epsilon\operatorname{supp}\varphi$.
+  \item $x\mapsto\beta(\norm x^2)$ is a test function on $\R^n$, positive
+        on the open unit ball and $0$ outside it.
+  \item \emph{Plateau functions.} There is a test function $\chi$ on
+        $\R$ with $0\leq\chi\leq1$, $\chi = 1$ on $[-1, 1]$ and
+        $\chi = 0$ outside $(-2, 2)$; and on $\R^n$, for every $R > 0$,
+        one equal to $1$ on the ball of radius $R$ and to $0$ outside the
+        ball of radius $2R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each item combines $C^\infty$ functions by operations that keep them
+$C^\infty$, and checks where the result vanishes.
+\begin{enumerate}[nosep]
+  \item Sums, products and derivatives of $C^\infty$ functions are
+        $C^\infty$. A derivative of $\varphi$ vanishes wherever $\varphi$
+        vanishes on a neighbourhood, so outside $\operatorname{supp}
+        \varphi$; a product $g\varphi$ vanishes wherever $\varphi$ does.
+        So the supports stay bounded.
+  \item The map $x\mapsto(x - a)/\epsilon$ is affine, hence $C^\infty$,
+        and the composition is $C^\infty$ by the chain rule. It is non-zero
+        exactly when $(x - a)/\epsilon$ lies where $\varphi$ is non-zero.
+  \item $x\mapsto\norm x^2$ is a polynomial, and $\beta$ is $C^\infty$,
+        so the composition is $C^\infty$. It is non-zero exactly when
+        $\norm x^2 < 1$.
+  \item Let $h(t) = e^{-1/t}$ for $t > 0$ and $h(t) = 0$ for $t\leq0$,
+        which is $C^\infty$ by the proof of
+        \cref{change-of-variables:lem:bump}, and let
+        \[
+          S(t) = \frac{h(t)}{h(t) + h(1 - t)} .
+        \]
+        The denominator never vanishes, since $t$ and $1 - t$ are not
+        both $\leq0$; so $S$ is $C^\infty$, with $0\leq S\leq1$,
+        $S(t) = 0$ for $t\leq0$ and $S(t) = 1$ for $t\geq1$: a smooth
+        step from $0$ to $1$ over $[0, 1]$. Then
+        $\chi(x) = S(2 - \abs x)$ equals $1$ for $\abs x\leq1$ and $0$
+        for $\abs x\geq2$. It is $C^\infty$: away from $0$, $\abs x$ is
+        $C^\infty$; near $0$, $\chi$ is the constant $1$. On $\R^n$, the
+        same argument applies to $x\mapsto S(2 - \norm x/R)$: it is $1$
+        for $\norm x\leq R$, in particular near $0$, where $\norm x$ is
+        not smooth, and $0$ for $\norm x\geq2R$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.15, yscale=1.6]
+  \begin{scope}
+    \draw[gray, ->] (-1.5,0) -- (1.6,0);
+    \draw[gray, ->] (0,-0.15) -- (0,0.6);
+    \draw[bookaccent, very thick] (-1.4,0) -- (-1,0);
+    \draw[bookaccent, very thick, domain=-0.995:0.995, samples=120,
+      smooth, variable=\x] plot ({\x}, {exp(-1/(1-\x*\x))});
+    \draw[bookaccent, very thick] (1,0) -- (1.4,0);
+    \node at (0,-0.35) {bump $\beta$};
+  \end{scope}
+  \begin{scope}[xshift=4.0cm]
+    \draw[gray, ->] (-2.6,0) -- (2.7,0);
+    \draw[gray, ->] (0,-0.15) -- (0,1.2);
+    \draw[bookdef, very thick] (-2.5,0) -- (-2,0);
+    \draw[bookdef, very thick, domain=-1.995:-1.005, samples=80, smooth,
+      variable=\x] plot ({\x}, {exp(-1/(2+\x))/(exp(-1/(2+\x))
+      + exp(-1/(-1-\x)))});
+    \draw[bookdef, very thick] (-1,1) -- (1,1);
+    \draw[bookdef, very thick, domain=1.005:1.995, samples=80, smooth,
+      variable=\x] plot ({\x}, {exp(-1/(2-\x))/(exp(-1/(2-\x))
+      + exp(-1/(\x-1)))});
+    \draw[bookdef, very thick] (2,0) -- (2.5,0);
+    \node at (0,-0.35) {plateau $\chi$};
+  \end{scope}
+  \begin{scope}[xshift=8.2cm]
+    \draw[gray, ->] (-1.5,0) -- (1.6,0);
+    \draw[gray, ->] (0,-0.5) -- (0,0.6);
+    \draw[bookpitfall, thick, domain=-0.995:0.995, samples=300, smooth,
+      variable=\x] plot ({\x}, {exp(-1/(1-\x*\x))*sin(12*\x r)});
+    \node at (0,-0.75) {$\beta(x)\sin(12x)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Test functions. The bump $\beta$ is positive on $(-1, 1)$ and
+flat, with all its derivatives $0$, at $\pm1$. The plateau $\chi$ is $1$
+on $[-1, 1]$ and $0$ outside $(-2, 2)$. Multiplying the bump by a fast
+oscillation gives test functions that are small but steep.}
+\label{distributions:fig:test}
+\end{figure}
+
+Distributions will be required to behave well along convergent sequences
+of test functions, and the right notion of convergence is a strong one.
+
+\begin{definition}[Convergence of test functions]
+\label{distributions:def:convergence}
+A sequence $\varphi_k$ of test functions \emph{converges to $0$ in
+$\mathcal D(\R^n)$} if
+\begin{enumerate}[nosep]
+  \item there is one bounded set outside which every $\varphi_k$
+        vanishes, and
+  \item for every multi-index $\alpha$, $\sup\abs{\partial^\alpha
+        \varphi_k}\to0$ as $k\to\infty$.
+\end{enumerate}
+It converges to $\varphi$ if $\varphi_k - \varphi$ converges to $0$.
+\end{definition}
+
+\begin{example}[Convergent and non-convergent sequences]
+\label{distributions:ex:convergence}
+Let $\beta$ be the bump.
+\begin{enumerate}[nosep]
+  \item \emph{Shrinking the height.} $\beta/k\to0$ in $\mathcal D(\R)$:
+        all supports lie in $[-1, 1]$, and
+        $\sup\abs{(\beta/k)^{(m)}} = \sup\abs{\beta^{(m)}}/k\to0$ for each
+        $m$.
+  \item \emph{Escaping to infinity.} $\varphi_k(x) = \beta(x - k)$ tends
+        to $0$ at every point, but not in $\mathcal D(\R)$: its support
+        $[k - 1, k + 1]$ is not contained in one bounded set, and
+        $\sup\abs{\varphi_k} = e^{-1}$ for every $k$.
+  \item \emph{Small but steep.} $\varphi_k(x) = \beta(x)\sin(kx)/k$ has
+        $\sup\abs{\varphi_k}\leq e^{-1}/k\to0$, but
+        $\varphi_k'(x) = \beta'(x)\sin(kx)/k + \beta(x)\cos(kx)$, and
+        $\varphi_k'(0) = \beta(0) = e^{-1}$ for every $k$: the first
+        derivatives do not tend to $0$, so $\varphi_k$ does not converge
+        in $\mathcal D(\R)$. With $k^2$ in place of $k$ in the
+        denominator, $\varphi_k$ and $\varphi_k'$ tend to $0$ uniformly,
+        but $\varphi_k''(x) = \beta''(x)\sin(kx)/k^2 + 2\beta'(x)\cos(kx)/k
+        - \beta(x)\sin(kx)$ does not: at $x = \pi/(2k)$ it tends to
+        $-\beta(0)$. Every derivative counts.
+\end{enumerate}
+\end{example}
+
+\section{Distributions}\label{distributions:sec:distributions}
+
+\Cref{change-of-variables:def:distribution} defined a distribution as a
+linear map $T:\mathcal D(\R^n)\to\R$, written $\varphi\mapsto
+\langle T, \varphi\rangle$, such that for every closed ball $K$ there
+are $C$ and $m$ with
+\begin{equation}\label{distributions:eq:bound}
+  \abs{\langle T, \varphi\rangle}
+  \leq C\sum_{\abs\alpha\leq m}\sup\abs{\partial^\alpha\varphi}
+  \qquad\text{for every $\varphi$ that vanishes outside $K$.}
+\end{equation}
+The bound says that $\langle T, \varphi\rangle$ is controlled by the
+size of $\varphi$ and of finitely many of its derivatives. The smallest
+$m$ that works for every $K$, if there is one, is the \emph{order} of
+$T$. The bound is the same thing as continuity along convergent
+sequences, which is how the definition is often stated.
+
+\begin{proposition}[Continuity of distributions]
+\label{distributions:prop:continuity}
+A linear map $T:\mathcal D(\R^n)\to\R$ satisfies the bound
+\eqref{distributions:eq:bound} if and only if
+$\langle T, \varphi_k\rangle\to0$ whenever $\varphi_k\to0$ in
+$\mathcal D(\R^n)$.
+\end{proposition}
+
+\begin{proof}
+\emph{The bound gives continuity.} Let $\varphi_k\to0$ in
+$\mathcal D(\R^n)$. All the $\varphi_k$ vanish outside one bounded set,
+hence outside one closed ball $K$; let $C$ and $m$ be the constants of
+the bound for $K$. Then $\abs{\langle T, \varphi_k\rangle}\leq
+C\sum_{\abs\alpha\leq m}\sup\abs{\partial^\alpha\varphi_k}$, a finite
+sum of terms that tend to $0$.
+
+\emph{Continuity gives the bound}, by contradiction. Suppose that for
+some closed ball $K$ no constants work. Then for each $m = 1, 2, \dots$
+the choice $C = m$ fails: there is $\varphi_m$ vanishing outside $K$
+with
+\[
+  \abs{\langle T, \varphi_m\rangle} > m\,N_m(\varphi_m) ,
+  \qquad
+  N_m(\varphi) = \sum_{\abs\alpha\leq m}\sup\abs{\partial^\alpha\varphi} .
+\]
+Here $N_m(\varphi_m) > 0$, since $N_m(\varphi_m) = 0$ would mean
+$\varphi_m = 0$, and then both sides would be $0$. Rescale:
+$\psi_m = \varphi_m/(m\,N_m(\varphi_m))$, so that
+$N_m(\psi_m) = 1/m$ and $\abs{\langle T, \psi_m\rangle} > 1$. For a fixed
+$\alpha$ and every $m\geq\abs\alpha$,
+$\sup\abs{\partial^\alpha\psi_m}\leq N_m(\psi_m) = 1/m$; and all the
+$\psi_m$ vanish outside $K$. So $\psi_m\to0$ in $\mathcal D(\R^n)$,
+while $\abs{\langle T, \psi_m\rangle} > 1$ for every $m$: $T$ is not
+continuous.
+\end{proof}
+
+\begin{example}[Distributions]\label{distributions:ex:distributions}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Functions.} A function $f$ integrable on bounded sets,
+        also called \emph{locally integrable}, defines
+        $\langle T_f, \varphi\rangle = \int f\varphi\,\dd x$. For
+        $\varphi$ vanishing outside $K$,
+        $\abs{\langle T_f, \varphi\rangle}\leq\bigl(\int_K\abs f\,\dd x
+        \bigr)\sup\abs\varphi$: order $0$. Examples: every continuous
+        function, $H$, $\ln\abs x$ (whose integral over $[-1, 1]$ is
+        $-2$), $\abs x^{-1/2}$; but not $1/x$, which is not integrable
+        near $0$.
+  \item \emph{Measures.} A Borel measure $\mu$ finite on bounded sets
+        defines $\langle T_\mu, \varphi\rangle = \int\varphi\,\dd\mu$,
+        with $\abs{\langle T_\mu, \varphi\rangle}\leq\mu(K)\sup
+        \abs\varphi$: order $0$. In particular $\delta_a$, the empirical
+        measure of a sample, and every probability measure.
+  \item \emph{Derivatives at a point.} For $a\in\R^n$ and a
+        multi-index $\alpha$, $\varphi\mapsto\partial^\alpha\varphi(a)$
+        is a distribution of order $\abs\alpha$: it is bounded by
+        $\sup\abs{\partial^\alpha\varphi}$. On $\R$ the case
+        $\varphi\mapsto-\varphi'(a)$ is $\delta_a'$, which is not a
+        measure (\cref{change-of-variables:exr:10}).
+  \item \emph{A principal value.} The function $1/x$ is not locally
+        integrable, but its symmetric integral is:
+        \[
+          \Bigl\langle\mathrm{pv}\frac1x, \varphi\Bigr\rangle
+          = \lim_{\epsilon\to0}\int_{\abs x\geq\epsilon}
+            \frac{\varphi(x)}x\,\dd x
+          = \int_0^\infty\frac{\varphi(x) - \varphi(-x)}x\,\dd x .
+        \]
+        The second form pairs $x$ with $-x$. By the mean value theorem,
+        $\abs{\varphi(x) - \varphi(-x)}\leq2x\sup\abs{\varphi'}$, so the
+        integrand is bounded by $2\sup\abs{\varphi'}$; if $\varphi$
+        vanishes outside $[-R, R]$, the integral is over $(0, R]$ and
+        $\abs{\langle\mathrm{pv}\frac1x, \varphi\rangle}\leq
+        2R\sup\abs{\varphi'}$. This is a distribution of order at most
+        $1$; the cancellation between the two sides of $0$ is what makes
+        it exist.
+\end{enumerate}
+One often writes $f$ for $T_f$ and $\mu$ for $T_\mu$, as in
+$\langle f, \varphi\rangle$ or $H' = \delta_0$. Nothing is lost:
+\cref{distributions:prop:identify} below shows that $T_f$ determines $f$
+up to a null set, and $T_\mu$ determines $\mu$.
+\end{example}
+
+\begin{pitfall}[The notation $\delta(x)$]
+Writing $\int\delta(x)\varphi(x)\,\dd x = \varphi(0)$ is a convenient
+shorthand for $\langle\delta_0, \varphi\rangle$, but there is no function
+$\delta$ with this property: such a function would vanish almost
+everywhere outside every interval around $0$, hence almost everywhere,
+and its integrals would all be $0$. Computations with $\delta(x)$ are
+correct when they can be read as statements about
+$\langle\delta, \varphi\rangle$, as in the pitfall of
+\cref{change-of-variables:sec:functionals}; $\delta(0)$, $\delta(x)^2$ or
+$\ln\delta(x)$ have no meaning.
+\end{pitfall}
+
+\Cref{change-of-variables:sec:functionals} quoted that a distribution
+$T$ which is \emph{positive}, $\langle T, \varphi\rangle\geq0$ whenever
+$\varphi\geq0$, comes from a measure. Half of that statement is
+elementary and explains why it is plausible.
+
+\begin{proposition}[Positive distributions have order $0$]
+\label{distributions:prop:positive}
+Let $T$ be a linear map on $\mathcal D(\R^n)$ with
+$\langle T, \varphi\rangle\geq0$ whenever $\varphi\geq0$. Then for every
+closed ball $K$ there is $C$ with $\abs{\langle T, \varphi\rangle}\leq
+C\sup\abs\varphi$ for every $\varphi$ vanishing outside $K$. In
+particular $T$ is a distribution, of order $0$.
+\end{proposition}
+
+\begin{proof}
+The idea: squeeze $\varphi$ between two multiples of one fixed test
+function, and use positivity on the differences.
+\begin{enumerate}[nosep]
+  \item Let $K$ be the closed ball of radius $R$, and $\chi_K$ a
+        plateau function equal to $1$ on $K$
+        (\cref{distributions:prop:building}~(4)). Set
+        $C = \langle T, \chi_K\rangle$, which is $\geq0$ since
+        $\chi_K\geq0$.
+  \item Let $\varphi$ vanish outside $K$ and $s = \sup\abs\varphi$. On
+        $K$, $\chi_K = 1$, so $-s\chi_K\leq\varphi\leq s\chi_K$ there;
+        outside $K$, $\varphi = 0$ and $\chi_K\geq0$, so the same holds.
+  \item So $s\chi_K - \varphi\geq0$ and $s\chi_K + \varphi\geq0$ are
+        non-negative test functions, and by positivity and linearity
+        $sC - \langle T, \varphi\rangle\geq0$ and
+        $sC + \langle T, \varphi\rangle\geq0$, that is,
+        $\abs{\langle T, \varphi\rangle}\leq C\sup\abs\varphi$. \qedhere
+\end{enumerate}
+\end{proof}
+
+A positive distribution is therefore controlled by $\sup\abs\varphi$
+alone, like an integral against a measure; the Riesz representation
+theorem quoted in \cref{change-of-variables:sec:functionals} then
+produces the measure. In the other direction, $\delta_0'$ is not
+positive: it changes sign with the slope of $\varphi$ at $0$, and no
+bound by $\sup\abs\varphi$ holds for it.
+
+\section{Derivatives}\label{distributions:sec:derivatives}
+
+Integration by parts \eqref{distributions:eq:ibp} for a $C^1$ function
+leads to the definition, in $\R^n$ one coordinate at a time.
+
+\begin{definition}[Derivative of a distribution]
+\label{distributions:def:derivative}
+The partial derivative $\partial_iT$ of a distribution $T$ on $\R^n$ is
+\[
+  \langle\partial_iT, \varphi\rangle = -\langle T, \partial_i\varphi\rangle
+  \qquad\text{for every }\varphi\in\mathcal D(\R^n) .
+\]
+On $\R$ it is written $T'$, and $\partial^\alpha T$ is defined by
+repeating, so that $\langle\partial^\alpha T, \varphi\rangle =
+(-1)^{\abs\alpha}\langle T, \partial^\alpha\varphi\rangle$.
+\end{definition}
+
+The formula defines a distribution. It is linear in $\varphi$; and if
+$\varphi$ vanishes outside $K$, so does $\partial_i\varphi$, so the
+bound \eqref{distributions:eq:bound} for $T$ with constants $C$ and $m$
+gives one for $\partial_iT$ with $C$ and $m + 1$. So \emph{every
+distribution has partial derivatives of every order}: every locally
+integrable function, every measure, $\delta$ and its derivatives. The
+mixed derivatives of a distribution are always equal,
+$\partial_i\partial_jT = \partial_j\partial_iT$, because those of the
+test functions are (\cref{gradient-hessian:thm:schwarz}); no hypothesis is
+needed. The first thing to check is that nothing changes for functions
+that have a derivative.
+
+\begin{proposition}[Agreement with the usual derivative]
+\label{distributions:prop:agreement}
+If $f:\R^n\to\R$ is of class $C^1$, then $\partial_iT_f = T_{\partial_if}$.
+\end{proposition}
+
+\begin{proof}
+We must show $\int\partial_if\,\varphi\,\dd x =
+-\int f\,\partial_i\varphi\,\dd x$ for every test function $\varphi$.
+\begin{enumerate}[nosep]
+  \item By the product rule, $\partial_i(f\varphi) = \partial_if\,\varphi +
+        f\,\partial_i\varphi$, a continuous function that vanishes outside
+        a box $[-R, R]^n$; so it is enough to show
+        $\int\partial_i(f\varphi)\,\dd x = 0$.
+  \item By Fubini's theorem (\cref{fubini:thm:fubini}), integrate first
+        in $x_i$, the other coordinates fixed. With $g = f\varphi$ and
+        the fundamental theorem of calculus,
+        $\int_{-R}^R\partial_ig\,\dd x_i = g(\dots, R, \dots) -
+        g(\dots, -R, \dots) = 0$, since $g$ vanishes at the ends.
+  \item Integrating these zeros in the other coordinates gives $0$.
+        \qedhere
+\end{enumerate}
+\end{proof}
+
+The same computation, with the integral split at the points where $f$
+misbehaves, gives the derivatives of functions that are smooth except
+at a few points. On $\R$, the following statement covers kinks and
+jumps.
+
+\begin{proposition}[Derivative of a function with a jump]
+\label{distributions:prop:jump}
+Let $f:\R\to\R$ be of class $C^1$ on $(-\infty, a)$ and on
+$(a, \infty)$, with $f$ and $f'$ having limits $f(a^-)$, $f(a^+)$,
+$f'(a^-)$, $f'(a^+)$ at $a$ from each side. Write $\{f'\}$ for the
+function equal to $f'$ outside $a$, a locally integrable function. Then
+\[
+  T_f' = T_{\{f'\}} + \bigl(f(a^+) - f(a^-)\bigr)\,\delta_a .
+\]
+The derivative is the ordinary derivative, plus the jump times a point
+mass at the jump.
+\end{proposition}
+
+\begin{proof}
+Let $\varphi$ vanish outside $[-R, R]$, with $-R < a < R$.
+\begin{enumerate}[nosep]
+  \item Split $\langle T_f', \varphi\rangle = -\int f\varphi' =
+        -\int_{-R}^af\varphi' - \int_a^Rf\varphi'$.
+  \item On $[a, R]$, give $f$ the value $f(a^+)$ at $a$. By the mean
+        value theorem its one-sided derivative at $a$ is then the limit
+        $f'(a^+)$, so it is $C^1$ on $[a, R]$, and integration by parts
+        gives
+        $-\int_a^Rf\varphi' = -\bigl[f\varphi\bigr]_a^R + \int_a^Rf'\varphi
+        = f(a^+)\varphi(a) + \int_a^Rf'\varphi$, since $\varphi(R) = 0$.
+  \item In the same way on $[-R, a]$:
+        $-\int_{-R}^af\varphi' = -f(a^-)\varphi(a) + \int_{-R}^af'\varphi$.
+  \item Adding, $\langle T_f', \varphi\rangle = \int\{f'\}\varphi +
+        \bigl(f(a^+) - f(a^-)\bigr)\varphi(a)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+With several jump points, each contributes its own point mass, by the
+same proof with the integral cut at each of them. Applied twice, the
+proposition gives second derivatives: a jump of $f'$ at $a$ gives the
+point mass $\bigl(f'(a^+) - f'(a^-)\bigr)\delta_a$ in $f''$.
+
+\begin{example}[Derivatives of functions with kinks and jumps]
+\label{distributions:ex:derivatives}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The step.} $H$ is constant on each side of $0$, with jump
+        $1$: $H' = 0 + 1\cdot\delta_0 = \delta_0$, as computed in
+        \cref{distributions:sec:why}.
+  \item \emph{ReLU.} $\mathrm{ReLU}$ is continuous, so no jump:
+        $\mathrm{ReLU}' = \{\mathrm{ReLU}'\} = H$. Then
+        $\mathrm{ReLU}'' = H' = \delta_0$: the kink, where the slope
+        jumps by $1$, becomes a unit point mass.
+  \item \emph{Absolute value.} $\abs x' = \sign x$, which jumps by $2$
+        at $0$, so $\abs x'' = 2\delta_0$.
+  \item \emph{The Laplace density.} $f(x) = \frac12e^{-\abs x}$ is
+        continuous with $\{f'\} = -\frac12\sign(x)e^{-\abs x}$, which
+        jumps from $\frac12$ to $-\frac12$ at $0$. So
+        $f'' = \frac12e^{-\abs x} - \delta_0 = f - \delta_0$: the equation
+        $f - f'' = \delta_0$ holds on all of $\R$, not only away from $0$.
+  \item \emph{Derivatives of $\delta$.} $\langle\delta_0', \varphi\rangle
+        = -\varphi'(0)$ and, by induction,
+        $\langle\delta_0^{(m)}, \varphi\rangle = (-1)^m\varphi^{(m)}(0)$.
+  \item \emph{A cut-off cosine.} $f(x) = H(x)\cos x$ jumps by
+        $\cos0 = 1$ at $0$, so $f' = -H(x)\sin x + \delta_0$; while
+        $g(x) = H(x)\sin x$ is continuous, and $g' = H(x)\cos x$.
+\end{enumerate}
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \begin{scope}
+    \draw[gray, ->] (-2.3,0) -- (2.6,0);
+    \draw[gray, ->] (0,-0.3) -- (0,1.6);
+    \draw[bookaccent, very thick, domain=-2.2:0, samples=60, smooth,
+      variable=\x] plot ({\x}, {0.3+0.25*\x+0.1*\x*\x});
+    \draw[bookaccent, very thick, domain=0:2.4, samples=60, smooth,
+      variable=\x] plot ({\x}, {1.3-0.35*\x});
+    \draw[bookaccent] (0,0.3) circle (1.5pt);
+    \fill[bookaccent] (0,1.3) circle (1.5pt);
+    \draw[<->, bookpitfall] (-0.25,0.3) -- (-0.25,1.3);
+    \node[bookpitfall, left] at (-0.3,0.9) {\small jump $h$};
+    \node at (0.2,-0.6) {$f$};
+  \end{scope}
+  \begin{scope}[xshift=6.2cm]
+    \draw[gray, ->] (-2.3,0) -- (2.6,0);
+    \draw[gray, ->] (0,-0.6) -- (0,1.6);
+    \draw[bookaccent, very thick, domain=-2.2:0, samples=40,
+      variable=\x] plot ({\x}, {0.25+0.2*\x});
+    \draw[bookaccent, very thick] (0,-0.35) -- (2.4,-0.35);
+    \draw[bookpitfall, very thick, ->] (0,0) -- (0,1.3);
+    \node[bookpitfall, right] at (0,1.15) {\small $h\,\delta_a$};
+    \node at (0.2,-0.9) {$f' = \{f'\} + h\,\delta_a$};
+  \end{scope}
+\end{tikzpicture}
+\caption{\Cref{distributions:prop:jump} with $a = 0$. The derivative of a
+function with a jump is its ordinary derivative, defined away from the
+jump, plus a point mass whose weight is the height of the jump.}
+\label{distributions:fig:jump}
+\end{figure}
+
+The step $H$ is the distribution function of $\delta_0$, and its
+derivative is $\delta_0$. This is general, and it is the precise sense
+in which a law is the derivative of its distribution function, whether
+or not it has a density.
+
+\begin{proposition}[The derivative of a distribution function is the law]
+\label{distributions:prop:cdf}
+Let $\mu$ be a probability measure on $\R$ and
+$F(x) = \mu((-\infty, x])$. Then $T_F' = T_\mu$.
+\end{proposition}
+
+\begin{proof}
+Let $\varphi$ vanish outside $[-R, R]$. We compute
+$\langle T_F', \varphi\rangle = -\int F(x)\varphi'(x)\,\dd x$ by writing
+$F$ as an integral and exchanging the order.
+\begin{enumerate}[nosep]
+  \item $F(x) = \int1_{y\leq x}\,\dd\mu(y)$, so
+        \[
+          -\int F(x)\varphi'(x)\,\dd x
+          = -\int\Bigl(\int1_{y\leq x}\,\varphi'(x)\,\dd\mu(y)\Bigr)\dd x .
+        \]
+  \item The function $(x, y)\mapsto1_{y\leq x}\,\varphi'(x)$ is bounded
+        by $\sup\abs{\varphi'}$ and vanishes for $\abs x > R$, so it is
+        integrable for $\lambda\otimes\mu$ on $\R^2$, with integral at
+        most $2R\sup\abs{\varphi'}$. Fubini's theorem allows the exchange:
+        \[
+          -\int F\varphi'\,\dd x
+          = -\int\Bigl(\int_y^\infty\varphi'(x)\,\dd x\Bigr)\dd\mu(y) .
+        \]
+  \item The inner integral is $\lim_{x\to\infty}\varphi(x) - \varphi(y)
+        = -\varphi(y)$. So $\langle T_F', \varphi\rangle =
+        \int\varphi\,\dd\mu$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{example}[Laws as derivatives]\label{distributions:ex:cdf}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A die.} $F$ is the staircase with steps of $\frac16$ at
+        $1, \dots, 6$, and $F' = \frac16(\delta_1 + \dots + \delta_6)$,
+        the law of the die. Each step gives a point mass, by
+        \cref{distributions:prop:jump}.
+  \item \emph{A density.} If $\mu$ has a continuous density $p$, then
+        $F$ is $C^1$ with $F' = p$ by the fundamental theorem of
+        calculus, and the proposition is \cref{distributions:prop:agreement}.
+        The proposition also covers densities that are only integrable,
+        where $F$ need not be differentiable at every point.
+  \item \emph{A mixture.} A rainfall measurement is $0$ with
+        probability $0.7$, and otherwise has the exponential density
+        $e^{-x}$ on $(0, \infty)$, with probability $0.3$. Its law is
+        $0.7\,\delta_0 + 0.3\,e^{-x}1_{x > 0}\,\dd x$, which has no
+        density. Its distribution function jumps by $0.7$ at $0$ and
+        then rises as $0.7 + 0.3(1 - e^{-x})$; its derivative is
+        $0.7\,\delta_0 + 0.3\,e^{-x}1_{x > 0}$, the law, with both parts.
+\end{enumerate}
+\end{example}
+
+Finally, the distributions with derivative $0$ are the ones expected.
+This is what makes antiderivatives unique up to a constant, also for
+distributions.
+
+\begin{proposition}[Distributions with derivative zero]
+\label{distributions:prop:constant}
+If $T$ is a distribution on $\R$ with $T' = 0$, then $T$ is a constant
+function: there is $c\in\R$ with $\langle T, \varphi\rangle =
+c\int\varphi\,\dd x$ for every test function $\varphi$.
+\end{proposition}
+
+\begin{proof}
+$T' = 0$ says that $\langle T, \psi'\rangle = 0$ for every test function
+$\psi$. So the question is which test functions are derivatives of test
+functions.
+\begin{enumerate}[nosep]
+  \item \emph{The derivatives of test functions are the test functions
+        of integral $0$.} If $\psi$ is a test function, $\int\psi' =
+        0$ by the fundamental theorem of calculus. Conversely, let
+        $\eta$ be a test function vanishing outside $[-R, R]$ with
+        $\int\eta = 0$, and $\psi(x) = \int_{-\infty}^x\eta(t)\,\dd t$.
+        Then $\psi$ is $C^\infty$ with $\psi' = \eta$, $\psi(x) = 0$
+        for $x < -R$, and $\psi(x) = \int\eta = 0$ for $x > R$: $\psi$
+        is a test function.
+  \item \emph{Reduce to integral $0$.} Fix a test function $\theta$
+        with $\int\theta = 1$, for instance the bump divided by its
+        integral. For any test function $\varphi$, the test function
+        $\eta = \varphi - \bigl(\int\varphi\bigr)\theta$ has integral
+        $0$, so it is some $\psi'$, and $\langle T, \eta\rangle = 0$.
+  \item \emph{Conclude.} By linearity, $\langle T, \varphi\rangle =
+        \bigl(\int\varphi\bigr)\langle T, \theta\rangle$: this is the
+        statement, with $c = \langle T, \theta\rangle$. \qedhere
+\end{enumerate}
+\end{proof}
+
+So if $T' = S'$, then $T - S$ is a constant: a distribution is
+determined by its derivative up to a constant. For instance, any
+locally integrable $f$ with $T_f' = \delta_0$ is $H + c$ almost
+everywhere, by \cref{distributions:prop:identify} below.
+
+In $\R^n$ the same definition gives gradients of functions that are only
+Lipschitz, and second derivatives that live on hypersurfaces.
+
+\begin{example}[Derivatives in the plane]\label{distributions:ex:plane}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A ReLU unit.} Let $u(x_1, x_2) = \mathrm{ReLU}(x_1)$.
+        Then $\partial_1u = H(x_1)$, by \cref{distributions:prop:jump}
+        applied in $x_1$ for each fixed $x_2$ and Fubini's theorem. And
+        \[
+          \langle\partial_1^2u, \varphi\rangle
+          = -\langle\partial_1u, \partial_1\varphi\rangle
+          = -\int\Bigl(\int_0^\infty\partial_1\varphi(x_1, x_2)\,
+            \dd x_1\Bigr)\dd x_2
+          = \int\varphi(0, x_2)\,\dd x_2 .
+        \]
+        The second derivative is not a point mass but a mass spread
+        uniformly along the line $\{x_1 = 0\}$, where the unit has its
+        kink; the other second derivatives,
+        $\partial_1\partial_2u$ and $\partial_2^2u$, are $0$.
+  \item \emph{The Euclidean norm.} $\norm x$ is $C^\infty$ outside $0$
+        with gradient $x/\norm x$, and its distributional gradient is
+        this function, of norm $1$, with nothing at $0$: a single point
+        has no length in the plane, and the integral of
+        $\norm x\,\partial_i\varphi$ can be computed on the complement
+        of small discs, whose boundary terms tend to $0$
+        (\cref{distributions:exr:norm}).
+\end{enumerate}
+\end{example}
+
+\section{Convergence and smoothing}\label{distributions:sec:convergence}
+
+\begin{definition}[Convergence of distributions]
+\label{distributions:def:weak}
+A sequence of distributions $T_k$ \emph{converges} to $T$ if
+$\langle T_k, \varphi\rangle\to\langle T, \varphi\rangle$ for every test
+function $\varphi$.
+\end{definition}
+
+This is a weak requirement, one number at a time, and that is its
+strength: many sequences that have no limit as functions have one as
+distributions. And derivatives pass to the limit for free: if
+$T_k\to T$, then $\langle T_k', \varphi\rangle = -\langle T_k,
+\varphi'\rangle\to-\langle T, \varphi'\rangle = \langle T', \varphi
+\rangle$, since $\varphi'$ is a test function. So $T_k'\to T'$, and
+the same holds for every $\partial^\alpha$.
+
+\begin{example}[Limits of distributions]\label{distributions:ex:limits}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Spikes tend to $\delta$.} Let $f_k = k\,1_{[0, 1/k]}$, a
+        rectangle of area $1$ that gets thinner and taller. For a test
+        function $\varphi$, $\langle f_k, \varphi\rangle = k\int_0^{1/k}
+        \varphi$ is the mean of $\varphi$ on $[0, 1/k]$, which lies
+        between the minimum and the maximum of $\varphi$ there and tends
+        to $\varphi(0)$ by continuity. So $f_k\to\delta_0$, although
+        $f_k(x)\to0$ for every $x\neq0$ and $f_k(0)\to\infty$.
+  \item \emph{Narrowing kernels.} More generally, let $\rho\geq0$ be
+        integrable with $\int\rho = 1$, and
+        $\rho_\epsilon(x) = \epsilon^{-n}\rho(x/\epsilon)$. The
+        substitution $x = \epsilon u$ gives
+        $\langle\rho_\epsilon, \varphi\rangle = \int\rho(u)\,
+        \varphi(\epsilon u)\,\dd u$. The integrand tends to
+        $\rho(u)\varphi(0)$ and is bounded by $\rho(u)\sup\abs\varphi$, so
+        dominated convergence gives $\rho_\epsilon\to\delta_0$. The
+        Gaussians $g_\sigma$ of variance $\sigma^2$ are an instance:
+        $g_\sigma\to\delta_0$ as $\sigma\to0$
+        (\cref{distributions:fig:smoothing}).
+  \item \emph{Oscillations tend to $0$.} $\sin(kx)$ has no limit at
+        any point $x\neq0$, but for a test function, integrating by
+        parts,
+        \[
+          \int\sin(kx)\,\varphi(x)\,\dd x
+          = \frac1k\int\cos(kx)\,\varphi'(x)\,\dd x ,
+        \]
+        which is at most $\frac1k\int\abs{\varphi'}$ in absolute value.
+        So $\sin(kx)\to0$: fast oscillations average out against a
+        smooth function. Then also $\cos(kx) = (\sin(kx)/k)'\to0$, and
+        even $k\cos(kx) = (\sin(kx))'\to0$, although its amplitude grows.
+  \item \emph{A derivative of spikes.} The difference quotients
+        $(\delta_{-\epsilon} - \delta_\epsilon)/(2\epsilon)$ tend to
+        $\delta_0'$, by the definition of $\varphi'(0)$
+        (\cref{change-of-variables:exr:10}). A dipole, two opposite
+        masses that come together, is the derivative of a point mass.
+\end{enumerate}
+\end{example}
+
+Smoothing turns every locally integrable function into a $C^\infty$
+one, close to it, and the derivatives of the smoothed function are the
+smoothed derivatives.
+
+\begin{proposition}[Smoothing]\label{distributions:prop:smoothing}
+Let $f$ be locally integrable on $\R^n$ and $\rho$ a test function.
+Then $f*\rho(x) = \int f(y)\,\rho(x - y)\,\dd y$ is of class $C^\infty$,
+with $\partial^\alpha(f*\rho) = f*\partial^\alpha\rho$ for every
+$\alpha$.
+\end{proposition}
+
+\begin{proof}
+It is enough to show that $f*\rho$ has partial derivatives
+$\partial_i(f*\rho) = f*\partial_i\rho$ and that they are continuous:
+$\partial_i\rho$ is again a test function, so the statement can then be
+applied to it, and so on, for every $\alpha$.
+\begin{enumerate}[nosep]
+  \item \emph{The integrals are over a bounded set.} Let $\rho$ vanish
+        outside the ball of radius $r$, and fix a ball $B$ of radius $s$
+        around a point $x_0$. For $x\in B$, $\rho(x - y)\neq0$ only if
+        $\norm{y - x}\leq r$, hence only if $y$ lies in the ball $B'$ of
+        radius $r + s$ around $x_0$.
+  \item \emph{Continuity.} For $x\in B$ the integrand
+        $f(y)\rho(x - y)$ is bounded by $\sup\abs\rho\cdot\abs{f(y)}
+        1_{B'}(y)$, which is integrable, and it is continuous in $x$. By
+        dominated convergence, $f*\rho$ is continuous on $B$.
+  \item \emph{Derivatives.} For $x, x'\in B$, the mean value inequality
+        gives $\abs{\rho(x - y) - \rho(x' - y)}\leq\sup\norm{\nabla\rho}
+        \norm{x - x'}$, so the integrand is Lipschitz in $x$ with constant
+        $\sup\norm{\nabla\rho}\abs{f(y)}1_{B'}(y)$, which is integrable.
+        Differentiation under the integral sign
+        (\cref{lebesgue-integral:thm:differentiation}) gives
+        $\partial_i(f*\rho)(x) = \int f(y)\,\partial_i\rho(x - y)\,\dd y$,
+        which is continuous by step~2 applied to $\partial_i\rho$.
+        \qedhere
+\end{enumerate}
+\end{proof}
+
+When $\rho = \rho_\epsilon$ is a narrowing kernel,
+\cref{lp-spaces:thm:mollifier} says that $f*\rho_\epsilon\to f$ in $L^p$;
+the proposition adds that the approximations are smooth. This gives the
+uniqueness that was used above.
+
+\begin{proposition}[Distributions determine functions and measures]
+\label{distributions:prop:identify}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item If $\mu$ and $\nu$ are Borel measures on $\R^n$, finite on
+        bounded sets, with $T_\mu = T_\nu$, then $\mu = \nu$.
+  \item If $f$ and $g$ are locally integrable with $T_f = T_g$, then
+        $f = g$ almost everywhere.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\Cref{change-of-variables:prop:testfunctions} concludes once the
+integrals agree for every \emph{continuous} $\varphi$ vanishing outside
+a bounded set; the hypothesis gives them only for smooth ones. Smoothing
+bridges the gap.
+\begin{enumerate}[nosep]
+  \item Let $\varphi$ be continuous, vanishing outside the ball of
+        radius $R$, and $\rho$ the bump of
+        \cref{distributions:prop:building}~(3) divided by its integral, so
+        that $\rho\geq0$, $\int\rho = 1$, and $\rho_\epsilon$ vanishes
+        outside the ball of radius $\epsilon$. By
+        \cref{distributions:prop:smoothing},
+        $\varphi_\epsilon = \varphi*\rho_\epsilon$ is $C^\infty$, and it
+        vanishes outside the ball of radius $R + 1$ for $\epsilon\leq1$:
+        it is a test function.
+  \item $\varphi_\epsilon\to\varphi$ uniformly: $\varphi$ is uniformly
+        continuous, being continuous with bounded support, and
+        $\abs{\varphi_\epsilon(x) - \varphi(x)}\leq\int\rho_\epsilon(y)
+        \abs{\varphi(x - y) - \varphi(x)}\,\dd y$ is at most the largest
+        change of $\varphi$ over a distance $\epsilon$.
+  \item So $\int\varphi_\epsilon\,\dd\mu\to\int\varphi\,\dd\mu$, since
+        $\abs{\int(\varphi_\epsilon - \varphi)\,\dd\mu}\leq\mu(B)\sup
+        \abs{\varphi_\epsilon - \varphi}$ with $B$ the ball of radius
+        $R + 1$; and the same for $\nu$. The integrals of the
+        $\varphi_\epsilon$ agree by hypothesis, so those of $\varphi$
+        agree, and \cref{change-of-variables:prop:testfunctions} gives
+        $\mu = \nu$.
+  \item For~(2), let $h = f - g$, with positive and negative parts
+        $h^+ = \max(h, 0)$ and $h^- = \max(-h, 0)$. The measures
+        $A\mapsto\int_Ah^\pm\,\dd x$ are finite on bounded sets, and
+        $T_f = T_g$ says that they give the same integrals to test
+        functions; by~(1) they are equal.
+  \item Let $B$ be a ball and $A = B\cap\{h^+ > 0\}$, a set where
+        $h^- = 0$. Then $\int_Ah^+\,\dd x = \int_Ah^-\,\dd x = 0$, so
+        $h^+ = 0$ almost everywhere on $A$
+        (\cref{lebesgue-integral:prop:markov}), that is, $\lambda(A) = 0$.
+        So $h^+ = 0$ almost everywhere on every ball, hence on $\R^n$;
+        in the same way $h^- = 0$, and $f = g$ almost everywhere.
+        \qedhere
+\end{enumerate}
+\end{proof}
+
+So a locally integrable function can be identified with its
+distribution $T_f$, up to its values on a null set, which no integral
+sees; and this is why one writes $f$ for $T_f$, as in $H' = \delta_0$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.6, yscale=1.7]
+  \begin{scope}
+    \draw[gray, ->] (-1.6,0) -- (1.7,0);
+    \draw[gray, ->] (0,-0.1) -- (0,1.25);
+    \foreach \s/\c in {0.3/30, 0.12/60, 0.04/100} {
+      \draw[bookdef!\c, thick, domain=-1.5:1.5, samples=200, smooth,
+        variable=\x] plot ({\x}, {1/(1+exp(-max(min(\x/\s,8),-8)))});
+    }
+    \node at (0,-0.3) {$H*k_\sigma$: smooth steps};
+  \end{scope}
+  \begin{scope}[xshift=3.8cm]
+    \draw[gray, ->] (-1.6,0) -- (1.7,0);
+    \draw[gray, ->] (0,-0.1) -- (0,1.25);
+    \foreach \s/\c in {0.3/30, 0.12/60, 0.04/100} {
+      \draw[bookpitfall!\c, thick, domain=-1.5:1.5, samples=300, smooth,
+        variable=\x] plot ({\x},
+        {0.04/(\s*cosh(max(min(\x/\s,8),-8)/2)^2)});
+    }
+    \node at (0,-0.3) {$(H*k_\sigma)' = k_\sigma$: spikes};
+  \end{scope}
+\end{tikzpicture}
+\caption{Smoothing the step. Left: $H*k_\sigma$ for a narrowing kernel
+$k_\sigma$ (here the logistic density, $\sigma = 0.3, 0.12, 0.04$,
+darker for smaller $\sigma$), which tends to $H$. Right: their
+derivatives $k_\sigma$, drawn at a fifth of their height, which tend to
+$H' = \delta_0$. Smoothing and differentiation commute.}
+\label{distributions:fig:smoothing}
+\end{figure}
+
+\begin{pitfall}[Distributions cannot be multiplied]
+Distributions can be added, differentiated, and multiplied by a
+$C^\infty$ function $g$, by $\langle gT, \varphi\rangle =
+\langle T, g\varphi\rangle$, which is a distribution since $g\varphi$ is a
+test function. For instance $g\delta_0 = g(0)\delta_0$, and
+$x\delta_0 = 0$. But there is no product of two distributions that
+extends the product of functions: $\delta_0^2$ would be the limit of
+$\rho_\epsilon^2$, whose integral against a test function grows like
+$1/\epsilon$; and $H\delta_0$ would be the limit of $H\rho_\epsilon$,
+which is $\frac12\delta_0$ for a symmetric $\rho$ and anything between
+$0$ and $\delta_0$ for others. Formulas with products of $\delta$s, or of
+$\delta$ with a discontinuous function, need a separate justification.
+\end{pitfall}
+
+\section{Distributions in machine learning}\label{distributions:sec:ml}
+
+\begin{mlthread}[Machine learning: what automatic differentiation sees
+in a ReLU network]
+A network built from affine maps and ReLU activations is a continuous
+function that is affine on each of finitely many polyhedral regions.
+\begin{itemize}[nosep]
+  \item \emph{First derivatives.} On each region the gradient is
+        constant, and across a region boundary it jumps. Automatic
+        differentiation returns the gradient of the region the input lies
+        in, with a convention such as $\mathrm{ReLU}'(0) = 0$ on the
+        boundaries. Since the boundaries form a null set, this is the
+        distributional gradient, a function defined almost everywhere,
+        and nothing is lost (\cref{distributions:ex:plane}~(1)).
+  \item \emph{Second derivatives.} The Hessian returned by automatic
+        differentiation is $0$ at almost every input, because the network
+        is affine on each region. The distributional Hessian is not $0$:
+        it is a sum of masses spread on the region boundaries, one for
+        each kink, of the kind computed in
+        \cref{distributions:ex:plane}~(1). In one variable,
+        $\bigl(\sum_ja_j\mathrm{ReLU}(w_jx + b_j)\bigr)'' =
+        \sum_ja_j\abs{w_j}\,\delta_{-b_j/w_j}$
+        (\cref{distributions:exr:network}). Methods that use curvature,
+        such as Newton steps or Hessian-based sharpness measures,
+        therefore see only $0$ in a ReLU network; the curvature is real
+        but concentrated where automatic differentiation never looks.
+  \item \emph{Smooth activations are smoothings.} The softplus
+        $s_\beta(x) = \frac1\beta\ln(1 + e^{\beta x})$ has
+        $s_\beta' = \sigma(\beta x)$, the logistic function, and
+        $s_\beta'' = \beta\sigma'(\beta x)$, a narrowing kernel of
+        integral $1$. By \cref{distributions:ex:limits}~(2),
+        $s_\beta''\to\delta_0$ as $\beta\to\infty$, and $s_\beta\to
+        \mathrm{ReLU}$: the curvature that ReLU concentrates at $0$,
+        softplus spreads over a width of order $1/\beta$. GELU,
+        $x\Phi(x)$ with $\Phi$ the standard Gaussian distribution function,
+        behaves in the same way with a Gaussian in place of the logistic
+        kernel.
+\end{itemize}
+\end{mlthread}
+
+\begin{example}[Gradients of expectations of non-smooth functions]
+\label{distributions:ex:smoothing}
+Let $f:\R\to\R$ be bounded, for instance a step that classifies, and
+$Z$ a standard Gaussian. The \emph{smoothed function}
+$F_\sigma(x) = \E[f(x + \sigma Z)]$ is a convolution, since
+$\sigma Z$ has the density $g_\sigma$ and
+$F_\sigma(x) = \int f(x + y)\,g_\sigma(y)\,\dd y = (f*g_\sigma)(x)$, by
+the symmetry of $g_\sigma$.
+\begin{enumerate}[nosep]
+  \item \emph{It is smooth, even when $f$ is not.} Differentiating under
+        the integral sign as in \cref{distributions:prop:smoothing}, with
+        the Gaussian in place of a test function, gives
+        $F_\sigma' = f*g_\sigma'$, and in the same way every derivative.
+        The integrals are no longer over a bounded set; the domination
+        now comes from $f$ being bounded and from the Gaussian tails: for
+        $x$ within $1$ of $x_0$, $\abs{g_\sigma'(x - y)}$ is at most a
+        function of $y$ with a finite integral.
+  \item \emph{For a step, the gradient is the density at the threshold.}
+        For $f = H$, $F_\sigma(x) = P(x + \sigma Z\geq0) = \Phi(x/\sigma)$
+        and $F_\sigma'(x) = g_\sigma(x)$, that is, $F_\sigma' =
+        H'*g_\sigma = \delta_0*g_\sigma$: smoothing commutes with the
+        distributional derivative. As $\sigma\to0$, $F_\sigma'\to
+        \delta_0$.
+  \item \emph{The gradient as an expectation.} Since $g_\sigma'(y) =
+        -\frac y{\sigma^2}g_\sigma(y)$, the substitution $y = \sigma z$
+        gives
+        \[
+          F_\sigma'(x) = \int f(x - y)\,g_\sigma'(y)\,\dd y
+          = \frac1\sigma\,\E\bigl[f(x + \sigma Z)\,Z\bigr] ,
+        \]
+        after replacing $Z$ by $-Z$, which has the same law. The right
+        side needs only evaluations of $f$, never its derivative. This is
+        the gradient estimator of evolution strategies and of randomized
+        smoothing: average $f(x + \sigma z_i)\,z_i/\sigma$ over samples
+        $z_i$. It is an integration by parts against the Gaussian, the
+        identity that \cref{stokes:sec:ml} calls Stein's identity.
+\end{enumerate}
+\end{example}
+
+\section{Where the chapter leads}\label{distributions:sec:outlook}
+
+Distributions finish the passage from functions to functionals that
+began with measures in \cref{change-of-variables:sec:functionals}: a
+locally integrable function, a measure, and $\delta_0'$ are all linear
+maps on test functions, and all can be differentiated. Part~IV is
+complete. Integration by parts, the source of the definition, comes back
+in Part~V in its multidimensional form, Stokes' theorem
+(\cref{ch:stokes}); its Gaussian case gives Stein's identity and score
+matching (\cref{stokes:sec:ml}). The equation $f - f'' = \delta_0$ of
+\cref{distributions:ex:derivatives}~(4) is the first example of a
+\emph{fundamental solution}, the response of a differential equation to
+a point source; the transport of densities along flows in
+\cref{ch:odes-flows} is an equation of the same kind, which holds for
+densities that are not differentiable when it is read in the sense of
+distributions.
+
+\paragraph{Sources.} G.~van Dijk, \emph{Distribution Theory:
+Convolution, Fourier Transform, and Laplace Transform}, De Gruyter,
+2013, is a short and example-driven introduction. It defines test
+functions and their convergence (\S2.1, Definition~2.1), proves the
+equivalence of continuity and the bound
+\eqref{distributions:eq:bound} (Proposition~2.3, the argument of
+\cref{distributions:prop:continuity}), defines derivatives and computes
+$H' = \delta$ and the derivative of a function with jumps (\S3.1,
+Definition~3.1, and \S3.2, Examples~1 and~3), and the principal value
+of $1/x$ (\S3.2, Example~4). Convergence of distributions and the
+continuity of differentiation are his Definition~4.6 and Theorem~4.8,
+and that $T' = 0$ forces $T$ to be constant is his Exercise~4.4. He goes
+on to convolution of distributions and to Fourier and Laplace
+transforms, which this book does not need. The theorem that positive
+distributions are measures is L.~H\"ormander, \emph{The Analysis of
+Linear Partial Differential Operators~I}, 2nd ed., Theorem~2.1.7.
+
+\paragraph{Notebook.} The numerical claims of this chapter are checked
+with PyTorch in \notebook{21-distributions.ipynb}.
+
+\begin{chaptersummary}
+\begin{itemize}[nosep]
+  \item Test functions are $C^\infty$ with bounded support; they are
+        built from the bump $e^{-1/(1 - x^2)}$. They converge when their
+        supports stay in one bounded set and every derivative converges
+        uniformly.
+  \item A distribution is a linear map on test functions bounded by
+        finitely many derivatives on each ball, equivalently continuous
+        along convergent sequences. Locally integrable functions and
+        measures are distributions of order $0$; positive distributions
+        have order $0$, and are measures.
+  \item The derivative is defined by integration by parts,
+        $\langle T', \varphi\rangle = -\langle T, \varphi'\rangle$, and
+        agrees with the usual one for $C^1$ functions. A jump of height
+        $h$ gives $h\,\delta$: $H' = \delta_0$, $\mathrm{ReLU}'' =
+        \delta_0$, $\abs x'' = 2\delta_0$. The derivative of a
+        distribution function is the law.
+  \item A distribution with derivative $0$ on $\R$ is a constant.
+        Convergence of distributions is tested one test function at a
+        time; derivatives pass to the limit, narrowing kernels tend to
+        $\delta_0$ and oscillations to $0$.
+  \item Smoothing by a test function gives $C^\infty$ functions, and
+        distributions determine functions almost everywhere and measures
+        exactly. Distributions cannot be multiplied.
+  \item ReLU networks have distributional Hessians carried by their
+        kinks, invisible to automatic differentiation; softplus and GELU
+        spread them out. Gaussian smoothing gives gradients of
+        expectations of non-smooth functions from function values alone.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}\label{distributions:exr:1}
+Compute, in the sense of distributions on $\R$:
+\begin{enumerate}[nosep]
+  \item the first three derivatives of $\frac12x^2H(x)$;
+  \item the derivatives of $\abs x^3$ up to order four;
+  \item $(x\delta_0)'$, $x\delta_0'$ and $x^2\delta_0''$, where
+        $\langle g T, \varphi\rangle = \langle T, g\varphi\rangle$ for a
+        $C^\infty$ function $g$.
+\end{enumerate}
+\solutionlink{distributions:exr:1}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:network}
+\emph{The second derivative of a ReLU network.}
+\begin{enumerate}[nosep]
+  \item For $w\neq0$ and $b\in\R$, show that the second derivative of
+        $x\mapsto\mathrm{ReLU}(wx + b)$ is $\abs w\,\delta_{-b/w}$.
+  \item Deduce the second derivative of
+        $f(x) = \sum_{j=1}^Ja_j\mathrm{ReLU}(w_jx + b_j)$ with all
+        $w_j\neq0$, and show that the slopes of $f$ far to the right and
+        far to the left differ by $\sum_ja_j\abs{w_j}$.
+  \item What is the Hessian of $f$ computed by automatic
+        differentiation at a point that is not a kink?
+\end{enumerate}
+\solutionlink{distributions:exr:network}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:3}
+\emph{The principal value and the logarithm.} Show that
+$(\ln\abs x)' = \mathrm{pv}\frac1x$, by computing
+$-\int\ln\abs x\,\varphi'(x)\,\dd x$ on $\abs x\geq\epsilon$ and letting
+$\epsilon\to0$.
+\hint{Integrate by parts on $[\epsilon, \infty)$ and on
+$(-\infty, -\epsilon]$; the boundary terms are
+$\ln\epsilon\,(\varphi(\epsilon) - \varphi(-\epsilon))$.}
+\solutionlink{distributions:exr:3}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:4}
+\emph{Limits of distributions.} Find the limits in the sense of
+distributions, as $a\to0^+$ or $k\to\infty$, of
+\begin{enumerate}[nosep]
+  \item $\dfrac a{\pi(x^2 + a^2)}$;
+  \item $k^2\bigl(1_{[0, 1/k]} - 1_{[-1/k, 0]}\bigr)$;
+  \item $k\sin(kx)$ and $k^2\cos(kx)$.
+\end{enumerate}
+\solutionlink{distributions:exr:4}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:5}
+\emph{A fundamental solution.} Let $f(x) = \frac12e^{-\abs x}$.
+\begin{enumerate}[nosep]
+  \item Check that $f - f'' = \delta_0$
+        (\cref{distributions:ex:derivatives}~(4)).
+  \item Let $g$ be continuous and vanish outside a bounded set, and
+        $u = f*g$. Show that $u$ is $C^2$ and $u - u'' = g$.
+\end{enumerate}
+\hint{Write $u(x) = \frac12\int_{-\infty}^xe^{-(x - y)}g(y)\,\dd y +
+\frac12\int_x^\infty e^{-(y - x)}g(y)\,\dd y$ and differentiate.}
+\solutionlink{distributions:exr:5}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:6}
+\emph{Gaussian smoothing of ReLU.} Let $Z$ be a standard Gaussian, with
+density $\phi$ and distribution function $\Phi$, and
+$F_\sigma(x) = \E[\mathrm{ReLU}(x + \sigma Z)]$.
+\begin{enumerate}[nosep]
+  \item Show that $F_\sigma(x) = x\,\Phi(x/\sigma) + \sigma\,\phi(x/\sigma)$.
+  \item Compute $F_\sigma'$ and $F_\sigma''$, and their limits as
+        distributions as $\sigma\to0$.
+  \item Check the formula $F_\sigma'(x) = \frac1\sigma
+        \E[\mathrm{ReLU}(x + \sigma Z)\,Z]$ of
+        \cref{distributions:ex:smoothing} at $x = 0$.
+\end{enumerate}
+\solutionlink{distributions:exr:6}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:7}
+\emph{Functions with derivative $0$.} Let $f$ be locally integrable on
+$\R$ with $T_f' = 0$. Show that $f$ is almost everywhere equal to a
+constant. Let $g$ be continuous with $T_f' = T_g$; show that $f$ is
+almost everywhere equal to a $C^1$ function with derivative $g$.
+\solutionlink{distributions:exr:7}
+\end{exercise}
+
+\begin{exercise}\label{distributions:exr:norm}
+\emph{The gradient of the norm in the plane.} Let $u(x) = \norm x$ on
+$\R^2$, and $\varphi$ a test function.
+\begin{enumerate}[nosep]
+  \item Show that $\int_{\norm x\geq\epsilon}\bigl(u\,\partial_1\varphi +
+        \frac{x_1}{\norm x}\varphi\bigr)\dd x\to0$ as $\epsilon\to0$, by
+        using polar coordinates and $\int_{\norm x\geq\epsilon}
+        \partial_1(u\varphi)\,\dd x = -\int_0^{2\pi}\epsilon\cos\theta\,
+        (u\varphi)(\epsilon\cos\theta, \epsilon\sin\theta)\,\dd\theta$.
+  \item Deduce that $\partial_1u = x_1/\norm x$ in the sense of
+        distributions, with no mass at $0$.
+\end{enumerate}
+\hint{Accept the boundary formula of (1); it is a case of the divergence
+theorem of \cref{ch:vector-calculus}. The right-hand side is at most
+$2\pi\epsilon^2\sup\abs\varphi$.}
+\solutionlink{distributions:exr:norm}
+\end{exercise}
+\end{notechapter}

@@ -19,7 +19,7 @@ book keeps three such pairs apart from beginning to end:
 and it applies two tests to every formula and algorithm: does it change
 when the **origin** moves, and does it change when the **basis** changes?
 
-**Status: work in progress.** The 25 chapters and Appendix A are
+**Status: work in progress.** The 26 chapters and Appendix A are
 drafted.
 
 The PDF is rebuilt by GitHub Actions on every push to `main`:
@@ -61,14 +61,15 @@ Each part adds one layer of structure.
 18. Product Measures and the Fubini–Tonelli Theorem *(drafted)*
 19. *Lᵖ* Spaces *(drafted)*
 20. Change of Variables *(drafted)*
+21. Distributions and Weak Derivatives *(drafted)*
 
 **Part V — Differential Forms and Flows**
 
-21. Multilinear Algebra *(drafted)*
-22. Differential Forms and the Exterior Derivative *(drafted)*
-23. Integration on Manifolds and Stokes' Theorem *(drafted)*
-24. Gradient, Curl and Divergence *(drafted)*
-25. Differential Equations and Flows *(drafted)*
+22. Multilinear Algebra *(drafted)*
+23. Differential Forms and the Exterior Derivative *(drafted)*
+24. Integration on Manifolds and Stokes' Theorem *(drafted)*
+25. Gradient, Curl and Divergence *(drafted)*
+26. Differential Equations and Flows *(drafted)*
 
 **Appendix** — A. Construction of Lebesgue Measure *(drafted)*;
 B. Solutions to the Exercises
@@ -106,7 +107,7 @@ with assertions. They run on a CPU in a few seconds.
 Two further notebooks belong to no chapter. `conventions-and-identities.ipynb`
 checks the conventions and identities the proofs rest on — the action of a
 permutation on a multilinear form, the normalization of the wedge product,
-the change of basis of components, the Hodge star, the signs in Theorem 22.12
+the change of basis of components, the Hodge star, the signs in Theorem 23.12
 and in Cartan's formula, and a few identities used in passing. It is the only
 notebook that uses SymPy. `statements.ipynb` takes sixty-three theorems,
 re-implements each one from its statement alone, and looks for a
