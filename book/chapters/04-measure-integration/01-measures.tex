@@ -1576,18 +1576,44 @@ is closed under every countable operation of analysis. This is why it is
 the right setting for a theory of limits.
 \end{keyidea}
 
+A measurable map carries a measure from its source to its target. This
+is how a probability on a space of outcomes becomes the law of a random
+variable, and how a distribution of data becomes the distribution of
+the features, or of the outputs of a model, computed from it.
+
 \begin{definition}[Push-forward]\label{measures:def:pushforward}
-Let $f:X\to Y$ be measurable and $\mu$ a measure on $X$. The
-\emph{push-forward} of $\mu$ by $f$ is the measure on $Y$
+Let $f:X\to Y$ be a measurable map between measurable spaces
+$(X, \mathcal M)$ and $(Y, \mathcal N)$, and $\mu$ a measure on
+$\mathcal M$. The \emph{push-forward} of $\mu$ by $f$ is the measure
+$f_\#\mu$ on $\mathcal N$ defined by
 \[
-  f_\#\mu(B) = \mu\bigl(f^{-1}(B)\bigr) .
+  f_\#\mu(B) = \mu\bigl(f^{-1}(B)\bigr)
+  \quad\text{for every } B\in\mathcal N .
 \]
 \end{definition}
 
-It is a measure because preimages of disjoint sets are disjoint and
-preimages commute with unions. It has the same total mass as $\mu$, and
-$(g\circ f)_\#\mu = g_\#(f_\#\mu)$
-(\cref{measures:fig:pushforward}).
+The right-hand side makes sense because $f^{-1}(B)\in\mathcal M$, $f$
+being measurable (\cref{measures:fig:pushforward}). Three properties
+follow from the way preimages behave.
+\begin{itemize}[nosep]
+  \item \emph{It is a measure.} $f^{-1}(\emptyset) = \emptyset$, so
+        $f_\#\mu(\emptyset) = 0$. If the $B_n$ are pairwise disjoint, so
+        are the $f^{-1}(B_n)$, since a point cannot be sent into two
+        disjoint sets; and $f^{-1}(\bigcup_nB_n) = \bigcup_nf^{-1}(B_n)$.
+        So countable additivity of $\mu$ gives
+        $f_\#\mu(\bigcup_nB_n) = \sum_n\mu(f^{-1}(B_n))
+        = \sum_nf_\#\mu(B_n)$.
+  \item \emph{It has the same total mass.} $f^{-1}(Y) = X$, so
+        $f_\#\mu(Y) = \mu(X)$. In particular the push-forward of a
+        probability measure is a probability measure: mass is moved,
+        never created or lost.
+  \item \emph{Push-forwards compose.} For $g:Y\to Z$ measurable and
+        $C\subset Z$ measurable,
+        $(g\circ f)^{-1}(C) = f^{-1}(g^{-1}(C))$, so
+        $(g\circ f)_\#\mu(C) = \mu(f^{-1}(g^{-1}(C)))
+        = f_\#\mu(g^{-1}(C)) = g_\#(f_\#\mu)(C)$: pushing by $f$ and
+        then by $g$ is pushing by $g\circ f$.
+\end{itemize}
 
 \begin{figure}[ht]
 \centering
@@ -1616,14 +1642,55 @@ into $B$.}
 \label{measures:fig:pushforward}
 \end{figure}
 
-\begin{example}\label{measures:ex:pushforward}
+\begin{example}[Push-forwards]\label{measures:ex:pushforward}
+\leavevmode
 \begin{enumerate}[nosep]
-  \item $f_\#\delta_a = \delta_{f(a)}$, and the push-forward of the
-        empirical measure of $x_1,\dots,x_N$ is the empirical measure of
-        $f(x_1),\dots,f(x_N)$.
-  \item If $f$ is constant, equal to $c$, then
-        $f_\#\mu = \mu(X)\,\delta_c$, whatever $\mu$: a push-forward can
-        concentrate a spread-out measure on a single point.
+  \item \emph{A point mass moves to the image point.} Let $\delta_a$ be
+        the Dirac measure at $a\in X$. For $B\subset Y$,
+        $f_\#\delta_a(B) = \delta_a(f^{-1}(B))$, which is $1$ if
+        $a\in f^{-1}(B)$, that is, if $f(a)\in B$, and $0$ otherwise.
+        That is $\delta_{f(a)}(B)$, so $f_\#\delta_a = \delta_{f(a)}$.
+  \item \emph{Empirical measures: data through a feature map.} The
+        empirical measure $\frac1N\sum_i\delta_{x_i}$ of a sample
+        (\cref{measures:ex:measures}) is pushed, term by term, to
+        $\frac1N\sum_i\delta_{f(x_i)}$, the empirical measure of the
+        transformed sample $f(x_1), \dots, f(x_N)$. Points with the same
+        image merge, and their weights add. For the sample $-1, 0, 1, 2$
+        and $f(x) = x^2$,
+        \[
+          f_\#\Bigl(\tfrac14(\delta_{-1} + \delta_0 + \delta_1
+          + \delta_2)\Bigr)
+          = \tfrac14(\delta_1 + \delta_0 + \delta_1 + \delta_4)
+          = \tfrac14\delta_0 + \tfrac12\delta_1 + \tfrac14\delta_4 :
+        \]
+        the value $1$ carries half of the mass, because $-1$ and $1$
+        both go there.
+  \item \emph{A constant map concentrates everything.} If $f$ is
+        constant, equal to $c$, then $f^{-1}(B)$ is $X$ if $c\in B$ and
+        $\emptyset$ otherwise. So $f_\#\mu = \mu(X)\,\delta_c$, whatever
+        $\mu$: a push-forward can concentrate a spread-out measure on a
+        single point.
+  \item \emph{Stretching and squeezing a uniform measure.} Let $\mu$ be
+        the uniform probability on $[0, 1]$, which gives an interval
+        its length (Lebesgue measure, \cref{measures:thm:lebesgue},
+        restricted to $[0, 1]$). It is enough to compute
+        $f_\#\mu([0, t])$, since a probability measure on $\R$ is
+        determined by its distribution function
+        (\cref{measures:ex:uniqueness}).
+        \begin{itemize}[nosep]
+          \item For $f(x) = 2x$:
+                $f^{-1}([0, t]) = [0, t/2]$, so
+                $f_\#\mu([0, t]) = t/2$ for $0\leq t\leq2$. The mass is
+                spread uniformly over $[0, 2]$, at half the density.
+          \item For $f(x) = x^2$:
+                $f^{-1}([0, t]) = [0, \sqrt t]$, so
+                $f_\#\mu([0, t]) = \sqrt t$ for $0\leq t\leq1$. The
+                interval $[0, \frac14]$ already receives half of the
+                mass: squaring piles the mass up near $0$.
+        \end{itemize}
+        This is what happens when a random number drawn uniformly is
+        transformed, the starting point of sampling
+        (\cref{measures:ex:inverse}).
 \end{enumerate}
 \end{example}
 
@@ -1638,12 +1705,36 @@ every half-open box,
 \end{theorem}
 
 \begin{proof}
-Existence is \cref{ch:caratheodory}. For uniqueness, the half-open boxes
-form a $\pi$-system, since the intersection of two boxes is a box
-(possibly empty). They generate the Borel sets
-(\cref{measures:prop:boxes}), and $\R^n$ is the increasing union of the
-boxes $[-k, k)^n$, of finite measure. Apply
-\cref{measures:cor:uniqueness}.
+\emph{Existence} is proved in \cref{ch:caratheodory}.
+
+\emph{Uniqueness} is an application of
+\cref{measures:cor:uniqueness}, through its three checks. Let $\lambda$
+and $\lambda'$ be two measures on $\mathcal B(\R^n)$ that both give every
+half-open box its volume.
+\begin{enumerate}[nosep, label=(\alph*)]
+  \item \emph{Generators.} Let $\mathcal P$ be the family of the
+        half-open boxes $\prod_i[a_i, b_i)$, together with $\emptyset$.
+        \begin{itemize}[nosep]
+          \item It is a $\pi$-system: two boxes meet in
+                $\prod_i[\max(a_i, a'_i), \min(b_i, b'_i))$, which is a
+                box if $\max(a_i, a'_i) < \min(b_i, b'_i)$ for every $i$,
+                and is empty otherwise.
+          \item It generates $\mathcal B(\R^n)$: it contains the dyadic
+                boxes, which generate $\mathcal B(\R^n)$
+                (\cref{measures:prop:boxes}), so
+                $\sigma(\mathcal P)\supset\mathcal B(\R^n)$; and every
+                box is a Borel set, so
+                $\sigma(\mathcal P)\subset\mathcal B(\R^n)$.
+        \end{itemize}
+  \item \emph{Agreement.} For every box $Q = \prod_i[a_i, b_i)$,
+        $\lambda(Q) = \prod_i(b_i - a_i) = \lambda'(Q)$, by assumption;
+        and $\lambda(\emptyset) = 0 = \lambda'(\emptyset)$.
+  \item \emph{Finiteness.} The boxes $X_k = [-k, k)^n$ belong to
+        $\mathcal P$ and increase with $k$. Their union is $\R^n$: a point
+        $x$ lies in $X_k$ as soon as $k > \max_i\abs{x_i}$. And
+        $\lambda(X_k) = (2k)^n < \infty$.
+\end{enumerate}
+By \cref{measures:cor:uniqueness}, $\lambda = \lambda'$.
 \end{proof}
 
 \begin{proposition}\label{measures:prop:lebesgue}
