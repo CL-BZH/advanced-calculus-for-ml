@@ -1,0 +1,407 @@
+\begin{notechapter}
+\chapter{Working with Sets and Maps}
+\label{ch:sets}
+\chaptersubtitle{%
+  The identities behind the proofs of measure theory}
+
+\begin{chapterintro}
+The proofs of \cref{ch:measures} and of the chapters after it keep using
+the same few facts about sets: how complements, unions and intersections
+combine, how they behave under preimages, how a sequence of sets can be
+made disjoint. The main text uses them in one line each. This appendix
+proves them once, with the method that proves all of them, so that any
+step of a proof that reads ``since preimages respect unions'' or ``by De
+Morgan's laws'' can be checked here at the level of single points. You
+will learn
+\begin{itemize}[nosep]
+  \item how to prove an identity between sets by following one point,
+        and how unions and intersections of sequences become ``for some
+        $n$'' and ``for every $n$'';
+  \item the identities for complements, differences and distributivity,
+        and De Morgan's laws for sequences of sets;
+  \item why preimages respect every operation on sets while images do
+        not, and why traces and pulled-back families of sets are
+        $\sigma$-algebras;
+  \item how to cut a sequence of sets into disjoint pieces, and how
+        indicator functions turn operations on sets into arithmetic;
+  \item the pattern of the good sets, used throughout the book.
+\end{itemize}
+\prerequisites{None beyond the language of sets and maps. The examples
+refer to \cref{ch:measures}.}
+\end{chapterintro}
+
+\section{Following one point}\label{sets:sec:points}
+
+Two sets $A$ and $B$ are equal when they have the same elements. So, to
+prove $A = B$, one takes an arbitrary point $x$ and shows that
+$x\in A$ holds exactly when $x\in B$ holds. Each operation on sets
+translates into a word of logic.
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  statement & meaning \\
+  \midrule
+  $x\in A\cap B$ & $x\in A$ \emph{and} $x\in B$ \\
+  $x\in A\cup B$ & $x\in A$ \emph{or} $x\in B$ \\
+  $x\in X\setminus A$ & $x\in X$ and \emph{not} $x\in A$ \\
+  $x\in A\setminus B$ & $x\in A$ and not $x\in B$ \\
+  $x\in\bigcap_nA_n$ & $x\in A_n$ \emph{for every} $n$ \\
+  $x\in\bigcup_nA_n$ & $x\in A_n$ \emph{for some} $n$ \\
+  $x\in f^{-1}(B)$ & $f(x)\in B$ \\
+  $y\in f(A)$ & $y = f(a)$ for some $a\in A$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Throughout, the sets are subsets of a fixed set $X$, and $X\setminus A$
+is the complement of $A$. Two rules of logic do most of the work: ``not
+(for every $n$)'' is ``for some $n$, not'', and ``not (for some $n$)'' is
+``for every $n$, not''. An inclusion $A\subset B$ is proved in the same
+way, with one direction only: $x\in A$ implies $x\in B$.
+
+\begin{example}[An identity, one point at a time]\label{sets:ex:trace}
+Let $Y\subset X$ and $B\subset X$. We prove
+$(X\setminus B)\cap Y = Y\setminus(B\cap Y)$, the identity used for the
+extended line before \cref{measures:thm:limits}, with
+$X = [-\infty, \infty]$ and $Y = \R$.
+\begin{itemize}[nosep]
+  \item $x\in(X\setminus B)\cap Y$ means: $x\in X$, $x\notin B$, and
+        $x\in Y$. Since $Y\subset X$, this is: $x\in Y$ and $x\notin B$.
+  \item $x\in Y\setminus(B\cap Y)$ means: $x\in Y$, and not
+        ($x\in B$ and $x\in Y$). Since $x\in Y$ already, the second part
+        says $x\notin B$. So this is again: $x\in Y$ and $x\notin B$.
+\end{itemize}
+Both sides describe the same points, so they are equal.
+\end{example}
+
+\section{Complements, differences and De Morgan's laws}
+\label{sets:sec:demorgan}
+
+\begin{proposition}[Rules for complements and differences]
+\label{sets:prop:rules}
+For subsets $A$, $B$, $C$ and $A_n$ of $X$:
+\begin{enumerate}[nosep]
+  \item $X\setminus(X\setminus A) = A$, and $A\setminus B =
+        A\cap(X\setminus B)$;
+  \item \emph{De Morgan's laws:}
+        $X\setminus\bigcup_nA_n = \bigcap_n(X\setminus A_n)$ and
+        $X\setminus\bigcap_nA_n = \bigcup_n(X\setminus A_n)$;
+  \item \emph{distributivity:} $C\cap\bigcup_nA_n = \bigcup_n(C\cap A_n)$
+        and $C\cup\bigcap_nA_n = \bigcap_n(C\cup A_n)$;
+  \item \emph{differences and intersections:}
+        $C\cap(B\setminus A) = (C\cap B)\setminus(C\cap A)$;
+  \item if $A\subset B$, then $B$ is the disjoint union of $A$ and
+        $B\setminus A$.
+\end{enumerate}
+The sequences may be finite or countable.
+\end{proposition}
+
+\begin{proof}
+Each identity is checked on a point $x$ of $X$, with the table of
+\cref{sets:sec:points}.
+\begin{enumerate}[nosep]
+  \item ``Not (not $x\in A$)'' is $x\in A$. And $x\in A\setminus B$
+        means $x\in A$ and $x\notin B$, that is, $x\in A$ and
+        $x\in X\setminus B$.
+  \item $x\in X\setminus\bigcup_nA_n$ means: not ($x\in A_n$ for some
+        $n$), that is, $x\notin A_n$ for every $n$, that is,
+        $x\in\bigcap_n(X\setminus A_n)$. The second law is the same with
+        ``for every'' and ``for some'' exchanged.
+  \item $x\in C\cap\bigcup_nA_n$ means: $x\in C$, and $x\in A_n$ for some
+        $n$; that is, for some $n$, $x\in C$ and $x\in A_n$, which is
+        $x\in\bigcup_n(C\cap A_n)$. The second identity follows by taking
+        complements of the first, applied to the complements of $C$ and
+        of the $A_n$, with~(2).
+  \item $x\in C\cap(B\setminus A)$ means: $x\in C$, $x\in B$,
+        $x\notin A$. And $x\in(C\cap B)\setminus(C\cap A)$ means: $x\in C$,
+        $x\in B$, and not ($x\in C$ and $x\in A$); since $x\in C$, the
+        last part is $x\notin A$. Both say the same.
+  \item A point of $B$ is either in $A$ or not; if not, it is in
+        $B\setminus A$. No point is in both $A$ and $B\setminus A$. And
+        both are contained in $B$, since $A\subset B$. \qedhere
+\end{enumerate}
+\end{proof}
+
+These identities are behind the consequences of the definition of a
+$\sigma$-algebra (\cref{measures:sec:sigma}): De Morgan's laws turn
+countable unions into countable intersections, and
+$A\setminus B = A\cap(X\setminus B)$ gives differences. Item~(4) is the
+identity of step~4 of the proof of the $\pi$--$\lambda$ theorem, and
+item~(5) is the starting point of \cref{measures:prop:basic}~(1).
+
+\section{Preimages and images}\label{sets:sec:preimages}
+
+\begin{proposition}[Preimages respect every operation]
+\label{sets:prop:preimages}
+Let $f:X\to Y$ be a map, and $B$, $B_n$ subsets of $Y$. Then
+\begin{enumerate}[nosep]
+  \item $f^{-1}(Y) = X$ and $f^{-1}(\emptyset) = \emptyset$;
+  \item $f^{-1}(Y\setminus B) = X\setminus f^{-1}(B)$;
+  \item $f^{-1}\bigl(\bigcup_nB_n\bigr) = \bigcup_nf^{-1}(B_n)$ and
+        $f^{-1}\bigl(\bigcap_nB_n\bigr) = \bigcap_nf^{-1}(B_n)$;
+  \item if the $B_n$ are pairwise disjoint, so are the $f^{-1}(B_n)$;
+  \item for $g:Y\to Z$ and $C\subset Z$,
+        $(g\circ f)^{-1}(C) = f^{-1}\bigl(g^{-1}(C)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In each case, $x\in f^{-1}(\,\cdot\,)$ means that $f(x)$ lies in the set,
+and the statement about $x$ becomes a statement about the single point
+$f(x)$.
+\begin{enumerate}[nosep]
+  \item Every $f(x)$ lies in $Y$, and none lies in $\emptyset$.
+  \item $x\in f^{-1}(Y\setminus B)$ means $f(x)\notin B$, that is,
+        $x\notin f^{-1}(B)$.
+  \item $x\in f^{-1}(\bigcup_nB_n)$ means: $f(x)\in B_n$ for some $n$,
+        that is, $x\in f^{-1}(B_n)$ for some $n$. The same with ``for
+        every $n$'' gives intersections.
+  \item If $x$ were in $f^{-1}(B_n)$ and in $f^{-1}(B_m)$ with $n\neq m$,
+        then $f(x)$ would be in $B_n\cap B_m = \emptyset$.
+  \item $x\in(g\circ f)^{-1}(C)$ means $g(f(x))\in C$, that is,
+        $f(x)\in g^{-1}(C)$, that is, $x\in f^{-1}(g^{-1}(C))$. \qedhere
+\end{enumerate}
+\end{proof}
+
+The reason is that a single point $f(x)$ either lies in a set or not;
+no choice is involved. Images involve a choice, ``$y = f(a)$ for
+\emph{some} $a$'', and only some identities survive.
+
+\begin{proposition}[Images]\label{sets:prop:images}
+Let $f:X\to Y$ and $A$, $A'$, $A_n$ subsets of $X$. Then
+$f\bigl(\bigcup_nA_n\bigr) = \bigcup_nf(A_n)$, but only
+$f(A\cap A')\subset f(A)\cap f(A')$ in general, with equality for all
+$A, A'$ if and only if $f$ is injective.
+\end{proposition}
+
+\begin{proof}
+\emph{Unions.} $y\in f(\bigcup_nA_n)$ means $y = f(a)$ for some $a$
+lying in some $A_n$; that is, for some $n$, $y = f(a)$ with $a\in A_n$,
+which is $y\in\bigcup_nf(A_n)$.
+
+\emph{Intersections.} If $y = f(a)$ with $a\in A\cap A'$, then $y$ is in
+$f(A)$ and in $f(A')$. The converse can fail: $y\in f(A)\cap f(A')$ gives
+$y = f(a) = f(a')$ with $a\in A$ and $a'\in A'$, but $a$ and $a'$ may be
+different points, neither in $A\cap A'$. If $f$ is injective, $a = a'$,
+and $y\in f(A\cap A')$. If $f$ is not injective, take $a\neq a'$ with
+$f(a) = f(a')$, and $A = \{a\}$, $A' = \{a'\}$: then
+$f(A\cap A') = \emptyset$ while $f(A)\cap f(A') = \{f(a)\}$.
+\end{proof}
+
+For $f(x) = x^2$ on $\R$, $A = [-1, 0]$ and $A' = [0, 1]$ give
+$f(A\cap A') = \{0\}$ and $f(A)\cap f(A') = [0, 1]$, the example of
+\cref{measures:sec:maps}. This is why measurability is defined with
+preimages.
+
+\begin{proposition}[Families of sets that are $\sigma$-algebras]
+\label{sets:prop:pullback}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Pull-back.} Let $f:X\to Y$, and $\mathcal N$ a
+        $\sigma$-algebra on $Y$. Then
+        $f^{-1}(\mathcal N) = \{f^{-1}(B) : B\in\mathcal N\}$ is a
+        $\sigma$-algebra on $X$.
+  \item \emph{Good sets.} Let $f:X\to Y$, and $\mathcal M$ a
+        $\sigma$-algebra on $X$. Then
+        $\{B\subset Y : f^{-1}(B)\in\mathcal M\}$ is a $\sigma$-algebra on
+        $Y$.
+  \item \emph{Traces.} Let $Y\subset X$, and $\mathcal C$ a
+        $\sigma$-algebra on $Y$. Then
+        $\{B\subset X : B\cap Y\in\mathcal C\}$ is a $\sigma$-algebra on
+        $X$; and the sets $B\cap Y$, for $B$ in a $\sigma$-algebra on
+        $X$, form a $\sigma$-algebra on $Y$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All three follow from \cref{sets:prop:preimages}.
+\begin{enumerate}[nosep]
+  \item $X = f^{-1}(Y)$ is in the family. If $A = f^{-1}(B)$ with
+        $B\in\mathcal N$, then $X\setminus A = f^{-1}(Y\setminus B)$, and
+        $Y\setminus B\in\mathcal N$. If $A_n = f^{-1}(B_n)$, then
+        $\bigcup_nA_n = f^{-1}(\bigcup_nB_n)$, and
+        $\bigcup_nB_n\in\mathcal N$.
+  \item $f^{-1}(Y) = X\in\mathcal M$. If $f^{-1}(B)\in\mathcal M$, then
+        $f^{-1}(Y\setminus B) = X\setminus f^{-1}(B)\in\mathcal M$. If
+        every $f^{-1}(B_n)\in\mathcal M$, then
+        $f^{-1}(\bigcup_nB_n) = \bigcup_nf^{-1}(B_n)\in\mathcal M$.
+  \item Let $i:Y\to X$ be the inclusion, $i(y) = y$. Then
+        $i^{-1}(B) = B\cap Y$: a trace is a preimage. The first statement
+        is~(2) applied to $i$, and the second is~(1) applied to $i$.
+        \qedhere
+\end{enumerate}
+\end{proof}
+
+Item~(2) is the family of good sets in the proof of
+\cref{measures:prop:measurable}~(1). Item~(3), first statement, with
+$X = [-\infty, \infty]$, $Y = \R$ and $\mathcal C = \mathcal B(\R)$, is
+the $\sigma$-algebra $\overline{\mathcal B}$ of the extended line, and
+\cref{sets:ex:trace} is the identity behind its complements. Item~(1)
+is the information revealed by a map, in the sense of
+\cref{measures:ex:die-maps}.
+
+\section{Sequences of sets}\label{sets:sec:sequences}
+
+\begin{proposition}[Making a sequence disjoint]
+\label{sets:prop:disjoint}
+Let $A_1, A_2, \dots$ be subsets of $X$, and
+\[
+  B_1 = A_1 ,\qquad B_n = A_n\setminus(A_1\cup\dots\cup A_{n-1})
+  \quad(n\geq2) .
+\]
+Then the $B_n$ are pairwise disjoint, $B_n\subset A_n$, and
+$B_1\cup\dots\cup B_n = A_1\cup\dots\cup A_n$ for every $n$; hence
+$\bigcup_nB_n = \bigcup_nA_n$. If the $A_n$ increase, then
+$B_n = A_n\setminus A_{n-1}$.
+\end{proposition}
+
+\begin{proof}
+For a point $x$ of $\bigcup_nA_n$, let $m$ be the first index with
+$x\in A_m$. Then $x\in B_m$, since $x$ is in $A_m$ and in none of the
+earlier sets; and $x\notin B_n$ for $n\neq m$: for $n < m$ because
+$x\notin A_n$, and for $n > m$ because $x\in A_m$ is removed from $A_n$.
+So each point of the union lies in exactly one $B_n$, the one of its
+first index; this gives disjointness and the equality of the unions, up
+to any $n\geq m$. The inclusion $B_n\subset A_n$ is clear. If the $A_n$
+increase, $A_1\cup\dots\cup A_{n-1} = A_{n-1}$.
+\end{proof}
+
+This is the construction of \cref{measures:prop:basic}~(3) and of the
+rings of \cref{measures:thm:continuity}~(1)
+(\cref{measures:fig:rings}): ``the first $n$ with $x\in A_n$'' is what
+makes the pieces disjoint.
+
+\begin{proposition}[Indicator functions]\label{sets:prop:indicators}
+For subsets $A$, $B$, $A_n$ of $X$, with $1_A(x) = 1$ if $x\in A$ and
+$0$ otherwise:
+\begin{enumerate}[nosep]
+  \item $1_{A\cap B} = 1_A1_B$ and $1_{X\setminus A} = 1 - 1_A$;
+  \item $1_{A\cup B} = 1_A + 1_B - 1_{A\cap B}$;
+  \item if the $A_n$ are pairwise disjoint, $1_{\bigcup_nA_n} =
+        \sum_n1_{A_n}$, a sum with at most one non-zero term at each
+        point;
+  \item if the $A_n$ increase, $1_{A_n}$ increases to
+        $1_{\bigcup_nA_n}$; and $1_A\leq1_B$ if and only if $A\subset B$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each identity is checked at a point $x$, where every indicator is $0$ or
+$1$.
+\begin{enumerate}[nosep]
+  \item $1_A(x)1_B(x)$ is $1$ exactly when both factors are $1$, that
+        is, when $x\in A\cap B$. And $1 - 1_A(x)$ is $1$ exactly when
+        $x\notin A$.
+  \item If $x$ is in both sets, the right-hand side is $1 + 1 - 1 = 1$;
+        in exactly one, $1$; in neither, $0$. That is $1_{A\cup B}(x)$.
+  \item At most one $A_n$ contains $x$. If one does, the sum is $1$;
+        otherwise $0$.
+  \item If $x$ lies in the union, it lies in $A_n$ for every $n$ from
+        some $m$ on, and $1_{A_n}(x)$ is $0$ before and $1$ from $m$ on;
+        otherwise it is $0$ for every $n$. For the last statement, both
+        sides say that $x\in A$ implies $x\in B$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Once integrals are defined (\cref{ch:lebesgue-integral}),
+$\int1_A\,\dd\mu = \mu(A)$ turns these identities into statements about
+measures: integrating item~(2) gives back \cref{measures:prop:basic}~(2),
+and item~(4) with the monotone convergence theorem gives back the
+continuity of measures on increasing sets.
+
+\section{The pattern of the good sets}\label{sets:sec:good}
+
+Many proofs in this book show that every set of a $\sigma$-algebra
+$\sigma(\mathcal C)$ has some property, although the sets of
+$\sigma(\mathcal C)$ cannot be described one by one. They all follow the
+same pattern.
+
+\begin{proposition}[Good sets]\label{sets:prop:good}
+Let $\mathcal C$ be a family of subsets of $X$, and $\mathcal G$ the
+family of the subsets of $X$ that have some property. If $\mathcal G$ is
+a $\sigma$-algebra and contains $\mathcal C$, then every set of
+$\sigma(\mathcal C)$ has the property.
+\end{proposition}
+
+\begin{proof}
+$\sigma(\mathcal C)$ is the smallest $\sigma$-algebra containing
+$\mathcal C$ (\cref{measures:prop:generated}), so it is contained in
+$\mathcal G$.
+\end{proof}
+
+The proof is one line; the work is always in the two hypotheses, and
+the second is usually easy because the sets of $\mathcal C$ are simple.
+\begin{itemize}[nosep]
+  \item \emph{Measurability by generators}
+        (\cref{measures:prop:measurable}~(1)): the property of $B$ is
+        $f^{-1}(B)\in\mathcal M$; $\mathcal G$ is a $\sigma$-algebra by
+        \cref{sets:prop:pullback}~(2).
+  \item \emph{The half-lines generate $\overline{\mathcal B}$}
+        (step~1 of the proof of \cref{measures:thm:limits}).
+  \item \emph{Uniqueness of measures} (\cref{measures:cor:uniqueness}):
+        the property is $\mu(A) = \nu(A)$, and the good sets form only a
+        $\lambda$-system; the $\pi$--$\lambda$ theorem
+        (\cref{measures:thm:pilambda}) is the version of the pattern for
+        $\lambda$-systems, at the price of asking $\mathcal C$ to be a
+        $\pi$-system.
+  \item \emph{Product measures and Fubini's theorem}
+        (\cref{fubini:thm:product}), and the approximation of sets by
+        finite unions of boxes (\cref{lp-spaces:thm:dense}).
+\end{itemize}
+
+\paragraph{Notebook.} The identities of this appendix are checked on
+random finite sets and random maps in \notebook{B-sets.ipynb}.
+
+\begin{chaptersummary}
+\begin{itemize}[nosep]
+  \item To prove an identity between sets, follow one point: unions
+        become ``or'' and ``for some $n$'', intersections ``and'' and
+        ``for every $n$'', complements ``not''.
+  \item De Morgan's laws exchange unions and intersections under
+        complements; intersection distributes over unions.
+  \item Preimages respect complements, unions, intersections and
+        disjointness, because a single point either lies in a set or
+        not; images respect only unions. Pulled-back families and traces
+        of $\sigma$-algebras are $\sigma$-algebras.
+  \item A sequence of sets is made disjoint by keeping each point in the
+        piece of the first set that contains it. Indicators turn
+        intersections into products and disjoint unions into sums.
+  \item The good sets: if the sets with a property form a
+        $\sigma$-algebra containing $\mathcal C$, every set of
+        $\sigma(\mathcal C)$ has the property.
+\end{itemize}
+\end{chaptersummary}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}\label{sets:exr:1}
+Prove, by following one point, that
+$A\setminus(B\cup C) = (A\setminus B)\cap(A\setminus C)$ and
+$A\setminus(B\cap C) = (A\setminus B)\cup(A\setminus C)$.
+\solutionlink{sets:exr:1}
+\end{exercise}
+
+\begin{exercise}\label{sets:exr:2}
+Let $f:X\to Y$. Show that $f(f^{-1}(B))\subset B$ for every
+$B\subset Y$, with equality when $f$ is onto, and that
+$A\subset f^{-1}(f(A))$ for every $A\subset X$, with equality when $f$
+is injective. Give examples with $f(x) = x^2$ on $\R$ where the
+inclusions are strict.
+\solutionlink{sets:exr:2}
+\end{exercise}
+
+\begin{exercise}\label{sets:exr:3}
+For sets $A_n\subset X$, define $\limsup_nA_n$ as the set of points that
+lie in $A_n$ for infinitely many $n$, and $\liminf_nA_n$ as the set of
+points that lie in $A_n$ for every $n$ from some index on. Show that
+\[
+  \limsup_nA_n = \bigcap_n\bigcup_{k\geq n}A_k ,\qquad
+  \liminf_nA_n = \bigcup_n\bigcap_{k\geq n}A_k ,
+\]
+and that $1_{\limsup_nA_n} = \limsup_n1_{A_n}$ and
+$1_{\liminf_nA_n} = \liminf_n1_{A_n}$. What are these sets for
+$A_n = [n, n + 1)$, and for $A_n = [0, 1]$ when $n$ is even and
+$[1, 2]$ when $n$ is odd?
+\solutionlink{sets:exr:3}
+\end{exercise}
+\end{notechapter}

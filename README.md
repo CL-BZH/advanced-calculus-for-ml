@@ -19,7 +19,7 @@ book keeps three such pairs apart from beginning to end:
 and it applies two tests to every formula and algorithm: does it change
 when the **origin** moves, and does it change when the **basis** changes?
 
-**Status: work in progress.** The 26 chapters and Appendix A are
+**Status: work in progress.** The 26 chapters and Appendices A and B are
 drafted.
 
 The PDF is rebuilt by GitHub Actions on every push to `main`:
@@ -71,8 +71,8 @@ Each part adds one layer of structure.
 25. Gradient, Curl and Divergence *(drafted)*
 26. Differential Equations and Flows *(drafted)*
 
-**Appendix** — A. Construction of Lebesgue Measure *(drafted)*;
-B. Solutions to the Exercises
+**Appendices** — A. Construction of Lebesgue Measure *(drafted)*;
+B. Working with Sets and Maps *(drafted)*; C. Solutions to the Exercises
 
 ## Repository layout
 
