@@ -86,6 +86,7 @@ book/
   STYLE.md            environments, notation and writing conventions
 notebooks/            one notebook per chapter, and one on the conventions
 references/           the sources cited, with links and licences (no PDFs)
+study-notes/          companion notes on points of the book, with their PDFs
 ```
 
 ## Building the book
