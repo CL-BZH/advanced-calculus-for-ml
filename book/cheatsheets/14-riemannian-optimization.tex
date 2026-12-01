@@ -1,0 +1,109 @@
+\input{cheatsheets/sheet-preamble}
+
+\begin{document}
+\sheettitle{riemannian-optimization}{%
+  metrics, gradients, retractions, Hessians, geodesics, flatness}
+
+\begin{multicols}{2}
+
+\sheetsection{Metrics}
+
+\begin{sheetdef}{Riemannian metric}{\cref{riemannian-optimization:def:metric}}
+An inner product on each $T_pM$, smooth in charts: Gram matrix
+$G = [g_{ij}]$, $g_{ij} = \inner{\partial_i}{\partial_j}_p$; in another
+chart $G' = J^{-\top}GJ^{-1}$.
+\end{sheetdef}
+
+\begin{sheetdef}{Length, distance}{\cref{riemannian-optimization:def:length}}
+$\ell(c) = \int_a^b\norm{c'(t)}_{c(t)}\dd t$; $d(p, q) = \inf\ell$.
+\end{sheetdef}
+
+\sheetsection{The Riemannian gradient}
+
+\begin{sheetdef}{Gradient}
+  {\cref{riemannian-optimization:def:gradient} and
+   \cref{riemannian-optimization:prop:gradient}}
+$\inner{\operatorname{grad}f(p)}v_p = \dd f(p)v$; in a chart
+$[\operatorname{grad}f] = G^{-1}[\dd f]^\top$, a vector field, zero
+exactly at critical points.
+\sheetwords{the row $[\dd f]$ comes from $f$; the column needs the metric.
+Plain gradient descent in parameters uses $G = I$ in that chart.}
+\end{sheetdef}
+
+\sheetsection{Retractions}
+
+\begin{sheetdef}{Retraction}{\cref{riemannian-optimization:def:retraction}}
+Smooth $R_p(v)$ with $R_p(0) = p$ and velocity $v$ along
+$t\mapsto R_p(tv)$: a replacement for $p + v$.
+\end{sheetdef}
+
+\begin{sheetthm}{Three sources}{\cref{riemannian-optimization:prop:retractions}}
+$p + v$ on an affine space; $\varphi^{-1}(\varphi(p) + [v])$ in a chart;
+$\rho(p + v)$ for a smooth $\rho$ fixing $M$ (e.g.\ normalization on the
+sphere, projections).
+\end{sheetthm}
+
+\sheetsection{Riemannian gradient descent}
+
+\begin{sheetthm}{Convergence}{\cref{riemannian-optimization:thm:rgd}}
+If $f(R_p(s))\leq f(p) + \dd f(p)s + \frac L2\norm s_p^2$ for
+$s = -\frac1L\operatorname{grad}f(p)$: each step decreases $f$ by
+$\frac1{2L}\norm{\operatorname{grad}f}^2$, and
+$\min_{k<K}\norm{\operatorname{grad}f(p_k)}^2\leq2L(f(p_0) - f_*)/K$.
+\end{sheetthm}
+
+\begin{sheetthm}{Compact submanifolds}
+  {\cref{riemannian-optimization:prop:compact}}
+With $R_p(v) = \rho(p + v)$ such an $L$ always exists.
+\end{sheetthm}
+
+\begin{sheetthm}{Stiefel projection}
+  {\cref{riemannian-optimization:prop:stiefel}}
+$\Pi_X(Z) = Z - X\operatorname{sym}(X^\top Z)$.
+\end{sheetthm}
+
+\sheetsection{Second order}
+
+\begin{sheetthm}{Hessian at a critical point}
+  {\cref{riemannian-optimization:prop:hessian}}
+$H_pf(v, v) = \frac{\dd^2}{\dd t^2}f(R_p(tv))|_0$, for any retraction.
+\end{sheetthm}
+
+\begin{sheetthm}{Rayleigh quotient}{\cref{riemannian-optimization:thm:saddles}}
+$f = \inner x{Ax}$ on the sphere: at $u_i$, Hessian eigenvalues
+$2(\lambda_j - \lambda_i)$; distinct eigenvalues: $\pm u_n$ the only
+minima, $\pm u_1$ the only maxima, all else saddles.
+\end{sheetthm}
+
+\sheetsection{Geodesics and flatness}
+
+\begin{sheetdef}{Geodesic, exponential map}
+  {\cref{riemannian-optimization:def:geodesic,riemannian-optimization:def:exp}}
+On a submanifold: $\Pi_{c(t)}c''(t) = 0$. $\operatorname{Exp}_p(v) =
+c(1)$ for the geodesic with $c(0) = p$, $c'(0) = v$.
+\end{sheetdef}
+
+\begin{sheetdef}{Flat}
+  {\cref{riemannian-optimization:def:flat,riemannian-optimization:prop:sphere}}
+Charts with $G = I$ everywhere. Circles of radius $r$: $2\pi r$ (flat),
+$2\pi\sin r$ (sphere), $2\pi\sinh r$ (hyperbolic): not flat.
+\sheetwords{three ``flats'': an atlas with translation transitions, a
+metric with $G = I$, a minimum with small Hessian eigenvalues.}
+\end{sheetdef}
+
+\begin{sheetrecipe}{Optimize on a submanifold}
+Gradient of an extension, project on $T_pM$, step back with a
+retraction.
+\end{sheetrecipe}
+
+\begin{sheetpitfall}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{Gradient descent in parameters} silently picks the metric
+        $G = I$ of the current chart.
+  \item \emph{Flat minimum} is a statement about a function and a
+        metric, not about the manifold.
+\end{itemize}
+\end{sheetpitfall}
+
+\end{multicols}
+\end{document}
