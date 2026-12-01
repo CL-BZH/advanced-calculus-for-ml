@@ -39,6 +39,14 @@ $\Aff$ is an affine space with direction $V$ of dimension $n$.}
 
 \section{Fields of alternating forms}\label{differential-forms:sec:forms}
 
+To integrate over a curve one needs, at each point of it, a way to
+measure a small displacement along it: a covector at that point. To
+integrate over a surface one needs, at each point, a way to measure a
+small oriented parallelogram: an alternating $2$-form on the tangent
+plane. So the objects to integrate over $k$-dimensional sets are fields
+of alternating $k$-forms, one on each tangent space, varying smoothly
+with the point.
+
 \begin{definition}[Differential form]\label{differential-forms:def:form}
 A \emph{differential form of degree $k$}, or \emph{$k$-form}, on a
 manifold $M$ is a map $\omega$ that assigns to each point $p\in M$ an
@@ -135,6 +143,14 @@ thing to compute with.
 
 \section{The pull-back}\label{differential-forms:sec:pullback}
 
+A form on $N$ measures small parallelepipeds of $N$. A smooth map
+$F:M\to N$ sends a small parallelepiped of $M$ at $p$, spanned by
+$v_1, \dots, v_k$, approximately to the one spanned by
+$DF(p)v_1, \dots, DF(p)v_k$ at $F(p)$. Measuring the image gives a
+form on $M$. This is how a form is moved from one manifold to another,
+and how integrals over a parametrized surface will be computed: pull
+the form back to the parameter domain.
+
 \begin{definition}[Pull-back]\label{differential-forms:def:pullback}
 Let $F:M\to N$ be smooth and $\omega\in\Omega^k(N)$. The
 \emph{pull-back} of $\omega$ by $F$ is the $k$-form on $M$
@@ -170,11 +186,29 @@ Let $F:M\to N$ and $G:N\to P$ be smooth.
 \end{proposition}
 
 \begin{proof}
-(1) and (2) hold at each point by the rules that follow
-\cref{multilinear-algebra:def:pullback}, with the chain rule
-$D(G\circ F)(p) = DG(F(p))\circ DF(p)$ for (2). (3) is
-\cref{tangent-bundles:prop:pullback}. (4) follows from (1) and (3),
-since $F^*\dd y_i = \dd(y_i\circ F)$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Linearity and products.} At a point $p$, $F^*\omega(p)$ is
+        the pull-back of the alternating form $\omega(F(p))$ by the
+        linear map $DF(p)$. This pull-back is linear and commutes with
+        $\wedge$ (the rules after
+        \cref{multilinear-algebra:def:pullback}), so (1) holds at each
+        point. A function $f$ is a $0$-form, with $F^*f = f\circ F$ and
+        $f\wedge\omega = f\omega$, which gives the particular case.
+  \item \emph{Composition.} At $p$, by the chain rule
+        $D(G\circ F)(p) = DG(F(p))\circ DF(p)$ and the rule
+        $(AB)^* = B^*A^*$ for linear maps,
+        $(G\circ F)^*\omega(p) = DF(p)^*\,DG(F(p))^*\,\omega(G(F(p)))
+        = (F^*(G^*\omega))(p)$.
+  \item \emph{Differentials.} (3) is \cref{tangent-bundles:prop:pullback}.
+  \item \emph{The formula (4).} By (1), $F^*(\omega_I\,\dd y_{i_1}\wedge
+        \dots\wedge\dd y_{i_k}) = (\omega_I\circ F)\,F^*\dd y_{i_1}\wedge
+        \dots\wedge F^*\dd y_{i_k}$, and $F^*\dd y_i = \dd(y_i\circ F) =
+        \dd F_i$ by (3). The right-hand side has smooth components in
+        each chart of $M$: those of $\dd F_i$ are the partial
+        derivatives of $F_i$, and wedge products of forms with smooth
+        components have smooth components. \qedhere
+\end{enumerate}
 \end{proof}
 
 Rule (4) says how to compute: \emph{substitute}. Replace each coordinate
@@ -217,14 +251,33 @@ and let $F:M\to N$ be smooth, with $F_i = y_i\circ F$. Then
 \end{theorem}
 
 \begin{proof}
-By \cref{differential-forms:prop:pullback}, the left-hand side is
-$(g\circ F)\,\dd F_1\wedge\dots\wedge\dd F_n$. This $n$-form is a
-multiple of $\dd x_1\wedge\dots\wedge\dd x_n$, and the factor is its
-value on $(\partial_1,\dots,\partial_n)$
-(\cref{multilinear-algebra:thm:basis}), which is
-$\det[\dd F_i(\partial_j)] = \det[\partial F_i/\partial x_j]$ by (4) of
-\cref{multilinear-algebra:thm:wedge}.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Substitution.} By (4) of
+        \cref{differential-forms:prop:pullback}, the left-hand side is
+        $(g\circ F)\,\dd F_1\wedge\dots\wedge\dd F_n$.
+  \item \emph{It is a multiple of $\dd x_1\wedge\dots\wedge\dd x_n$.} At
+        each point this is an $n$-form on an $n$-dimensional space, so
+        by \cref{multilinear-algebra:thm:basis} it is its value on
+        $(\partial_1, \dots, \partial_n)$ times $\dd x_1\wedge\dots\wedge
+        \dd x_n$.
+  \item \emph{The factor.} By (4) of
+        \cref{multilinear-algebra:thm:wedge}, $(\dd F_1\wedge\dots\wedge
+        \dd F_n)(\partial_1, \dots, \partial_n) = \det[\dd F_i
+        (\partial_j)]$, and $\dd F_i(\partial_j) = \partial F_i/\partial
+        x_j$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A map that reverses orientation]
+\label{differential-forms:ex:top}
+Let $F(x, y) = (x + y, x - y)$ on $\R^2$. Its Jacobian matrix is
+$\begin{bsmallmatrix}1 & 1\\ 1 & -1\end{bsmallmatrix}$, with determinant
+$-2$, so $F^*(\dd y_1\wedge\dd y_2) = -2\,\dd x\wedge\dd y$. By
+substitution, $(\dd x + \dd y)\wedge(\dd x - \dd y) = -\dd x\wedge\dd y
++ \dd y\wedge\dd x = -2\,\dd x\wedge\dd y$. The map doubles areas and
+exchanges the two senses of rotation.
+\end{example}
 
 \begin{keyidea}
 Compare with the change of variables theorem
@@ -282,15 +335,19 @@ $\pm\dd x_I$ with $I$ increasing otherwise.
 
 (b) Both sides are bilinear, so it is enough to take
 $\omega = f\,\dd x_I$ and $\eta = g\,\dd x_J$. Then
-$\omega\wedge\eta = fg\,\dd x_I\wedge\dd x_J$, and with
+$\omega\wedge\eta = fg\,\dd x_I\wedge\dd x_J$, and by the formula just
+shown (with the multi-index $(I, J)$, perhaps not increasing) and
 $\dd(fg) = g\,\dd f + f\,\dd g$,
 \[
   \dd_x(\omega\wedge\eta)
-  = (\dd f\wedge\dd x_I)\wedge(g\,\dd x_J)
-  + (-1)^k(f\,\dd x_I)\wedge(\dd g\wedge\dd x_J) ,
+  = g\,\dd f\wedge\dd x_I\wedge\dd x_J
+  + f\,\dd g\wedge\dd x_I\wedge\dd x_J .
 \]
-where the sign comes from moving the $1$-form $\dd g$ across the
-$k$-form $\dd x_I$.
+The first term is $(\dd f\wedge\dd x_I)\wedge(g\,\dd x_J) =
+\dd_x\omega\wedge\eta$. In the second, moving the $1$-form $\dd g$
+across the $k$-form $\dd x_I$ costs $(-1)^k$, so it is
+$(-1)^k(f\,\dd x_I)\wedge(\dd g\wedge\dd x_J) = (-1)^k\,\omega\wedge
+\dd_x\eta$.
 
 (c) For a function, with $\partial_if = \partial f/\partial x_i$,
 \[
@@ -420,8 +477,20 @@ $\dd(\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k}) = 0$. Therefore
   = F^*\Bigl(\sum_I\dd\omega_I\wedge\dd y_I\Bigr) ,
 \]
 which is $F^*(\dd\omega)$. The middle equality is the chain rule
-$\dd(g\circ F) = F^*\dd g$.
+$\dd(g\circ F) = F^*\dd g$, with (1) of
+\cref{differential-forms:prop:pullback}; the last one is (1) again.
 \end{proof}
+
+\begin{example}[Naturality in polar coordinates]
+\label{differential-forms:ex:natural}
+Let $F$ be the polar map and $\omega = x\,\dd y - y\,\dd x$. On one side,
+$\dd\omega = \dd x\wedge\dd y - \dd y\wedge\dd x = 2\,\dd x\wedge\dd y$,
+so $F^*(\dd\omega) = 2r\,\dd r\wedge\dd\theta$ by
+\cref{differential-forms:ex:polar}. On the other side, $F^*\omega =
+r^2\,\dd\theta$, and $\dd(r^2\,\dd\theta) = 2r\,\dd r\wedge\dd\theta$.
+The two computations agree, as the theorem says they must; the second
+one did not need the Jacobian determinant.
+\end{example}
 
 \begin{center}
 \begin{tikzcd}[column sep=large]
@@ -491,19 +560,29 @@ For $\phi\in V^*$, $\eta\in\Lambda^kV^*$ and $v_0,\dots,v_k\in V$,
 \end{lemma}
 
 \begin{proof}
-By \cref{multilinear-algebra:def:wedge},
-$(\phi\wedge\eta)(v_0,\dots,v_k) = \frac1{k!}\sum_\sigma
-\operatorname{sgn}(\sigma)\,\phi(v_{\sigma(0)})\,
-\eta(v_{\sigma(1)},\dots,v_{\sigma(k)})$, the sum being over the
-permutations of $\{0,\dots,k\}$. Group them by the value
-$j = \sigma(0)$. Such a permutation is the cycle that brings $j$ to the
-front, of sign $(-1)^j$, followed by a permutation $\rho$ of the $k$
-other indices, and
-$\eta(v_{\sigma(1)},\dots,v_{\sigma(k)})
-= \operatorname{sgn}(\rho)\,\eta(v_0,\dots,\widehat{v_j},\dots,v_k)$
-because $\eta$ is alternating. So each of the $k!$ permutations with
-$\sigma(0) = j$ contributes
-$(-1)^j\phi(v_j)\,\eta(v_0,\dots,\widehat{v_j},\dots,v_k)$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The definition.} By \cref{multilinear-algebra:def:wedge}
+        with degrees $1$ and $k$,
+        \[
+          (\phi\wedge\eta)(v_0,\dots,v_k) = \frac1{k!}\sum_\sigma
+          \operatorname{sgn}(\sigma)\,\phi(v_{\sigma(0)})\,
+          \eta(v_{\sigma(1)},\dots,v_{\sigma(k)}) ,
+        \]
+        the sum being over the permutations of $\{0,\dots,k\}$.
+  \item \emph{Grouping.} Group the permutations by the value
+        $j = \sigma(0)$. Such a $\sigma$ is the cycle $\gamma_j$ that
+        brings $j$ to the front and keeps the others in order, of sign
+        $(-1)^j$ ($j$ exchanges of neighbours), followed by a permutation
+        $\rho$ of the $k$ remaining positions, so $\operatorname{sgn}
+        (\sigma) = (-1)^j\operatorname{sgn}(\rho)$.
+  \item \emph{Each group.} Since $\eta$ is alternating,
+        $\eta(v_{\sigma(1)},\dots,v_{\sigma(k)}) = \operatorname{sgn}
+        (\rho)\,\eta(v_0,\dots,\widehat{v_j},\dots,v_k)$. So each of the
+        $k!$ permutations with $\sigma(0) = j$ contributes
+        $(-1)^j\phi(v_j)\,\eta(v_0,\dots,\widehat{v_j},\dots,v_k)$, and
+        the $k!$ cancels the factor $\frac1{k!}$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[The exterior derivative in an affine space]
@@ -532,6 +611,14 @@ $\sum_j(-1)^j\,\dd f(p)(v_j)\,\dd x_I(v_0,\dots,\widehat{v_j},\dots,v_k)
 \cref{differential-forms:lem:covector}. This is $\dd\omega(p)$ applied
 to the same vectors, by \eqref{differential-forms:eq:d}.
 \end{proof}
+
+\begin{example}[The form $x\,\dd y$]\label{differential-forms:ex:affine}
+On $\R^2$ let $\omega(p) = p_1\,\dd y$. Its differential is constant:
+$D\omega(p)u = u_1\,\dd y$. By the theorem,
+$\dd\omega(p)(u, v) = u_1v_2 - v_1u_2 = (\dd x\wedge\dd y)(u, v)$,
+which agrees with \eqref{differential-forms:eq:d}:
+$\dd(x\,\dd y) = \dd x\wedge\dd y$.
+\end{example}
 
 No basis appears in this formula. For a $1$-form, $D\omega(p)$ is a
 bilinear form $(u, v)\mapsto(D\omega(p)u)(v)$, and $\dd\omega(p)$ is
@@ -581,6 +668,17 @@ because $D\omega$ is continuous at $p$. In the same way the second
 bracket is $h^2(D\omega(p)v)(u) + o(h^2)$, and
 \cref{differential-forms:thm:affine} concludes.
 \end{proof}
+
+\begin{example}[Circulation of $x\,\dd y$]
+\label{differential-forms:ex:circulation}
+For $\omega = x\,\dd y$ on $\R^2$, $p = 0$, $u = e_1$ and $v = e_2$, the
+four sides of the square of side $h$ give $0$ (along the bottom,
+$\dd y = 0$), $h\cdot h$ (along the right side, $x = h$), $0$ (along
+the top) and $0$ (along the left side, $x = 0$). So $C(h) = h^2$
+exactly, and $\dd\omega(0)(e_1, e_2) = 1$ by
+\cref{differential-forms:ex:affine}. For this form the remainder
+$o(h^2)$ is zero, because $D\omega$ is constant.
+\end{example}
 
 \begin{figure}[ht]
 \centering
@@ -634,6 +732,11 @@ $\dd\circ\dd = 0$ because a boundary has no boundary.
 \end{intuition}
 
 \section{Closed and exact forms}\label{differential-forms:sec:closed}
+
+Gradient descent and potential energy need a function whose
+differential is a given $1$-form. Since $\dd\circ\dd = 0$, a form that
+is a differential has $\dd$ equal to $0$; the question is whether the
+converse holds.
 
 \begin{definition}[Closed, exact]\label{differential-forms:def:closed}
 A form $\omega$ is \emph{closed} if $\dd\omega = 0$. It is \emph{exact}
@@ -771,8 +874,12 @@ $\omega$ on a manifold, $(i_X\omega)(p) = i_{X(p)}\,\omega(p)$.
 \end{proposition}
 
 \begin{proof}
-(3) holds because $\omega(w, v,\dots) = -\omega(v, w,\dots)$. For (1),
-take first a covector $\phi$ and a $k$-form $\eta$. In
+\emph{Step 1: (3).} $(i_vi_w\omega)(\dots) = \omega(w, v, \dots) =
+-\omega(v, w, \dots) = -(i_wi_v\omega)(\dots)$, since $\omega$ is
+alternating. With $w = v$ this gives $i_vi_v = -i_vi_v$, so $i_vi_v = 0$.
+
+\emph{Step 2: (1) when $\omega$ is a covector.} Linearity is clear. Take
+a covector $\phi$ and a $k$-form $\eta$. In
 \cref{differential-forms:lem:covector} with $v_0 = v$, the term $j = 0$
 is $\phi(v)\,\eta(v_1,\dots,v_k)$, and the others add up to
 $-(\phi\wedge i_v\eta)(v_1,\dots,v_k)$, by the same lemma applied to
@@ -780,8 +887,12 @@ $\phi$ and $i_v\eta$. So
 \[
   i_v(\phi\wedge\eta) = \phi(v)\,\eta - \phi\wedge i_v\eta ,
 \]
-which is (1) for $k = 1$. Suppose (1) holds for forms $\omega'$ of
-degree $k - 1$, and let $\omega = \phi\wedge\omega'$. Then
+which is (1) for $k = 1$, since $i_v\phi = \phi(v)$.
+
+\emph{Step 3: (1) in general, by induction on $k$.} Suppose (1) holds
+for forms $\omega'$ of degree $k - 1$, and let $\omega =
+\phi\wedge\omega'$. Applying step~2 to $\phi$ and $\omega'\wedge\eta$,
+then the induction hypothesis,
 \begin{align*}
   i_v(\phi\wedge\omega'\wedge\eta)
   &= \phi(v)\,\omega'\wedge\eta
@@ -793,8 +904,23 @@ degree $k - 1$, and let $\omega = \phi\wedge\omega'$. Then
 \end{align*}
 Every $k$-form is a sum of such products
 (\cref{multilinear-algebra:thm:basis}), and both sides are linear in
-$\omega$. (2) follows from (1) by induction on $k$.
+$\omega$.
+
+\emph{Step 4: (2).} For $k = 1$ it says $i_v\phi_1 = \phi_1(v)$. If it
+holds for $k - 1$ covectors, (1) with $\omega = \phi_1$ gives
+$i_v(\phi_1\wedge\psi) = \phi_1(v)\,\psi - \phi_1\wedge i_v\psi$ for
+$\psi = \phi_2\wedge\dots\wedge\phi_k$, and expanding $i_v\psi$ by the
+hypothesis turns the sign $(-1)^{a-2}$ of $\phi_a(v)$ into
+$-(-1)^{a-2} = (-1)^{a-1}$.
 \end{proof}
+
+\begin{example}[Interior products in the plane]
+\label{differential-forms:ex:interior}
+In $\R^2$, by (2), $i_v(\dd x\wedge\dd y) = v_1\,\dd y - v_2\,\dd x$: the
+$1$-form $w\mapsto\det[v\ w]$, the signed area of the parallelogram on
+$v$ and $w$. For the position vector $E(x, y) = (x, y)$ this is
+$x\,\dd y - y\,\dd x$, the form of \cref{differential-forms:ex:polar}.
+\end{example}
 
 Let $U\subset\Aff$ be open and star-shaped with respect to $p_0$. For
 $k\geq1$ and $\omega\in\Omega^k(U)$ define the $(k - 1)$-form
@@ -806,7 +932,7 @@ $k\geq1$ and $\omega\in\Omega^k(U)$ define the $(k - 1)$-form
 \end{equation}
 The integrand is a function of $t$ with values in the vector space
 $\Lambda^{k-1}V^*$; it is integrated component by component. For
-$k = 1$,
+$k = 1$, since $i_v\phi = \phi(v)$ for a covector,
 \[
   (K\omega)(x) = \int_0^1\omega\bigl(p_0 + t(x - p_0)\bigr)(x - p_0)\,
   \dd t = \int_{[p_0,\,x]}\omega ,
@@ -825,7 +951,8 @@ with the potential $K\omega$.
 \end{theorem}
 
 \begin{proof}
-Take affine coordinates with origin $p_0$, so that
+\emph{Step 1: reduction.} Take affine coordinates with origin $p_0$, so
+that
 $x - p_0 = \sum_ix_ie_i$; write $E(x) = x - p_0$ and $tx$ for the point
 $p_0 + t(x - p_0)$. Both sides are linear in $\omega$, so let
 $\omega = f\,\dd x_I$ with $I = (i_1 < \dots < i_k)$. Put
@@ -834,7 +961,8 @@ $\omega = f\,\dd x_I$ with $I = (i_1 < \dots < i_k)$. Put
   \qquad\text{so that}\qquad
   K\omega = g\;i_E\,\dd x_I .
 \]
-The function $(t, x)\mapsto t^{k-1}f(tx)$ is smooth on $[0, 1]\times U$,
+\emph{Step 2: $g$ is smooth.} The function $(t, x)\mapsto t^{k-1}f(tx)$
+is smooth on $[0, 1]\times U$,
 and its partial derivatives in $x$ are bounded for $t\in[0, 1]$ and $x$
 in a small ball: around a point of $U$ choose a closed ball
 $\bar B\subset U$; the cone $\{ty : t\in[0, 1],\ y\in\bar B\}$ is the
@@ -846,7 +974,8 @@ repeatedly, $g$ is smooth and
 \[
   \partial_jg(x) = \int_0^1t^k\,(\partial_jf)(tx)\,\dd t .
 \]
-By (2) of \cref{differential-forms:prop:interior},
+\emph{Step 3: $\dd(K\omega)$.} By (2) of
+\cref{differential-forms:prop:interior},
 $i_E\,\dd x_I = \sum_a(-1)^{a-1}x_{i_a}\,
 \dd x_{i_1}\wedge\dots\wedge\widehat{\dd x_{i_a}}\wedge\dots\wedge
 \dd x_{i_k}$, a smooth form; hence $K\omega$ is smooth. Moreover
@@ -861,7 +990,8 @@ So
 \[
   \dd(K\omega) = \dd g\wedge i_E\,\dd x_I + k\,g\,\dd x_I .
 \]
-On the other hand $\dd\omega = \sum_j\partial_jf\,\dd x_j\wedge\dd x_I$,
+\emph{Step 4: $K(\dd\omega)$.} On the other hand
+$\dd\omega = \sum_j\partial_jf\,\dd x_j\wedge\dd x_I$,
 a form of degree $k + 1$, and by (1) of
 \cref{differential-forms:prop:interior},
 $i_E(\dd x_j\wedge\dd x_I) = x_j\,\dd x_I - \dd x_j\wedge i_E\,\dd x_I$.
@@ -873,16 +1003,35 @@ With the formula for $\partial_jg$,
   = \Bigl(\sum_jx_j\,\partial_jg\Bigr)\dd x_I
     - \dd g\wedge i_E\,\dd x_I .
 \]
-Adding, the terms $\dd g\wedge i_E\,\dd x_I$ cancel, and the
-coefficient of $\dd x_I$ is
+\emph{Step 5: the sum.} Adding, the terms $\dd g\wedge i_E\,\dd x_I$
+cancel, and the coefficient of $\dd x_I$ is
 \[
   k\,g(x) + \sum_jx_j\,\partial_jg(x)
   = \int_0^1\Bigl(k\,t^{k-1}f(tx)
     + t^k\sum_jx_j\,(\partial_jf)(tx)\Bigr)\dd t
   = \int_0^1\frac{\dd}{\dd t}\bigl(t^kf(tx)\bigr)\,\dd t = f(x) ,
 \]
-since $k\geq1$.
+since $k\geq1$ (so that $t^kf(tx)$ is $0$ at $t = 0$). So
+$\dd(K\omega) + K(\dd\omega) = f\,\dd x_I = \omega$. If $\dd\omega = 0$,
+then $K(\dd\omega) = 0$ and $\omega = \dd(K\omega)$.
 \end{proof}
+
+\begin{example}[Two potentials computed by the formula]
+\label{differential-forms:ex:poincare}
+Take $U = \R^2$ and $p_0 = 0$.
+\begin{enumerate}[nosep]
+  \item The $1$-form $\alpha = y\,\dd x + x\,\dd y$ is closed:
+        $\partial_y(y) = 1 = \partial_x(x)$. The formula gives
+        $(K\alpha)(x, y) = \int_0^1(ty\cdot x + tx\cdot y)\,\dd t = xy$,
+        and indeed $\dd(xy) = \alpha$.
+  \item The $2$-form $\omega = \dd x\wedge\dd y$ is closed, as is every
+        $2$-form on $\R^2$. Here $k = 2$, $f = 1$, $g = \int_0^1t\,\dd t
+        = \frac12$, and by \cref{differential-forms:ex:interior},
+        $K\omega = \frac12(x\,\dd y - y\,\dd x)$. Then $\dd(K\omega) =
+        \frac12\cdot2\,\dd x\wedge\dd y = \omega$
+        (\cref{differential-forms:ex:natural}).
+\end{enumerate}
+\end{example}
 
 \begin{figure}[ht]
 \centering
@@ -946,15 +1095,28 @@ works, and the angle form of
 \end{corollary}
 
 \begin{proof}
-(1) The first claim is the theorem for $k = 1$. If $\dd h = 0$ on $U$,
-then $t\mapsto h(p_0 + t(x - p_0))$ has derivative
-$\dd h(\cdot)(x - p_0) = 0$, so $h(x) = h(p_0)$. (2) Take a chart
-around the point whose image contains a ball $B$ centred at the image
-of the point, and let $\psi$ be the inverse of the chart on $B$. Then
-$\psi^*\omega$ is closed on $B$ by
-\cref{differential-forms:thm:natural}, so $\psi^*\omega = \dd\eta$ by
-the theorem, and $\omega = \dd\bigl((\psi^{-1})^*\eta\bigr)$ on
-$\psi(B)$, again by naturality.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The potential.} For $k = 1$, $K\alpha = f$ is the formula
+        of the statement, and $\alpha$ is closed by
+        \eqref{differential-forms:eq:one-form}; the theorem gives
+        $\alpha = \dd f$.
+  \item \emph{The other potentials.} If $\dd f_1 = \alpha$, then
+        $h = f_1 - f$ has $\dd h = 0$. For $x\in U$, the function
+        $t\mapsto h(p_0 + t(x - p_0))$ on $[0, 1]$ is defined (the
+        segment lies in $U$) and has derivative
+        $\dd h(\cdot)(x - p_0) = 0$, so it is constant and $h(x) =
+        h(p_0)$.
+  \item \emph{Local exactness (2).} Let $\omega$ be closed on $M$ and
+        $p\in M$. Take a chart $x$ around $p$ whose image contains a ball
+        $B$ centred at $x(p)$, and let $\psi:B\to M$ be the inverse of
+        the chart on $B$. Then $\dd(\psi^*\omega) = \psi^*(\dd\omega) =
+        0$ by \cref{differential-forms:thm:natural}. A ball is
+        star-shaped, so $\psi^*\omega = \dd\eta$ by the theorem. Pulling
+        back by $\psi^{-1} = x$ on $\psi(B)$ and using naturality again,
+        $\omega = (\psi^{-1})^*\psi^*\omega = \dd\bigl((\psi^{-1})^*
+        \eta\bigr)$ on the neighbourhood $\psi(B)$ of $p$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{remark}[Counting holes]\label{differential-forms:rem:cohomology}

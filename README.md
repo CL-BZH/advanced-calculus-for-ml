@@ -119,7 +119,7 @@ with assertions. They run on a CPU in a few seconds.
 Two further notebooks belong to no chapter. `conventions-and-identities.ipynb`
 checks the conventions and identities the proofs rest on — the action of a
 permutation on a multilinear form, the normalization of the wedge product,
-the change of basis of components, the Hodge star, the signs in Theorem 23.12
+the change of basis of components, the Hodge star, the signs in Theorem 23.14
 and in Cartan's formula, and a few identities used in passing. It is the only
 notebook that uses SymPy. `statements.ipynb` takes sixty-three theorems,
 re-implements each one from its statement alone, and looks for a
