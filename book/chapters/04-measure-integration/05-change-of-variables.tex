@@ -39,6 +39,16 @@ subsets of $\R^n$ are for Lebesgue measure $\lambda$, written $\dd x$.}
 
 \section{The theorem}\label{change-of-variables:sec:theorem}
 
+In one variable, the substitution rule $\int_{g(a)}^{g(b)}f(y)\,\dd y =
+\int_a^bf(g(x))g'(x)\,\dd x$ says that a change of variable multiplies
+lengths locally by $\abs{g'(x)}$. In several variables, a linear map $T$
+multiplies all volumes by $\abs{\det T}$ (\cref{measures:thm:linear}).
+A nonlinear map is close to a linear one near each point, so it should
+multiply small volumes near $x$ by $\abs{\det Dg(x)}$, and an integral
+should change by this factor, point by point. That is the theorem of
+this section; the work is to control the error of the linear
+approximation uniformly on small cubes.
+
 Throughout, $U$ and $V$ are open subsets of $\R^n$ and $g:U\to V$ is a
 diffeomorphism of class $C^1$ (\cref{inverse-implicit:def:diffeo}). By
 the inverse function theorem, an injective map of class $C^1$ on $U$
@@ -63,6 +73,21 @@ of a small cube by $\abs{\det Dg(a)}$
 (\cref{change-of-variables:fig:polar}). The proof makes ``close to''
 precise on cubes that shrink.
 \end{intuition}
+
+\begin{example}[Two changes of variables]\label{change-of-variables:ex:cov}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{One variable.} On $U = V = (0, \infty)$, $g(x) = x^2$ is a
+        diffeomorphism with $\abs{\det Dg(x)} = 2x$. For
+        $f(y) = e^{-y}$, the theorem gives
+        $1 = \int_0^\infty e^{-y}\,\dd y = \int_0^\infty e^{-x^2}2x\,
+        \dd x$, the familiar substitution $y = x^2$.
+  \item \emph{A linear map.} For $g(x) = Tx$ with $T$ invertible,
+        $Dg = T$ everywhere, and the theorem with $f = 1_{T(A)}$ gives
+        $\lambda(T(A)) = \abs{\det T}\lambda(A)$:
+        \cref{measures:thm:linear} is the case of constant Jacobian.
+\end{enumerate}
+\end{example}
 
 \begin{figure}[ht]
 \centering
@@ -101,9 +126,16 @@ $r = \abs{\det DP}$.}
 \label{change-of-variables:fig:polar}
 \end{figure}
 
+The proof goes in three steps: a crude bound for the volume of the image
+of a cube (\cref{change-of-variables:lem:cube}); a sharp one, obtained by
+comparing $g$ with its linear approximation on small cubes
+(\cref{change-of-variables:lem:local}); an extension from cubes to all
+Borel sets (\cref{change-of-variables:lem:borel}). This gives an
+inequality, and applying it to $g^{-1}$ gives the other one.
+
 On $\R^n$ we use the norm $\norm x_\infty = \max_i\abs{x_i}$, whose
 balls are cubes, and the corresponding operator norm. A \emph{closed
-cube} is a set $\{x : \norm{x - c}_\infty\leq r\}$.
+cube} is a set $\{x : \norm{x - c}_\infty\leq r\}$, of volume $(2r)^n$.
 
 \begin{lemma}\label{change-of-variables:lem:cube}
 Let $h:U\to\R^n$ be of class $C^1$ and $Q\subset U$ a closed cube. If
@@ -112,11 +144,20 @@ $\lambda(h(Q))\leq K^n\lambda(Q)$.
 \end{lemma}
 
 \begin{proof}
-Let $c$ be the centre of $Q$ and $r$ its half-side. For $x\in Q$ the
-segment $[c, x]$ lies in $Q$, and by the mean value inequality
-(\cref{contractions-newton:thm:mvi})
-$\norm{h(x) - h(c)}_\infty\leq Kr$. So $h(Q)$, which is compact, lies in
-a cube of half-side $Kr$.
+Let $c$ be the centre of $Q$ and $r$ its half-side, so that
+$\lambda(Q) = (2r)^n$.
+\begin{enumerate}[nosep]
+  \item \emph{Each point moves by at most $Kr$.} For $x\in Q$ the
+        segment $[c, x]$ lies in $Q$, which is convex, and
+        $\norm{Dh}\leq K$ on it. By the mean value inequality
+        (\cref{contractions-newton:thm:mvi}),
+        $\norm{h(x) - h(c)}_\infty\leq K\norm{x - c}_\infty\leq Kr$.
+  \item \emph{The image lies in a cube.} So $h(Q)$ is contained in the
+        closed cube of centre $h(c)$ and half-side $Kr$, of volume
+        $(2Kr)^n = K^n\lambda(Q)$. It is compact, as a continuous image
+        of a compact set, hence a Borel set, and by monotonicity
+        $\lambda(h(Q))\leq K^n\lambda(Q)$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{lemma}\label{change-of-variables:lem:local}
@@ -125,33 +166,50 @@ $\lambda(g(Q))\leq\int_Q\abs{\det Dg}\,\dd\lambda$.
 \end{lemma}
 
 \begin{proof}
-Let $\epsilon > 0$. There is a $\delta > 0$ such that
-\[
-  \norm{Dg(a)^{-1}Dg(x)}\leq1 + \epsilon
-  \qquad\text{whenever }a, x\in Q,\ \norm{x - a}_\infty\leq\delta .
-\]
-Otherwise there would be $a_k, x_k\in Q$ with
-$\norm{x_k - a_k}_\infty\to0$ violating it. Since $Q$ is compact
-(\cref{norms-banach:thm:bw}) a subsequence of $(a_k)$ converges to some
-$a\in Q$, and so does $(x_k)$. But $x\mapsto Dg(x)$ and
-$x\mapsto Dg(x)^{-1} = D(g^{-1})(g(x))$ are continuous, so
-$Dg(a_k)^{-1}Dg(x_k)$ tends to the identity along the subsequence: a
-contradiction.
-
-Cut $Q$ into finitely many closed cubes $Q_i$ of side at most $\delta$.
-In each, let $a_i$ be a point where the continuous function
-$\abs{\det Dg}$ is smallest (\cref{norms-banach:thm:extreme}) and put
-$T = Dg(a_i)$. The map $h = T^{-1}\circ g$ has
-$\norm{Dh(x)} = \norm{Dg(a_i)^{-1}Dg(x)}\leq1 + \epsilon$ on $Q_i$. By
-\cref{measures:thm:linear,change-of-variables:lem:cube},
-\[
-  \lambda\bigl(g(Q_i)\bigr) = \abs{\det T}\,\lambda\bigl(h(Q_i)\bigr)
-  \leq(1 + \epsilon)^n\abs{\det Dg(a_i)}\,\lambda(Q_i)
-  \leq(1 + \epsilon)^n\int_{Q_i}\abs{\det Dg}\,\dd\lambda .
-\]
-The $Q_i$ overlap only along faces, which are null sets. Adding up
-gives $\lambda(g(Q))\leq(1 + \epsilon)^n\int_Q\abs{\det Dg}\,\dd\lambda$,
-for every $\epsilon > 0$.
+Let $\epsilon > 0$.
+\begin{enumerate}[nosep]
+  \item \emph{Uniform closeness to the linear part.} There is
+        $\delta > 0$ such that
+        \[
+          \norm{Dg(a)^{-1}Dg(x)}\leq1 + \epsilon
+          \qquad\text{whenever }a, x\in Q,\ \norm{x - a}_\infty\leq\delta .
+        \]
+        Suppose not. Then for each $k$ there are points $a_k$ and $x_k$
+        of $Q$ with $\norm{x_k - a_k}_\infty\leq1/k$ and
+        \[
+          \norm{Dg(a_k)^{-1}Dg(x_k)} > 1 + \epsilon .
+        \] Since $Q$ is compact (\cref{norms-banach:thm:bw}),
+        a subsequence of $(a_k)$ converges to some $a\in Q$, and along it
+        $x_k\to a$ as well. The maps $x\mapsto Dg(x)$ and
+        $x\mapsto Dg(x)^{-1} = D(g^{-1})(g(x))$ are continuous, so
+        $Dg(a_k)^{-1}Dg(x_k)\to Dg(a)^{-1}Dg(a) = I$, of norm $1$: a
+        contradiction.
+  \item \emph{Small cubes.} Cut $Q$ into finitely many closed cubes $Q_i$
+        of side at most $\delta$ (divide each side into equal parts). On
+        $Q_i$, the continuous function $\abs{\det Dg}$ has a minimum, at a
+        point $a_i$ (\cref{norms-banach:thm:extreme}). Put
+        $T_i = Dg(a_i)$.
+  \item \emph{Compare $g$ with $T_i$.} The map $h = T_i^{-1}\circ g$ has
+        $Dh(x) = T_i^{-1}Dg(x)$, of norm at most $1 + \epsilon$ on $Q_i$
+        by step~1. By \cref{change-of-variables:lem:cube},
+        $\lambda(h(Q_i))\leq(1 + \epsilon)^n\lambda(Q_i)$.
+  \item \emph{Back to $g$.} $g(Q_i) = T_i(h(Q_i))$, so by
+        \cref{measures:thm:linear},
+        \[
+          \lambda\bigl(g(Q_i)\bigr) = \abs{\det T_i}\,\lambda\bigl(h(Q_i)
+          \bigr)\leq(1 + \epsilon)^n\abs{\det Dg(a_i)}\,\lambda(Q_i)
+          \leq(1 + \epsilon)^n\int_{Q_i}\abs{\det Dg}\,\dd\lambda ,
+        \]
+        the last step because $\abs{\det Dg}\geq\abs{\det Dg(a_i)}$ on
+        $Q_i$.
+  \item \emph{Adding up.} $g(Q) = \bigcup_ig(Q_i)$, so $\lambda(g(Q))\leq
+        \sum_i\lambda(g(Q_i))$. The $Q_i$ overlap only along faces, which
+        are null sets (pieces of hyperplanes,
+        \cref{measures:prop:lebesgue}), so $\sum_i\int_{Q_i}\abs{\det Dg}
+        = \int_Q\abs{\det Dg}$. Hence $\lambda(g(Q))\leq(1 + \epsilon)^n
+        \int_Q\abs{\det Dg}\,\dd\lambda$, for every $\epsilon > 0$; let
+        $\epsilon\to0$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{lemma}\label{change-of-variables:lem:borel}
@@ -160,58 +218,82 @@ $\lambda(g(A))\leq\int_A\abs{\det Dg}\,\dd\lambda$.
 \end{lemma}
 
 \begin{proof}
-Since $g^{-1}$ is continuous, $g(A) = (g^{-1})^{-1}(A)$ is a Borel set,
-and $\nu(A) = \lambda(g(A))$ is a measure on $\mathcal B(U)$, as is
-$\rho(A) = \int_A\abs{\det Dg}\,\dd\lambda$. We must show
-$\nu\leq\rho$.
-
-A \emph{dyadic cube} is a half-open box
-$\prod_i[m_i2^{-j}, (m_i + 1)2^{-j})$ with integers $m_i$ and $j\geq0$;
-two dyadic cubes are nested or disjoint. Let $K$ be a dyadic cube whose
-closure $\bar K$ lies in $U$. By \cref{change-of-variables:lem:local},
-$\nu(K)\leq\nu(\bar K)\leq\rho(\bar K) = \rho(K) < \infty$, and the same
-holds for every dyadic cube inside $K$. So $\int s\,\dd\nu
-\leq\int s\,\dd\rho$ for every function $s = \sum_ic_i1_{C_i}$ with
-$c_i\geq0$ and $C_i$ dyadic cubes inside $K$. Now let $B\subset K$ be a
-Borel set and $\epsilon > 0$. The measure $\mu(E) = (\nu + \rho)(E\cap K)$
-is finite, so by \cref{lp-spaces:thm:dense} there is a combination
-$\varphi$ of indicators of dyadic boxes with
-$\int\abs{1_B - \varphi}\,\dd\mu < \epsilon$. Cutting these boxes into
-dyadic cubes of one size, smaller than $K$, we may assume that they are
-disjoint cubes and that each lies inside $K$ or outside it; those
-outside can be dropped. Then
-$s = \max(\varphi, 0)$ is a function of the kind above, and
-$\abs{1_B - s}\leq\abs{1_B - \varphi}$. Hence
-\[
-  \nu(B)\leq\int s\,\dd\nu + \epsilon\leq\int s\,\dd\rho + \epsilon
-  \leq\rho(B) + 2\epsilon .
-\]
-
-Finally, every point of $U$ lies in a dyadic cube with closure in $U$,
-and in a largest one, since the sides are at most $1$. These largest
-cubes are disjoint, countably many, and cover $U$. Apply the above to
-the pieces of $A$ in each of them and add.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Two measures.} $g^{-1}$ is continuous, so $g(A) =
+        (g^{-1})^{-1}(A)$ is a Borel set (\cref{sets:prop:images}), and
+        $\nu(A) = \lambda(g(A))$ is the push-forward of $\lambda$ by
+        $g^{-1}$, a measure on $\mathcal B(U)$. So is
+        $\rho(A) = \int_A\abs{\det Dg}\,\dd\lambda$
+        (\cref{lebesgue-integral:cor:additive}). We must show
+        $\nu\leq\rho$.
+  \item \emph{Dyadic cubes inside a good cube.} A \emph{dyadic cube} is a
+        half-open box $\prod_i[m_i2^{-j}, (m_i + 1)2^{-j})$ with integers
+        $m_i$ and $j\geq0$; two dyadic cubes are nested or disjoint. Let
+        $K$ be a dyadic cube whose closure $\bar K$ lies in $U$. For a
+        dyadic cube $C\subset K$, \cref{change-of-variables:lem:local}
+        applied to $\bar C$ gives $\nu(C)\leq\nu(\bar C)\leq\rho(\bar C)
+        = \rho(C)$, the faces being null for $\rho$; and
+        $\rho(K) < \infty$, since $\abs{\det Dg}$ is bounded on the
+        compact $\bar K$. By linearity, $\int s\,\dd\nu\leq\int s\,\dd\rho$
+        for every $s = \sum_ic_i1_{C_i}$ with $c_i\geq0$ and $C_i$
+        dyadic cubes in $K$.
+  \item \emph{Borel sets inside $K$.} Let $B\subset K$ be a Borel set and
+        $\epsilon > 0$. The measure $\mu(E) = (\nu + \rho)(E\cap K)$ is
+        finite, so by \cref{lp-spaces:thm:dense} there is a combination
+        $\varphi$ of indicators of dyadic boxes with
+        $\int\abs{1_B - \varphi}\,\dd\mu < \epsilon$. Cutting these boxes
+        into dyadic cubes of one size, smaller than $K$, we may assume
+        that they are disjoint cubes, each inside $K$ or outside it;
+        those outside can be dropped, since $\mu$ gives them no mass.
+        Then $s = \max(\varphi, 0)$ is of the kind of step~2, and
+        $\abs{1_B - s}\leq\abs{1_B - \varphi}$, since $1_B\geq0$. Hence
+        \[
+          \nu(B)\leq\int s\,\dd\nu + \epsilon\leq\int s\,\dd\rho + \epsilon
+          \leq\rho(B) + 2\epsilon ,
+        \]
+        and $\nu(B)\leq\rho(B)$, since $\epsilon$ is arbitrary.
+  \item \emph{All of $U$.} Every point $x$ of the open set $U$ lies in a
+        dyadic cube with closure in $U$ (a small one), and in a largest
+        such cube $K_x$ of side at most $1$ (cubes containing $x$ are
+        nested). Two of these largest cubes are disjoint or equal, they
+        are countably many, and they cover $U$. Applying step~3 to the
+        pieces $A\cap K_x$ and adding gives $\nu(A)\leq\rho(A)$.
+        \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{proof}[Proof of \cref{change-of-variables:thm:cov}]
-Let $f = 1_B$ for a Borel set $B\subset V$. With $A = g^{-1}(B)$,
-\cref{change-of-variables:lem:borel} reads
-$\int_V1_B\,\dd\lambda\leq\int_U(1_B\circ g)\abs{\det Dg}\,\dd\lambda$. By
-linearity and monotone convergence along simple functions,
-\[
-  \int_Vf\,\dd\lambda\leq\int_U(f\circ g)\,\abs{\det Dg}\,\dd\lambda
-  \qquad\text{for every measurable }f\geq0 .
-\]
-The same inequality holds for the diffeomorphism $g^{-1}:V\to U$ and the
-function $F = (f\circ g)\abs{\det Dg}$ on $U$:
-\[
-  \int_U(f\circ g)\,\abs{\det Dg}\,\dd\lambda
-  \leq\int_VF\bigl(g^{-1}(y)\bigr)\,\abs{\det D(g^{-1})(y)}\,\dd y
-  = \int_Vf\,\dd\lambda ,
-\]
-because $F(g^{-1}(y)) = f(y)\abs{\det Dg(g^{-1}(y))}$ and
-$Dg(g^{-1}(y))\,D(g^{-1})(y) = I$. So both inequalities are equalities.
-For a real $f$, apply this to $\abs f$, $f^+$ and $f^-$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{One inequality for indicators.} Let $B\subset V$ be a
+        Borel set and $A = g^{-1}(B)$, so that $g(A) = B$ and
+        $1_A = 1_B\circ g$. \Cref{change-of-variables:lem:borel} reads
+        $\int_V1_B\,\dd\lambda\leq\int_U(1_B\circ g)\abs{\det Dg}\,
+        \dd\lambda$.
+  \item \emph{For all $f\geq0$.} Both sides are linear in $1_B$, so the
+        inequality holds for simple functions; with simple
+        $s_k\uparrow f$ and monotone convergence on both sides,
+        \[
+          \int_Vf\,\dd\lambda\leq\int_U(f\circ g)\,\abs{\det Dg}\,
+          \dd\lambda\qquad\text{for every measurable }f\geq0 .
+        \]
+  \item \emph{The other inequality.} Apply step~2 to the diffeomorphism
+        $g^{-1}:V\to U$ and the function $F = (f\circ g)\abs{\det Dg}$ on
+        $U$:
+        \[
+          \int_UF\,\dd\lambda\leq\int_VF\bigl(g^{-1}(y)\bigr)\,
+          \abs{\det D(g^{-1})(y)}\,\dd y = \int_Vf\,\dd\lambda .
+        \]
+        The equality holds because $F(g^{-1}(y)) = f(y)\abs{\det
+        Dg(g^{-1}(y))}$ and, by the chain rule applied to
+        $g\circ g^{-1} = \id$, $Dg(g^{-1}(y))\,D(g^{-1})(y) = I$, so the
+        two determinants multiply to $1$.
+  \item \emph{Equality, and signed functions.} Steps~2 and~3 together
+        give the formula for $f\geq0$. For a real $f$, apply it to
+        $\abs f$ (integrability on one side is integrability on the
+        other), then to $f^+$ and $f^-$, and subtract. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{corollary}\label{change-of-variables:cor:sets}
@@ -220,7 +302,22 @@ $\lambda(g(A)) = \int_A\abs{\det Dg}\,\dd\lambda$. In particular a
 diffeomorphism maps null sets to null sets.
 \end{corollary}
 
+\begin{proof}
+$g(A)$ is a Borel set (step~1 of the proof of
+\cref{change-of-variables:lem:borel}). Apply the theorem to
+$f = 1_{g(A)}$: since $g$ is a bijection, $1_{g(A)}\circ g = 1_A$, so
+$\lambda(g(A)) = \int_V1_{g(A)}\,\dd\lambda = \int_U1_A\abs{\det Dg}\,
+\dd\lambda$. If $\lambda(A) = 0$, the right side is the integral of a
+function over a null set, which is $0$.
+\end{proof}
+
 \section{How densities transform}\label{change-of-variables:sec:density}
+
+When a random vector with a density is transformed by a diffeomorphism,
+its law is a push-forward, and the question is what its density is.
+Since probabilities of sets are preserved and volumes are multiplied by
+$\abs{\det Dg}$, the density, a probability per unit volume, must be
+divided by the same factor.
 
 \begin{theorem}[Density of a push-forward]
 \label{change-of-variables:thm:pushforward}
@@ -234,13 +331,33 @@ measure. Then $g_\#\mu$ has the density
 \end{theorem}
 
 \begin{proof}
-For a Borel set $B\subset V$, apply
-\cref{change-of-variables:thm:cov} to the diffeomorphism $g^{-1}$ and
-the function $1_{g^{-1}(B)}\,p$ on $U$:
-$g_\#\mu(B) = \int_U1_{g^{-1}(B)}\,p\,\dd\lambda
-= \int_V1_B(y)\,p(g^{-1}(y))\,\abs{\det D(g^{-1})(y)}\,\dd y$. The second
-form follows from $D(g^{-1})(g(x)) = Dg(x)^{-1}$.
+Let $B\subset V$ be a Borel set.
+\begin{enumerate}[nosep]
+  \item \emph{The push-forward as an integral over $U$.} By definition
+        and \cref{fubini:lem:density},
+        $g_\#\mu(B) = \mu(g^{-1}(B)) = \int_U1_{g^{-1}(B)}\,p\,\dd\lambda$.
+  \item \emph{Changing variables.} Apply
+        \cref{change-of-variables:thm:cov} to the diffeomorphism
+        $g^{-1}:V\to U$ and the function $h = 1_{g^{-1}(B)}\,p\geq0$ on
+        $U$: $\int_Uh\,\dd\lambda = \int_Vh(g^{-1}(y))\abs{\det
+        D(g^{-1})(y)}\,\dd y$. Since $1_{g^{-1}(B)}(g^{-1}(y)) = 1_B(y)$,
+        this is $\int_Bq\,\dd\lambda$ with $q$ as claimed. So $q$ is a
+        density of $g_\#\mu$.
+  \item \emph{The second form.} At $y = g(x)$, $D(g^{-1})(g(x)) =
+        Dg(x)^{-1}$ (chain rule), whose determinant is
+        $1/\det Dg(x)$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[From uniform to exponential, again]
+\label{change-of-variables:ex:exp}
+On $U = (0, 1)$ let $\mu$ be uniform, $p = 1$, and
+$g(u) = -\ln(1 - u)$, a diffeomorphism onto $V = (0, \infty)$ with
+$g'(u) = 1/(1 - u)$. The theorem gives the density
+$q(g(u)) = 1 - u$, that is, since $1 - u = e^{-y}$ for $y = g(u)$,
+$q(y) = e^{-y}$: the exponential density, found in
+\cref{measures:ex:inverse} from the distribution function.
+\end{example}
 
 In logarithms, $\ln q(g(x)) = \ln p(x) - \ln\abs{\det Dg(x)}$. For a
 composition the determinants multiply, by the chain rule, so the
@@ -384,17 +501,30 @@ $\int_{\tilde\psi^{-1}(A)}\sqrt{\det\tilde G}\,\dd\lambda
 \end{theorem}
 
 \begin{proof}
-On the common part of the two images, $\tilde\psi = \psi\circ h$ for a
-diffeomorphism $h$ between open subsets of $\R^k$
-(\cref{submanifolds:cor:transition}). By the chain rule
-$D\tilde\psi = (D\psi\circ h)\,Dh$, so
-\[
-  \tilde G = Dh^\top\,(G\circ h)\,Dh , \qquad
-  \sqrt{\det\tilde G} = \abs{\det Dh}\,\sqrt{\det G}\circ h .
-\]
-Apply \cref{change-of-variables:thm:cov} to $h$ and
-$f = 1_{\psi^{-1}(A)}\sqrt{\det G}$, noting that
-$f\circ h = 1_{\tilde\psi^{-1}(A)}\sqrt{\det G}\circ h$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The change of parameters.} On the common part of the two
+        images, $\tilde\psi = \psi\circ h$ for a diffeomorphism $h$
+        between open subsets of $\R^k$
+        (\cref{submanifolds:cor:transition}), and
+        $\tilde\psi^{-1}(A) = h^{-1}(\psi^{-1}(A))$.
+  \item \emph{How the Gram matrix changes.} By the chain rule,
+        $D\tilde\psi = (D\psi\circ h)\,Dh$, so
+        $\tilde G = D\tilde\psi^\top D\tilde\psi = Dh^\top\,(G\circ h)\,
+        Dh$. Taking determinants, $\det\tilde G = (\det Dh)^2\,
+        \det G\circ h$, and
+        $\sqrt{\det\tilde G} = \abs{\det Dh}\,\sqrt{\det G}\circ h$.
+  \item \emph{Changing variables.} Apply
+        \cref{change-of-variables:thm:cov} to $h$ and the function
+        $f = 1_{\psi^{-1}(A)}\sqrt{\det G}\geq0$. Since
+        $1_{\psi^{-1}(A)}\circ h = 1_{\tilde\psi^{-1}(A)}$ (step~1),
+        \[
+          \int_{\psi^{-1}(A)}\sqrt{\det G}\,\dd\lambda = \int f\,\dd\lambda
+          = \int(f\circ h)\abs{\det Dh}\,\dd\lambda
+          = \int_{\tilde\psi^{-1}(A)}\sqrt{\det\tilde G}\,\dd\lambda ,
+        \]
+        by step~2. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{figure}[ht]
@@ -521,29 +651,41 @@ For every measurable $f:\R^n\to[0, \infty]$,
 \end{theorem}
 
 \begin{proof}
-The inverse of the stereographic projection,
-$\psi(u) = (2u, \norm u^2 - 1)/(\norm u^2 + 1)$, is a parametrization of
-the sphere without the point $e_n$ by $\R^{n-1}$; let $G$ be its Gram
-matrix. The map $\Phi(r, u) = r\psi(u)$ is a bijection of
-$(0, \infty)\times\R^{n-1}$ onto $\R^n$ without the half-line
-$\{te_n : t\geq0\}$, which is a null set. Its matrix is
-$D\Phi = \begin{bsmallmatrix}\psi & rD\psi\end{bsmallmatrix}$. Since
-$\norm\psi^2 = 1$, differentiating gives $\psi^\top D\psi = 0$, so
-\[
-  D\Phi^\top D\Phi
-  = \begin{bmatrix}1 & 0\\ 0 & r^2G\end{bmatrix} , \qquad
-  \abs{\det D\Phi} = \sqrt{\det(D\Phi^\top D\Phi)}
-  = r^{n-1}\sqrt{\det G} .
-\]
-In particular $D\Phi$ is invertible and $\Phi$ is a diffeomorphism. By
-\cref{change-of-variables:thm:cov} and Tonelli's theorem,
-\[
-  \int_{\R^n}f\,\dd\lambda
-  = \int_0^\infty\Bigl(\int_{\R^{n-1}}f\bigl(r\psi(u)\bigr)
-    \sqrt{\det G(u)}\,\dd u\Bigr)r^{n-1}\,\dd r ,
-\]
-and the inner integral is $\int_{S^{n-1}}f(r\omega)\,\dd\sigma(\omega)$,
-the point $e_n$ having area $0$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A parametrization of the sphere.} The inverse of the
+        stereographic projection,
+        $\psi(u) = (2u, \norm u^2 - 1)/(\norm u^2 + 1)$, parametrizes the
+        sphere without the point $e_n$ by $\R^{n-1}$ (one checks
+        $\norm{\psi(u)} = 1$); let $G$ be its Gram matrix.
+  \item \emph{Polar coordinates.} $\Phi(r, u) = r\psi(u)$ is a bijection
+        of $(0, \infty)\times\R^{n-1}$ onto $\R^n$ minus the half-line
+        $\{te_n : t\geq0\}$, a null set: a point $x\neq0$ off this
+        half-line is $r\omega$ with $r = \norm x$ and $\omega = x/r$ in
+        the sphere minus $e_n$.
+  \item \emph{Its Jacobian.} $D\Phi = \begin{bsmallmatrix}\psi & rD\psi
+        \end{bsmallmatrix}$. Differentiating $\psi^\top\psi = 1$ gives
+        $\psi^\top D\psi = 0$, so
+        \[
+          D\Phi^\top D\Phi
+          = \begin{bmatrix}1 & 0\\ 0 & r^2G\end{bmatrix} , \qquad
+          \abs{\det D\Phi} = \sqrt{\det(D\Phi^\top D\Phi)}
+          = r^{n-1}\sqrt{\det G} .
+        \]
+        In particular $D\Phi$ is invertible, and $\Phi$ is a
+        diffeomorphism (\cref{inverse-implicit:cor:open}).
+  \item \emph{Changing variables.} By \cref{change-of-variables:thm:cov}
+        and Tonelli's theorem,
+        \[
+          \int_{\R^n}f\,\dd\lambda
+          = \int_0^\infty\Bigl(\int_{\R^{n-1}}f\bigl(r\psi(u)\bigr)
+            \sqrt{\det G(u)}\,\dd u\Bigr)r^{n-1}\,\dd r .
+        \]
+  \item \emph{The inner integral.} By the formula after
+        \cref{change-of-variables:fig:surface}, it is
+        $\int_{S^{n-1}}f(r\omega)\,\dd\sigma(\omega)$, the point $e_n$
+        having area $0$. \qedhere
+\end{enumerate}
 \end{proof}
 
 Let $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,\dd t$ for $s > 0$; an
