@@ -1,0 +1,115 @@
+\input{cheatsheets/sheet-preamble}
+
+\begin{document}
+\sheettitle{odes-flows}{%
+  existence, linear equations, flows, Liouville, Lie derivative, adjoint}
+
+\begin{multicols}{2}
+
+\sheetsection{Existence and uniqueness}
+
+\begin{sheetdef}{Solution}{\cref{odes-flows:def:solution}}
+$x'(t) = X(t, x(t))$ on an interval, $X$ a time-dependent vector field.
+\end{sheetdef}
+
+\begin{sheetthm}{Picard--Lindel\"of}{\cref{odes-flows:thm:picard}}
+$X$ $L$-Lipschitz in $x$ (and $\norm X\leq K$ on a ball of radius $r$):
+one solution on $[t_0 - \tau, t_0 + \tau]$, $\tau = \min(\tau_0, r/K)$,
+the uniform limit of the Picard iterates
+$x_{k+1}(t) = a + \int_{t_0}^tX(s, x_k(s))\dd s$.
+\end{sheetthm}
+
+\begin{sheetthm}{Gr\"onwall, dependence}
+  {\cref{odes-flows:lem:gronwall,odes-flows:thm:dependence}}
+$u\leq c + L\int_0^tu\Rightarrow u\leq ce^{Lt}$; two solutions:
+$\norm{x(t) - y(t)}\leq e^{L\abs{t - t_0}}\norm{x(t_0) - y(t_0)}$.
+\end{sheetthm}
+
+\begin{sheetthm}{Maximal solutions}{\cref{odes-flows:cor:maximal}}
+Locally Lipschitz: unique maximal solutions, on open intervals; at an
+end that lies in $J$ they leave every compact subset of $U$.
+\end{sheetthm}
+
+\sheetsection{Linear equations}
+
+\begin{sheetthm}{Exponential}{\cref{odes-flows:thm:exp}}
+$e^{tA} = \sum_kt^kA^k/k!$ solves $\Phi' = A\Phi$, $\Phi(0) = I$;
+$e^{(s+t)A} = e^{sA}e^{tA}$; $\det e^{tA} = e^{t\tr A}$.
+\end{sheetthm}
+
+\sheetsection{Flows}
+
+\begin{sheetdef}{Flow}{\cref{odes-flows:def:flow}}
+$\varphi_t(a)$: the solution of $x' = X(x)$ at time $t$ from $a$.
+\end{sheetdef}
+
+\begin{sheetthm}{A group of diffeomorphisms}{\cref{odes-flows:thm:flow}}
+$\varphi_{s+t} = \varphi_s\circ\varphi_t$, $\varphi_t^{-1} =
+\varphi_{-t}$; $e^{L\abs t}$-Lipschitz; $\Phi = D\varphi_t(a)$ solves
+$\Phi' = DX(\varphi_t(a))\Phi$, $\Phi(0) = I$.
+\end{sheetthm}
+
+\begin{sheetthm}{Liouville}{\cref{odes-flows:thm:liouville}}
+$\det D\varphi_t(a) = \exp\int_0^t\operatorname{div}X(\varphi_s(a))
+\dd s > 0$; $\frac{\dd}{\dd t}\lambda(\varphi_t(B)) =
+\int_{\varphi_t(B)}\operatorname{div}X$.
+\sheetwords{the divergence is the rate of creation of volume per unit
+volume.}
+\end{sheetthm}
+
+\begin{sheetthm}{Transport of a probability}{\cref{odes-flows:thm:transport}}
+$P_t = (\varphi_t)_\#P_0$: $\frac{\dd}{\dd t}\int f\dd P_t = \int\dd
+f(X)\dd P_t$; $\ln p_t(\varphi_t(a)) = \ln p_0(a) - \int_0^t
+\operatorname{div}X$; continuity equation
+$\partial_tp_t + \operatorname{div}(p_tX) = 0$.
+\sheetwords{the change of density of continuous normalizing flows.}
+\end{sheetthm}
+
+\sheetsection{Lie derivative}
+
+\begin{sheetdef}{Lie derivative}{\cref{odes-flows:def:lie}}
+$\mathcal L_X\omega = \frac{\dd}{\dd t}\big|_0\varphi_t^*\omega$.
+\end{sheetdef}
+
+\begin{sheetthm}{Cartan}{\cref{odes-flows:thm:cartan,odes-flows:cor:lie}}
+$\mathcal L_X\omega = \dd(i_X\omega) + i_X\dd\omega$;
+$\frac{\dd}{\dd t}\varphi_t^*\omega = \varphi_t^*\mathcal L_X\omega$;
+$\mathcal L_Xf = \dd f(X)$, $\mathcal L_X\mu = (\operatorname{div}X)\mu$;
+$\frac{\dd}{\dd t}\int_{\varphi_t(D)}\omega = \int_{\partial\varphi_t(D)}
+i_X\omega$.
+\end{sheetthm}
+
+\sheetsection{Gradient flows and Euler}
+
+\begin{sheetthm}{Gradient flow}{\cref{odes-flows:prop:gradient-flow}}
+$x' = -\operatorname{grad}f$: $\frac{\dd}{\dd t}f(x) =
+-\norm{\operatorname{grad}f}^2$; $\mu$-strongly convex:
+$\norm{x(t) - x^*}\leq e^{-\mu t}\norm{x(0) - x^*}$.
+\end{sheetthm}
+
+\begin{sheetthm}{Euler's method}{\cref{odes-flows:prop:euler}}
+$x_{k+1} = x_k + \eta X(x_k)$: error
+$\leq\frac{M\eta}{2L}(e^{Lk\eta} - 1)$, $O(\eta)$ on a fixed horizon.
+\sheetwords{gradient descent is Euler's method for the gradient flow.}
+\end{sheetthm}
+
+\sheetsection{The adjoint equation}
+
+\begin{sheetthm}{Adjoint equation}{\cref{odes-flows:prop:adjoint}}
+$\alpha(t) = \dd(\ell\circ\varphi_{T-t})(x(t))$:
+$\alpha' = -\alpha\circ DX(x(t))$, $\alpha(T) = \dd\ell(x(T))$;
+$\dd_\theta\ell(x(T)) = \int_0^T\alpha\circ D_\theta X\,\dd t$.
+\sheetwords{backpropagation in continuous time: a covector pulled back
+along the trajectory.}
+\end{sheetthm}
+
+\begin{sheetpitfall}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{No Lipschitz, no uniqueness:} $x' = \sqrt{\abs x}$ has
+        $0$ and $t^2/4$.
+  \item \emph{Local Lipschitz only:} $x' = x^2$ blows up at $t = 1$.
+\end{itemize}
+\end{sheetpitfall}
+
+\end{multicols}
+\end{document}
