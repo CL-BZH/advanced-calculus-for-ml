@@ -1,0 +1,112 @@
+\input{cheatsheets/sheet-preamble}
+
+\begin{document}
+\sheettitle{gradient-hessian}{%
+  gradient, second differential, Taylor, convexity, rates, Newton}
+
+\begin{multicols}{2}
+
+\sheetsection{The gradient}
+
+\begin{sheetdef}{Gradient}{\cref{gradient-hessian:def:gradient}}
+$\nabla f(a) = R_V^{-1}\dd f(a)$: $\inner{\nabla f(a)}h = \dd f(a)h$.
+\end{sheetdef}
+
+\begin{sheetthm}{Properties}{\cref{gradient-hessian:prop:gradient}}
+$[\nabla f] = M^{-1}[\dd f]^\top$; $\nabla f(a) = 0$ iff critical (for
+every inner product); $\nabla f\perp\ker\dd f$; steepest ascent:
+$D_hf$ is largest on unit $h$ at $\nabla f/\norm{\nabla f}$, with value
+$\norm{\nabla f} = \norm{\dd f}_*$.
+\end{sheetthm}
+
+\sheetsection{Second order}
+
+\begin{sheetdef}{Second differential}{\cref{gradient-hessian:def:second}}
+$D^2f(a)(h, k) = (D(\dd f)(a)h)(k)$, a bilinear form; $C^2$: $D^2f$
+continuous.
+\end{sheetdef}
+
+\begin{sheetthm}{Hessian matrix, Schwarz}
+  {\cref{gradient-hessian:prop:matrix,gradient-hessian:thm:schwarz}}
+$H_{ij} = \partial_i\partial_jf(a)$, $D^2f(h, k) = [h]^\top H[k]$; $C^2$
+$\Rightarrow$ symmetric, $\partial_i\partial_jf = \partial_j\partial_if$.
+\end{sheetthm}
+
+\begin{sheetthm}{Affine changes of variable}
+  {\cref{gradient-hessian:prop:affine}}
+$g = f\circ\varphi$: $\dd g = \dual A\dd f$,
+$D^2g(h, k) = D^2f(Ah, Ak)$; $H\mapsto P^\top HP$.
+\end{sheetthm}
+
+\begin{sheetthm}{Taylor, order two}{\cref{gradient-hessian:thm:taylor}}
+$f(a + h) = f(a) + \dd f(a)h + \frac12D^2f(a + \theta h)(h, h)$, and
+$= f(a) + \dd f(a)h + \frac12D^2f(a)(h, h) + o(\norm h^2)$.
+\end{sheetthm}
+
+\begin{sheetthm}{Second-order conditions}
+  {\cref{gradient-hessian:thm:second-order}}
+Local min $\Rightarrow\dd f = 0$, $D^2f\succeq0$. $\dd f = 0$,
+$D^2f\succ0$ $\Rightarrow$ strict local min. $\dd f = 0$, $D^2f$
+indefinite $\Rightarrow$ saddle.
+\end{sheetthm}
+
+\begin{sheetdef}{Hessian operator}
+  {\cref{gradient-hessian:def:hessian,gradient-hessian:prop:hessian}}
+$D^2f(h, k) = \inner h{\operatorname{Hess}f\,k}$;
+$[\operatorname{Hess}f] = M^{-1}H$; $\operatorname{Hess}f = D(\nabla f)$.
+Eigenvalues depend on the inner product, their signs do not.
+\end{sheetdef}
+
+\sheetsection{Convexity and rates}
+
+\begin{sheetthm}{Convexity}
+  {\cref{gradient-hessian:thm:convex,gradient-hessian:cor:global}}
+Convex $\iff f(b)\geq f(a) + \dd f(a)(b - a)$ $\iff$ ($C^2$)
+$D^2f\succeq0$ everywhere. A critical point is a global minimum.
+\end{sheetthm}
+
+\begin{sheetdef}{Smooth, strongly convex}{\cref{gradient-hessian:def:smooth}}
+$L$-smooth: $\abs{D^2f(h, h)}\leq L\norm h^2$; $\mu$-strongly convex:
+$D^2f(h, h)\geq\mu\norm h^2$.
+\end{sheetdef}
+
+\begin{sheetthm}{Quadratic bounds}{\cref{gradient-hessian:prop:bounds}}
+$f(a) + \dd f(a)(b - a) + \frac\mu2\norm{b - a}^2\leq f(b)\leq
+f(a) + \dd f(a)(b - a) + \frac L2\norm{b - a}^2$.
+\end{sheetthm}
+
+\begin{sheetthm}{One step}{\cref{gradient-hessian:cor:step}}
+$f(a - \eta\nabla f)\leq f(a) - \eta(1 - \frac{L\eta}2)\norm{\nabla f}^2$:
+decrease for $0 < \eta < 2/L$, best $\eta = 1/L$.
+\end{sheetthm}
+
+\begin{sheetthm}{Rates}{\cref{gradient-hessian:thm:rates}}
+Step $1/L$: $\min_{k<K}\norm{\nabla f(a_k)}^2\leq2L(f(a_0) - f_*)/K$;
+strongly convex: $f(a_k) - f_*\leq(1 - \mu/L)^k(f(a_0) - f_*)$.
+\end{sheetthm}
+
+\sheetsection{Newton's method}
+
+\begin{sheetdef}{Newton step}{\cref{gradient-hessian:def:newton}}
+$n(a) = -\Phi_a^{-1}\dd f(a)$, $[n] = -H^{-1}\gamma$;
+$a_{k+1} = a_k + n(a_k)$.
+\end{sheetdef}
+
+\begin{sheetthm}{Properties}{\cref{gradient-hessian:prop:newton}}
+Critical point of the quadratic model; if $D^2f\succ0$, minus the
+gradient for $\inner hk_a = D^2f(a)(h, k)$; affine invariant.
+\sheetwords{gradient descent needs an inner product; Newton takes it from
+the function, so it passes the origin and basis tests.}
+\end{sheetthm}
+
+\begin{sheetpitfall}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{The gradient is not the column of partials}
+        unless $M = I$: it is $M^{-1}$ times that column.
+  \item \emph{``Condition number of the Hessian''} needs an inner
+        product; rescaling the parameters changes it.
+\end{itemize}
+\end{sheetpitfall}
+
+\end{multicols}
+\end{document}

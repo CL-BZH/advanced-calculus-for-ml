@@ -1,0 +1,110 @@
+\input{cheatsheets/sheet-preamble}
+
+\begin{document}
+\sheettitle{contractions-newton}{%
+  mean value inequality, iterations, Newton's method, low-rank updates}
+
+\begin{multicols}{2}
+
+\sheetsection{The mean value inequality}
+
+\begin{sheetthm}{For curves}{\cref{contractions-newton:thm:mvi-curve}}
+$\norm{c'(t)}\leq g'(t)$ on $(\alpha, \beta)$ $\Rightarrow$
+$\norm{c(\beta) - c(\alpha)}\leq g(\beta) - g(\alpha)$.
+\end{sheetthm}
+
+\begin{sheetthm}{Mean value inequality}{\cref{contractions-newton:thm:mvi}}
+$\norm{Df}\leq K$ on $[a, b]$ $\Rightarrow$
+$\norm{f(b) - f(a)}\leq K\norm{b - a}$.
+\sheetwords{no mean value \emph{equality} for vector-valued maps; the
+inequality is what survives.}
+\end{sheetthm}
+
+\begin{sheetthm}{Consequences}{\cref{contractions-newton:cor:mvi}}
+On a convex open $U$: $K$-Lipschitz $\iff\norm{Df}\leq K$; $Df = 0$
+$\Rightarrow$ constant;
+$\norm{f(b) - f(a) - Df(a)(b - a)}\leq\sup_{[a, b]}\norm{Df(x) -
+Df(a)}\norm{b - a}$.
+\end{sheetthm}
+
+\begin{sheetthm}{Lipschitz gradients}{\cref{contractions-newton:prop:smooth}}
+$C^2$ on convex $U$: $L$-smooth $\iff\nabla f$ is $L$-Lipschitz.
+\end{sheetthm}
+
+\begin{sheetthm}{Differentiating a limit}{\cref{contractions-newton:thm:limit}}
+$f_k(a_0)$ converges and $Df_k\to G$ uniformly $\Rightarrow$ $f_k\to f$
+differentiable, $Df = G$.
+\end{sheetthm}
+
+\sheetsection{Iterations}
+
+\begin{sheetthm}{Local convergence}{\cref{contractions-newton:thm:local}}
+$g(a^*) = a^*$, $q = \norm{Dg(a^*)} < 1$: for $\kappa\in(q, 1)$, near
+$a^*$, $\norm{a_k - a^*}\leq\kappa^k\norm{a_0 - a^*}$.
+\end{sheetthm}
+
+\begin{sheetthm}{Gradient descent is a contraction}
+  {\cref{contractions-newton:thm:gd}}
+$L$-smooth, $\mu$-strongly convex, $0 < \eta < 2/L$:
+$a\mapsto a - \eta\nabla f(a)$ is $\kappa$-Lipschitz,
+$\kappa = \max(\abs{1 - \eta\mu}, \abs{1 - \eta L}) < 1$; global
+convergence to the unique minimizer.
+\end{sheetthm}
+
+\sheetsection{Newton's method for equations}
+
+\begin{sheetdef}{Newton map}{\cref{contractions-newton:def:newton}}
+$N(a) = a - DF(a)^{-1}F(a)$, the zero of the tangent affine map.
+\end{sheetdef}
+
+\begin{sheetthm}{Invariance}{\cref{contractions-newton:prop:invariance}}
+$G = B\circ F\circ\varphi$: $N_G = \varphi^{-1}\circ N_F\circ\varphi$.
+\end{sheetthm}
+
+\begin{sheetthm}{Quadratic convergence}
+  {\cref{contractions-newton:thm:quadratic}}
+$F(a^*) = 0$, $\beta = \norm{DF(a^*)^{-1}}$, $DF$ $L$-Lipschitz on
+$\bar B(a^*, r)$, $r\leq1/(2\beta L)$:
+$\norm{a_{k+1} - a^*}\leq\beta L\norm{a_k - a^*}^2$ and
+$\norm{a_k - a^*}\leq\frac1{\beta L}(\frac12)^{2^k}$.
+\sheetwords{the number of correct digits doubles at each step.}
+\end{sheetthm}
+
+\begin{sheetthm}{For minimization}{\cref{contractions-newton:cor:min}}
+Non-degenerate critical point, $D(\dd f)$ Lipschitz: quadratic local
+convergence of Newton's method.
+\end{sheetthm}
+
+\begin{sheetthm}{Kantorovich}{\cref{contractions-newton:thm:kantorovich}}
+$\beta_0 = \norm{DF(a_0)^{-1}}$, $\eta_0 = $ first step length, $DF$
+$L$-Lipschitz on $\bar B(a_0, 2\eta_0)$, $h_0 = \beta_0L\eta_0\leq\frac12$:
+a zero exists, and $\norm{a_k - a^*}\leq\eta_0/2^{k-1}$.
+\sheetwords{the hypotheses are checked at the starting point only.}
+\end{sheetthm}
+
+\sheetsection{Updating an inverse}
+
+\begin{sheetthm}{Woodbury, Sherman--Morrison}
+  {\cref{contractions-newton:prop:woodbury}}
+$(A + UC)^{-1} = A^{-1} - A^{-1}US^{-1}CA^{-1}$, $S = I + CA^{-1}U$
+($k\times k$). Rank one: $A + u\otimes\phi$ invertible iff
+$1 + \phi(A^{-1}u)\neq0$.
+\end{sheetthm}
+
+\begin{sheetrecipe}{Prove local convergence of an iteration}
+Compute $\norm{Dg(a^*)}$ at the fixed point: below $1$ suffices
+(\cref{contractions-newton:thm:local}). To prove that a zero exists,
+check Kantorovich at the starting point.
+\end{sheetrecipe}
+
+\begin{sheetpitfall}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{Newton is local:} for $\arctan$, it converges from $1$ and
+        diverges from $1.5$.
+  \item \emph{Lipschitz constants} depend on the norm, the conclusions
+        in finite dimension do not.
+\end{itemize}
+\end{sheetpitfall}
+
+\end{multicols}
+\end{document}
