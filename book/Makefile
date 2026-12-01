@@ -24,7 +24,7 @@ distclean: clean
 	rm -f $(MAIN).pdf chapter.pdf
 
 # Cheat sheets (after the book: their numbers come from main.aux).
-SHEETS = $(wildcard cheatsheets/[0-9]*.tex)
+SHEETS = $(wildcard cheatsheets/[0-9A-Z]*.tex)
 
 .PHONY: cheatsheets
 cheatsheets: all

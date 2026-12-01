@@ -1,0 +1,133 @@
+\input{cheatsheets/sheet-preamble}
+
+\begin{document}
+\sheettitle{spectral-svd}{%
+  signature, spectral theorem, SVD, low rank, PCA}
+
+\begin{multicols}{2}
+
+\sheetsection{Quadratic forms}
+
+\begin{sheetdef}{Quadratic form}{\cref{spectral-svd:def:quadratic}}
+$q(v) = b(v, v)$, $b$ symmetric; polarization
+$b(u, v) = \frac12(q(u + v) - q(u) - q(v))$.
+\end{sheetdef}
+
+\begin{sheetthm}{Diagonal form, Sylvester}
+  {\cref{spectral-svd:thm:diagonal,spectral-svd:thm:sylvester}}
+In a suitable basis $q = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots -
+x_{p+m}^2$. $p$, $m$, $z$ do not depend on the basis: $p$ ($m$) is the
+largest dimension where $q$ is positive (negative) definite.
+\end{sheetthm}
+
+\begin{sheetdef}{Signature}{\cref{spectral-svd:def:signature}}
+$(p, m)$; rank $p + m$; positive definite $p = n$; semidefinite $m = 0$;
+indefinite $p, m > 0$; non-degenerate $z = 0$.
+\sheetwords{a quadratic form alone has a signature, no eigenvalues.}
+\end{sheetdef}
+
+\sheetsection{Self-adjoint operators}
+
+\begin{sheetthm}{Forms and operators}{\cref{spectral-svd:prop:form-operator}}
+With an inner product, $b(u, v) = \inner u{Sv}$ for a unique
+self-adjoint $S$; $[S] = M^{-1}G$.
+\end{sheetthm}
+
+\begin{sheetthm}{Spectral theorem}
+  {\cref{spectral-svd:thm:spectral,spectral-svd:cor:matrix}}
+$S$ self-adjoint: an orthonormal eigenbasis, real
+$\lambda_1\geq\dots\geq\lambda_n$. Matrices: $Q^\top GQ$ diagonal with
+$Q^\top Q = I$; $P^\top MP = I$ and $P^\top GP$ diagonal at once.
+\sheetwords{form $+$ inner product have eigenvalues (those of
+$M^{-1}G$); another inner product changes them but keeps their signs.}
+\end{sheetthm}
+
+\begin{sheetthm}{Courant--Fischer}
+  {\cref{spectral-svd:thm:minmax,spectral-svd:cor:norm}}
+$\lambda_k = \max_{\dim U = k}\min_{U, \norm v = 1}\inner v{Sv}$;
+$\lambda_n\norm v^2\leq\inner v{Sv}\leq\lambda_1\norm v^2$;
+$\norm S = \max_i\abs{\lambda_i}$.
+\end{sheetthm}
+
+\begin{sheetthm}{Gradient descent on a quadratic}{\cref{spectral-svd:thm:gd}}
+$e_k = (\id - \eta S)^ke_0$, rate
+$r(\eta) = \max(\abs{1 - \eta\lambda_1}, \abs{1 - \eta\lambda_n})$.
+Converges iff $0 < \eta < 2/\lambda_1$; best
+$\eta = 2/(\lambda_1 + \lambda_n)$, rate $(\kappa - 1)/(\kappa + 1)$,
+$\kappa = \lambda_1/\lambda_n$.
+\end{sheetthm}
+
+\sheetsection{Singular value decomposition}
+
+\begin{sheetthm}{SVD}{\cref{spectral-svd:thm:svd}}
+Orthonormal $(v_i)$, $(w_i)$, $\sigma_1\geq\dots\geq\sigma_r > 0$:
+$Av_i = \sigma_iw_i$, $\adj Aw_i = \sigma_iv_i$ ($i\leq r$), $Av_i = 0$
+($i > r$).
+\end{sheetthm}
+
+\begin{sheetthm}{What it tells}{\cref{spectral-svd:cor:svd}}
+Bases of the four subspaces; $\norm A = \sigma_1$ (spectral norm);
+$\norm{A^{-1}} = 1/\sigma_n$, condition number $\sigma_1/\sigma_n$;
+$A$, $\adj A$ share singular values.
+\end{sheetthm}
+
+\begin{sheetthm}{Min--max, perturbation}{\cref{spectral-svd:prop:minmax-sv}}
+$\sigma_k = \max_{\dim U = k}\min_U\norm{Av}$;
+$\abs{\sigma_k(A) - \sigma_k(B)}\leq\norm{A - B}$.
+\end{sheetthm}
+
+\begin{sheetdef}{Pseudo-inverse}
+  {\cref{spectral-svd:def:pinv,spectral-svd:prop:pinv}}
+$A^+w_i = v_i/\sigma_i$ ($i\leq r$), $0$ otherwise. $A^+b$ is the
+least-squares solution of smallest norm; $A^+ = (\adj AA)^{-1}\adj A$ if
+$A$ is injective.
+\end{sheetdef}
+
+\begin{sheetthm}{Gradient descent for least squares}
+  {\cref{spectral-svd:prop:ls-gd}}
+$x_{k+1} = x_k - \eta\adj A(Ax_k - b)$ converges iff
+$0 < \eta < 2/\sigma_1^2$, to the solution closest to $x_0$.
+\sheetwords{started at $x_0 = 0$, it finds the minimum-norm solution
+$A^+b$.}
+\end{sheetthm}
+
+\sheetsection{Low rank and PCA}
+
+\begin{sheetthm}{Eckart--Young--Mirsky}
+  {\cref{spectral-svd:def:hs,spectral-svd:thm:eckart-young}}
+Truncation $A_k = \sum_{i\leq k}\sigma_i\inner{v_i}\cdot w_i$ is best of
+rank $\leq k$: $\norm{A - A_k} = \sigma_{k+1}$,
+$\norm{A - A_k}_{\mathrm{HS}}^2 = \sum_{i > k}\sigma_i^2$
+($\norm A_{\mathrm{HS}}^2 = \sum_i\norm{Ae_i}^2$).
+\end{sheetthm}
+
+\begin{sheetthm}{PCA}{\cref{spectral-svd:prop:pca}}
+$C = \frac1N\sum_ju_j\inner{u_j}\cdot$ (centred data): the best
+$k$-dimensional subspace is spanned by the top $k$ eigenvectors; the
+error is the sum of the other eigenvalues.
+\end{sheetthm}
+
+\sheetsection{Distances and rotations}
+
+\begin{sheetthm}{Distances determine a configuration}
+  {\cref{spectral-svd:prop:distances}}
+$B = -\frac12HDH$; equal distance matrices $\Rightarrow$ equal up to an
+isometry; coordinates from the spectral decomposition of $B$.
+\end{sheetthm}
+
+\begin{sheetthm}{Procrustes}{\cref{spectral-svd:prop:procrustes}}
+SVD of $M = \sum_iy_i\inner{x_i}\cdot$; $Qv_a = w_a$ minimizes
+$\sum_i\norm{Qx_i - y_i}^2$ over orthogonal $Q$.
+\end{sheetthm}
+
+\begin{sheetpitfall}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{Eigenvalues of a Hessian} need an inner product; only the
+        signature is intrinsic.
+  \item \emph{Step size} is limited by the \emph{largest} eigenvalue,
+        speed by the \emph{condition number}.
+\end{itemize}
+\end{sheetpitfall}
+
+\end{multicols}
+\end{document}
