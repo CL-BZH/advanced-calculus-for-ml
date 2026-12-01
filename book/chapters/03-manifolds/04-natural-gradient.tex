@@ -40,6 +40,12 @@ convexity and Newton's method.}
 
 \section{Statistical models}\label{natural-gradient:sec:models}
 
+Training a probabilistic classifier or a density model moves a
+probability distribution, and the parameters are only a way of naming
+it. Two parametrizations of the same family should lead to the same
+updates. This calls for treating the set of distributions as a manifold,
+with the parameters as one chart among others.
+
 \begin{definition}[Statistical model]\label{natural-gradient:def:model}
 A \emph{statistical model} on a set $\mathcal Y$ of outcomes is a
 manifold $M$ together with, for each $p\in M$, a probability distribution
@@ -82,6 +88,9 @@ $\theta = (\theta_1,\dots,\theta_d)$.
 \end{enumerate}
 \end{example}
 
+Maximum likelihood follows the differential of $\ell_y$. This covector,
+for one outcome, has a name.
+
 \begin{definition}[Score]\label{natural-gradient:def:score}
 The \emph{score} of the outcome $y$ at $p$ is the covector
 $\dd\ell_y(p)\in T_p^*M$.
@@ -99,7 +108,19 @@ $\mathbb E_p[\dd\ell_y(p)v] = \sum_y\dd\rho(y; \cdot)(p)v
 the constant $1$. With a density, replace the sum by an integral.
 \end{proof}
 
+\begin{example}[The Bernoulli score]\label{natural-gradient:ex:score}
+In the Bernoulli family with the chart $\theta = p_1$, $\ell_1 =
+\ln\theta$ and $\ell_2 = \ln(1 - \theta)$, so the scores are $1/\theta$
+and $-1/(1 - \theta)$ times $\dd\theta$. Their mean is $\theta\cdot
+\frac1\theta + (1 - \theta)\cdot\frac{-1}{1 - \theta} = 0$.
+\end{example}
+
 \section{The Fisher metric}\label{natural-gradient:sec:fisher}
+
+The score has mean zero; its size, measured by its variance, says how
+much one observation tells about the parameter. This variance is a
+quadratic form on the tangent space, and it does not depend on the
+chart: it is a Riemannian metric that the model provides by itself.
 
 \begin{definition}[Fisher information]\label{natural-gradient:def:fisher}
 The \emph{Fisher information} of a statistical model at $p$ is the
@@ -274,6 +295,11 @@ ones he calls congruent embeddings of one simplex in another.
 
 \section{The Kullback--Leibler divergence}\label{natural-gradient:sec:kl}
 
+To compare two distributions without reference to any chart, one can
+compare the log-likelihoods they give to the same outcomes, averaged
+under the first. This is the quantity that maximum likelihood decreases
+and that cross-entropy losses measure.
+
 \begin{definition}\label{natural-gradient:def:kl}
 The \emph{Kullback--Leibler divergence} from $p$ to $q$ in $M$ is
 \[
@@ -295,6 +321,14 @@ Since $\ln t\leq t - 1$, with equality only at $t = 1$,
 \]
 with equality only if $\rho(y; q) = \rho(y; p)$ for all $y$.
 \end{proof}
+
+\begin{example}[Two coins]\label{natural-gradient:ex:kl}
+For Bernoulli distributions with $\theta = \frac12$ and $\theta' =
+\frac14$, $D = \frac12\ln\frac{1/2}{1/4} + \frac12\ln\frac{1/2}{3/4} =
+\frac12\ln\frac43\approx0.144$, while in the other order $D =
+\frac14\ln\frac12 + \frac34\ln\frac32\approx0.131$. The divergence is
+positive and not symmetric.
+\end{example}
 
 The divergence is not symmetric and does not satisfy the triangle
 inequality; it is not a distance. Its second-order part is symmetric.
@@ -346,6 +380,11 @@ parametrization, and neither can its Hessian.
 
 \section{The natural gradient}\label{natural-gradient:sec:ngd}
 
+Ordinary gradient descent depends on the chart, because the gradient
+depends on the inner product used to turn $\dd L$ into a vector, and the
+Euclidean inner product of the parameters is an accident of the
+parametrization. The Fisher metric is not.
+
 \begin{definition}[Natural gradient]\label{natural-gradient:def:natural}
 Let $L:M\to\R$ be a smooth function on a statistical model whose Fisher
 form is positive definite. The \emph{natural gradient} of $L$ is its
@@ -376,6 +415,13 @@ $\sqrt{2\epsilon}$, and
 the squared norm of the gradient is
 $[\dd L]F^{-1}FF^{-1}[\dd L]^\top$.
 \end{proof}
+
+\begin{example}[One parameter]\label{natural-gradient:ex:steepest}
+For the Bernoulli family, $F(\theta) = 1/(\theta(1 - \theta))$. The
+natural gradient step is $-\eta\,\theta(1 - \theta)L'(\theta)$: near
+$\theta = 0$ or $1$, where a small change of $\theta$ changes the
+distribution a lot, the step in $\theta$ is small.
+\end{example}
 
 By \cref{natural-gradient:thm:kl}, this is the step that decreases the
 loss most, to first order, among those that change the \emph{model} by a
@@ -449,6 +495,11 @@ differ at second order only.}
 
 \subsection*{Exponential families}
 
+Most families used in practice, Bernoulli, categorical, Gaussian,
+Poisson, have log-likelihoods that are affine in suitable parameters,
+up to a normalizing term. For them the Fisher matrix and the divergence
+have closed forms.
+
 \begin{definition}[Exponential family]\label{natural-gradient:def:expfam}
 An \emph{exponential family} is a statistical model with a chart
 $\theta$, the \emph{natural parameters}, with values in an open convex
@@ -485,7 +536,8 @@ In an exponential family, with $\mu = \mathbb E_\theta[T]$:
 \end{theorem}
 
 \begin{proof}
-(1) Here $\ell_y(\theta) = \theta^\top T(y) - A(\theta) + \ln h(y)$, so
+\emph{(1).} Here $\ell_y(\theta) = \theta^\top T(y) - A(\theta) + \ln h(y)$,
+so
 $[\dd\ell_y]^\top = T(y) - [\dd A]^\top$, and
 \cref{natural-gradient:lem:score} gives $[\dd A]^\top = \mu$. Then $F$ is
 the expectation of $(T - \mu)(T - \mu)^\top$; and the second derivatives
@@ -493,9 +545,14 @@ of $\ell_y$ are those of $-A$, which do not depend on $y$, so
 $F = [D^2A]$ by \cref{natural-gradient:thm:fisher}\,(3). A function with
 positive semidefinite second differential on a convex set is convex
 (\cref{gradient-hessian:thm:convex}).
-(2) $\mathbb E_\theta[\ell_y(\theta) - \ell_y(\theta')]
-= (\theta - \theta')^\top\mu - A(\theta) + A(\theta')$.
-(3) The Jacobian matrix of $\theta\mapsto[\dd A]^\top$ is $[D^2A] = F$,
+
+\emph{(2).} The terms $\ln h(y)$ cancel, and
+$\mathbb E_\theta[\ell_y(\theta) - \ell_y(\theta')] = (\theta -
+\theta')^\top\mathbb E_\theta[T] - A(\theta) + A(\theta') = A(\theta') -
+A(\theta) - \mu^\top(\theta' - \theta)$, with $\mu^\top = \dd A(\theta)$
+by (1).
+
+\emph{(3).} The Jacobian matrix of $\theta\mapsto[\dd A]^\top$ is $[D^2A] = F$,
 which is invertible, and the map is injective because $A$ is strictly
 convex: if $\dd A(\theta) = \dd A(\theta')$, then $\theta'$ is a critical
 point, hence the minimum, of the strictly convex function

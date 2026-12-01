@@ -35,6 +35,12 @@ through almost word for word. You will learn
 
 \section{Riemannian metrics}\label{riemannian-optimization:sec:metric}
 
+A manifold has tangent spaces but no way to measure the vectors in
+them: no lengths, no angles, and therefore no gradient. Choosing an
+inner product on each tangent space, varying smoothly with the point,
+gives all three, and the choice is a modelling decision, as the choice
+of the norm was in \cref{ch:norms-banach}.
+
 \begin{definition}[Riemannian metric]\label{riemannian-optimization:def:metric}
 A \emph{Riemannian metric} on a manifold $M$ is the choice, for every
 $p\in M$, of an inner product $\inner\cdot\cdot_p$ on $T_pM$, such that
@@ -120,6 +126,10 @@ the boundary: there is more and more room.}
 \label{riemannian-optimization:fig:ball}
 \end{figure}
 
+Once velocities have a length, so do curves: add up the speed over the
+time of travel. The shortest way from one point to another then defines
+a distance on $M$ itself.
+
 \begin{definition}[Length and distance]
 \label{riemannian-optimization:def:length}
 The \emph{length} of a curve $c:[a, b]\to M$ is
@@ -151,6 +161,11 @@ $\abs x\to1$.
 \end{example}
 
 \section{The Riemannian gradient}\label{riemannian-optimization:sec:gradient}
+
+The differential of a function on $M$ is a covector on each tangent
+space. To take a descent step one needs a tangent vector, and the
+metric provides it exactly as an inner product did in
+\cref{ch:gradient-hessian}.
 
 \begin{definition}[Gradient]\label{riemannian-optimization:def:gradient}
 Let $f:M\to\R$ be smooth on a Riemannian manifold. The \emph{gradient} of
@@ -227,6 +242,12 @@ values are the eigenvalues (\cref{spectral-svd:thm:minmax}).
 \end{example}
 
 \section{Retractions}\label{riemannian-optimization:sec:retraction}
+
+A gradient step $p - \eta\operatorname{grad}f(p)$ leaves a curved
+manifold: on the sphere, $p$ minus a tangent vector is no longer of norm
+$1$. One needs a way to move from $p$ in the direction of a tangent
+vector while staying on $M$, which agrees with the straight step to first
+order.
 
 \begin{definition}[Retraction]\label{riemannian-optimization:def:retraction}
 A \emph{retraction} on a manifold $M$ is a smooth map
@@ -366,6 +387,14 @@ $\frac1{2L}\sum_{k<K}\norm{\operatorname{grad}f(p_k)}^2
 at most its average.
 \end{proof}
 
+\begin{example}[Reading the bound]\label{riemannian-optimization:ex:rgd}
+With $L = 4$, $f(p_0) - f_* = 2$ and $K = 100$ iterations, some iterate
+has $\norm{\operatorname{grad}f(p_k)}^2\leq2\cdot4\cdot2/100 = 0.16$,
+that is, a gradient of norm at most $0.4$. The bound says nothing about
+which iterate, and nothing about global minima: a small gradient is
+found near any critical point, a saddle as well as a minimum.
+\end{example}
+
 The hypothesis holds on the manifolds of
 \cref{riemannian-optimization:ex:retractions}.
 
@@ -476,6 +505,17 @@ change of chart it becomes
 $JG^{-1}J^\top J^{-\top}HJ^{-1} = J(G^{-1}H)J^{-1}$, a similar matrix.
 \end{proof}
 
+\begin{example}[A quadratic form on the sphere]
+\label{riemannian-optimization:ex:hessian}
+Let $f(x) = x^\top Ax$ on the unit sphere of $\R^n$, with $A =
+\diag(\lambda_1, \dots, \lambda_n)$, $\lambda_1 > \dots > \lambda_n$, and
+$R_x(v) = (x + v)/\norm{x + v}$. At the critical point $e_1$ and for $v
+\perp e_1$, $f(R_{e_1}(tv)) = (\lambda_1 + t^2v^\top Av)/(1 + t^2\norm
+v^2)$, whose second derivative at $0$ is $2(v^\top Av - \lambda_1\norm
+v^2)\leq0$. So $e_1$ is a maximum, with Hessian eigenvalues
+$2(\lambda_j - \lambda_1) < 0$, $j\geq2$.
+\end{example}
+
 \begin{theorem}[The Rayleigh quotient has no spurious minima]
 \label{riemannian-optimization:thm:saddles}
 Let $A$ be self-adjoint with eigenvalues
@@ -516,6 +556,10 @@ neighbourhood.
 
 \section{Geodesics, and what flat means}
 \label{riemannian-optimization:sec:geodesics}
+
+Among all retractions one is singled out by the metric: follow the
+curve that goes as straight as $M$ allows, the analogue of a line run
+at constant speed.
 
 \begin{definition}[Geodesic]\label{riemannian-optimization:def:geodesic}
 Let $M$ be a submanifold of a Euclidean affine space, with the induced
