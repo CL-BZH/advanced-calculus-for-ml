@@ -387,6 +387,11 @@ $\sum_i\sum_j\mu_j\lambda_{ji} = \sum_j\mu_j\sum_i\lambda_{ji}
 so the last expression is the affine combination claimed.
 \end{proof}
 
+Affine combinations with non-negative weights stay ``between'' the
+points: the midpoint lies on the segment, the mean of a cloud lies
+inside it. Constraint sets of optimization and the losses that are
+easiest to minimize are described by this property.
+
 \begin{definition}[Segments, convex sets, convex functions]
 \label{affine-spaces:def:convex}
 An affine combination with non-negative weights is a \emph{convex
@@ -433,6 +438,12 @@ from these vectors, which is why it does not depend on the origin.
 \end{mlthread}
 
 \section{Affine subspaces}\label{affine-spaces:sec:subspaces}
+
+The solutions of a linear system (\cref{affine-spaces:ex:system}) and
+the probability vectors (\cref{affine-spaces:ex:simplex}) are lines,
+planes or hyperplanes that need not pass through any distinguished
+point. They are the flat pieces of an affine space: one point, plus all
+the displacements of a linear subspace.
 
 \begin{definition}[Affine subspace]\label{affine-spaces:def:subspace}
 A non-empty subset $\Bff\subset\Aff$ is an \emph{affine subspace} if there
@@ -511,6 +522,17 @@ point $c_1 + c_2 - b$ (weights $1$, $1$, $-1$) is in $\Bff$, and computed
 with the origin $b$ it equals $b + w_1 + w_2$, so $w_1 + w_2\in W$.
 \end{proof}
 
+\begin{example}[A line through two points]
+\label{affine-spaces:ex:subspace-comb}
+In $\R^2$, the set $\Bff = \{(x, y) : x + y = 1\}$ contains
+$a = (1, 0)$ and $b = (0, 1)$. An affine combination $(1 - t)a + tb =
+(1 - t, t)$ satisfies $x + y = 1$, as the proposition predicts for any
+combination of points of $\Bff$. The half-plane $\{(x, y) : x + y\leq
+1\}$ contains $(0, 0)$ and $(1, 0)$, and their convex combinations, but
+not the affine combination $3(1, 0) - 2(0, 0) = (3, 0)$: it is convex,
+and it is not an affine subspace.
+\end{example}
+
 \begin{definition}[Affine hull, convex hull]
 The \emph{affine hull} $\aff(S)$ of a non-empty set $S\subset\Aff$ is the
 set of all affine combinations of points of $S$, and its \emph{convex hull}
@@ -542,6 +564,10 @@ convex hull, the \emph{simplex}.
 \section{Affine maps}\label{affine-spaces:sec:maps}
 
 Let $\Aff$ and $\Bff$ be affine spaces with directions $V$ and $W$.
+Linear maps are the maps between vector spaces that respect their
+operations. Between affine spaces the operation is
+point $+$ vector, so the maps to study send a displacement of the
+point to a displacement of its image, linearly.
 
 \begin{definition}[Affine map]\label{affine-spaces:def:map}
 A map $f:\Aff\to\Bff$ is \emph{affine} if there is a linear map
@@ -623,6 +649,15 @@ $L(u + v) = L(u) + L(v)$. So $L$ is linear, and $f$ is affine by
 \cref{affine-spaces:prop:one-point}.
 \end{proof}
 
+\begin{example}[Midpoints are preserved]
+\label{affine-spaces:ex:map-comb}
+The affine map $f(x) = Ax + \beta$ of $\R^n$ sends the midpoint of $a$
+and $b$ to $A\frac{a + b}2 + \beta = \frac12(Aa + \beta) + \frac12(Ab +
+\beta)$, the midpoint of $f(a)$ and $f(b)$. The map $g(x) = x^2$ of $\R$
+is not affine: $g(\frac12\cdot0 + \frac12\cdot2) = 1$, whereas
+$\frac12g(0) + \frac12g(2) = 2$.
+\end{example}
+
 \begin{proposition}[Composition, inverse, translations]
 \label{affine-spaces:prop:composition}
 \begin{enumerate}[nosep]
@@ -652,6 +687,15 @@ $f(a + v) - (a + v) = (f(a) + v) - (a + v) = f(a) - a$ for all $v$. So the
 vector $u = f(a) - a$ is the same for all points, and $f = \tau_u$.
 \end{proof}
 
+\begin{example}[Composing two affine maps of the line]
+\label{affine-spaces:ex:composition}
+With $f(x) = 2x + 1$ and $g(x) = 3x - 4$ on $\R$, $g(f(x)) = 6x - 1$:
+the linear part is $3\cdot2 = 6$, the product of the linear parts, while
+the constant $-1 = 3\cdot1 - 4$ mixes both maps. The inverse of $f$ is
+$f^{-1}(y) = \frac12y - \frac12$, with linear part $\frac12$. The map
+$h(x) = x + 5$ has linear part $1$: it is the translation by $5$.
+\end{example}
+
 \begin{proposition}[Level sets of affine maps]
 \label{affine-spaces:prop:fibre}
 Let $f:\Aff\to\Bff$ be affine and $c\in\Bff$. The set
@@ -664,6 +708,16 @@ Suppose $f(a_0) = c$. For $v\in V$, $f(a_0 + v) = c + \lin f(v)$, and by
 rule (1) of \cref{affine-spaces:prop:rules} this equals $c$ if and only if
 $\lin f(v) = 0$. So $f^{-1}(c) = a_0 + \ker\lin f$.
 \end{proof}
+
+\begin{example}[Level sets of an affine function]
+\label{affine-spaces:ex:fibre}
+For $f(x, y) = x + 2y - 3$ on $\R^2$, the level set $f^{-1}(0)$ is the
+line through $(3, 0)$ with direction $\ker\lin f = \{(u, v) : u + 2v =
+0\}$, spanned by $(2, -1)$. All the level sets $f^{-1}(c)$ are parallel
+to it. For $f(x, y) = (x + y, 2x + 2y)$ from $\R^2$ to $\R^2$, the level
+set of $(1, 3)$ is empty, since every value has second coordinate twice
+the first.
+\end{example}
 
 This is the familiar statement that the general solution of $Ax = b$ is a
 particular solution plus the general solution of $Ax = 0$

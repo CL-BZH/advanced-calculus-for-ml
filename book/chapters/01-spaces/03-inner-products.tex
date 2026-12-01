@@ -36,6 +36,12 @@ real and finite-dimensional.}
 
 \section{Inner products}\label{inner-products:sec:definition}
 
+Lengths, angles and orthogonality are not part of the structure of a
+vector space: \cref{ch:duality} did without them, and a change of basis
+can stretch and shear any figure. To speak of them one must add one
+piece of data, a bilinear form that measures how much two vectors point
+the same way.
+
 \begin{definition}[Inner product]\label{inner-products:def:inner}
 An \emph{inner product} on a vector space $V$ is a bilinear form
 $\inner\cdot\cdot:V\times V\to\R$ (\cref{duality:def:bilinear}) that is
@@ -94,14 +100,32 @@ and only if $u$ and $v$ are collinear.
 \end{theorem}
 
 \begin{proof}
-If $v = 0$ both sides vanish. Otherwise let $t = \inner uv/\norm v^2$.
-By bilinearity and symmetry,
-\[
-  0\leq\norm{u - tv}^2 = \norm u^2 - 2t\inner uv + t^2\norm v^2
-  = \norm u^2 - \frac{\inner uv^2}{\norm v^2} ,
-\]
-which is the inequality. Equality holds if and only if $u - tv = 0$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The case $v = 0$.} Both sides vanish, and $u$ and $0$ are
+        collinear.
+  \item \emph{A non-negative quantity.} Otherwise let $t = \inner uv/
+        \norm v^2$, the multiple of $v$ closest to $u$. By bilinearity and
+        symmetry,
+        \[
+          0\leq\norm{u - tv}^2 = \norm u^2 - 2t\inner uv + t^2\norm v^2
+          = \norm u^2 - \frac{\inner uv^2}{\norm v^2} .
+        \]
+  \item \emph{The inequality.} Multiplying by $\norm v^2$, $\inner uv^2
+        \leq\norm u^2\norm v^2$; take square roots.
+  \item \emph{Equality.} Equality holds if and only if $\norm{u - tv} =
+        0$, that is, $u = tv$. Conversely, if $u = sv$ (or $v = 0$),
+        both sides are $\abs s\norm v^2$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A numerical check]\label{inner-products:ex:cs}
+In $\R^2$ with the dot product, $u = (1, 2)$ and $v = (3, 1)$ give
+$\inner uv = 5$, while $\norm u\norm v = \sqrt5\sqrt{10} = \sqrt{50}
+\approx7.07$. The ratio $5/\sqrt{50} = 1/\sqrt2$ is the cosine of the
+angle between them, $45^\circ$. For $u = (1, 2)$ and $v = (2, 4)$,
+collinear, both sides are $10$.
+\end{example}
 
 \begin{corollary}[The norm is a norm]\label{inner-products:cor:norm}
 For all $u, v\in V$ and $c\in\R$: $\norm v > 0$ if $v\neq0$,
@@ -153,6 +177,11 @@ inner product}.}
 
 \section{Orthonormal bases}\label{inner-products:sec:orthonormal}
 
+In a general basis, the inner product has a Gram matrix to carry along
+in every computation. The bases in which that matrix is the identity
+make the inner product look like the dot product, and every formula
+simpler.
+
 \begin{definition}[Orthogonal, orthonormal]
 Two vectors are \emph{orthogonal} if $\inner uv = 0$. A family
 $(e_1,\dots,e_k)$ is \emph{orthonormal} if
@@ -182,6 +211,15 @@ $v_j = \inner{e_j}v$, which is also the statement about the dual basis.
 The other two formulas are $[u]^\top I[v]$.
 \end{proof}
 
+\begin{example}[Components by inner products]\label{inner-products:ex:onb}
+In $\R^2$ with the dot product, $e_1 = \frac1{\sqrt2}(1, 1)$ and $e_2 =
+\frac1{\sqrt2}(-1, 1)$ form an orthonormal basis. The vector $v = (3,
+1)$ has the components $\inner{e_1}v = 4/\sqrt2 = 2\sqrt2$ and
+$\inner{e_2}v = -2/\sqrt2 = -\sqrt2$, with no linear system to solve,
+and indeed $2\sqrt2e_1 - \sqrt2e_2 = (2, 2) - (-1, 1) = (3, 1)$. Also
+$(2\sqrt2)^2 + (\sqrt2)^2 = 10 = \norm v^2$.
+\end{example}
+
 \begin{theorem}[Gram--Schmidt]\label{inner-products:thm:gs}
 Let $(v_1,\dots,v_n)$ be a basis of an inner product space $V$. Define
 recursively
@@ -198,15 +236,34 @@ every inner product space has an orthonormal basis.
 \begin{proof}
 The proof is by induction on $k$. Suppose that $(e_1,\dots,e_{k-1})$ is
 orthonormal and spans the same subspace $U_{k-1}$ as
-$(v_1,\dots,v_{k-1})$. Then $u_k\neq0$, because $v_k\notin U_{k-1}$, so
-$e_k$ is defined and has norm $1$. For $j < k$,
-\[
-  \inner{e_j}{u_k} = \inner{e_j}{v_k} - \inner{e_j}{v_k} = 0 .
-\]
-Finally
-$e_k$ is a combination of $v_k$ and $e_1,\dots,e_{k-1}$ with a non-zero
-coefficient on $v_k$, and conversely, so the spans agree.
+$(v_1,\dots,v_{k-1})$ (for $k = 1$, the empty family and $U_0 = \{0\}$).
+\begin{enumerate}[nosep]
+  \item \emph{$e_k$ is defined.} The vector $\sum_{i<k}\inner{e_i}{v_k}
+        e_i$ lies in $U_{k-1}$, and $v_k\notin U_{k-1}$ since the $v_i$
+        are independent. So $u_k\neq0$, and $e_k = u_k/\norm{u_k}$ has
+        norm $1$.
+  \item \emph{$e_k$ is orthogonal to the previous ones.} For $j < k$, by
+        linearity and $\inner{e_j}{e_i} = \delta_{ji}$,
+        \[
+          \inner{e_j}{u_k} = \inner{e_j}{v_k} - \sum_{i<k}\inner{e_i}{v_k}
+          \inner{e_j}{e_i} = \inner{e_j}{v_k} - \inner{e_j}{v_k} = 0 .
+        \]
+  \item \emph{The spans agree.} The vector $e_k$ is a combination of
+        $v_k$ and of $e_1,\dots,e_{k-1}$, which lie in $U_{k-1}$, so
+        $e_k\in\Span(v_1, \dots, v_k)$. Conversely, $v_k = \norm{u_k}e_k
+        + \sum_{i<k}\inner{e_i}{v_k}e_i$ lies in $\Span(e_1, \dots,
+        e_k)$. With the induction hypothesis, the two spans are equal.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Two vectors of the plane]\label{inner-products:ex:gs}
+In $\R^2$ with the dot product, start from $v_1 = (3, 4)$ and $v_2 =
+(1, 0)$. Then $e_1 = \frac15(3, 4)$. Next $\inner{e_1}{v_2} = \frac35$,
+so $u_2 = (1, 0) - \frac35\cdot\frac15(3, 4) = (\frac{16}{25},
+-\frac{12}{25})$, of norm $\frac{20}{25} = \frac45$, and $e_2 =
+\frac15(4, -3)$. Indeed $\inner{e_1}{e_2} = \frac1{25}(12 - 12) = 0$.
+\end{example}
 
 \begin{corollary}[Cholesky factorization]\label{inner-products:cor:cholesky}
 Every symmetric positive definite matrix $M$ can be written $M = LL^\top$
@@ -231,6 +288,11 @@ are orthonormal.
 \end{keyidea}
 
 \section{The Riesz map}\label{inner-products:sec:riesz}
+
+\Cref{ch:duality} insisted that there is no natural way to turn a
+vector into a covector. An inner product provides one: a vector $u$
+measures other vectors by taking inner products with them. This is the
+step that turns the differential of a loss into a gradient vector.
 
 \begin{definition}[Riesz map]\label{inner-products:def:riesz}
 Let $V$ be an inner product space. The \emph{Riesz map} is
@@ -298,6 +360,14 @@ $1 = \inner uv\leq\norm u\norm v$, so $\norm v\geq1/\norm u$, with equality
 if and only if $v$ is a positive multiple of $u$, that is,
 $v = u/\norm u^2$.
 \end{proof}
+
+\begin{example}[A covector of the plane]\label{inner-products:ex:riesz-geometry}
+With the dot product of $\R^2$, the covector $\phi(x, y) = 3x + 4y$ is
+represented by $u = (3, 4)$, of norm $5$. Its level lines $3x + 4y = c$
+are orthogonal to $u$; on the unit disc its largest value is $5$, at
+$\frac15(3, 4)$; and the line $3x + 4y = 1$ passes at distance
+$\frac15$ from the origin, closest at $\frac1{25}(3, 4)$.
+\end{example}
 
 \begin{definition}[Dual norm]\label{inner-products:def:dual-norm}
 The \emph{dual norm} of $\phi\in V^*$ is
@@ -552,6 +622,10 @@ matrix of the dual operator remains the plain transpose
 
 \subsection{Orthogonal complements}
 
+The annihilator of a subspace (\cref{duality:def:annihilator}) lives in
+the dual space. With an inner product, the covectors that vanish on $U$
+are represented by vectors, those orthogonal to $U$.
+
 \begin{definition}[Orthogonal complement]
 The \emph{orthogonal complement} of a subspace $U\subset V$ is
 $U^\perp = \{v\in V : \inner vu = 0\text{ for all }u\in U\}$.
@@ -565,13 +639,30 @@ $(U^\perp)^\perp = U$.
 \end{proposition}
 
 \begin{proof}
-$v\in U^\perp$ means that the form $R_Vv = \inner v\cdot$ vanishes on $U$,
-that is, $R_Vv\in U^\circ$. The dimension follows from
-\cref{duality:prop:annihilator}, since $R_V$ is an isomorphism. If
-$v\in U\cap U^\perp$ then $\inner vv = 0$, so $v = 0$; with the dimensions,
-this gives $V = U\oplus U^\perp$. Finally $U\subset(U^\perp)^\perp$ by
-definition, and both have dimension $\dim U$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$U^\perp$ and $U^\circ$.} $v\in U^\perp$ means that the form
+        $R_Vv = \inner v\cdot$ vanishes on $U$, that is, $R_Vv\in U^\circ$.
+        So $U^\perp = R_V^{-1}(U^\circ)$.
+  \item \emph{Dimension.} $R_V$ is an isomorphism
+        (\cref{inner-products:thm:riesz}), so $\dim U^\perp = \dim
+        U^\circ = \dim V - \dim U$ by \cref{duality:prop:annihilator}.
+  \item \emph{Direct sum.} If $v\in U\cap U^\perp$ then $\inner vv = 0$,
+        so $v = 0$. Two subspaces with intersection $\{0\}$ and dimensions
+        adding up to $\dim V$ are complementary: $V = U\oplus U^\perp$.
+  \item \emph{The double complement.} $U\subset(U^\perp)^\perp$, since
+        every $u\in U$ is orthogonal to every element of $U^\perp$. By
+        step~2 applied twice, both have dimension $\dim U$, so they are
+        equal. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A plane and its normal]\label{inner-products:ex:perp}
+In $\R^3$ with the dot product, let $U$ be the plane $x + y + z = 0$.
+Its orthogonal complement is the line spanned by $(1, 1, 1)$: dimension
+$3 - 2 = 1$. The vector $(1, 1, 1)$ represents the covector
+$[1\ 1\ 1]$, which spans $U^\circ$.
+\end{example}
 
 \begin{theorem}[The four subspaces, metric form]\label{inner-products:thm:four}
 For a linear map $A:V\to W$ between inner product spaces,
@@ -689,17 +780,35 @@ $\Pi_Uv = \sum_{i\leq k}\inner{e_i}v\,e_i$.
 \end{theorem}
 
 \begin{proof}
-The decomposition exists and is unique because $V = U\oplus U^\perp$
-(\cref{inner-products:prop:perp}); $\Pi_U$ is the projection onto $U$
-along $U^\perp$, which is linear and idempotent. For $v = p + q$ and
-$v' = p' + q'$, $\inner{\Pi_Uv}{v'} = \inner p{p' + q'} = \inner p{p'}$,
-which is symmetric in $v$ and $v'$; hence
-$\inner{\Pi_Uv}{v'} = \inner v{\Pi_Uv'}$. For $u\in U$, the vectors
-$v - p = q\in U^\perp$ and $p - u\in U$ are orthogonal, and the identity is
-$\norm{q + (p - u)}^2 = \norm q^2 + \norm{p - u}^2$. For the last formula,
-$v - \sum_{i\leq k}\inner{e_i}v\,e_i$ is orthogonal to each $e_j$, hence to
-$U$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The decomposition.} It exists and is unique because $V =
+        U\oplus U^\perp$ (\cref{inner-products:prop:perp}). So $\Pi_U$ is
+        the projection onto $U$ along $U^\perp$, which is linear, and
+        $\Pi_U^2 = \Pi_U$ since $\Pi_Up = p$ for $p\in U$.
+  \item \emph{Self-adjoint.} For $v = p + q$ and $v' = p' + q'$,
+        $\inner{\Pi_Uv}{v'} = \inner p{p' + q'} = \inner p{p'}$, since
+        $\inner p{q'} = 0$. This is symmetric in $v$ and $v'$, so
+        $\inner{\Pi_Uv}{v'} = \inner v{\Pi_Uv'}$.
+  \item \emph{The closest point.} For $u\in U$, write $v - u = (v - p) +
+        (p - u)$, with $v - p = q\in U^\perp$ and $p - u\in U$. The two
+        are orthogonal, so by expanding the square, $\norm{v - u}^2 =
+        \norm q^2 + \norm{p - u}^2$, which is the identity. It is
+        smallest exactly when $u = p$.
+  \item \emph{The formula.} Let $p' = \sum_{i\leq k}\inner{e_i}v\,e_i\in
+        U$. For each $j\leq k$, $\inner{e_j}{v - p'} = \inner{e_j}v -
+        \inner{e_j}v = 0$, so $v - p'$ is orthogonal to $U$. By the
+        uniqueness of step~1, $p' = \Pi_Uv$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Projection on a line]\label{inner-products:ex:projection}
+In $\R^2$ with the dot product, project $v = (2, 3)$ on the line $U$
+spanned by $e_1 = \frac1{\sqrt2}(1, 1)$: $\Pi_Uv = \frac5{\sqrt2}e_1 =
+(\frac52, \frac52)$, and $v - \Pi_Uv = (-\frac12, \frac12)$ is
+orthogonal to $U$. For $u = (1, 1)\in U$, $\norm{v - u}^2 = 5$, and
+$\norm{v - \Pi_Uv}^2 + \norm{\Pi_Uv - u}^2 = \frac12 + \frac92 = 5$.
+\end{example}
 
 \begin{theorem}[Least squares]\label{inner-products:thm:ls}
 Let $A:V\to W$ be linear between inner product spaces and $b\in W$. A
@@ -796,6 +905,10 @@ inner product.}
 
 \section{Euclidean affine spaces}\label{inner-products:sec:euclidean}
 
+Distances are between points, not between vectors. An inner product on
+the direction of an affine space measures the displacement from one
+point to another, and so gives the space a distance.
+
 \begin{definition}[Euclidean affine space]\label{inner-products:def:euclidean}
 A \emph{Euclidean affine space} is an affine space $\Aff$ whose direction
 $V$ is an inner product space. The \emph{distance} between two points is
@@ -817,13 +930,33 @@ $\adj{(\lin f)}\lin f = \id_V$.
 \end{proposition}
 
 \begin{proof}
-$d(f(a), f(b)) = \norm{\lin f(b - a)}$, so $f$ preserves distances if and
-only if $\norm{\lin fv} = \norm v$ for all $v$. By
-\eqref{inner-products:eq:polarization} this is equivalent to
-$\inner{\lin fu}{\lin fv} = \inner uv$ for all $u, v$, that is,
-$\inner{\adj{(\lin f)}\lin fu - u}v = 0$ for all $u, v$, which means
-$\adj{(\lin f)}\lin f = \id_V$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Reduction to the linear part.} $f(b) - f(a) = \lin f(b -
+        a)$, so $d(f(a), f(b)) = \norm{\lin f(b - a)}$, and $b - a$ takes
+        every value $v\in V$. So $f$ preserves distances if and only if
+        $\norm{\lin fv} = \norm v$ for all $v$.
+  \item \emph{From norms to inner products.} By
+        \eqref{inner-products:eq:polarization}, inner products are
+        computed from norms, so this is equivalent to $\inner{\lin fu}
+        {\lin fv} = \inner uv$ for all $u, v$.
+  \item \emph{The adjoint.} By the definition of the adjoint,
+        $\inner{\lin fu}{\lin fv} = \inner{\adj{(\lin f)}\lin fu}v$, so
+        step~2 reads $\inner{\adj{(\lin f)}\lin fu - u}v = 0$ for all $u,
+        v$. Taking $v = \adj{(\lin f)}\lin fu - u$, this says
+        $\adj{(\lin f)}\lin f = \id_V$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A rotation of the plane]\label{inner-products:ex:isometry}
+The map $f(x) = Qx + \beta$ of $\R^2$ with $Q = \begin{bsmallmatrix}
+\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bsmallmatrix}$
+preserves distances: $Q^\top Q = I$, the adjoint for the dot product
+being the transpose (\cref{inner-products:thm:matrix}). The shear $S =
+\begin{bsmallmatrix}1 & 1\\ 0 & 1\end{bsmallmatrix}$ does not: $S^\top S
+= \begin{bsmallmatrix}1 & 1\\ 1 & 2\end{bsmallmatrix}$, and indeed
+$\norm{S(0, 1)} = \sqrt2$.
+\end{example}
 
 \begin{proposition}[Distance to a hyperplane]\label{inner-products:prop:margin}
 Let $\ell:\Aff\to\R$ be an affine form with linear part $\phi\neq0$, and

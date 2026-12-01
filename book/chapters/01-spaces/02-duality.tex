@@ -99,6 +99,12 @@ vectors vary \emph{against} the basis: they are called
 
 \section{Linear forms}\label{duality:sec:forms}
 
+Many quantities are numbers computed linearly from a vector: a
+coordinate, a price, the pre-activation of a neuron, the first-order
+change of a loss. Each of them is a machine that turns vectors into
+numbers, and these machines can themselves be added and scaled. They
+form a vector space of their own, which is as important as $V$.
+
 \begin{definition}[Linear form, dual space]\label{duality:def:dual}
 A \emph{linear form} on $V$, or \emph{covector}, is a linear map
 $\phi:V\to\R$. The set of all linear forms on $V$, with pointwise addition
@@ -202,6 +208,10 @@ So a covector is determined by a hyperplane through $0$ (its zero level)
 and by the choice of which parallel hyperplane is its level $1$.
 
 \subsection{The dual basis}
+
+A basis of $V$ gives each vector its components. Each of these
+components is a linear form, and these forms are the natural basis in
+which to write covectors.
 
 \begin{definition}[Dual basis]\label{duality:def:dual-basis}
 Let $e = (e_1,\dots,e_n)$ be a basis of $V$. For $i = 1,\dots,n$, let
@@ -368,6 +378,12 @@ the present section.
 
 \section{The dual operator}\label{duality:sec:dual-operator}
 
+A linear map $A:V\to W$ sends vectors of $V$ to vectors of $W$. A way of
+measuring vectors of $W$, a covector $\psi$, then gives a way of
+measuring vectors of $V$: send them to $W$ first. This is how a
+gradient with respect to the outputs of a layer becomes a gradient with
+respect to its inputs.
+
 \begin{definition}[Dual operator]\label{duality:def:dual-operator}
 Let $A:V\to W$ be linear. The \emph{dual operator} of $A$ is the map
 \[
@@ -420,6 +436,15 @@ $\psi\circ(cA) = c(\psi\circ A)$, because $\psi$ is linear.
 $\dual A\,\dual{(A^{-1})} = \dual{(A^{-1}A)} = \id_{V^*}$ and
 $\dual{(A^{-1})}\,\dual A = \dual{(AA^{-1})} = \id_{W^*}$.
 \end{proof}
+
+\begin{example}[Pulling back through two maps]\label{duality:ex:rules}
+Let $A:\R^2\to\R^2$, $A(x, y) = (x + y, y)$, and $B:\R^2\to\R$,
+$B(u, v) = u - v$, and let $\chi = \id_\R$, the form $t\mapsto t$ on
+$\R$. Then $\dual B\chi = B$, the form $(u, v)\mapsto u - v$, and
+$\dual A(\dual B\chi)(x, y) = (x + y) - y = x$. Directly, $BA(x, y) = x$,
+so $\dual{(BA)}\chi$ is the form $(x, y)\mapsto x$ as well: first $B$
+is pulled back, then $A$, in the order opposite to that of $BA$.
+\end{example}
 
 \begin{theorem}[The matrix of the dual operator is the transpose]
 \label{duality:thm:transpose}
@@ -739,6 +764,14 @@ $v = \sum_ix_ie_i$ is killed by $e_{k+1}^*,\dots,e_n^*$, then
 $x_i = e_i^*(v) = 0$ for $i > k$, so $v\in U$.
 \end{proof}
 
+\begin{example}[The annihilator of a line]\label{duality:ex:annihilator}
+In $\R^3$ let $U$ be the line spanned by $u = (1, 1, 0)$. A form $\phi =
+[a\ b\ c]$ vanishes on $U$ if and only if $a + b = 0$, so $U^\circ$ is
+spanned by $[1\ {-1}\ 0]$ and $[0\ 0\ 1]$: dimension $3 - 1 = 2$. The
+vectors on which both forms vanish satisfy $x - y = 0$ and $z = 0$:
+they are the line $U$ again.
+\end{example}
+
 \begin{theorem}[The four subspaces]\label{duality:thm:four}
 For a linear map $A:V\to W$,
 \[
@@ -749,18 +782,36 @@ For a linear map $A:V\to W$,
 \end{theorem}
 
 \begin{proof}
-A form $\psi\in W^*$ is in $\ker\dual A$ if and only if $\psi(Av) = 0$ for
-all $v$, that is, $\psi$ vanishes on $\im A$. This is the first equality.
-For the second, if $v\in\ker A$ then $(\dual A\psi)(v) = \psi(Av) = 0$, so
-$\im\dual A\subset(\ker A)^\circ$. The dimensions agree: by the
-rank--nullity theorem for $\dual A$, the first equality,
-\cref{duality:prop:annihilator}, and the rank--nullity theorem for $A$,
-\[
-  \dim\im\dual A = m - \dim(\im A)^\circ = \dim\im A
-  = n - \dim\ker A = \dim(\ker A)^\circ .
-\qedhere
-\]
+Let $n = \dim V$ and $m = \dim W$.
+\begin{enumerate}[nosep]
+  \item \emph{The first equality.} A form $\psi\in W^*$ is in $\ker\dual
+        A$ if and only if $\psi(Av) = 0$ for all $v$, that is, if and
+        only if $\psi$ vanishes on $\im A$.
+  \item \emph{One inclusion for the second.} If $\psi\in W^*$ and
+        $v\in\ker A$, then $(\dual A\psi)(v) = \psi(Av) = \psi(0) = 0$.
+        So every form in $\im\dual A$ vanishes on $\ker A$: $\im\dual A
+        \subset(\ker A)^\circ$.
+  \item \emph{The dimensions agree.} By the rank--nullity theorem for
+        $\dual A$, step~1, \cref{duality:prop:annihilator} (for $U = \im A$
+        in $W$, then for $U = \ker A$ in $V$), and the rank--nullity
+        theorem for $A$,
+        \[
+          \dim\im\dual A = m - \dim(\im A)^\circ = \dim\im A
+          = n - \dim\ker A = \dim(\ker A)^\circ .
+        \]
+        A subspace of the same finite dimension as the space containing
+        it is that space, so the inclusion of step~2 is an equality.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A projection]\label{duality:ex:four}
+Let $A:\R^2\to\R^2$, $A(x, y) = (x, 0)$. Then $\im A$ is the first axis
+and $\ker A$ the second. The dual operator sends $\psi = [a\ b]$ to
+$[a\ b][A] = [a\ 0]$. Its kernel, the forms $[0\ b]$, are those that
+vanish on the first axis, $(\im A)^\circ$; its image, the forms
+$[a\ 0]$, are those that vanish on the second axis, $(\ker A)^\circ$.
+\end{example}
 
 \begin{corollary}[Rank, injectivity, solvability]
 \label{duality:cor:rank}
@@ -776,13 +827,23 @@ rank--nullity theorem for $\dual A$, the first equality,
 \end{corollary}
 
 \begin{proof}
-(1) was obtained in the proof of the theorem, and the statement about
-matrices follows from \cref{duality:thm:transpose}: the columns of
-$[A]^\top$ are the rows of $[A]$. (2) $A$ is surjective iff
-$(\im A)^\circ = \{0\}$ iff $\ker\dual A = \{0\}$; $A$ is injective iff
-$(\ker A)^\circ = V^*$ iff $\im\dual A = V^*$. (3) By
-\cref{duality:prop:annihilator} applied to $U = \im A$, $w\in\im A$ if and
-only if every form of $(\im A)^\circ = \ker\dual A$ vanishes on $w$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} Step~3 of the proof of the theorem gives $\dim\im
+        \dual A = \dim\im A$. For matrices: by \cref{duality:thm:transpose}
+        the matrix of $\dual A$ is $[A]^\top$, whose columns are the rows
+        of $[A]$. So the column space of $[A]^\top$, the row space of
+        $[A]$, has the dimension of the column space of $[A]$.
+  \item \emph{(2).} $A$ is surjective iff $\im A = W$ iff $(\im
+        A)^\circ = \{0\}$ (by the dimension formula of
+        \cref{duality:prop:annihilator}) iff $\ker\dual A = \{0\}$. In
+        the same way, $A$ is injective iff $\ker A = \{0\}$ iff $(\ker
+        A)^\circ = V^*$ iff $\im\dual A = V^*$.
+  \item \emph{(3).} By \cref{duality:prop:annihilator} applied to $U =
+        \im A$, $w\in\im A$ if and only if every form of $(\im A)^\circ$
+        vanishes on $w$, and $(\im A)^\circ = \ker\dual A$ by the
+        theorem. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{intuition}

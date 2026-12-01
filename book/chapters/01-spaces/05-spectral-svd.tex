@@ -61,17 +61,26 @@ basis, suitably ordered,
 \end{theorem}
 
 \begin{proof}
-By induction on $n = \dim V$; the case $n = 0$ is empty. If $q$ vanishes
-identically then so does $b$, by the formula of
-\cref{spectral-svd:def:quadratic}, and any basis works. Otherwise choose
-$v$ with $q(v)\neq0$ and let $v_1 = v/\sqrt{\abs{q(v)}}$, so that
-$q(v_1) = \pm1$. The linear form $\phi = b(v_1, \cdot)$ is non-zero, since
-$\phi(v_1)\neq0$. Its kernel $U$ is a hyperplane
-(\cref{duality:prop:kernel}) that does not contain $v_1$, so
-$V = \R v_1\oplus U$. By the induction hypothesis applied to the
-restriction of $b$ to $U$, there is a basis $(v_2,\dots,v_n)$ of $U$ with
-the required properties, and $b(v_1, v_j) = \phi(v_j) = 0$ for
-$j\geq2$.
+By induction on $n = \dim V$; the case $n = 0$ is empty.
+\begin{enumerate}[nosep]
+  \item \emph{The case $q = 0$.} If $q$ vanishes identically then so
+        does $b$, by the formula of \cref{spectral-svd:def:quadratic},
+        and any basis works, with $p = m = 0$.
+  \item \emph{A first basis vector.} Otherwise choose $v$ with
+        $q(v)\neq0$ and let $v_1 = v/\sqrt{\abs{q(v)}}$. By homogeneity
+        $q(v_1) = q(v)/\abs{q(v)} = \pm1$.
+  \item \emph{A complementary hyperplane.} The linear form $\phi =
+        b(v_1, \cdot)$ is non-zero, since $\phi(v_1) = q(v_1)\neq0$. Its
+        kernel $U$ is a hyperplane (\cref{duality:prop:kernel}) that
+        does not contain $v_1$, so $V = \R v_1\oplus U$.
+  \item \emph{Induction.} By the induction hypothesis applied to the
+        restriction of $b$ to $U$, there is a basis $(v_2,\dots,v_n)$ of
+        $U$ with the required properties. Moreover $b(v_1, v_j) =
+        \phi(v_j) = 0$ for $j\geq2$, since $v_j\in U$. So $(v_1, \dots,
+        v_n)$ works. In its coordinates, $q(v) = \sum_{i,j}x_ix_jb(v_i,
+        v_j) = \sum_ix_i^2q(v_i)$, which is the formula after reordering.
+        \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[Sylvester's law of inertia]\label{spectral-svd:thm:sylvester}
@@ -84,14 +93,30 @@ which $q$ is negative definite.
 \begin{proof}
 Take a basis as in \cref{spectral-svd:thm:diagonal} and let $V_+$, $V_-$
 and $V_0$ be the spans of the basis vectors with value $1$, $-1$ and $0$.
-On $V_+$, $q(v) = \sum_ix_i^2 > 0$ for $v\neq0$, so there is a subspace of
-dimension $p$ on which $q$ is positive definite. Let $W$ be any such
-subspace. On $V_-\oplus V_0$, $q(v) = -\sum x_i^2\leq0$, so
-$W\cap(V_-\oplus V_0) = \{0\}$ and
-$\dim W\leq n - (m + z) = p$. This characterizes $p$ without reference to
-the basis. Applying the argument to $-q$ characterizes $m$, and
-$z = n - p - m$.
+\begin{enumerate}[nosep]
+  \item \emph{A positive subspace of dimension $p$.} On $V_+$, $q(v) =
+        \sum_ix_i^2 > 0$ for $v\neq0$, so $q$ is positive definite on a
+        subspace of dimension $p$.
+  \item \emph{No larger one.} Let $W$ be any subspace on which $q$ is
+        positive definite. On $V_-\oplus V_0$, $q(v) = -\sum x_i^2\leq0$,
+        so $W\cap(V_-\oplus V_0) = \{0\}$. Then $\dim W + (m + z)\leq n$,
+        that is, $\dim W\leq p$.
+  \item \emph{Conclusion.} By steps~1 and~2, $p$ is the largest
+        dimension of a subspace on which $q$ is positive definite, a
+        description that involves no basis. Applying the argument to
+        $-q$ characterizes $m$, and $z = n - p - m$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A form of the plane]\label{spectral-svd:ex:sylvester}
+Let $q(x, y) = x^2 + 4xy + y^2 = (x + 2y)^2 - 3y^2$ on $\R^2$. In the
+coordinates $x' = x + 2y$, $y' = \sqrt3\,y$, $q = x'^2 - y'^2$, so
+$(p, m) = (1, 1)$. Completing the square in the other order,
+$q = (y + 2x)^2 - 3x^2$, gives the same signature, as the theorem
+guarantees. Directly: $q(1, 1) = 6 > 0$, so $q$ is positive definite on
+the line spanned by $(1, 1)$, and $q(1, -1) = -2 < 0$, so it is positive
+definite on no plane.
+\end{example}
 
 \begin{definition}[Signature]\label{spectral-svd:def:signature}
 The pair $(p, m)$ is the \emph{signature} of $q$, and $p + m$ its
@@ -243,6 +268,14 @@ $(e_2,\dots,e_n)$ of eigenvectors, with eigenvalues that are values of
 $\inner v{Sv}$ on unit vectors, hence at most $\lambda_1$.
 \end{proof}
 
+\begin{example}[A symmetric $2\times2$ matrix]\label{spectral-svd:ex:spectral}
+For $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ on $\R^2$
+with the dot product, $\inner v{Sv} = 2x^2 + 2xy + 2y^2$ on the unit
+circle is largest at $e_1 = \frac1{\sqrt2}(1, 1)$, with value $3$, and
+indeed $Se_1 = 3e_1$. The orthogonal vector $e_2 = \frac1{\sqrt2}(-1,
+1)$ has $Se_2 = e_2$. In the basis $(e_1, e_2)$, $S$ is $\diag(3, 1)$.
+\end{example}
+
 \begin{corollary}[Matrix forms of the spectral theorem]
 \label{spectral-svd:cor:matrix}
 \begin{enumerate}[nosep]
@@ -292,16 +325,35 @@ all $v$.
 \begin{proof}
 Let $(e_i)$ be an orthonormal basis of eigenvectors. For
 $v = \sum_ic_ie_i$ of norm $1$, $\inner v{Sv} = \sum_i\lambda_ic_i^2$ with
-$\sum_ic_i^2 = 1$. On $U_k = \Span(e_1,\dots,e_k)$ this is at least
-$\lambda_k$, with equality at $e_k$: the minimum over $U_k$ is
-$\lambda_k$. Now let $U$ be any subspace of dimension $k$. The subspace
-$\Span(e_k,\dots,e_n)$ has dimension $n - k + 1$, and
-$k + (n - k + 1) > n$, so it contains a unit vector $v$ of $U$; for this
-$v$, $\inner v{Sv} = \sum_{i\geq k}\lambda_ic_i^2\leq\lambda_k$. So the
-minimum over $U$ is at most $\lambda_k$. This proves the first equality.
-The second is the first applied to $-S$, whose $j$th largest eigenvalue is
-$-\lambda_{n-j+1}$, with $j = n - k + 1$.
+$\sum_ic_i^2 = 1$.
+\begin{enumerate}[nosep]
+  \item \emph{One subspace where the minimum is $\lambda_k$.} On $U_k =
+        \Span(e_1,\dots,e_k)$, $\inner v{Sv} = \sum_{i\leq k}\lambda_ic_i^2
+        \geq\lambda_k\sum_{i\leq k}c_i^2 = \lambda_k$, with equality at
+        $e_k$: the minimum over $U_k$ is $\lambda_k$.
+  \item \emph{No subspace does better.} Let $U$ be any subspace of
+        dimension $k$. The span of $e_k,\dots,e_n$ has dimension
+        $n - k + 1$, and $k + (n - k + 1) > n$, so the two subspaces meet
+        in a non-zero vector, which can be taken of norm $1$. For it,
+        $\inner v{Sv} = \sum_{i\geq k}\lambda_ic_i^2\leq\lambda_k$. So the
+        minimum over $U$ is at most $\lambda_k$.
+  \item \emph{The first equality} follows from steps~1 and~2.
+  \item \emph{The second} is the first applied to $-S$, whose $j$th
+        largest eigenvalue is $-\lambda_{n-j+1}$, with $j = n - k + 1$:
+        $-\lambda_k = \max_{\dim U = n - k + 1}\min(-\inner v{Sv})$.
+  \item \emph{The bounds.} For $k = 1$ and $k = n$ the formulas give
+        $\lambda_n\leq\inner v{Sv}\leq\lambda_1$ for unit $v$; multiply
+        by $\norm v^2$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[The middle eigenvalue]\label{spectral-svd:ex:minmax}
+For $S = \diag(3, 2, 1)$ on $\R^3$, the plane $U = \Span(e_1, e_2)$
+gives $\min_U\inner v{Sv} = 2 = \lambda_2$. The plane $x_1 = 0$ gives a
+smaller minimum, $1$, at $e_3$. Every plane meets the plane
+$\Span(e_2, e_3)$ in at least a line, on whose unit vectors $\inner
+v{Sv}\leq2$, so no plane gives a minimum larger than $2$.
+\end{example}
 
 \begin{corollary}[Norm of a self-adjoint operator]
 \label{spectral-svd:cor:norm}
@@ -315,6 +367,13 @@ For $v = \sum_ic_ie_i$, $\norm{Sv}^2 = \sum_i\lambda_i^2c_i^2
 \leq\max_i\lambda_i^2\,\norm v^2$, with equality at an eigenvector for the
 eigenvalue of largest absolute value.
 \end{proof}
+
+\begin{example}[Norm and eigenvalues]\label{spectral-svd:ex:norm}
+For $S = \diag(1, -4)$, $\norm S = 4$, attained at $e_2$, although the
+largest eigenvalue is $1$. For a matrix that is not symmetric, such as
+$\begin{bsmallmatrix}0 & 1\\ 0 & 0\end{bsmallmatrix}$, all eigenvalues
+are $0$ and the norm is $1$: the corollary needs self-adjointness.
+\end{example}
 
 \subsection{Gradient descent on a quadratic}
 
@@ -537,11 +596,31 @@ With the notation of \cref{spectral-svd:thm:svd}:
 \end{corollary}
 
 \begin{proof}
-(1) and (4) are read off the theorem. (2) For $v = \sum_ic_iv_i$,
-$\norm{Av}^2 = \sum_{i\leq r}\sigma_i^2c_i^2\leq\sigma_1^2\norm v^2$, with
-equality at $v_1$. (3) $A^{-1}w_i = v_i/\sigma_i$, so the singular values
-of $A^{-1}$ are the $1/\sigma_i$ and the largest is $1/\sigma_n$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} $A$ sends $v_i$ to $\sigma_iw_i\neq0$ for $i\leq r$
+        and to $0$ for $i > r$, so $\ker A$ is spanned by the $v_i$ with
+        $i > r$ and $\im A$ by the $w_i$ with $i\leq r$; the same holds
+        for $\adj A$, which sends $w_i$ to $\sigma_iv_i$.
+  \item \emph{(2).} For $v = \sum_ic_iv_i$, $Av = \sum_{i\leq r}\sigma_i
+        c_iw_i$, so $\norm{Av}^2 = \sum_{i\leq r}\sigma_i^2c_i^2\leq
+        \sigma_1^2\sum_ic_i^2 = \sigma_1^2\norm v^2$, with equality at
+        $v_1$.
+  \item \emph{(3).} $A^{-1}w_i = v_i/\sigma_i$, which is a singular value
+        decomposition of $A^{-1}$ with the singular values $1/\sigma_i$.
+        The largest is $1/\sigma_n$, and (2) for $A^{-1}$ gives the norm.
+  \item \emph{(4).} $\adj Aw_i = \sigma_iv_i$ is a singular value
+        decomposition of $\adj A$ with the same $\sigma_i$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Condition number of a diagonal matrix]
+\label{spectral-svd:ex:svd}
+For $A = \diag(100, 1)$, $\sigma_1 = 100$, $\sigma_2 = 1$, $\norm A =
+100$ and the condition number is $100$: a relative error of $1\%$ in $b$
+along $w_2$ can become a relative error of $100\%$ in the solution of
+$Ax = b$ when $b$ points along $w_1$.
+\end{example}
 
 \begin{proposition}[Min--max for singular values]
 \label{spectral-svd:prop:minmax-sv}
@@ -559,23 +638,43 @@ Consequently, for two maps $A, B:V\to W$,
 \end{proposition}
 
 \begin{proof}
-The formula is \cref{spectral-svd:thm:minmax} for the operator
-$\adj AA$, whose eigenvalues are the $\sigma_k^2$: indeed
-$\inner v{\adj AAv} = \norm{Av}^2$, and the square root is increasing.
-(1) $\norm{Av}\leq\norm{Bv} + \norm{A - B}$ for unit $v$; taking the
-minimum over $U$ and then the maximum over $U$ gives
-$\sigma_k(A)\leq\sigma_k(B) + \norm{A - B}$, and symmetrically. (2) Let
-$U$ be a subspace of dimension $n - k + 1$ on which
-$\norm{(A - B)v}\leq\sigma_k(A - B)$ for unit $v$; there is one by the
-second formula. If $k + j > n$ then $\sigma_{k+j}(A) = 0$ and there is
-nothing to prove. Otherwise $U' = U\cap\ker B$ has dimension at least
-$(n - k + 1) - j\geq1$, and on it $Av = (A - B)v$. A subspace
-$U''\subset U'$ of dimension $n - (k + j) + 1$ then has
-$\max\norm{Av}\leq\sigma_k(A - B)$, and by the second formula
-$\sigma_{k+j}(A)$ is at most this maximum.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The formula.} It is \cref{spectral-svd:thm:minmax} for the
+        operator $\adj AA$, whose eigenvalues are the $\sigma_k^2$:
+        indeed $\inner v{\adj AAv} = \norm{Av}^2$, and the square root is
+        increasing, so it can be taken inside the max and min.
+  \item \emph{(1).} For unit $v$, $\norm{Av}\leq\norm{Bv} + \norm{(A -
+        B)v}\leq\norm{Bv} + \norm{A - B}$. Taking the minimum over $U$ and
+        then the maximum over $U$ gives $\sigma_k(A)\leq\sigma_k(B) +
+        \norm{A - B}$; exchange $A$ and $B$.
+  \item \emph{(2), a good subspace for $A - B$.} If $k + j > n$ then
+        $\sigma_{k+j}(A) = 0$ and there is nothing to prove. Otherwise,
+        by the second formula, let $U$ be a subspace of dimension $n - k
+        + 1$ on which $\norm{(A - B)v}\leq\sigma_k(A - B)$ for unit $v$.
+  \item \emph{(2), removing $B$.} $\ker B$ has dimension at least
+        $n - j$, so $U' = U\cap\ker B$ has dimension at least $(n - k + 1)
+        - j\geq1$, and on it $Av = (A - B)v$. A subspace $U''\subset U'$
+        of dimension $n - (k + j) + 1$ then has $\max_{U''}\norm{Av}\leq
+        \sigma_k(A - B)$, and by the second formula $\sigma_{k+j}(A)$ is
+        at most this maximum. \qedhere
+\end{enumerate}
 \end{proof}
 
+\begin{example}[Singular values move little]\label{spectral-svd:ex:minmax-sv}
+For $A = \diag(3, 1)$ and $B = \begin{bsmallmatrix}3 & 0.1\\ 0 &
+1\end{bsmallmatrix}$, $\norm{A - B} = 0.1$, so by (1) the singular
+values of $B$ lie in $[2.9, 3.1]$ and $[0.9, 1.1]$. By (2) with $j = 1$
+and the rank-one map $C = \diag(3, 0)$ in place of $B$, $\sigma_2(A) =
+1\leq\sigma_1(A - C) = 1$: no rank-one map is closer to $A$ than $1$, the
+statement behind \cref{spectral-svd:thm:eckart-young}.
+\end{example}
+
 \subsection{Pseudo-inverse and least squares}
+
+When $A$ is not invertible, $Ax = b$ may have no solution, or many.
+The singular value decomposition says what can be done: invert $A$ on
+the directions it does not kill, and ignore the others.
 
 \begin{definition}[Pseudo-inverse]\label{spectral-svd:def:pinv}
 The \emph{pseudo-inverse} of $A:V\to W$ is the linear map $A^+:W\to V$
@@ -599,6 +698,15 @@ closest to $0$. If $A$ is injective, $r = n$ and
 $(\adj AA)^{-1}\adj Aw_i = \sigma_i(\adj AA)^{-1}v_i = v_i/\sigma_i$ for
 $i\leq n$, and $0$ for $i > n$.
 \end{proof}
+
+\begin{example}[A rank-one matrix]\label{spectral-svd:ex:pinv}
+For $A = \begin{bsmallmatrix}1 & 1\\ 1 & 1\end{bsmallmatrix}$, $\sigma_1 =
+2$ with $v_1 = w_1 = \frac1{\sqrt2}(1, 1)$, and $r = 1$. For $b = (1,
+3)$, $A^+b = \frac12\inner{w_1}bv_1 = \frac12\cdot\frac4{\sqrt2}\cdot
+\frac1{\sqrt2}(1, 1) = (1, 1)$. Then $Ax = (2, 2)$, the projection of
+$b$ on $\im A$, and among all $x$ with $x_1 + x_2 = 2$, the one of
+smallest norm is $(1, 1)$.
+\end{example}
 
 The pseudo-inverse depends on both inner products, and ``smallest norm''
 means closest to the zero vector of $V$: on an affine parameter space it
@@ -635,6 +743,12 @@ least-squares problem converges, at a rate set by the smallest
 its starting point.
 
 \section{Low-rank approximation}\label{spectral-svd:sec:low-rank}
+
+Compressing a matrix, denoising data, or reducing the dimension of a
+data set all ask for the matrix of small rank closest to a given one.
+To say ``closest'' one needs a distance between matrices; the operator
+norm is one, and the next one, an inner product norm on matrices, is
+the one for which the answer is the simplest.
 
 \begin{definition}[Hilbert--Schmidt norm]\label{spectral-svd:def:hs}
 For $A:V\to W$ and an orthonormal basis $(e_i)$ of $V$,

@@ -38,6 +38,12 @@ and Hubbard, \S1.5--1.6).}
 
 \section{Norms}\label{norms-banach:sec:norms}
 
+To speak of limits, of continuity and of the size of an error, one
+needs to measure how large a vector is. An inner product gives one such
+measure, but many useful ones do not come from an inner product: the
+largest component, the sum of the absolute values. What they have in
+common is listed in the next definition.
+
 \begin{definition}[Norm]\label{norms-banach:def:norm}
 A \emph{norm} on a real vector space $V$ is a map $\norm\cdot:V\to\R$ such
 that for all $u, v\in V$ and $c\in\R$:
@@ -232,6 +238,13 @@ $a_k\in C\cap B(a, \frac1k)$ gives a sequence of $C$ converging to
 $a\notin C$.
 \end{proof}
 
+\begin{example}[An interval that is not closed]
+\label{norms-banach:ex:closed}
+In $\R$, the sequence $1/k$ lies in $(0, 1]$ and converges to $0\notin
+(0, 1]$: the set is not closed. Every convergent sequence of $[0, 1]$
+has its limit in $[0, 1]$, since $0\leq a_k\leq1$ passes to the limit.
+\end{example}
+
 \begin{definition}[Continuous and Lipschitz maps]
 A map $f:X\to\Bff$ defined on a subset $X\subset\Aff$ is \emph{continuous
 at} $a\in X$ if for every $\varepsilon > 0$ there is $\delta > 0$ such that
@@ -260,6 +273,14 @@ $d(a_k, a) < \frac1k$ and $d(f(a_k), f(a))\geq\varepsilon$: then
 $a_k\to a$ but $f(a_k)\not\to f(a)$.
 \end{proof}
 
+\begin{example}[A discontinuity detected by a sequence]
+\label{norms-banach:ex:seq}
+Let $f(x) = 1$ for $x > 0$ and $f(x) = 0$ for $x\leq0$. The sequence
+$a_k = 1/k$ tends to $0$, but $f(a_k) = 1\not\to f(0) = 0$: $f$ is not
+continuous at $0$. The function $x\mapsto\sin(x^2)$ is continuous, as the
+composition of $x\mapsto x^2$ and $\sin$.
+\end{example}
+
 \begin{definition}[Equivalent norms]
 Two norms $\norm\cdot$ and $\norm\cdot'$ on $V$ are \emph{equivalent} if
 there are constants $0 < m\leq C$ such that
@@ -273,6 +294,12 @@ the same closed sets, the same open sets and the same continuous maps.
 They have the same Lipschitz maps, with different constants.
 
 \section{Compactness and completeness}\label{norms-banach:sec:compact}
+
+Two properties of the real line make analysis work: a bounded sequence
+has a convergent subsequence, and a sequence whose terms get closer and
+closer converges. The first guarantees that minimizers exist, the
+second that iterative methods have a limit. Both are formulated for
+sets and spaces in general.
 
 \begin{definition}[Compact set]
 A set $K\subset\Aff$ is \emph{compact} if every sequence of points of $K$
@@ -290,13 +317,29 @@ Let $K\subset\Aff$ be compact and non-empty.
 \end{theorem}
 
 \begin{proof}
-(1) A sequence of $f(K)$ is $(f(a_k))$ with $a_k\in K$. A subsequence
-$(a_{k_j})$ converges to some $a\in K$, and $f(a_{k_j})\to f(a)\in f(K)$
-by \cref{norms-banach:prop:seq}. (2) Let $s = \sup f(K)\in\R\cup\{\infty\}$
-and choose $a_k\in K$ with $f(a_k)\to s$. A subsequence converges to some
-$a\in K$, and by continuity $f(a) = s$. So $s$ is finite and attained. The
-same argument applies to the infimum.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} A sequence of $f(K)$ is $(f(a_k))$ with $a_k\in K$.
+        Since $K$ is compact, a subsequence $(a_{k_j})$ converges to some
+        $a\in K$, and $f(a_{k_j})\to f(a)\in f(K)$ by
+        \cref{norms-banach:prop:seq}. So every sequence of $f(K)$ has a
+        subsequence converging in $f(K)$.
+  \item \emph{A sequence approaching the supremum.} Let $s = \sup f(K)\in
+        \R\cup\{\infty\}$. By the definition of a supremum there are
+        $a_k\in K$ with $f(a_k)\to s$ (with $f(a_k) > k$ if $s = \infty$).
+  \item \emph{(2).} A subsequence $a_{k_j}$ converges to some $a\in K$,
+        and by continuity $f(a_{k_j})\to f(a)$. Limits are unique, so
+        $f(a) = s$: $s$ is finite and attained. The same argument applies
+        to the infimum. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Compactness is needed]\label{norms-banach:ex:extreme}
+On the compact interval $[0, 1]$, $f(x) = x(1 - x)$ attains its largest
+value $\frac14$ at $\frac12$. On $(0, 1]$, which is not closed, $g(x) =
+1/x$ is continuous and unbounded; on $[0, \infty)$, which is not
+bounded, $h(x) = x/(1 + x)$ has supremum $1$, never attained.
+\end{example}
 
 \begin{theorem}[Bolzano--Weierstrass in $\R^n$]\label{norms-banach:thm:bw}
 In $(\R^n, \norm\cdot_\infty)$, every bounded sequence has a convergent
@@ -304,14 +347,31 @@ subsequence, and every closed bounded set is compact.
 \end{theorem}
 
 \begin{proof}
-A sequence converges for $\norm\cdot_\infty$ if and only if each of its
-$n$ coordinate sequences converges. Let $(x_k)$ be bounded. Its first
-coordinates form a bounded sequence of real numbers, which has a
-convergent subsequence by the theorem in $\R$. Along that subsequence, the
-second coordinates are bounded and have a convergent sub-subsequence. After
-$n$ extractions all coordinates converge. If the $x_k$ belong to a closed
-set, so does the limit (\cref{norms-banach:prop:closed}).
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Coordinates.} $\norm{x_k - x}_\infty = \max_i\abs{x_{k,i}
+        - x_i}$, so a sequence converges for $\norm\cdot_\infty$ if and
+        only if each of its $n$ coordinate sequences converges.
+  \item \emph{Successive extractions.} Let $(x_k)$ be bounded, say
+        $\norm{x_k}_\infty\leq M$. Its first coordinates form a bounded
+        sequence of real numbers, which has a convergent subsequence by
+        the theorem in $\R$. Along that subsequence, the second
+        coordinates are bounded and have a convergent sub-subsequence;
+        the first coordinates still converge along it. After $n$
+        extractions all coordinates converge, and by step~1 so does the
+        subsequence.
+  \item \emph{Closed bounded sets.} If the $x_k$ belong to a closed
+        bounded set $C$, step~2 gives a convergent subsequence, and its
+        limit is in $C$ by \cref{norms-banach:prop:closed}. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A bounded sequence of the plane]\label{norms-banach:ex:bw}
+The sequence $x_k = ((-1)^k, \cos k)$ of $\R^2$ is bounded and does not
+converge. Along the even $k$ the first coordinate is $1$; among the even
+$k$, some subsequence has $\cos k$ converging, to a number in $[-1, 1]$;
+along it the whole sequence converges.
+\end{example}
 
 \begin{definition}[Cauchy sequence, complete space]
 A sequence $(a_k)$ is a \emph{Cauchy sequence} if for every
@@ -368,6 +428,17 @@ $0\notin S$. For $v\neq0$, $v/\norm v_e\in S$, so
 $N(v) = \norm v_e\,N(v/\norm v_e)\geq m\norm v_e$.
 \end{proof}
 
+\begin{example}[Constants between three norms]
+\label{norms-banach:ex:equivalence}
+On $\R^n$, $\norm x_\infty\leq\norm x_2\leq\norm x_1\leq n\norm
+x_\infty$, and $\norm x_2\leq\sqrt n\norm x_\infty$. The constants depend
+on $n$: for $x = (1, \dots, 1)$, $\norm x_\infty = 1$, $\norm x_2 =
+\sqrt n$ and $\norm x_1 = n$. In infinite dimension the proof breaks
+down, since the unit sphere is not compact
+(\cref{norms-banach:prop:not-compact}), and two norms need not be
+equivalent.
+\end{example}
+
 \begin{corollary}[Topology in finite dimension]\label{norms-banach:cor:finite}
 Let $V$ be a finite-dimensional normed space.
 \begin{enumerate}[nosep]
@@ -381,15 +452,26 @@ The same holds for a finite-dimensional normed affine space.
 \end{corollary}
 
 \begin{proof}
-(3) is the remark after the definition of equivalent norms. (1) By (3) it
-is enough to prove it for $\norm\cdot_e$, that is, in
-$(\R^n, \norm\cdot_\infty)$, where compactness is
-\cref{norms-banach:thm:bw}; a Cauchy sequence is bounded, so it has a
-convergent subsequence and converges
-(\cref{norms-banach:prop:cauchy}). (2) For a linear map $A$,
-$\norm{Av}\leq\sum_i\abs{x_i}\norm{Ae_i}\leq C'\norm v_e\leq C''\norm v$,
-and $\norm{Au - Av} = \norm{A(u - v)}$. For an affine space, choose an
-origin: the vectorialization $a\mapsto a - o$ preserves distances.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(3).} By \cref{norms-banach:thm:equivalence} all norms on
+        $V$ are equivalent, and equivalent norms have the same convergent
+        sequences, open sets, closed sets, compact sets and continuous
+        maps (the remark after the definition of equivalent norms).
+  \item \emph{(1).} By (3) it is enough to prove it for $\norm\cdot_e$,
+        that is, in $(\R^n, \norm\cdot_\infty)$. Compactness of closed
+        bounded sets is \cref{norms-banach:thm:bw}. A Cauchy sequence is
+        bounded, so it has a convergent subsequence, and then it
+        converges (\cref{norms-banach:prop:cauchy}).
+  \item \emph{(2).} For a linear map $A$ and $v = \sum_ix_ie_i$,
+        $\norm{Av}\leq\sum_i\abs{x_i}\norm{Ae_i}\leq C'\norm v_e\leq
+        C''\norm v$, with $C' = \sum_i\norm{Ae_i}$ and the constant of
+        equivalence between $\norm\cdot_e$ and $\norm\cdot$. Then
+        $\norm{Au - Av} = \norm{A(u - v)}\leq C''\norm{u - v}$.
+  \item \emph{Affine spaces.} Choose an origin: the vectorialization $a
+        \mapsto a - o$ preserves distances, and carries the statements
+        from $V$ to $\Aff$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{proposition}[The constants]\label{norms-banach:prop:constants}
@@ -484,13 +566,31 @@ For a linear map $A:V\to W$ the following are equivalent:
 \end{theorem}
 
 \begin{proof}
-$(5)\Rightarrow(3)$: $\norm{Au - Av} = \norm{A(u - v)}\leq C\norm{u - v}$.
-$(3)\Rightarrow(2)\Rightarrow(1)$ are clear. $(1)\Rightarrow(4)$: there is
-$\delta > 0$ with $\norm{Av}\leq1$ whenever $\norm v\leq\delta$; if
-$\norm v\leq1$ then $\norm{Av} = \frac1\delta\norm{A(\delta v)}
-\leq\frac1\delta$. $(4)\Rightarrow(5)$: let $C$ be the supremum; for
-$v\neq0$, $\norm{Av} = \norm v\,\norm{A(v/\norm v)}\leq C\norm v$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$(5)\Rightarrow(3)$.} $\norm{Au - Av} = \norm{A(u - v)}
+        \leq C\norm{u - v}$.
+  \item \emph{$(3)\Rightarrow(2)\Rightarrow(1)$.} A Lipschitz map is
+        continuous, and a continuous map is continuous at $0$.
+  \item \emph{$(1)\Rightarrow(4)$.} Continuity at $0$, with $A0 = 0$ and
+        $\varepsilon = 1$, gives $\delta > 0$ with $\norm{Av}\leq1$
+        whenever $\norm v\leq\delta$. If $\norm v\leq1$, then
+        $\norm{\delta v}\leq\delta$, so $\norm{Av} = \frac1\delta
+        \norm{A(\delta v)}\leq\frac1\delta$.
+  \item \emph{$(4)\Rightarrow(5)$.} Let $C$ be the supremum. For $v\neq0$,
+        $v/\norm v$ is in the unit ball, so $\norm{Av} = \norm v\,
+        \norm{A(v/\norm v)}\leq C\norm v$; for $v = 0$ both sides
+        vanish. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A linear map that is not continuous]
+\label{norms-banach:ex:bounded}
+On the space of polynomials with the norm $\max_{[0, 1]}\abs p$, the
+derivative $p\mapsto p'$ is linear but not bounded: $p_k(t) = t^k$ has
+norm $1$ and $p_k' = kt^{k-1}$ has norm $k$. So it is not continuous.
+In finite dimension this cannot happen (\cref{norms-banach:cor:finite}).
+\end{example}
 
 \begin{definition}[Bounded map, operator norm]\label{norms-banach:def:opnorm}
 A linear map satisfying these conditions is \emph{bounded}. Its
@@ -523,20 +623,36 @@ $\norm{\adj A} = \norm A$.
 \end{proposition}
 
 \begin{proof}
-If $\norm A = 0$ then $Av = 0$ for all $v$. Homogeneity is clear, and
-$\norm{(A + A')v}\leq\norm{Av} + \norm{A'v}\leq(\norm A + \norm{A'})\norm
-v$. For the product, $\norm{BAv}\leq\norm B\norm{Av}
-\leq\norm B\norm A\norm v$. For the dual operator,
-$(\dual A\psi)(v) = \psi(Av)\leq\norm\psi_*\norm A\norm v$. For the
-adjoint, by the Cauchy--Schwarz inequality,
-\[
-  \norm{\adj Aw}^2 = \inner{A\adj Aw}w
-  \leq\norm A\norm{\adj Aw}\norm w ,
-\]
-so $\norm{\adj Aw}\leq\norm A\norm w$ and $\norm{\adj A}\leq\norm A$.
-Applying this to $\adj A$ gives
-$\norm A = \norm{\adj{(\adj A)}}\leq\norm{\adj A}$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A norm.} If $\norm A = 0$ then $\norm{Av}\leq0$ for all
+        $v$, so $A = 0$. Homogeneity is clear, and $\norm{(A + A')v}\leq
+        \norm{Av} + \norm{A'v}\leq(\norm A + \norm{A'})\norm v$ gives
+        the triangle inequality.
+  \item \emph{Products.} $\norm{BAv}\leq\norm B\norm{Av}\leq\norm B
+        \norm A\norm v$.
+  \item \emph{The dual operator.} $(\dual A\psi)(v) = \psi(Av)\leq
+        \norm\psi_*\norm{Av}\leq\norm\psi_*\norm A\norm v$; take the
+        supremum over $\norm v\leq1$.
+  \item \emph{The adjoint.} By the Cauchy--Schwarz inequality,
+        \[
+          \norm{\adj Aw}^2 = \inner{A\adj Aw}w
+          \leq\norm A\norm{\adj Aw}\norm w ,
+        \]
+        so $\norm{\adj Aw}\leq\norm A\norm w$ (divide by $\norm{\adj
+        Aw}$ if it is not $0$), and $\norm{\adj A}\leq\norm A$. Applying
+        this to $\adj A$ gives $\norm A = \norm{\adj{(\adj A)}}\leq
+        \norm{\adj A}$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A diagonal matrix]\label{norms-banach:ex:opnorm}
+For $D = \diag(3, -1)$ on $\R^2$ with the Euclidean norm, $\norm{Dx}^2 =
+9x_1^2 + x_2^2\leq9\norm x^2$, with equality at $x = e_1$: $\norm D =
+3$. Then $\norm{D^2} = 9 = \norm D^2$, so the product bound can be an
+equality. For $A = \begin{bsmallmatrix}0 & 1\\ 0 & 0\end{bsmallmatrix}$,
+$\norm A = 1$ but $A^2 = 0$: it can also be strict.
+\end{example}
 
 \begin{proposition}[The operator norm for $\ell^\infty$]
 \label{norms-banach:prop:row-sum}
@@ -785,18 +901,26 @@ $\bigl(C^0([a, b]), \norm\cdot_\infty\bigr)$ is complete.
 \end{theorem}
 
 \begin{proof}
-Let $(f_k)$ be a Cauchy sequence. For each $t$,
-$\abs{f_k(t) - f_l(t)}\leq\norm{f_k - f_l}_\infty$, so $(f_k(t))$ is a
-Cauchy sequence of real numbers; let $f(t)$ be its limit. Given
-$\varepsilon > 0$, let $N$ be such that
-$\abs{f_k(t) - f_l(t)}\leq\varepsilon$ for all $t$ and all $k, l\geq N$.
-Letting $l\to\infty$: $\abs{f_k(t) - f(t)}\leq\varepsilon$ for all $t$ and
-$k\geq N$. It remains to show that $f$ is continuous. Fix $t_0$ and
-$\varepsilon$, take $k = N$ as above, and $\delta$ such that
-$\abs{f_N(t) - f_N(t_0)}\leq\varepsilon$ for $\abs{t - t_0} < \delta$. Then
-$\abs{f(t) - f(t_0)}\leq\abs{f(t) - f_N(t)} + \abs{f_N(t) - f_N(t_0)}
-+ \abs{f_N(t_0) - f(t_0)}\leq3\varepsilon$. So $f\in C^0([a, b])$ and
-$\norm{f_k - f}_\infty\leq\varepsilon$ for $k\geq N$.
+Let $(f_k)$ be a Cauchy sequence.
+\begin{enumerate}[nosep]
+  \item \emph{A pointwise limit.} For each $t$, $\abs{f_k(t) - f_l(t)}
+        \leq\norm{f_k - f_l}_\infty$, so $(f_k(t))$ is a Cauchy sequence
+        of real numbers; let $f(t)$ be its limit.
+  \item \emph{The convergence is uniform.} Given $\varepsilon > 0$, let
+        $N$ be such that $\abs{f_k(t) - f_l(t)}\leq\varepsilon$ for all
+        $t$ and all $k, l\geq N$. Letting $l\to\infty$: $\abs{f_k(t) -
+        f(t)}\leq\varepsilon$ for all $t$ and $k\geq N$.
+  \item \emph{The limit is continuous.} Fix $t_0$ and $\varepsilon$, take
+        $N$ as in step~2, and $\delta$ such that $\abs{f_N(t) -
+        f_N(t_0)}\leq\varepsilon$ for $\abs{t - t_0} < \delta$. Then
+        \[
+          \abs{f(t) - f(t_0)}\leq\abs{f(t) - f_N(t)} + \abs{f_N(t) -
+          f_N(t_0)} + \abs{f_N(t_0) - f(t_0)}\leq3\varepsilon .
+        \]
+  \item \emph{Conclusion.} So $f\in C^0([a, b])$, and step~2 says
+        $\norm{f_k - f}_\infty\leq\varepsilon$ for $k\geq N$: $f_k\to f$
+        in the sup norm. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{definition}[Dense subspace]
@@ -851,23 +975,37 @@ unique point $p\in U$ closest to $v$, and $v - p$ is orthogonal to $U$.
 \end{theorem}
 
 \begin{proof}
-Let $\delta = \inf_{u\in U}\norm{v - u}$ and $u_k\in U$ with
-$\norm{v - u_k}\to\delta$. The parallelogram law
-(\cref{norms-banach:prop:parallelogram}) applied to $v - u_k$ and
-$v - u_l$ gives
-\[
-  \norm{u_k - u_l}^2 = 2\norm{v - u_k}^2 + 2\norm{v - u_l}^2
-  - 4\Bigl\|v - \tfrac12(u_k + u_l)\Bigr\|^2
-  \leq2\norm{v - u_k}^2 + 2\norm{v - u_l}^2 - 4\delta^2 ,
-\]
-since $\frac12(u_k + u_l)\in U$. The right-hand side tends to $0$, so
-$(u_k)$ is a Cauchy sequence; it converges to some $p\in U$ because $U$ is
-complete, and $\norm{v - p} = \delta$. The same inequality with two closest
-points $p, p'$ in place of $u_k, u_l$ gives $\norm{p - p'}^2\leq0$:
-uniqueness. For $u\in U$ and $t\in\R$,
-$\delta^2\leq\norm{v - p - tu}^2 = \delta^2 - 2t\inner{v - p}u
-+ t^2\norm u^2$ for all $t$, which is possible only if
-$\inner{v - p}u = 0$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A minimizing sequence.} Let $\delta = \inf_{u\in U}\norm{v
+        - u}$ and $u_k\in U$ with $\norm{v - u_k}\to\delta$.
+  \item \emph{It is a Cauchy sequence.} The parallelogram law
+        (\cref{norms-banach:prop:parallelogram}) applied to $v - u_k$ and
+        $v - u_l$ gives
+        \begin{align*}
+          \norm{u_k - u_l}^2 &= 2\norm{v - u_k}^2 + 2\norm{v - u_l}^2
+          - 4\Bigl\|v - \tfrac12(u_k + u_l)\Bigr\|^2 \\
+          &\leq2\norm{v - u_k}^2 + 2\norm{v - u_l}^2 - 4\delta^2 ,
+        \end{align*}
+        since $\frac12(u_k + u_l)\in U$ is at distance at least $\delta$
+        from $v$. The right-hand side tends to $2\delta^2 + 2\delta^2 -
+        4\delta^2 = 0$.
+  \item \emph{Existence.} Since $U$ is complete, $u_k\to p\in U$, and
+        $\norm{v - p} = \lim\norm{v - u_k} = \delta$ by continuity of the
+        norm.
+  \item \emph{Uniqueness.} The inequality of step~2 with two closest
+        points $p, p'$ in place of $u_k, u_l$ gives $\norm{p - p'}^2\leq
+        2\delta^2 + 2\delta^2 - 4\delta^2 = 0$.
+  \item \emph{Orthogonality.} For $u\in U$ and $t\in\R$, $p + tu\in U$,
+        so
+        \[
+          \delta^2\leq\norm{v - p - tu}^2 = \delta^2 - 2t\inner{v - p}u
+          + t^2\norm u^2 .
+        \]
+        So $2t\inner{v - p}u\leq t^2\norm u^2$ for all $t$. Dividing by
+        $t > 0$ and letting $t\to0$ gives $\inner{v - p}u\leq0$; with
+        $t < 0$, $\geq0$. So $\inner{v - p}u = 0$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[Riesz representation in a Hilbert space]
