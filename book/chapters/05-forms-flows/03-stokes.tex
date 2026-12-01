@@ -40,6 +40,13 @@ $x = (x_1,\dots,x_n)$ the coordinate functions.}
 
 \section{Orientation}\label{stokes:sec:orientation}
 
+An integral $\int_a^b f$ changes sign when the interval is traversed the
+other way, and the integral of an $n$-form changes sign under a chart
+that reverses orientation (\cref{differential-forms:thm:top}). To
+integrate forms over a manifold one must therefore decide, at every
+point, which bases count as positive, and do it consistently from one
+point to the next.
+
 \begin{definition}[Orientation of a manifold]\label{stokes:def:orientation}
 An \emph{orientation} of $M$ is the choice of an orientation of each
 tangent space $T_pM$ (\cref{multilinear-algebra:def:orientation}) such
@@ -62,11 +69,21 @@ $\mu$ is positive define an orientation of $M$.
 \end{proposition}
 
 \begin{proof}
-Let $p\in M$ and $(U, x)$ a chart around $p$, with
-$\mu = f\,\dd x_1\wedge\dots\wedge\dd x_n$. The function $f$ is
-continuous and $f(p)\neq0$, so $f$ keeps its sign on a smaller open set
-around $p$, to which we restrict the chart. If $f < 0$ there, replace
-$x_1$ by $-x_1$. The chart is now positive.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{An orientation of each tangent space.} At each $p$,
+        $\mu(p)$ is a non-zero element of the line $\Lambda^nT_p^*M$,
+        so the bases on which it is positive are one of the two
+        orientations of $T_pM$ (\cref{multilinear-algebra:def:orientation}).
+  \item \emph{Positive charts around each point.} Let $(U, x)$ be a
+        chart around $p$, with $\mu = f\,\dd x_1\wedge\dots\wedge\dd x_n$.
+        Then $\mu(\partial_1, \dots, \partial_n) = f$. The function $f$
+        is continuous and $f(p)\neq0$, so $f$ keeps its sign on a
+        smaller open set around $p$, to which we restrict the chart. If
+        $f > 0$ there, the chart is positive. If $f < 0$, replace $x_1$
+        by $-x_1$: this changes $\partial_1$ into $-\partial_1$ and $f$
+        into $-f > 0$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{example}\label{stokes:ex:orientations}
@@ -202,30 +219,67 @@ Borel sets of $M$, for which null sets have measure $0$.
 \end{theorem}
 
 \begin{proof}
-Let $(U'_k, \varphi'_k)$ be another countable atlas, with pieces
-$E'_k$. The sets $B\cap E_i\cap E'_k$ are disjoint with union
-$B\cap E_i$, so by \cref{lebesgue-integral:cor:additive}
-\[
-  \int_{\varphi_i(B\cap E_i)}\rho_{\varphi_i}\,\dd\lambda
-  = \sum_k\int_{\varphi_i(B\cap E_i\cap E'_k)}\rho_{\varphi_i}\,
-    \dd\lambda
-  = \sum_k\int_{\varphi'_k(B\cap E_i\cap E'_k)}\rho_{\varphi'_k}\,
-    \dd\lambda .
-\]
-The second equality is the change of variables theorem
-(\cref{change-of-variables:thm:cov}) for the transition map
-$\tau = \varphi'_k\circ\varphi_i^{-1}$ and the function
-$\rho_{\varphi'_k}$ times the indicator of
-$\varphi'_k(B\cap E_i\cap E'_k)$, together with
-\eqref{stokes:eq:density}. Summing over $i$, and exchanging the two
-sums of non-negative terms, gives the number computed with the second
-atlas. If $B\subset U$ for a chart $\varphi$, put this chart first in
-an atlas: then $E_1\supset B$ and the sum has one term. If $B$ is the
-disjoint union of Borel sets $B_j$, each integral over
-$\varphi_i(B\cap E_i)$ is the sum of those over
-$\varphi_i(B_j\cap E_i)$, and the sums can again be exchanged. For a
-null set every term is the integral over a Lebesgue null set.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Refining by a second atlas.} Let $(U'_k, \varphi'_k)$ be
+        another countable atlas, with pieces $E'_k$. The sets
+        $B\cap E_i\cap E'_k$, $k = 1, 2, \dots$, are disjoint Borel sets
+        with union $B\cap E_i$, and $\varphi_i$ maps them to disjoint
+        Borel sets. By \cref{lebesgue-integral:cor:additive},
+        \[
+          \int_{\varphi_i(B\cap E_i)}\rho_{\varphi_i}\,\dd\lambda
+          = \sum_k\int_{\varphi_i(B\cap E_i\cap E'_k)}\rho_{\varphi_i}\,
+            \dd\lambda .
+        \]
+  \item \emph{Changing the chart on one piece.} The set $A = B\cap E_i
+        \cap E'_k$ lies in $U_i\cap U'_k$. The transition map $\tau =
+        \varphi'_k\circ\varphi_i^{-1}$ is a diffeomorphism from
+        $\varphi_i(U_i\cap U'_k)$ onto $\varphi'_k(U_i\cap U'_k)$ that
+        maps $\varphi_i(A)$ onto $\varphi'_k(A)$. The change of variables
+        theorem (\cref{change-of-variables:thm:cov}), applied to the
+        function $\rho_{\varphi'_k}$ times the indicator of
+        $\varphi'_k(A)$, and \eqref{stokes:eq:density} give
+        \[
+          \int_{\varphi'_k(A)}\rho_{\varphi'_k}\,\dd\lambda
+          = \int_{\varphi_i(A)}(\rho_{\varphi'_k}\circ\tau)\,
+            \abs{\det D\tau}\,\dd\lambda
+          = \int_{\varphi_i(A)}\rho_{\varphi_i}\,\dd\lambda .
+        \]
+  \item \emph{Independence of the atlas.} By steps~1 and~2, the number
+        computed with the first atlas is $\sum_i\sum_k\int_{\varphi'_k
+        (B\cap E_i\cap E'_k)}\rho_{\varphi'_k}\,\dd\lambda$. The terms are
+        non-negative, so the two sums can be exchanged, and the same
+        steps with the roles of the atlases exchanged show that the
+        result is the number computed with the second atlas. A
+        reordering of an atlas is another atlas.
+  \item \emph{One chart.} If $B\subset U$ for a chart $\varphi$, put
+        this chart first in an atlas: then $E_1 = U\supset B$, the other
+        pieces do not meet $B$, and the sum has one term.
+  \item \emph{A measure.} The empty set gets $0$. If $B$ is the disjoint
+        union of Borel sets $B_j$, each integral over $\varphi_i(B\cap
+        E_i)$ is the sum of those over $\varphi_i(B_j\cap E_i)$
+        (\cref{lebesgue-integral:cor:additive} again), and the double
+        sum of non-negative terms can be summed in either order.
+  \item \emph{Null sets.} If $B$ is null, every $\varphi_i(B\cap E_i)$ is
+        Lebesgue null, and every term is $0$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Length of a circle with two charts]
+\label{stokes:ex:circle}
+On the unit circle $S^1\subset\R^2$ with the induced metric, the angle
+charts $\varphi_1$, inverse of $\theta\mapsto(\cos\theta, \sin\theta)$
+on $(0, 2\pi)$, and $\varphi_2$, the same on $(-\pi, \pi)$, form an
+atlas. In each, $G = \norm{(-\sin\theta, \cos\theta)}^2 = 1$, so the
+volume density has $\rho_\varphi = 1$. The pieces are $E_1 = S^1
+\setminus\{(1, 0)\}$ and $E_2 = \{(1, 0)\}$, and
+\[
+  \operatorname{vol}(S^1) = \int_{(0, 2\pi)}1\,\dd\lambda
+  + \int_{\{0\}}1\,\dd\lambda = 2\pi + 0 .
+\]
+With the atlas in the other order, $E_1 = S^1\setminus\{(-1, 0)\}$ and
+the result is again $2\pi$.
+\end{example}
 
 A density $\rho$ is \emph{integrable} if $\int_M\abs\rho < \infty$, and
 then
@@ -249,6 +303,11 @@ measure volumes (\cref{multilinear-algebra:tab:structure}).
 \end{keyidea}
 
 \section{The integral of a form}\label{stokes:sec:forms}
+
+A density changes with $\abs{\det}$ between charts and a form of top
+degree with $\det$. Between positive charts of an oriented manifold the
+two rules coincide, so on such a manifold an $n$-form \emph{is} a
+density, and can be integrated as one.
 
 \begin{definition}[Integral of a form of top degree]
 \label{stokes:def:integral}
@@ -284,13 +343,40 @@ Let $M$ be oriented and $\omega$ an integrable $n$-form.
 \end{proposition}
 
 \begin{proof}
-(1) The charts $\varphi\circ F$, for $\varphi$ a positive chart of $M$,
-are positive charts of $N$, in which $F^*\omega$ has the same component
-as $\omega$ in $\varphi$. (2) Put the chart $\psi^{-1}$ first in a
-countable atlas of positive charts. Then $E_1 = \psi(\Omega)$ and the
-other pieces lie in a null set. The component of $\omega$ in the chart
-$\psi^{-1}$ is $g$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} If $\varphi$ is a positive chart of $M$, then
+        $\varphi\circ F$ is a chart of $N$ (on $F^{-1}$ of its domain),
+        and it is positive: $DF$ maps its coordinate basis to that of
+        $\varphi$, which is positive, and $F$ preserves orientation.
+        Write $\omega = f\,\dd x_1\wedge\dots\wedge\dd x_n$ in the chart
+        $x = \varphi$. Then $F^*\omega = (f\circ F)\,\dd(x_1\circ F)
+        \wedge\dots\wedge\dd(x_n\circ F)$
+        (\cref{differential-forms:prop:pullback}): in the chart $x\circ
+        F$ the component of $F^*\omega$ is $f$, read in the same open set
+        of $\R^n$. The pieces of an atlas of $M$ give the pieces
+        $F^{-1}(E_i)$ of an atlas of $N$, and the two sums of
+        \cref{stokes:thm:density} have the same terms.
+  \item \emph{(2).} Put the chart $\psi^{-1}$ first in a countable atlas
+        of positive charts. Then $E_1 = \psi(\Omega)$ and the other
+        pieces lie in the null set $M\setminus\psi(\Omega)$, so they
+        contribute $0$. The component of $\omega$ in the chart
+        $\psi^{-1}$, whose coordinate vectors are the
+        $\partial_j\psi(t)$, is $g$, so the first term is
+        $\int_\Omega g\,\dd\lambda$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[The angle form on the circle]
+\label{stokes:ex:computing}
+Orient $S^1$ by the chart $\theta$ of \cref{stokes:ex:circle}, that is,
+counterclockwise. The parametrization $\psi(\theta) = (\cos\theta,
+\sin\theta)$ on $(0, 2\pi)$ misses one point, a null set. For the angle
+form $\omega = (x\,\dd y - y\,\dd x)/(x^2 + y^2)$,
+$g(\theta) = \omega(\psi(\theta))(\psi'(\theta)) = \cos^2\theta +
+\sin^2\theta = 1$, so $\int_{S^1}\omega = 2\pi$. With the opposite
+orientation the integral is $-2\pi$.
+\end{example}
 
 A parametrization that misses a null set is thus enough to compute an
 integral: the sphere without a meridian, a torus without two circles.
@@ -315,6 +401,12 @@ parallelepiped spanned by the velocities of the parametrization, and
 the results are added.
 
 \section{Domains with boundary}\label{stokes:sec:boundary}
+
+Stokes' theorem relates an integral over a region to an integral over
+its edge, as $\int_a^bf' = f(b) - f(a)$ does for an interval. The
+regions must have an edge that is itself a manifold, one dimension
+lower. In a chart, the model is the half-space $\{x_1\leq0\}$, whose
+edge is the hyperplane $\{x_1 = 0\}$.
 
 \begin{definition}[Domain with smooth boundary]\label{stokes:def:domain}
 A subset $D$ of $M$ is a \emph{domain with smooth boundary} if every
@@ -368,29 +460,56 @@ Let $D$ be a domain with smooth boundary in $M$.
 
 \begin{proof}
 Let $x$ and $x'$ be two adapted charts of kind (iii) around
-$p\in\partial D$, and $\tau$ the transition map. It maps $\{x_1 = 0\}$
-into $\{x'_1 = 0\}$ and $\{x_1\leq0\}$ into $\{x'_1\leq0\}$. Hence, at
-the points with $x_1 = 0$,
-\[
-  \frac{\partial x'_1}{\partial x_j} = 0\quad(j\geq2) ,
-  \qquad
-  \frac{\partial x'_1}{\partial x_1}\geq0 ,
-\]
-and the second number is not $0$, since the Jacobian matrix $J$ is
-invertible. So $\dd x'_1(p) = c\,\dd x_1(p)$ with $c > 0$, which is (2).
-The first row of $J$ is $(c, 0,\dots,0)$, so
-\begin{equation}\label{stokes:eq:block}
-  \det J = c\,\det\tilde J ,
-\end{equation}
-where $\tilde J$, the Jacobian matrix of
-$(x_2,\dots,x_n)\mapsto(x'_2,\dots,x'_n)$ on $\{x_1 = 0\}$, is
-invertible. These restricted transition maps are smooth, with smooth
-inverses, between open subsets of $\R^{n-1}$: the charts of (1) form an
-atlas. Two points of $\partial D$ are separated by open sets of $M$,
-and countably many of these charts suffice
-(\cref{stokes:lem:cover} below). In the charts $x$ and
-$(x_2,\dots,x_n)$, $\iota$ reads $y\mapsto(0, y)$.
+$p\in\partial D$, and $\tau$ the transition map, written
+$x' = \tau(x)$.
+\begin{enumerate}[nosep]
+  \item \emph{What $\tau$ preserves.} Both charts send $\partial D$ to
+        $\{x_1 = 0\}$ and $D$ to $\{x_1\leq0\}$. So $\tau$ maps
+        $\{x_1 = 0\}$ into $\{x'_1 = 0\}$ and $\{x_1\leq0\}$ into
+        $\{x'_1\leq0\}$.
+  \item \emph{The first row of its Jacobian matrix.} At a point with
+        $x_1 = 0$, moving in the directions $x_2, \dots, x_n$ stays in
+        $\{x_1 = 0\}$, where $x'_1 = 0$; so $\partial x'_1/\partial x_j =
+        0$ for $j\geq2$. Moving in the direction $-x_1$ enters
+        $\{x_1 < 0\}$, where $x'_1\leq0$; so the derivative of $x'_1$ in
+        the direction $x_1$ is $\geq0$. It is not $0$, since $J$ is
+        invertible and its first row would otherwise be $0$. So the
+        first row of $J$ is $(c, 0, \dots, 0)$ with $c > 0$.
+  \item \emph{(2).} By step~2, $\dd x'_1(p) = c\,\dd x_1(p)$ with
+        $c > 0$: $\dd x_1(p)v$ and $\dd x'_1(p)v$ have the same sign.
+  \item \emph{The charts of $\partial D$.} Expanding $\det J$ along its
+        first row,
+        \begin{equation}\label{stokes:eq:block}
+          \det J = c\,\det\tilde J ,
+        \end{equation}
+        where $\tilde J$ is the Jacobian matrix of the restricted map
+        $(x_2,\dots,x_n)\mapsto(x'_2,\dots,x'_n)$ on $\{x_1 = 0\}$. So
+        $\tilde J$ is invertible. These restricted transition maps are
+        smooth, with smooth inverses (the restrictions of $\tau^{-1}$),
+        between open subsets of $\R^{n-1}$: the charts of (1) form an
+        atlas. Two points of $\partial D$ are separated by open sets of
+        $M$, and countably many of these charts suffice
+        (\cref{stokes:lem:cover} below). So $\partial D$ is a manifold.
+  \item \emph{The inclusion.} In the charts $x$ and $(x_2,\dots,x_n)$,
+        $\iota$ reads $y\mapsto(0, y)$, which is smooth, with
+        differential the inclusion of $\{0\}\times\R^{n-1} = \ker\dd x_1$.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Outward vectors on a sphere]
+\label{stokes:ex:outward}
+For the ball $D = \{g\leq0\}$, $g(x) = \norm x^2 - 1$, the chart of
+\cref{stokes:prop:sublevel} has $x_1 = g$, so a vector $v$ at a point $p$
+of the sphere is outward when $\dd g(p)v = 2\inner pv > 0$: it points
+away from the centre. The vector $p$ itself is outward, and the tangent
+vectors, $\inner pv = 0$, are neither.
+\end{example}
+
+In $\int_a^bf' = f(b) - f(a)$ the two ends of the interval come with
+opposite signs: $b$, where the outward direction is the positive one,
+gets $+$, and $a$ gets $-$. The same rule, applied to the first vector
+of a basis, orients the boundary in every dimension.
 
 \begin{definition}[Boundary orientation]\label{stokes:def:bdry-orientation}
 Let $M$ be oriented and $D$ a domain with smooth boundary. For
@@ -523,27 +642,38 @@ $\rho_1 + \dots + \rho_N = 1$ on $K$.
 \end{lemma}
 
 \begin{proof}
-For $p\in K$ choose a member $W$ of $\mathcal W$ and a chart
-$(U, \varphi)$ around $p$, and $r > 0$ such that the closed ball of
-centre $\varphi(p)$ and radius $r$ lies in $\varphi(U\cap W)$. Define
-$b_p = \beta\bigl((\varphi - \varphi(p))/r\bigr)$ on $U$ and $b_p = 0$
-elsewhere. The preimage $C$ of the closed ball is compact, hence
-closed: a limit of points of $C$ is the limit of a subsequence in $C$,
-and limits are unique in $M$ by the Hausdorff property. So $b_p$ is
-smooth on $M$, being smooth on $U$ and zero on the open set
-$M\setminus C$; its support is $C\subset W$, and $b_p > 0$ on an open
-set $W_p\ni p$. By \cref{stokes:lem:cover} finitely many $W_p$ cover
-$K$; let $b_1,\dots,b_N$ be the corresponding functions and
-$\sigma = b_1 + \dots + b_N$. It is positive on $K$, and attains a
-smallest value $c > 0$ there, as in
-\cref{norms-banach:thm:extreme}. With $\theta$ from
-\cref{stokes:lem:step}, put
-\[
-  \rho_j = \frac{b_j}{\sigma + \theta(\sigma/c)} .
-\]
-The denominator is positive everywhere, since
-$\theta(\sigma/c) = 1$ where $\sigma\leq c/2$. On $K$, $\sigma\geq c$,
-so $\theta(\sigma/c) = 0$ and $\sum_j\rho_j = 1$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A bump at each point.} For $p\in K$ choose a member $W$ of
+        $\mathcal W$ containing $p$, a chart $(U, \varphi)$ around $p$,
+        and $r > 0$ such that the closed ball of centre $\varphi(p)$ and
+        radius $r$ lies in $\varphi(U\cap W)$. Define $b_p =
+        \beta\bigl((\varphi - \varphi(p))/r\bigr)$ on $U$ and $b_p = 0$
+        elsewhere.
+  \item \emph{It is smooth, with support in $W$.} The preimage $C$ of the
+        closed ball is compact (the image of a compact set by the
+        continuous map $\varphi^{-1}$), hence closed: a limit of points
+        of $C$ is the limit of a subsequence in $C$, and limits are
+        unique in $M$ by the Hausdorff property. So $b_p$ is smooth on
+        $M$, being smooth on $U$ and zero on the open set
+        $M\setminus C$; its support is in $C\subset W$, and $b_p > 0$ on
+        an open set $W_p\ni p$.
+  \item \emph{Finitely many bumps.} By \cref{stokes:lem:cover} finitely
+        many $W_p$ cover $K$; let $b_1,\dots,b_N$ be the corresponding
+        functions and $\sigma = b_1 + \dots + b_N$. It is positive on
+        $K$, and attains a smallest value $c > 0$ there, as in
+        \cref{norms-banach:thm:extreme}.
+  \item \emph{Normalizing.} With $\theta$ from \cref{stokes:lem:step},
+        put
+        \[
+          \rho_j = \frac{b_j}{\sigma + \theta(\sigma/c)} .
+        \]
+        The denominator is positive everywhere: where $\sigma > c/2$ its
+        first term is, and where $\sigma\leq c/2$, $\theta(\sigma/c) =
+        1$. So $\rho_j$ is smooth, with values in $[0, 1]$ and support
+        in that of $b_j$. On $K$, $\sigma\geq c$, so $\theta(\sigma/c)
+        = 0$ and $\sum_j\rho_j = \sigma/\sigma = 1$. \qedhere
+\end{enumerate}
 \end{proof}
 
 In particular a continuous $n$-form $\omega$ with compact support on an
@@ -794,18 +924,32 @@ Let the graph have $n$ nodes, $m$ edges and $c$ components.
 \end{proposition}
 
 \begin{proof}
-(1) The sum telescopes. (2) By (1), $\dd f = 0$ if and only if $f$ takes
-the same value at any two nodes joined by a path; the kernel has
-dimension $c$, and the rank follows from the rank--nullity theorem.
-(3) If $\alpha = \dd f$, use (1). Conversely choose a node $a_0$ in
-each component and let $f(a)$ be the integral of $\alpha$ along a path
-from the chosen node of the component of $a$ to $a$. Two such paths,
-one followed by the other reversed, make a closed path, so $f(a)$ is
-well defined; and for an edge $e$, extending a path to $e^-$ by $e$
-gives $f(e^+) = f(e^-) + \alpha(e)$. (4) By definition
-$(\dual\dd y)(f) = y(\dd f) = \sum_ey_e\bigl(f(e^+) - f(e^-)\bigr)$;
-collect the coefficient of each $f(a)$. The rest is
-\cref{duality:thm:four} and \cref{duality:prop:annihilator}.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} Along a path $a = a_0, a_1, \dots, a_r = b$, each
+        edge contributes $f(a_s) - f(a_{s-1})$, with the sign taking
+        care of reversed edges, and the sum telescopes.
+  \item \emph{(2).} If $f$ is constant on components, $\dd f(e) = 0$
+        since $e^\pm$ are in the same component. Conversely, if
+        $\dd f = 0$, (1) gives $f(b) = f(a)$ whenever a path joins $a$
+        and $b$. So the kernel consists of the functions constant on
+        each component, a space of dimension $c$, and the rank is
+        $n - c$ by the rank--nullity theorem.
+  \item \emph{(3), necessity.} If $\alpha = \dd f$, the integral along a
+        closed path from $a$ to $a$ is $f(a) - f(a) = 0$ by (1).
+  \item \emph{(3), sufficiency.} Choose a node $a_0$ in each component
+        and let $f(a)$ be the integral of $\alpha$ along a path from the
+        chosen node of the component of $a$ to $a$. Two such paths, one
+        followed by the other reversed, make a closed path, so they give
+        the same number: $f$ is well defined. For an edge $e$, a path to
+        $e^-$ followed by $e$ is a path to $e^+$, so $f(e^+) = f(e^-) +
+        \alpha(e)$, that is, $\dd f = \alpha$.
+  \item \emph{(4).} By definition $(\dual\dd y)(f) = y(\dd f) =
+        \sum_ey_e\bigl(f(e^+) - f(e^-)\bigr)$; collecting the coefficient
+        of each $f(a)$ gives the formula. The kernel of $\dual\dd$ is the
+        annihilator of $\im\dd$ (\cref{duality:thm:four}), of dimension
+        $m - (n - c)$ by \cref{duality:prop:annihilator}. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{keyidea}
@@ -913,17 +1057,36 @@ such that $fX$ has compact support. Then
 \end{proposition}
 
 \begin{proof}
-Let $\eta = f\,i_X\mu$, an $(n - 1)$-form with compact support. By (2)
-of \cref{differential-forms:prop:interior},
-$i_X\mu = \sum_i(-1)^{i-1}X_i\,\dd x_1\wedge\dots\wedge
-\widehat{\dd x_i}\wedge\dots\wedge\dd x_n$, so
-$\dd(i_X\mu) = (\operatorname{div}X)\,\mu$. By (1) of the same
-proposition, $0 = i_X(\dd f\wedge\mu)
-= \dd f(X)\,\mu - \dd f\wedge i_X\mu$. Hence
-$\dd\eta = \dd f\wedge i_X\mu + f\,\dd(i_X\mu)
-= \bigl(\dd f(X) + f\operatorname{div}X\bigr)\mu$, and
-$\int\dd\eta = 0$ by \cref{stokes:cor:consequences}.
+Let $\eta = f\,i_X\mu$, an $(n - 1)$-form with compact support.
+\begin{enumerate}[nosep]
+  \item \emph{The derivative of $i_X\mu$.} By (2) of
+        \cref{differential-forms:prop:interior},
+        $i_X\mu = \sum_i(-1)^{i-1}X_i\,\dd x_1\wedge\dots\wedge
+        \widehat{\dd x_i}\wedge\dots\wedge\dd x_n$. In $\dd X_i\wedge
+        \dd x_1\wedge\dots\widehat{\dd x_i}\dots$ only the term
+        $\partial_iX_i\,\dd x_i$ of $\dd X_i$ survives, and bringing
+        $\dd x_i$ to its place costs $(-1)^{i-1}$. So
+        $\dd(i_X\mu) = \sum_i\partial_iX_i\,\mu = (\operatorname{div}X)
+        \,\mu$.
+  \item \emph{The product $\dd f\wedge i_X\mu$.} The $(n + 1)$-form
+        $\dd f\wedge\mu$ is $0$. By (1) of the same proposition,
+        $0 = i_X(\dd f\wedge\mu) = \dd f(X)\,\mu - \dd f\wedge i_X\mu$,
+        so $\dd f\wedge i_X\mu = \dd f(X)\,\mu$.
+  \item \emph{Conclusion.} By the product rule for $\dd$ and steps~1
+        and~2, $\dd\eta = \dd f\wedge i_X\mu + f\,\dd(i_X\mu) =
+        \bigl(\dd f(X) + f\operatorname{div}X\bigr)\mu$, and
+        $\int_{\R^n}\dd\eta = 0$ by (1) of
+        \cref{stokes:cor:consequences}. With the standard orientation
+        this integral is the Lebesgue integral of the coefficient.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[One dimension]\label{stokes:ex:parts}
+For $n = 1$ the proposition is $\int_\R(f'X + fX')\,\dd x = 0$, that is,
+$\int_\R(fX)' = 0$ for $fX$ with compact support: the usual integration
+by parts $\int f'X = -\int fX'$ without boundary terms.
+\end{example}
 
 \begin{mlthread}[Machine learning: Stein's identity and score matching]
 Let $p > 0$ be a smooth probability density on $\R^n$, with score
