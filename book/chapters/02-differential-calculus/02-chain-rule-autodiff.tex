@@ -92,6 +92,20 @@ and the matrices of the differentials are the Jacobian matrices
 (\cref{differential:thm:jacobian}).
 \end{proof}
 
+\begin{example}[A loss of polar coordinates]
+\label{chain-rule-autodiff:ex:jacobian}
+Let $f(r, \theta) = (r\cos\theta, r\sin\theta)$ and $g(x, y) = x^2 + 3y$.
+Then $J_g = [2x\ \ 3]$ and $J_f = \begin{bsmallmatrix}\cos\theta &
+-r\sin\theta\\ \sin\theta & r\cos\theta\end{bsmallmatrix}$, so
+\[
+  J_{g\circ f} = [2r\cos\theta\ \ 3]\,J_f
+  = \bigl[2r\cos^2\theta + 3\sin\theta\ \ \ -2r^2\cos\theta\sin\theta
+    + 3r\cos\theta\bigr] .
+\]
+Differentiating $g(f(r, \theta)) = r^2\cos^2\theta + 3r\sin\theta$
+directly gives the same row.
+\end{example}
+
 \begin{corollary}\label{chain-rule-autodiff:cor:consequences}
 \begin{enumerate}[nosep]
   \item If $f$ and $g$ are of class $C^1$, so is $g\circ f$.
@@ -560,6 +574,13 @@ $(\phi_1, \phi_2)(\Delta v) = \phi_1(v) + \phi_2(v)$, and
 $\phi(\Sigma(v_1, v_2)) = \phi(v_1) + \phi(v_2)
 = (\phi, \phi)(v_1, v_2)$.
 \end{proof}
+
+\begin{example}[A variable used twice]\label{chain-rule-autodiff:ex:copy}
+In $g(x) = x\cdot\sin x$, the value $x$ is copied to the two factors.
+Reverse mode sends back one covector along each copy, $\sin x$ from the
+first factor and $x\cos x$ from the second, and adds them at the fork:
+$g'(x) = \sin x + x\cos x$.
+\end{example}
 
 \begin{proposition}[A value used twice]\label{chain-rule-autodiff:prop:fanout}
 Let $G:U\times U\to\R$ be differentiable at $(a, a)$ and $g(x) = G(x, x)$.
