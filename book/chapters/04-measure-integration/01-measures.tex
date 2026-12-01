@@ -2355,6 +2355,20 @@ The function of \cref{measures:sec:why}, equal to $1$ on the rationals,
 is thus $0$ outside a null set. For the integral of
 \cref{ch:lebesgue-integral} it will be indistinguishable from $0$.
 
+Length, area and volume do not depend on where a set is: a square of
+side $1$ has area $1$ wherever it is drawn. The next theorem says that
+$\lambda$ has this property, and that it is the only measure with it, up
+to a constant factor. This second part is what makes Lebesgue measure
+canonical: a measure that treats all places alike is $\lambda$ once its
+value on one unit cube is fixed. It is the reason why, on an affine
+space, where all points play the same role, the only choice left for a
+measure of volume is the unit (\cref{measures:prop:affine}).
+
+Here $B + v = \{b + v : b\in B\}$ is the set $B$ moved by the vector $v$,
+and a measure $\nu$ on $\mathcal B(\R^n)$ is \emph{invariant under
+translations} if $\nu(B + v) = \nu(B)$ for every Borel set $B$ and every
+$v\in\R^n$.
+
 \begin{theorem}[Invariance under translations]
 \label{measures:thm:translation}
 For every Borel set $B$ and every $v\in\R^n$, $B + v$ is a Borel set and
@@ -2363,48 +2377,142 @@ $\mathcal B(\R^n)$ which is invariant under translations and such that
 $c = \nu\bigl([0, 1)^n\bigr)$ is finite, then $\nu = c\,\lambda$.
 \end{theorem}
 
+The two halves are proved in different ways. For the first, the
+translated measure $B\mapsto\lambda(B + v)$ is known on \emph{every}
+box, so the uniqueness of Lebesgue measure applies directly. For the
+second, nothing is known about $\nu$ at first except its value $c$ on
+one cube and its invariance. That is enough to compute $\nu$ on the
+boxes that can be cut into translates of one small cube, the dyadic
+boxes, and the uniqueness theorem extends the equality from them to all
+Borel sets.
+
 \begin{proof}
 \emph{Lebesgue measure is invariant.} Fix $v\in\R^n$.
 \begin{enumerate}[nosep]
-  \item \emph{$B + v$ is a Borel set.} The translation
-        $\tau(x) = x - v$ is continuous, and
-        $\tau^{-1}(B) = \{x : x - v\in B\} = B + v$. So $B + v$ is the
-        preimage of a Borel set by a continuous map, hence a Borel set
-        (\cref{measures:prop:measurable}~(3)).
-  \item \emph{A second measure.} The map $\nu(B) = \lambda(B + v)$ is
-        $\lambda(\tau^{-1}(B))$, that is, the push-forward
-        $\tau_\#\lambda$; so it is a measure on $\mathcal B(\R^n)$.
-  \item \emph{It agrees with $\lambda$ on boxes.} Translating a box
-        moves its corners but keeps its sides:
-        $\prod_i[a_i, b_i) + v = \prod_i[a_i + v_i, b_i + v_i)$, so
-        $\nu$ gives it the volume $\prod_i(b_i - a_i)$.
-  \item \emph{So $\nu = \lambda$}, by the uniqueness in
-        \cref{measures:thm:lebesgue}: $\lambda(B + v) = \lambda(B)$.
+  \item \emph{$B + v$ is a Borel set.} Let $\tau(x) = x - v$. A point
+        $x$ lies in $\tau^{-1}(B)$ when $x - v\in B$, that is, when
+        $x = b + v$ for some $b\in B$ (namely $b = x - v$), that is,
+        when $x\in B + v$. So
+        \[
+          \tau^{-1}(B) = B + v .
+        \]
+        The map $\tau$ is continuous, so it is measurable
+        (\cref{measures:prop:measurable}~(3)), and the preimage
+        $B + v$ of the Borel set $B$ is a Borel set.
+  \item \emph{A second measure.} Let $\nu(B) = \lambda(B + v)$ for
+        $B\in\mathcal B(\R^n)$. By step~1,
+        $\nu(B) = \lambda(\tau^{-1}(B))$, so $\nu$ is the push-forward
+        $\tau_\#\lambda$, which is a measure
+        (\cref{measures:def:pushforward} and the properties after it).
+  \item \emph{It gives every box its volume.} Let
+        $R = \prod_i[a_i, b_i)$. A point $x$ lies in $R + v$ when
+        $x - v\in R$, that is, when
+        $a_i\leq x_i - v_i < b_i$ for every $i$, that is, when
+        $a_i + v_i\leq x_i < b_i + v_i$. So
+        \[
+          R + v = \prod_i[a_i + v_i, b_i + v_i) ,
+        \]
+        a box with the same sides, moved by $v$, and
+        $\nu(R) = \lambda(R + v) = \prod_i\bigl((b_i + v_i) -
+        (a_i + v_i)\bigr) = \prod_i(b_i - a_i)$.
+  \item \emph{So $\nu = \lambda$.} By \cref{measures:thm:lebesgue},
+        $\lambda$ is the only measure on $\mathcal B(\R^n)$ that gives
+        every box its volume, and $\nu$ is such a measure by step~3.
+        Hence $\lambda(B + v) = \nu(B) = \lambda(B)$ for every Borel set
+        $B$.
 \end{enumerate}
+
 \emph{The converse.} Let $\nu$ be invariant under translations, with
-$c = \nu([0, 1)^n)$ finite, and let $Q_k = [0, 2^{-k})^n$, the dyadic
-cube of level $k$ at the origin.
+$c = \nu([0, 1)^n)$ finite. For $k\geq0$ let $Q_k = [0, 2^{-k})^n$, the
+dyadic cube of level $k$ at the origin, of side $2^{-k}$ and volume
+$\lambda(Q_k) = 2^{-kn}$. We show that $\nu$ and the measure
+$c\lambda$ agree on the dyadic boxes, then that this is enough.
 \begin{enumerate}[nosep]
-  \item \emph{The small cubes.} Halving every side $k$ times cuts
-        $[0, 1)^n$ into $2^{kn}$ disjoint cubes $Q_k + 2^{-k}m$, with
-        $m\in\{0, \dots, 2^k - 1\}^n$. They are translates of $Q_k$, so
-        $\nu$ gives each of them the value $\nu(Q_k)$, and additivity
-        gives $c = 2^{kn}\nu(Q_k)$. So
-        $\nu(Q_k) = c\,2^{-kn} = c\,\lambda(Q_k)$.
-  \item \emph{The dyadic boxes.} A box whose corners are multiples of
-        $2^{-k}$ is the disjoint union of the translates of $Q_k$ that
-        it contains, say $N$ of them. Then
-        $\nu$ and $c\lambda$ both give it the value $N c\,2^{-kn}$.
-  \item \emph{The three checks of \cref{measures:cor:uniqueness}.}
-        (a)~The dyadic boxes, with $\emptyset$, form a $\pi$-system: two
-        of them, of levels $k$ and $k'$, meet in a box whose corners are
-        multiples of $2^{-\max(k, k')}$, or not at all; and they
-        generate $\mathcal B(\R^n)$ (\cref{measures:prop:boxes}).
-        (b)~$\nu$ and $c\lambda$ agree on them, by step~2. (c)~The boxes
-        $[-k, k)^n$ are dyadic, increase to $\R^n$, and
-        $c\lambda([-k, k)^n) = c(2k)^n$ is finite. So $\nu = c\lambda$.
+  \item \emph{The small cubes} (\cref{measures:fig:translation}).
+        Cutting each side of $[0, 1)$ into $2^k$ intervals of length
+        $2^{-k}$ cuts $[0, 1)^n$ into the $2^{kn}$ cubes
+        \[
+          Q_k + 2^{-k}m = \prod_i\bigl[2^{-k}m_i, 2^{-k}(m_i + 1)\bigr),
+          \qquad m\in\{0, 1, \dots, 2^k - 1\}^n .
+        \]
+        They are pairwise disjoint and cover $[0, 1)^n$: a point $x$ of
+        $[0, 1)^n$ lies in exactly one of them, the one with
+        $m_i = \lfloor2^kx_i\rfloor$ for each $i$. Each is a translate of
+        $Q_k$, so by invariance $\nu$ gives each the value $\nu(Q_k)$.
+        By additivity, $c = \nu([0, 1)^n) = 2^{kn}\nu(Q_k)$, so
+        \[
+          \nu(Q_k) = c\,2^{-kn} = c\,\lambda(Q_k) .
+        \]
+  \item \emph{The dyadic boxes.} Let $R = \prod_i[a_i, b_i)$ be a box
+        whose corners are multiples of $2^{-k}$: $a_i = 2^{-k}p_i$,
+        $b_i = 2^{-k}q_i$ with integers $p_i < q_i$. In the same way as
+        in step~1, $R$ is the disjoint union of the
+        $N = \prod_i(q_i - p_i)$ cubes $Q_k + 2^{-k}m$ with
+        $p_i\leq m_i < q_i$. By invariance and additivity, and by
+        step~1,
+        \[
+          \nu(R) = N\nu(Q_k) = Nc\,2^{-kn} ,
+        \]
+        while $c\lambda(R) = c\prod_i(b_i - a_i)
+        = c\prod_i2^{-k}(q_i - p_i) = Nc\,2^{-kn}$. So $\nu$ and
+        $c\lambda$ agree on every dyadic box.
+  \item \emph{The three checks of \cref{measures:cor:uniqueness}}, for
+        $\nu$ and $c\lambda$ and the family $\mathcal P$ of the dyadic
+        boxes together with $\emptyset$.
+        \begin{enumerate}[nosep, label=(\alph*)]
+          \item \emph{$\mathcal P$ is a $\pi$-system generating
+                $\mathcal B(\R^n)$.} Let $R = \prod_i[a_i, b_i)$ of
+                level $k$ and $R' = \prod_i[a'_i, b'_i)$ of level $k'$,
+                and $l = \max(k, k')$. A multiple of $2^{-k}$ is also a
+                multiple of $2^{-l}$, so all the corners are multiples
+                of $2^{-l}$. A point lies in both boxes when
+                $\max(a_i, a'_i)\leq x_i < \min(b_i, b'_i)$ for every
+                $i$, so $R\cap R'$ is the box
+                $\prod_i[\max(a_i, a'_i), \min(b_i, b'_i))$, whose
+                corners are multiples of $2^{-l}$, or is empty if
+                $\max(a_i, a'_i)\geq\min(b_i, b'_i)$ for some $i$. In
+                both cases $R\cap R'\in\mathcal P$. And $\mathcal P$
+                generates $\mathcal B(\R^n)$ by
+                \cref{measures:prop:boxes}.
+          \item \emph{$\nu$ and $c\lambda$ agree on $\mathcal P$}, by
+                step~2, and both give $0$ to $\emptyset$.
+          \item \emph{An increasing sequence of finite measure.} The
+                cubes $[-k, k)^n$ have integer corners, so they are
+                dyadic (level $0$). They increase, and their union is
+                $\R^n$, since every $x$ has $\abs{x_i} < k$ for all $i$
+                once $k$ is large. And
+                $c\lambda([-k, k)^n) = c(2k)^n$ is finite because $c$
+                is.
+        \end{enumerate}
+        So $\nu = c\lambda$ on $\mathcal B(\R^n)$. \qedhere
 \end{enumerate}
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=3]
+  \fill[bookdef!25] (0.25,0.5) rectangle (1,1);
+  \fill[bookaccent!45] (0,0) rectangle (0.25,0.25);
+  \foreach \t in {0.25,0.5,0.75} {
+    \draw[gray!60] (\t,0) -- (\t,1);
+    \draw[gray!60] (0,\t) -- (1,\t);
+  }
+  \draw[thick] (0,0) rectangle (1,1);
+  \draw[bookdef, thick] (0.25,0.5) rectangle (1,1);
+  \node at (0.125,0.125) {\footnotesize$Q_2$};
+  \node[bookdef] at (0.625,0.75) {\footnotesize$R$};
+  \node[below] at (0,0) {\footnotesize$0$};
+  \node[below] at (1,0) {\footnotesize$1$};
+  \node[left] at (0,1) {\footnotesize$1$};
+\end{tikzpicture}
+\caption{The converse of \cref{measures:thm:translation} for $n = 2$
+and $k = 2$. The unit square is cut into $2^{kn} = 16$ translates of the
+cube $Q_2 = [0, \frac14)^2$, so a translation-invariant $\nu$ gives
+$\nu(Q_2) = c/16$. The dyadic box $R = [\frac14, 1)\times[\frac12, 1)$
+is made of $N = 3\times2 = 6$ of these translates, so
+$\nu(R) = 6c/16 = c\lambda(R)$.}
+\label{measures:fig:translation}
+\end{figure}
 
 \begin{example}[Translation-invariant measures]
 \label{measures:ex:translation}
