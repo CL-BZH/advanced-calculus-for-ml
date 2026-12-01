@@ -32,3 +32,5 @@ cheatsheets: all
 	  latexmk -pdf -interaction=nonstopmode -halt-on-error \
 	    -outdir=cheatsheets $$f || exit 1; \
 	done
+	latexmk -pdf -interaction=nonstopmode -halt-on-error \
+	  -outdir=cheatsheets cheatsheets/all.tex

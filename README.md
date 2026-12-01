@@ -26,11 +26,14 @@ The PDF is rebuilt by GitHub Actions on every push to `main`:
 [PDF of the latest push](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning.pdf).
 Tagged versions (`v*`) also get a release of their own.
 
-Each chapter will also get a two-page **cheat sheet**: the definitions and
-statements, one line of meaning for each, recipes and pitfalls, with the
-book's numbers. They are built with the book and attached to the same
-release; so far:
-[Chapter 16, Measures](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Cheat_Sheet_16-measures.pdf).
+Each chapter and appendix also has a **cheat sheet**, one page or two:
+the definitions and statements, one line of meaning for each, recipes and
+pitfalls, with the book's numbers. They are built with the book and
+attached to the same release:
+[all cheat sheets in one PDF](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Cheat_Sheets_All_Chapters.pdf),
+with a bookmark per chapter, or one file per chapter
+(`Cheat_Sheet_<nn>-<name>.pdf`) on the
+[release page](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/tag/latest).
 
 ## Contents
 
