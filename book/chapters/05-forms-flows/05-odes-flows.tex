@@ -38,6 +38,14 @@ taken component by component.}
 
 \section{Existence and uniqueness}\label{odes-flows:sec:existence}
 
+A vector field prescribes a velocity at every point, and possibly at
+every time. Following it means finding a curve whose velocity is, at
+each instant, the one prescribed where the curve is. Gradient flows,
+residual networks in the limit of small steps, and the motion of
+probability mass in generative models are all of this form. The first
+questions are whether such a curve exists, whether it is unique, and
+for how long it lives.
+
 \begin{definition}[Solution]\label{odes-flows:def:solution}
 Let $X:J\times U\to V$ be continuous, with $J$ an interval and $U$ an
 open subset of $\Aff$: a \emph{time-dependent vector field}. A
@@ -78,31 +86,55 @@ $x(t_0) = a$. It is the uniform limit of the \emph{Picard iterates}
 \end{theorem}
 
 \begin{proof}
-Let $I = [t_0 - \tau, t_0 + \tau]$ and let $\mathcal C$ be the set of
-continuous curves $x:I\to B$. In coordinates it is a closed subset of
-the space of continuous maps from $I$ to $\R^n$, complete for the sup
-norm (\cref{norms-banach:thm:c0}, applied to each component), hence
-also for the equivalent norm that measures the difference of two
-curves by
-\[
-  \norm{x - y}_w
-  = \max_{t\in I}e^{-2L\abs{t - t_0}}\norm{x(t) - y(t)} .
-\]
-For $x\in\mathcal C$ let $Tx$ be the right-hand side of
-\eqref{odes-flows:eq:integral}. If $B$ is a ball,
-$\norm{Tx(t) - a}\leq K\abs{t - t_0}\leq r$, so $T$ maps $\mathcal C$
-into itself. For $x, y\in\mathcal C$ and $t\geq t_0$,
-\[
-  \norm{Tx(t) - Ty(t)}
-  \leq\int_{t_0}^tL\norm{x(s) - y(s)}\,\dd s
-  \leq L\norm{x - y}_w\int_{t_0}^te^{2L(s - t_0)}\,\dd s
-  \leq\tfrac12e^{2L(t - t_0)}\norm{x - y}_w ,
-\]
-and the same holds for $t\leq t_0$. So
-$\norm{Tx - Ty}_w\leq\frac12\norm{x - y}_w$, and the contraction
-principle (\cref{norms-banach:thm:contraction}) gives a unique fixed
-point, the limit of the iterates $T^kx_0$.
+Let $I = [t_0 - \tau, t_0 + \tau]$.
+\begin{enumerate}[nosep]
+  \item \emph{A complete space of curves.} Let $\mathcal C$ be the set
+        of continuous curves $x:I\to B$. In coordinates it is a closed
+        subset of the space of continuous maps from $I$ to $\R^n$,
+        complete for the sup norm (\cref{norms-banach:thm:c0}, applied
+        to each component), since $B$ is closed. It is also complete
+        for the weighted norm
+        \[
+          \norm{x - y}_w
+          = \max_{t\in I}e^{-2L\abs{t - t_0}}\norm{x(t) - y(t)} ,
+        \]
+        which is equivalent: $e^{-2L\tau}\norm\cdot_\infty\leq
+        \norm\cdot_w\leq\norm\cdot_\infty$.
+  \item \emph{The map $T$.} For $x\in\mathcal C$ let $Tx$ be the
+        right-hand side of \eqref{odes-flows:eq:integral}. It is a
+        continuous curve. If $B$ is a ball,
+        $\norm{Tx(t) - a}\leq K\abs{t - t_0}\leq K\tau\leq r$, so $Tx$
+        stays in $B$; if $B = \Aff$ there is nothing to check. So $T$
+        maps $\mathcal C$ into itself.
+  \item \emph{$T$ is a contraction.} For $x, y\in\mathcal C$ and
+        $t\geq t_0$, using the Lipschitz bound and then
+        $\norm{x(s) - y(s)}\leq e^{2L(s - t_0)}\norm{x - y}_w$,
+        \begin{align*}
+          \norm{Tx(t) - Ty(t)}
+          &\leq\int_{t_0}^tL\norm{x(s) - y(s)}\,\dd s
+          \leq L\norm{x - y}_w\int_{t_0}^te^{2L(s - t_0)}\,\dd s \\
+          &\leq\tfrac12e^{2L(t - t_0)}\norm{x - y}_w ,
+        \end{align*}
+        and the same holds for $t\leq t_0$. Multiplying by
+        $e^{-2L\abs{t - t_0}}$ and taking the maximum,
+        $\norm{Tx - Ty}_w\leq\frac12\norm{x - y}_w$.
+  \item \emph{Conclusion.} By the contraction principle
+        (\cref{norms-banach:thm:contraction}), $T$ has a unique fixed
+        point in $\mathcal C$, the limit of the iterates $T^kx_0$, which
+        are the Picard iterates. By \eqref{odes-flows:eq:integral} the
+        fixed points of $T$ are the solutions with values in $B$.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[The iterates of $x' = x$]\label{odes-flows:ex:picard}
+For $X(t, x) = x$ on $\R$, $t_0 = 0$ and $a = 1$: $x_0 = 1$,
+$x_1(t) = 1 + t$, $x_2(t) = 1 + t + t^2/2$, and by induction $x_k(t) =
+\sum_{j\leq k}t^j/j!$. The iterates are the partial sums of the series
+of $e^t$, and their limit is the solution $e^t$. Here $L = 1$ and
+$B = \R$, so the theorem gives the solution on every interval
+$[-\tau_0, \tau_0]$.
+\end{example}
 
 \begin{lemma}[Gr\"onwall]\label{odes-flows:lem:gronwall}
 Let $u:[0, T]\to[0, \infty)$ be continuous and $c, L\geq0$. If
@@ -111,8 +143,15 @@ $u(t)\leq c\,e^{Lt}$ for all $t$.
 \end{lemma}
 
 \begin{proof}
-Let $w(t) = c + L\int_0^tu$. Then $w' = Lu\leq Lw$, so
-$(w\,e^{-Lt})'\leq0$ and $u(t)\leq w(t)\leq w(0)\,e^{Lt}$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{An auxiliary function.} Let $w(t) = c + L\int_0^tu$. It is
+        differentiable, with $w' = Lu$, and $u\leq w$ by hypothesis. So
+        $w'\leq Lw$.
+  \item \emph{An integrating factor.} $(w\,e^{-Lt})' = (w' - Lw)e^{-Lt}
+        \leq0$, so $w(t)e^{-Lt}\leq w(0) = c$.
+  \item \emph{Conclusion.} $u(t)\leq w(t)\leq c\,e^{Lt}$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{theorem}[Dependence on the initial point]
@@ -126,15 +165,32 @@ it,
 \end{theorem}
 
 \begin{proof}
-For $t\geq t_0$, subtracting the two equations
-\eqref{odes-flows:eq:integral}, the function
-$u(t) = \norm{x(t) - y(t)}$ satisfies
-$u(t)\leq u(t_0) + L\int_{t_0}^tu$, and \cref{odes-flows:lem:gronwall}
-applies after a shift of time. For $t\leq t_0$, reverse time: the
-curves $s\mapsto x(t_0 - s)$ and $s\mapsto y(t_0 - s)$ solve the
-equation of the field $(s, z)\mapsto-X(t_0 - s, z)$, which is
-$L$-Lipschitz as well.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Forward in time.} For $t\geq t_0$, subtracting the two
+        equations \eqref{odes-flows:eq:integral} (with the initial
+        values $x(t_0)$ and $y(t_0)$),
+        \[
+          x(t) - y(t) = x(t_0) - y(t_0)
+          + \int_{t_0}^t\bigl(X(s, x(s)) - X(s, y(s))\bigr)\,\dd s ,
+        \]
+        so $u(t) = \norm{x(t) - y(t)}$ satisfies $u(t)\leq u(t_0) +
+        L\int_{t_0}^tu$. \Cref{odes-flows:lem:gronwall}, applied to
+        $s\mapsto u(t_0 + s)$, gives $u(t)\leq e^{L(t - t_0)}u(t_0)$.
+  \item \emph{Backward in time.} For $t\leq t_0$, reverse time: the
+        curves $s\mapsto x(t_0 - s)$ and $s\mapsto y(t_0 - s)$ solve
+        the equation of the field $(s, z)\mapsto-X(t_0 - s, z)$, which
+        is $L$-Lipschitz as well, and step~1 applies to them.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[The bound is attained]\label{odes-flows:ex:dependence}
+For $x' = Lx$ on $\R$, the solutions are $x(t) = x(t_0)e^{L(t - t_0)}$,
+and $\abs{x(t) - y(t)} = e^{L(t - t_0)}\abs{x(t_0) - y(t_0)}$ exactly
+for $t\geq t_0$. Nearby initial points can separate exponentially fast,
+and no better bound holds in general.
+\end{example}
 
 A field is \emph{locally Lipschitz} in $x$ if every point of
 $J\times U$ has a neighbourhood $I_0\times B$ on which the hypothesis
@@ -212,16 +268,31 @@ converges in $L(V, V)$ for every $t$, and
 \end{theorem}
 
 \begin{proof}
-The equation $\Phi' = A\Phi$ on the space $L(V, V)$ has a Lipschitz
-right-hand side, so it has a unique solution $\Phi$ on $\R$ with
-$\Phi(0) = I$ (\cref{odes-flows:cor:maximal}). Its Picard iterates are
-$\Phi_k(t) = \sum_{j\leq k}t^jA^j/j!$, by induction, and they converge
-to $\Phi(t)$ by \cref{odes-flows:thm:picard}: this is (1), the claim
-about $x$ following by applying $\Phi(t)$ to $a$. (2) For fixed $s$,
-both $t\mapsto\Phi(s + t)$ and $t\mapsto\Phi(t)\Phi(s)$ solve
-$\Psi' = A\Psi$ with $\Psi(0) = \Phi(s)$. (3) Let
-$w(t) = \det\Phi(t)$. By \cref{differential:prop:det} and the chain
-rule, $w' = w\tr(\Phi^{-1}A\Phi) = (\tr A)\,w$, and $w(0) = 1$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The solution exists on $\R$.} The equation $\Phi' =
+        A\Phi$ on the space $L(V, V)$ has the right-hand side
+        $\Phi\mapsto A\Phi$, which is $\norm A$-Lipschitz. By (4) of
+        \cref{odes-flows:cor:maximal}, it has a unique solution $\Phi$
+        on $\R$ with $\Phi(0) = I$.
+  \item \emph{Its Picard iterates are the partial sums.} Starting from
+        $\Phi_0 = I$, if $\Phi_k(t) = \sum_{j\leq k}t^jA^j/j!$, then
+        $\Phi_{k+1}(t) = I + \int_0^tA\Phi_k(s)\,\dd s = I +
+        \sum_{j\leq k}t^{j+1}A^{j+1}/(j + 1)!$. By
+        \cref{odes-flows:thm:picard} (with $B$ the whole space, on any
+        interval $[-\tau_0, \tau_0]$) they converge to $\Phi(t)$. So
+        the series converges, to $\Phi(t)$. Applying $\Phi(t)$ to $a$
+        gives a curve with $x' = Ax$ and $x(0) = a$. This is (1).
+  \item \emph{(2).} For fixed $s$, both $t\mapsto\Phi(s + t)$ and
+        $t\mapsto\Phi(t)\Phi(s)$ solve $\Psi' = A\Psi$ with $\Psi(0) =
+        \Phi(s)$, so they are equal by uniqueness. With $t = -s$,
+        $\Phi(-s)\Phi(s) = \Phi(0) = I$.
+  \item \emph{(3).} Let $w(t) = \det\Phi(t)$. By
+        \cref{differential:prop:det} and the chain rule, $w' = \det\Phi
+        \,\tr(\Phi^{-1}\Phi') = w\tr(\Phi^{-1}A\Phi) = (\tr A)\,w$, and
+        $w(0) = 1$. The solution of this scalar equation is
+        $e^{t\tr A}$ (unique by step~1 in dimension $1$). \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{example}[Rotations]\label{odes-flows:ex:rotations}
@@ -299,6 +370,11 @@ that
 So $X$ is $L$-Lipschitz, and its solutions exist for all times
 (\cref{odes-flows:cor:maximal}).
 
+Instead of following one point, one can move all points at once: after
+a time $t$, each point of space has been carried to a new place. This
+map of the whole space is what a continuous normalizing flow, or a
+residual network in the limit, applies to its input.
+
 \begin{definition}[Flow]\label{odes-flows:def:flow}
 The \emph{flow} of $X$ is the family of maps
 $\varphi_t:\Aff\to\Aff$, $t\in\R$, where $\varphi_t(a)$ is the value at
@@ -325,17 +401,23 @@ So each $\varphi_t$ is a diffeomorphism of $\Aff$.
 \end{theorem}
 
 \begin{proof}
-(1) Since the equation is autonomous, $s\mapsto\varphi_{s+t}(a)$ is a
-solution, with value $\varphi_t(a)$ at $s = 0$; so is
+\emph{(1), the group law.} Since the equation is autonomous,
+$s\mapsto\varphi_{s+t}(a)$ is a solution, with value $\varphi_t(a)$ at
+$s = 0$; so is
 $s\mapsto\varphi_s(\varphi_t(a))$, and they are equal by uniqueness.
-With $s = -t$, $\varphi_{-t}\circ\varphi_t = \id$. (2) is
-\cref{odes-flows:thm:dependence}.
+With $s = -t$, $\varphi_{-t}\circ\varphi_t = \id$, and with $t$ and
+$-t$ exchanged, $\varphi_t\circ\varphi_{-t} = \id$.
 
-(3) Fix $a$, write $p(t) = \varphi_t(a)$, and let $\Phi$ be the
+\emph{(2)} is \cref{odes-flows:thm:dependence} with $t_0 = 0$.
+
+\emph{(3), first step: a candidate.} Fix $a$, write $p(t) =
+\varphi_t(a)$, and let $\Phi$ be the
 solution of the linear equation, which exists on $\R$ since its
-right-hand side is $L$-Lipschitz in $\Phi$. For $h\in V$ let
-$q(t) = \varphi_t(a + h)$ and $y(t) = q(t) - p(t) - \Phi(t)h$. Then
-$y(0) = 0$ and
+right-hand side is $L$-Lipschitz in $\Phi$.
+
+\emph{(3), second step: the remainder.} For $h\in V$ let
+$q(t) = \varphi_t(a + h)$ and $y(t) = q(t) - p(t) - \Phi(t)h$, the error
+of the linear approximation. Then $y(0) = 0$ and
 \[
   y' = X(q) - X(p) - DX(p)\Phi h
      = DX(p)\,y + \bigl(X(q) - X(p) - DX(p)(q - p)\bigr) .
@@ -348,15 +430,27 @@ $\norm{y(t)}\leq c\norm h^2 + L\int_0^t\norm{y}$ with
 $c = \frac{L'}2Te^{2LT}$, and \cref{odes-flows:lem:gronwall} gives
 $\norm{y(t)}\leq c\,e^{LT}\norm h^2$; the same holds for negative
 times. So $\varphi_t$ is differentiable at $a$, with differential
-$\Phi(t)$. Finally let $\Phi_a$ and $\Phi_b$ be these solutions for two
-points. The coefficients $DX(\varphi_t(a))$ and $DX(\varphi_t(b))$
+$\Phi(t)$.
+
+\emph{(3), third step: continuity of the differential.} Let $\Phi_a$
+and $\Phi_b$ be these solutions for two points. The coefficients
+$DX(\varphi_t(a))$ and $DX(\varphi_t(b))$
 differ by at most $L'e^{L\abs t}\norm{a - b}$, and
 $\norm{\Phi_b(t)}\leq e^{L\abs t}$ by \cref{odes-flows:lem:gronwall}.
 Subtracting the two equations and applying the lemma once more,
 $\norm{\Phi_a(t) - \Phi_b(t)}\leq C_T\norm{a - b}$ for
 $\abs t\leq T$: the differential is continuous in $a$. The inverse
-$\varphi_{-t}$ is of class $C^1$ for the same reason.
+$\varphi_{-t}$ is of class $C^1$ for the same reason, so $\varphi_t$ is
+a diffeomorphism.
 \end{proof}
+
+\begin{example}[A linear flow]\label{odes-flows:ex:flow}
+On $\R^2$ let $X(x, y) = (x, -y)$. The solutions are $(ae^t, be^{-t})$,
+so $\varphi_t(a, b) = (e^ta, e^{-t}b)$, a linear map, and
+$\varphi_s\circ\varphi_t = \varphi_{s+t}$ is visible. The variational
+equation has the constant coefficient $DX = \diag(1, -1)$, and its
+solution $\Phi(t) = \diag(e^t, e^{-t})$ is indeed $D\varphi_t$.
+\end{example}
 
 The equation for $\Phi$ is the \emph{variational equation}: the
 differential of the flow is obtained by solving the equation
@@ -401,21 +495,49 @@ of the operator $DX(x)$,
 \end{theorem}
 
 \begin{proof}
-(1) $\Phi(t) = D\varphi_t(a)$ is invertible, since
-$D\varphi_{-t}(\varphi_t(a))\,\Phi(t) = I$ by the chain rule. Let
-$w(t) = \det\Phi(t)$. By \cref{differential:prop:det} and the
-variational equation,
-$w' = w\tr\bigl(\Phi^{-1}DX(\varphi_t(a))\Phi\bigr)
-= \operatorname{div}X(\varphi_t(a))\,w$, with $w(0) = 1$. (2) By
-\cref{change-of-variables:cor:sets},
-$\lambda(\varphi_t(B)) = \int_B\det D\varphi_t(a)\,\dd a$. The
-derivative in $t$ of the integrand is
-$\operatorname{div}X(\varphi_t(a))\det D\varphi_t(a)$, which is
-bounded for $a\in B$ and $t$ in a bounded interval, so one may
-differentiate under the integral sign
-(\cref{lebesgue-integral:thm:differentiation}); the change of
-variables $x = \varphi_t(a)$ gives the result.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$\Phi(t)$ is invertible.} By the chain rule applied to
+        $\varphi_{-t}\circ\varphi_t = \id$,
+        $D\varphi_{-t}(\varphi_t(a))\,\Phi(t) = I$, where $\Phi(t) =
+        D\varphi_t(a)$.
+  \item \emph{(1).} Let $w(t) = \det\Phi(t)$. By
+        \cref{differential:prop:det} and the variational equation,
+        \[
+          w' = w\tr\bigl(\Phi^{-1}DX(\varphi_t(a))\Phi\bigr)
+          = \operatorname{div}X(\varphi_t(a))\,w ,
+          \qquad w(0) = 1 ,
+        \]
+        since the trace is invariant under conjugation. This scalar
+        linear equation has the solution $\exp\int_0^t\operatorname{div}
+        X(\varphi_s(a))\,\dd s$, which is positive.
+  \item \emph{(2), the volume as an integral.} By
+        \cref{change-of-variables:cor:sets} and step~2,
+        $\lambda(\varphi_t(B)) = \int_B\det D\varphi_t(a)\,\dd a$.
+  \item \emph{Differentiating.} The derivative in $t$ of the integrand
+        is $\operatorname{div}X(\varphi_t(a))\det D\varphi_t(a)$, by
+        step~2. It is bounded for $a\in B$ and $t$ in a bounded
+        interval, since $\abs{\operatorname{div}X}\leq nL$ (the trace
+        is the sum of the $n$ eigenvalues of $DX$, each of modulus at
+        most $\norm{DX}\leq L$) and then $\det D\varphi_t\leq
+        e^{nL\abs t}$ by step~2. So one may differentiate
+        under the integral sign
+        (\cref{lebesgue-integral:thm:differentiation}), and the change
+        of variables $x = \varphi_t(a)$ turns $\int_B\operatorname{div}
+        X(\varphi_t(a))\det D\varphi_t(a)\,\dd a$ into
+        $\int_{\varphi_t(B)}\operatorname{div}X\,\dd\lambda$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Volume along a linear flow]
+\label{odes-flows:ex:liouville}
+For $X(x) = Ax$, $\operatorname{div}X = \tr A$ is constant and
+$\det D\varphi_t = \det e^{tA} = e^{t\tr A}$, in agreement with (3) of
+\cref{odes-flows:thm:exp}. The field of \cref{odes-flows:ex:flow} has
+divergence $1 - 1 = 0$: its flow stretches one direction and shrinks
+the other, and preserves areas. The field $X(x) = -x$ on $\R^n$ has
+divergence $-n$: volumes shrink like $e^{-nt}$.
+\end{example}
 
 \begin{keyidea}
 The divergence is the rate at which the flow creates volume, per unit
@@ -478,24 +600,51 @@ point that starts with law $P_0$ and follows the flow.
 \end{theorem}
 
 \begin{proof}
-(1) $\int f\,\dd P_t = \int f(\varphi_t(a))\,\dd P_0(a)$
-(\cref{lebesgue-integral:thm:transfer}). The derivative in $t$ of the
-integrand is $\dd f(X)$ at the point $\varphi_t(a)$, a continuous
-function with compact support, hence bounded: differentiate under the
-integral sign. (2) is \cref{change-of-variables:thm:pushforward} for
-the diffeomorphism $\varphi_t$, and then
-\cref{odes-flows:thm:liouville}. (3) By (1),
-$\int f\,\partial_tp_t\,\dd\lambda
-= \int\dd f(X)\,p_t\,\dd\lambda
-= -\int f\operatorname{div}(p_tX)\,\dd\lambda$, the last equality by
-\cref{stokes:prop:parts} applied to $f$ and the field $p_tX$; its
-proof needs only fields of class $C^1$. So the
-continuous function $g = \partial_tp_t + \operatorname{div}(p_tX)$
-satisfies $\int fg\,\dd\lambda = 0$ for all such $f$. If $g$ were
-positive at a point, it would be positive on a ball around it, and
-the function $\beta$ of \cref{stokes:lem:step}, moved to that ball,
-would give $\int fg > 0$; likewise if $g$ were negative at a point.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} By the transfer theorem
+        (\cref{lebesgue-integral:thm:transfer}), $\int f\,\dd P_t =
+        \int f(\varphi_t(a))\,\dd P_0(a)$. The derivative in $t$ of the
+        integrand is $\dd f(\varphi_t(a))\,X(\varphi_t(a))$, the
+        function $\dd f(X)$ at the point $\varphi_t(a)$. It is
+        continuous with compact support, hence bounded, so one may
+        differentiate under the integral sign
+        (\cref{lebesgue-integral:thm:differentiation}), and the transfer
+        theorem again gives $\int\dd f(X)\,\dd P_t$.
+  \item \emph{(2).} The formula for $p_t$ is
+        \cref{change-of-variables:thm:pushforward} for the
+        diffeomorphism $\varphi_t$, whose Jacobian determinant is
+        positive. Taking logarithms and using (1) of
+        \cref{odes-flows:thm:liouville} gives the second formula.
+  \item \emph{(3), a weak form.} By (1), written with densities, and the
+        derivative of $\int fp_t\,\dd\lambda$ computed under the integral
+        sign ($\partial_tp_t$ is continuous and $f$ has compact support),
+        \[
+          \int f\,\partial_tp_t\,\dd\lambda
+          = \int\dd f(X)\,p_t\,\dd\lambda
+          = -\int f\operatorname{div}(p_tX)\,\dd\lambda ,
+        \]
+        the last equality by \cref{stokes:prop:parts} applied to $f$ and
+        the field $p_tX$; its proof needs only fields of class $C^1$.
+  \item \emph{(3), the pointwise equation.} So the continuous function
+        $g = \partial_tp_t + \operatorname{div}(p_tX)$ satisfies $\int
+        fg\,\dd\lambda = 0$ for all such $f$. If $g$ were positive at a
+        point, it would be positive on a ball around it, and the
+        function $\beta$ of \cref{stokes:lem:step}, moved to that ball,
+        would give $\int fg > 0$; likewise if $g$ were negative at a
+        point. So $g = 0$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A Gaussian carried by a contraction]
+\label{odes-flows:ex:transport}
+On $\R$ let $X(x) = -x$, so $\varphi_t(a) = e^{-t}a$, and let $P_0 =
+\mathcal N(0, 1)$. Then $P_t$ is the law of $e^{-t}Z$ with $Z\sim P_0$,
+that is, $\mathcal N(0, e^{-2t})$. Along a trajectory,
+$\ln p_t(\varphi_t(a)) = \ln p_0(a) + t$, since $\operatorname{div}X =
+-1$: the density at a moving point grows like $e^t$, as the mass is
+squeezed into a smaller interval.
+\end{example}
 
 \begin{intuition}
 The three statements describe the same motion. (1) follows the
@@ -510,6 +659,11 @@ the mass inside changes by what crosses the boundary.
 
 \section{The derivative of a form along a flow}
 \label{odes-flows:sec:lie}
+
+A form measures small parallelepipeds. When the flow carries a small
+parallelepiped along, its measure changes, both because the form is
+evaluated at a new point and because the parallelepiped is deformed by
+$D\varphi_t$. The rate of change at $t = 0$ is a new form.
 
 \begin{definition}[Lie derivative]\label{odes-flows:def:lie}
 The \emph{Lie derivative} of a differential form $\omega$ on $\Aff$
@@ -537,15 +691,16 @@ Let $\omega$ be a $k$-form of class $C^1$ on $\Aff$.
 \end{theorem}
 
 \begin{proof}
-(1) By definition of the pull-back,
+\emph{(1).} By definition of the pull-back,
 $(\varphi_t^*\omega)(a)(v_1,\dots,v_k)
 = \omega(\varphi_t(a))(\Phi(t)v_1,\dots,\Phi(t)v_k)$, a multilinear
 expression in $\omega(\varphi_t(a))$ and the vectors $\Phi(t)v_j$.
 At $t = 0$ the derivative of $\varphi_t(a)$ is $X(a)$ and that of
 $\Phi(t)$ is $DX(a)$, by \cref{odes-flows:thm:flow}; the product rule
-gives the formula.
+(one term for the point, one for each vector) gives the formula.
 
-(2) Evaluate the right-hand side on $(v_1,\dots,v_k)$ with
+\emph{(2), first part: $i_X\,\dd\omega$.} Evaluate the right-hand side
+on $(v_1,\dots,v_k)$ with
 \cref{differential-forms:thm:affine}. First
 \[
   (i_X\,\dd\omega)(v_1,\dots,v_k)
@@ -553,21 +708,35 @@ gives the formula.
   + \sum_{j=1}^k(-1)^j(D\omega\,v_j)
     (X, v_1,\dots,\widehat{v_j},\dots,v_k) .
 \]
-Next $D(i_X\omega)v = i_{DX\,v}\,\omega + i_X(D\omega\,v)$, so
+\emph{(2), second part: $\dd(i_X\omega)$.} By the product rule,
+$D(i_X\omega)v = i_{DX\,v}\,\omega + i_X(D\omega\,v)$, so, by
+\cref{differential-forms:thm:affine} for the $(k - 1)$-form $i_X\omega$,
 \[
   \dd(i_X\omega)(v_1,\dots,v_k)
   = \sum_{j=1}^k(-1)^{j-1}\Bigl[
     \omega(DX\,v_j, v_1,\dots,\widehat{v_j},\dots,v_k)
     + (D\omega\,v_j)(X, v_1,\dots,\widehat{v_j},\dots,v_k)\Bigr] .
 \]
-In the sum of the two, the terms with $D\omega\,v_j$ cancel. In the
-remaining sum, moving $DX\,v_j$ from the first place to the $j$th
+\emph{(2), the sum.} In the sum of the two, the terms with $D\omega\,v_j$
+cancel, having the signs $(-1)^j$ and $(-1)^{j-1}$. In the remaining
+sum, moving $DX\,v_j$ from the first place to the $j$th
 costs $(-1)^{j-1}$, and the result is the formula of (1).
 
-(3) $\varphi_{t+s}^*\omega = \varphi_t^*(\varphi_s^*\omega)$, and at
+\emph{(3).} $\varphi_{t+s}^*\omega = \varphi_t^*(\varphi_s^*\omega)$, and at
 each point $\varphi_t^*$ acts on the values of the form by a linear
 map that does not depend on $s$; differentiate at $s = 0$.
 \end{proof}
+
+\begin{example}[A rotating covector]\label{odes-flows:ex:cartan}
+On $\R^2$ let $X = (-y, x)$, whose flow is the rotation by the angle
+$t$, and $\omega = \dd x$. By (1), with $D\omega = 0$ and $DX =
+\begin{bsmallmatrix}0 & -1\\ 1 & 0\end{bsmallmatrix}$,
+$(\mathcal L_X\dd x)(v) = \dd x(DX\,v) = -v_2$, so $\mathcal L_X\dd x =
+-\dd y$. By (2), $i_X\dd x = -y$ and $\dd\dd x = 0$, so $\mathcal L_X
+\dd x = \dd(-y) = -\dd y$ again. Directly, $\varphi_t^*\dd x =
+\dd(x\cos t - y\sin t) = \cos t\,\dd x - \sin t\,\dd y$, with derivative
+$-\dd y$ at $t = 0$.
+\end{example}
 
 \begin{corollary}\label{odes-flows:cor:lie}
 \begin{enumerate}[nosep]
@@ -587,22 +756,31 @@ map that does not depend on $s$; differentiate at $s = 0$.
 \end{corollary}
 
 \begin{proof}
-(1) For a function $i_Xf = 0$. For $\mu$, $\dd\mu = 0$ and
-$\dd(i_X\mu) = (\operatorname{div}X)\mu$ by definition. (2) By
-Cartan's formula both $\mathcal L_X\dd\omega$ and
-$\dd\mathcal L_X\omega$ equal $\dd(i_X\dd\omega)$. (3) Since
-$\varphi_t$ preserves orientation,
-$\int_{\varphi_t(D)}\omega = \int_D\varphi_t^*\omega$
-(\cref{stokes:prop:computing}). Differentiating under the integral
-sign with (3) of the theorem, the derivative is
-$\int_D\varphi_t^*(\mathcal L_X\omega)
-= \int_{\varphi_t(D)}\mathcal L_X\omega$. As $\dd\omega = 0$,
-$\mathcal L_X\omega = \dd(i_X\omega)$, and Stokes' theorem
-(\cref{stokes:thm:stokes}) on the domain $\varphi_t(D)$ concludes.
-This last step uses that the flow of a smooth field is smooth, so that
-$\varphi_t(D)$ is again a domain with smooth boundary;
-\cref{odes-flows:thm:flow} proves one derivative only, and we admit
-the others.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} For a function $i_Xf = 0$, so Cartan's formula gives
+        $\mathcal L_Xf = i_X\dd f = \dd f(X)$. For $\mu$, $\dd\mu = 0$
+        (degree $n + 1$) and $\dd(i_X\mu) = (\operatorname{div}X)\mu$
+        by \cref{vector-calculus:def:div-mu}.
+  \item \emph{(2).} By Cartan's formula and $\dd\dd = 0$, both
+        $\mathcal L_X\dd\omega = \dd(i_X\dd\omega) + i_X\dd\dd\omega$
+        and $\dd\mathcal L_X\omega = \dd\dd(i_X\omega) + \dd(i_X
+        \dd\omega)$ equal $\dd(i_X\dd\omega)$.
+  \item \emph{(3), pulling back to a fixed domain.} Since $\varphi_t$
+        preserves orientation, $\int_{\varphi_t(D)}\omega =
+        \int_D\varphi_t^*\omega$ (\cref{stokes:prop:computing}).
+  \item \emph{Differentiating.} Differentiating under the integral sign
+        with (3) of the theorem, the derivative is
+        $\int_D\varphi_t^*(\mathcal L_X\omega) = \int_{\varphi_t(D)}
+        \mathcal L_X\omega$.
+  \item \emph{Stokes.} As $\dd\omega = 0$ (degree $n + 1$),
+        $\mathcal L_X\omega = \dd(i_X\omega)$, and Stokes' theorem
+        (\cref{stokes:thm:stokes}) on the domain $\varphi_t(D)$
+        concludes. This last step uses that the flow of a smooth field
+        is smooth, so that $\varphi_t(D)$ is again a domain with smooth
+        boundary; \cref{odes-flows:thm:flow} proves one derivative only,
+        and we admit the others. \qedhere
+\end{enumerate}
 \end{proof}
 
 Cartan's formula was obtained here on an affine space, where
@@ -636,16 +814,33 @@ Let $x$ be a solution of $x' = -\operatorname{grad}f(x)$.
 \end{proposition}
 
 \begin{proof}
-(1) $\frac{\dd}{\dd t}f(x) = \dd f(x)\,x'
-= -\inner{\operatorname{grad}f}{\operatorname{grad}f}$. (2) Let
-$h = x - x^*$. Since $\operatorname{grad}f(x^*) = 0$,
-\[
-  \inner{\operatorname{grad}f(x)}h
-  = \int_0^1D^2f(x^* + sh)(h, h)\,\dd s\geq\mu\norm h^2 ,
-\]
-so $\frac{\dd}{\dd t}\norm h^2 = -2\inner{\operatorname{grad}f(x)}h
-\leq-2\mu\norm h^2$, and $\norm{h(t)}^2e^{2\mu t}$ decreases.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{(1).} By the chain rule, $\frac{\dd}{\dd t}f(x) = \dd f(x)
+        \,x' = \dd f(x)(-\operatorname{grad}f(x)) =
+        -\inner{\operatorname{grad}f}{\operatorname{grad}f}$.
+  \item \emph{A lower bound.} Let $h = x - x^*$. Since
+        $\operatorname{grad}f(x^*) = 0$, the fundamental theorem of
+        calculus along the segment from $x^*$ to $x$ gives
+        \[
+          \inner{\operatorname{grad}f(x)}h
+          = \int_0^1D^2f(x^* + sh)(h, h)\,\dd s\geq\mu\norm h^2 ,
+        \]
+        by strong convexity.
+  \item \emph{(2).} So $\frac{\dd}{\dd t}\norm h^2 = 2\inner{h'}h =
+        -2\inner{\operatorname{grad}f(x)}h\leq-2\mu\norm h^2$, hence
+        $(\norm h^2e^{2\mu t})'\leq0$: $\norm{h(t)}^2e^{2\mu t}$
+        decreases, and $\norm{h(t)}\leq e^{-\mu t}\norm{h(0)}$ for
+        $t\geq0$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A quadratic bowl]\label{odes-flows:ex:gradient-flow}
+For $f(x) = \frac\mu2\norm x^2$, $\operatorname{grad}f = \mu x$ and the
+solutions are $x(t) = e^{-\mu t}x(0)$: the bound of (2) is an equality.
+Along them $f(x(t)) = e^{-2\mu t}f(x(0))$, with derivative
+$-\mu^2\norm{x(t)}^2 = -\norm{\operatorname{grad}f}^2$, as in (1).
+\end{example}
 
 A function that decreases along the solutions, like $f$ here, is a
 \emph{Lyapunov function} of the equation. One step of gradient
@@ -664,20 +859,37 @@ For $L = 0$ the right-hand side is read as its limit $Mk\eta^2/2$.
 \end{proposition}
 
 \begin{proof}
-The velocity $x' = X(x)$ has the derivative $DX(x)X(x)$, of norm at
-most $M$, so by \cref{contractions-newton:cor:mvi}
-\[
-  \norm{x(t + \eta) - x(t) - \eta X(x(t))}\leq\tfrac M2\eta^2 .
-\]
-With $e_k = \norm{x_k - x(k\eta)}$,
-\[
-  e_{k+1}\leq e_k + \eta\norm{X(x_k) - X(x(k\eta))} + \tfrac M2\eta^2
-  \leq(1 + \eta L)\,e_k + \tfrac M2\eta^2 .
-\]
-By induction
-$e_k\leq\frac M2\eta^2\,\frac{(1 + \eta L)^k - 1}{\eta L}$, and
-$(1 + \eta L)^k\leq e^{Lk\eta}$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The error of one step on the true solution.} The velocity
+        $x' = X(x)$ has the derivative $DX(x)X(x)$, of norm at most $M$,
+        so by \cref{contractions-newton:cor:mvi}
+        \[
+          \norm{x(t + \eta) - x(t) - \eta X(x(t))}\leq\tfrac M2\eta^2 .
+        \]
+  \item \emph{A recursion for the error.} With $e_k = \norm{x_k -
+        x(k\eta)}$, write $x_{k+1} - x((k + 1)\eta) = \bigl(x_k -
+        x(k\eta)\bigr) + \eta\bigl(X(x_k) - X(x(k\eta))\bigr) -
+        \bigl(x((k + 1)\eta) - x(k\eta) - \eta X(x(k\eta))\bigr)$. By
+        the Lipschitz bound and step~1,
+        \[
+          e_{k+1}\leq e_k + \eta L\,e_k + \tfrac M2\eta^2
+          = (1 + \eta L)\,e_k + \tfrac M2\eta^2 .
+        \]
+  \item \emph{Solving it.} Since $e_0 = 0$, induction gives $e_k\leq
+        \frac M2\eta^2\sum_{j<k}(1 + \eta L)^j = \frac M2\eta^2\,
+        \frac{(1 + \eta L)^k - 1}{\eta L}$, and $(1 + \eta L)^k\leq
+        e^{Lk\eta}$ because $1 + s\leq e^s$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Euler for $x' = -x$]\label{odes-flows:ex:euler}
+With $a = 1$, $x_k = (1 - \eta)^k$ and $x(k\eta) = e^{-k\eta}$. For
+$T = k\eta = 1$ and $\eta = 0.1$, $x_{10} = 0.9^{10}\approx0.349$ and
+$e^{-1}\approx0.368$: an error of about $0.019$. The proposition, with
+$L = 1$ and $M = \max_{t\le1}\abs{x(t)} = 1$, gives at most
+$0.05(e - 1)\approx0.086$.
+\end{example}
 
 \begin{figure}[ht]
 \centering
@@ -770,25 +982,48 @@ the differential of the loss with respect to the state at time $t$.
 \end{proposition}
 
 \begin{proof}
-(1) By the group law,
-$\varphi_{T-t}\circ\varphi_t = \varphi_T$, so
-$D\varphi_{T-t}(x(t))\,\Phi(t) = \Phi(T)$ with
-$\Phi(t) = D\varphi_t(a)$. Hence
-$\alpha(t)\circ\Phi(t) = \dd\ell(x(T))\circ\Phi(T)$ does not depend
-on $t$. Differentiating and using the variational equation,
-$\alpha'\circ\Phi + \alpha\circ DX(x(t))\circ\Phi = 0$, and $\Phi(t)$
-is invertible.
-
-(2) The field $(x, \theta)\mapsto(X(x, \theta), 0)$ on the pairs has
-the solutions $(x(t), \theta)$, and its differential is
-$(v, \vartheta)\mapsto(D_xX\,v + D_\theta X\,\vartheta, 0)$. Its
-adjoint equation, for a covector $(\alpha, \beta)$, reads
-$\alpha' = -\alpha\circ D_xX$ and $\beta' = -\alpha\circ D_\theta X$,
-with $\alpha(T) = \dd\ell(x(T))$ and $\beta(T) = 0$ since $\ell$ does
-not depend on $\theta$ directly. By (1), $\beta(0)$ is the
-differential of the loss with respect to the initial value of
-$\theta$, and $\beta(0) = \int_0^T\alpha\circ D_\theta X\,\dd t$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A conserved quantity.} Let $\Phi(t) = D\varphi_t(a)$. By
+        the group law, $\varphi_{T-t}\circ\varphi_t = \varphi_T$, so by
+        the chain rule $D\varphi_{T-t}(x(t))\,\Phi(t) = \Phi(T)$.
+        Hence
+        \[
+          \alpha(t)\circ\Phi(t) = \dd\ell(x(T))\circ D\varphi_{T-t}(x(t))
+          \circ\Phi(t) = \dd\ell(x(T))\circ\Phi(T)
+        \]
+        does not depend on $t$.
+  \item \emph{(1).} Differentiating in $t$ and using the variational
+        equation $\Phi' = DX(x(t))\Phi$,
+        $\alpha'\circ\Phi + \alpha\circ DX(x(t))\circ\Phi = 0$. Since
+        $\Phi(t)$ is invertible, $\alpha' = -\alpha\circ DX(x(t))$. At
+        $t = T$, $\varphi_0 = \id$ gives $\alpha(T) = \dd\ell(x(T))$, and
+        at $t = 0$ the definition gives $\alpha(0)$.
+  \item \emph{(2), parameters as states.} The field $(x, \theta)\mapsto
+        (X(x, \theta), 0)$ on the pairs has the solutions $(x(t),
+        \theta)$, and its differential is $(v, \vartheta)\mapsto(D_xX\,v
+        + D_\theta X\,\vartheta, 0)$. Its adjoint equation, for a
+        covector $(\alpha, \beta)$, reads $\alpha' = -\alpha\circ D_xX$
+        and $\beta' = -\alpha\circ D_\theta X$, with $\alpha(T) = \dd
+        \ell(x(T))$ and $\beta(T) = 0$ since $\ell$ does not depend on
+        $\theta$ directly.
+  \item \emph{Conclusion.} By (1), $\beta(0)$ is the differential of the
+        loss with respect to the initial value of $\theta$, and
+        integrating $\beta'$ from $0$ to $T$, $\beta(0) = \beta(T) -
+        \int_0^T\beta' = \int_0^T\alpha\circ D_\theta X\,\dd t$.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[A scalar linear model]\label{odes-flows:ex:adjoint}
+Let $X(x, \theta) = \theta x$ on $\R$ and $\ell(x) = x$. Then $x(t) =
+e^{\theta t}a$, $D_xX = \theta$, and the adjoint equation $\alpha' =
+-\theta\alpha$, $\alpha(T) = 1$, gives $\alpha(t) = e^{\theta(T - t)}$;
+indeed $\alpha(0) = e^{\theta T} = \partial x(T)/\partial a$. With
+$D_\theta X = x(t)$, (2) gives $\int_0^Te^{\theta(T - t)}e^{\theta t}
+a\,\dd t = Te^{\theta T}a$, which is $\partial(e^{\theta T}a)/
+\partial\theta$.
+\end{example}
 
 A network $X(x, \theta)$ contains products of parameters, so it is not
 Lipschitz in $(x, \theta)$ on the whole space: statement (2) applies
