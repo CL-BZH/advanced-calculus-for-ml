@@ -38,6 +38,15 @@ $(X, \mathcal M, \mu)$ is fixed.}
 
 \section{Three inequalities}\label{lp-spaces:sec:inequalities}
 
+To measure how large a function is, or how far two functions are from
+each other, one integrates a power of their difference: the mean
+absolute error, the mean squared error. To use these as distances one
+needs inequalities: that averaging a convex function overestimates it
+(Jensen), that the integral of a product is controlled by the sizes of
+the factors (H\"older), and the triangle inequality (Minkowski). The
+three are proved in this section; the second and third rest on the
+first idea, convexity.
+
 A convex function is \emph{strictly convex} if the inequality that
 defines convexity is strict for distinct points and $0 < t < 1$.
 
@@ -55,21 +64,53 @@ surely.
 \end{theorem}
 
 \begin{proof}
-Let $m = \E[Z]$. If $a$ is a finite end point of $I$, say the left one,
-then $Z - a > 0$, so $\E[Z - a] > 0$
-(\cref{lebesgue-integral:prop:markov}): $m\in I$. A convex function lies
-above its tangents (\cref{gradient-hessian:thm:convex}):
-$\phi(z)\geq L(z)$ with $L(z) = \phi(m) + \phi'(m)(z - m)$. So
-$\phi(Z)\geq L(Z)$, which is integrable; hence the negative part of
-$\phi(Z)$ is integrable, its expectation is defined in the extended
-sense and, by the monotonicity recorded in
-\cref{lebesgue-integral:rem:extended},
-$\E[\phi(Z)]\geq\E[L(Z)] = \phi(m)$. If $\phi$ is strictly convex, then
-$\phi(z) > L(z)$ for $z\neq m$: otherwise at the midpoint $c$ of $m$ and
-$z$ we would have $\phi(c) < \frac12(L(m) + L(z)) = L(c)$. In case of
-equality, $\phi(Z) - L(Z)\geq0$ has integral $0$, hence vanishes almost
-surely, that is, $Z = m$.
+Let $m = \E[Z]$.
+\begin{enumerate}[nosep]
+  \item \emph{$m$ lies in $I$.} If $I$ has a finite left end point $a$,
+        then $Z - a > 0$ everywhere, so $\E[Z - a] > 0$: an integral of
+        a positive function that is $0$ would make the function $0$
+        almost everywhere (\cref{lebesgue-integral:prop:markov}). So
+        $m > a$; the same holds at a finite right end point.
+  \item \emph{The tangent at $m$.} A differentiable convex function lies
+        above its tangents (\cref{gradient-hessian:thm:convex}):
+        $\phi(z)\geq L(z)$ for all $z\in I$, with
+        $L(z) = \phi(m) + \phi'(m)(z - m)$.
+  \item \emph{The expectation of $\phi(Z)$ is defined.} $\phi(Z)\geq
+        L(Z)$, and $L(Z)$ is integrable, being affine in $Z$. So
+        $\phi(Z)^-\leq L(Z)^-$ is integrable, and $\E[\phi(Z)]$ is
+        defined in $(-\infty, \infty]$
+        (\cref{lebesgue-integral:rem:extended}).
+  \item \emph{The inequality.} By monotonicity,
+        $\E[\phi(Z)]\geq\E[L(Z)] = \phi(m) + \phi'(m)(\E[Z] - m) =
+        \phi(m)$.
+  \item \emph{Strict convexity.} If $\phi$ is strictly convex, then
+        $\phi(z) > L(z)$ for $z\neq m$. Indeed, if $\phi(z) = L(z)$, at
+        the midpoint $c$ of $m$ and $z$ strict convexity gives
+        $\phi(c) < \frac12(\phi(m) + \phi(z)) = \frac12(L(m) + L(z)) =
+        L(c)$, contradicting step~2.
+  \item \emph{The case of equality.} If $\E[\phi(Z)] = \phi(m)$, the
+        function $\phi(Z) - L(Z)\geq0$ has integral $0$, so it vanishes
+        almost surely, and by step~5 $Z = m$ almost surely. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Jensen's inequality]\label{lp-spaces:ex:jensen}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Squares.} With $\phi(z) = z^2$, $(\E Z)^2\leq\E[Z^2]$: the
+        variance $\E[Z^2] - (\E Z)^2$ is non-negative, and zero only for a
+        constant.
+  \item \emph{Logarithms.} With $\phi = -\ln$ on $(0, \infty)$,
+        $\E[\ln Z]\leq\ln\E[Z]$. For $Z$ taking the values $a_i > 0$ with
+        probabilities $w_i$, this is
+        $\sum_iw_i\ln a_i\leq\ln\sum_iw_ia_i$: the weighted geometric
+        mean is at most the arithmetic mean.
+  \item \emph{The evidence lower bound.} For a latent variable model,
+        $\ln p(x) = \ln\E_{z\sim q}[p(x, z)/q(z)]\geq
+        \E_{z\sim q}[\ln(p(x, z)/q(z))]$ by item~(2): the bound that
+        variational inference maximizes.
+\end{enumerate}
+\end{example}
 
 \begin{definition}[$p$-norms]\label{lp-spaces:def:norm}
 For a measurable $f:X\to\R$ and $1\leq p < \infty$,
@@ -83,8 +124,26 @@ Two exponents $p, q\in[1, \infty]$ are \emph{conjugate} if
 $\frac1p + \frac1q = 1$, with $\frac1\infty = 0$.
 \end{definition}
 
-The infimum is attained: $\abs f\leq\norm f_\infty$ almost everywhere, as
-a countable union of null sets is null.
+The infimum is attained: $\abs f\leq\norm f_\infty$ almost everywhere.
+Indeed, $\abs f\leq\norm f_\infty + \frac1k$ outside a null set $N_k$ for
+each $k$, so $\abs f\leq\norm f_\infty$ outside $\bigcup_kN_k$, a
+countable union of null sets, hence null.
+
+\begin{example}[$p$-norms]\label{lp-spaces:ex:norms}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{On $[0, 1]$.} For $f(x) = x$ and Lebesgue measure,
+        $\norm f_p = (\int_0^1x^p\,\dd x)^{1/p} = (p + 1)^{-1/p}$, which
+        increases to $1 = \norm f_\infty$ as $p\to\infty$.
+  \item \emph{A peak.} For $f = c1_A$, $\norm f_p = c\,\mu(A)^{1/p}$: a
+        high value on a small set has a small $\norm\cdot_1$ and a large
+        $\norm\cdot_\infty$. Small $p$ measures mass, large $p$ measures
+        peaks.
+  \item \emph{The essential supremum ignores null sets.} $1_{\mathbb Q}$
+        has $\norm{1_{\mathbb Q}}_\infty = 0$ for Lebesgue measure,
+        although its supremum is $1$.
+\end{enumerate}
+\end{example}
 
 \begin{theorem}[H\"older's inequality]\label{lp-spaces:thm:holder}
 If $p$ and $q$ are conjugate, then for all measurable $f, g$
@@ -94,19 +153,34 @@ If $p$ and $q$ are conjugate, then for all measurable $f, g$
 \end{theorem}
 
 \begin{proof}
-For $p = 1$, $\abs{fg}\leq\abs f\norm g_\infty$ almost everywhere, and
-$p = \infty$ is the same with $f$ and $g$ exchanged. Let
-$1 < p < \infty$. For $a, b > 0$, the convexity of the exponential
-gives \emph{Young's inequality}
-\[
-  ab = \exp\Bigl(\tfrac1p\ln a^p + \tfrac1q\ln b^q\Bigr)
-  \leq\frac{a^p}p + \frac{b^q}q ,
-\]
-which also holds if $a$ or $b$ is $0$. If one of the norms is $0$, then
-$fg = 0$ almost everywhere; if not, and one is infinite, there is nothing
-to prove. Otherwise apply Young's inequality to
-$a = \abs{f(x)}/\norm f_p$ and $b = \abs{g(x)}/\norm g_q$ and integrate:
-$\int\abs{fg}\,\dd\mu/(\norm f_p\norm g_q)\leq\frac1p + \frac1q = 1$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$p = 1$, $q = \infty$.} $\abs g\leq\norm g_\infty$ almost
+        everywhere, so $\abs{fg}\leq\abs f\norm g_\infty$ almost
+        everywhere, and integrating gives the claim. The case $p = \infty$
+        is the same with $f$ and $g$ exchanged. From now on
+        $1 < p < \infty$, and so $1 < q < \infty$.
+  \item \emph{Young's inequality.} For $a, b > 0$, by convexity of the
+        exponential and $\frac1p + \frac1q = 1$,
+        \[
+          ab = \exp\Bigl(\tfrac1p\ln a^p + \tfrac1q\ln b^q\Bigr)
+          \leq\frac1p\exp(\ln a^p) + \frac1q\exp(\ln b^q)
+          = \frac{a^p}p + \frac{b^q}q ,
+        \]
+        and the inequality also holds if $a$ or $b$ is $0$.
+  \item \emph{Trivial cases.} If $\norm f_p = 0$, then $f = 0$ almost
+        everywhere, so $fg = 0$ almost everywhere and both sides are
+        $0$; likewise if $\norm g_q = 0$. If neither is $0$ and one is
+        infinite, the right side is $\infty$.
+  \item \emph{Normalizing.} Otherwise put $a = \abs{f(x)}/\norm f_p$ and
+        $b = \abs{g(x)}/\norm g_q$ in step~2 and integrate:
+        \[
+          \frac{\int\abs{fg}\,\dd\mu}{\norm f_p\norm g_q}
+          \leq\frac1p\frac{\int\abs f^p}{\norm f_p^p}
+          + \frac1q\frac{\int\abs g^q}{\norm g_q^q}
+          = \frac1p + \frac1q = 1 . \qedhere
+        \]
+\end{enumerate}
 \end{proof}
 
 For $p = q = 2$ this is the Cauchy--Schwarz inequality
@@ -118,20 +192,32 @@ $\norm{f + g}_p\leq\norm f_p + \norm g_p$.
 \end{theorem}
 
 \begin{proof}
-For $p = 1$ and $p = \infty$ it follows from
-$\abs{f + g}\leq\abs f + \abs g$. Let $1 < p < \infty$ and assume the
-right-hand side finite. By the convexity of $t\mapsto t^p$,
-$\abs{f + g}^p\leq2^{p-1}(\abs f^p + \abs g^p)$, so
-$\norm{f + g}_p < \infty$. Let $q$ be conjugate to $p$, so that
-$(p - 1)q = p$. By H\"older's inequality,
-\[
-  \int\abs{f + g}^p\,\dd\mu
-  \leq\int\bigl(\abs f + \abs g\bigr)\abs{f + g}^{p-1}\dd\mu
-  \leq\bigl(\norm f_p + \norm g_p\bigr)
-      \Bigl(\int\abs{f + g}^p\,\dd\mu\Bigr)^{1/q} .
-\]
-Divide by the last factor, if it is not $0$; since $1 - \frac1q
-= \frac1p$, this is the claim.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$p = 1$ and $p = \infty$.} Both follow from
+        $\abs{f + g}\leq\abs f + \abs g$, by integrating, or by taking
+        essential suprema. Let now $1 < p < \infty$, and assume that the
+        right-hand side is finite (otherwise there is nothing to prove).
+  \item \emph{The left side is finite.} By convexity of $t\mapsto t^p$,
+        $\bigl(\frac{a + b}2\bigr)^p\leq\frac12(a^p + b^p)$ for
+        $a, b\geq0$, so $\abs{f + g}^p\leq2^{p-1}(\abs f^p + \abs g^p)$,
+        which is integrable.
+  \item \emph{Splitting one factor.} Write
+        $\abs{f + g}^p = \abs{f + g}\,\abs{f + g}^{p-1}
+        \leq\abs f\,\abs{f + g}^{p-1} + \abs g\,\abs{f + g}^{p-1}$.
+  \item \emph{H\"older on each term.} Let $q$ be conjugate to $p$; then
+        $(p - 1)q = p$, so $\norm{\abs{f + g}^{p-1}}_q =
+        (\int\abs{f + g}^p)^{1/q}$. By H\"older's inequality,
+        \[
+          \int\abs{f + g}^p\,\dd\mu
+          \leq\bigl(\norm f_p + \norm g_p\bigr)
+              \Bigl(\int\abs{f + g}^p\,\dd\mu\Bigr)^{1/q} .
+        \]
+  \item \emph{Dividing.} If $\int\abs{f + g}^p = 0$ there is nothing to
+        prove. Otherwise divide by the last factor, finite by step~2:
+        the left side becomes $(\int\abs{f + g}^p)^{1 - 1/q} =
+        \norm{f + g}_p$, since $1 - \frac1q = \frac1p$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{proposition}[Comparing exponents]\label{lp-spaces:prop:inclusion}
@@ -145,14 +231,37 @@ Let $1\leq p\leq r\leq\infty$.
 \end{proposition}
 
 \begin{proof}
-(1) For $r < \infty$, H\"older's inequality for $\abs f^p\cdot1$ with the
-exponent $r/p$ and its conjugate gives
-$\int\abs f^p\,\dd\mu
-\leq\bigl(\int\abs f^r\,\dd\mu\bigr)^{p/r}\mu(X)^{1 - p/r}$. For
-$r = \infty$, $\abs f^p\leq\norm f_\infty^p$ almost everywhere. (2) By
-homogeneity assume $\norm a_p = 1$. Then every $\abs{a_n}\leq1$, so
-$\abs{a_n}^r\leq\abs{a_n}^p$ and $\norm a_r\leq1$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Finite measure, $r < \infty$.} Apply H\"older's inequality
+        to the product $\abs f^p\cdot1$ with the exponent $s = r/p\geq1$
+        and its conjugate $s'$, where $1/s' = 1 - p/r$:
+        \[
+          \int\abs f^p\,\dd\mu\leq\Bigl(\int\abs f^r\,\dd\mu\Bigr)^{p/r}
+          \Bigl(\int1\,\dd\mu\Bigr)^{1 - p/r} .
+        \]
+        Taking the power $1/p$ gives $\norm f_p\leq\norm f_r\,
+        \mu(X)^{1/p - 1/r}$. With $\mu(X) = 1$, $\norm f_p\leq\norm f_r$.
+  \item \emph{Finite measure, $r = \infty$.} $\abs f^p\leq\norm
+        f_\infty^p$ almost everywhere; integrate and take the power
+        $1/p$: $\norm f_p\leq\norm f_\infty\mu(X)^{1/p}$.
+  \item \emph{Sequences.} Both sides are multiplied by $c$ when $a$ is,
+        so we may assume $\norm a_p = 1$ (the case $\norm a_p = 0$ is
+        trivial). Then $\abs{a_n}^p\leq\sum_k\abs{a_k}^p = 1$, so
+        $\abs{a_n}\leq1$ for every $n$, hence $\abs{a_n}^r\leq
+        \abs{a_n}^p$, and $\norm a_r^r\leq\norm a_p^p = 1$. \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Comparing errors]\label{lp-spaces:ex:inclusion}
+For the errors $e_i = \hat y_i - y_i$ of a predictor on $N$ examples,
+with the uniform probability on the examples, item~(1) gives
+$\frac1N\sum_i\abs{e_i}\leq\bigl(\frac1N\sum_ie_i^2\bigr)^{1/2}\leq
+\max_i\abs{e_i}$: mean absolute error $\leq$ root mean squared error
+$\leq$ worst error. With the counting measure instead, item~(2) gives
+the opposite order, $\max_i\abs{e_i}\leq(\sum_ie_i^2)^{1/2}\leq
+\sum_i\abs{e_i}$.
+\end{example}
 
 \begin{pitfall}[No inclusion in general]
 On a probability space a square-integrable function is integrable; for
@@ -192,26 +301,45 @@ everywhere.
 \end{theorem}
 
 \begin{proof}
-Let $p < \infty$ and let $(f_k)$ be a Cauchy sequence. Choose
-$k_1 < k_2 < \cdots$ with $\norm{f_{k_{j+1}} - f_{k_j}}_p\leq2^{-j}$,
-and put $g_j = f_{k_j}$ and $G = \sum_{j\geq1}\abs{g_{j+1} - g_j}$. By
-Minkowski's inequality the partial sums of $G$ have norm at most $1$,
-and by monotone convergence $\int G^p\,\dd\mu\leq1$. So $G$ is finite
-outside a null set $N$. There the series $\sum_j(g_{j+1} - g_j)$
-converges absolutely, that is, $g_j$ converges; let $f$ be its limit,
-and $f = 0$ on $N$. Then $\abs{f - g_j}\leq G$, and
-$\abs{f - g_j}^p\to0$ almost everywhere with the integrable bound $G^p$:
-by dominated convergence $\norm{f - g_j}_p\to0$, and $f\in L^p$ since
-$\abs f\leq\abs{g_1} + G$. A Cauchy sequence with a convergent
-subsequence converges (\cref{norms-banach:prop:cauchy}). For the last
-statement, apply this to the sequence $(f_k)$, which is Cauchy: a
-subsequence converges almost everywhere, and in $L^p$, to a function
-which must be $f$.
-
-For $p = \infty$: outside the null set where some
-$\abs{f_k - f_l}$ exceeds $\norm{f_k - f_l}_\infty$, the sequence is
-uniformly Cauchy; it converges uniformly there, to a bounded
-measurable function.
+Let $1\leq p < \infty$ and let $(f_k)$ be a Cauchy sequence in $L^p$.
+The plan is to extract a subsequence that converges almost everywhere,
+take its limit $f$, and show that the subsequence, then the whole
+sequence, converges to $f$ in $L^p$.
+\begin{enumerate}[nosep]
+  \item \emph{A fast subsequence.} Since the sequence is Cauchy, one can
+        choose $k_1 < k_2 < \cdots$ with $\norm{f_{k_{j+1}} -
+        f_{k_j}}_p\leq2^{-j}$. Put $g_j = f_{k_j}$.
+  \item \emph{An $L^p$ bound for the sum of the jumps.} Let
+        $G = \sum_{j\geq1}\abs{g_{j+1} - g_j}\in[0, \infty]$ and $G_J$
+        its partial sums. By Minkowski's inequality,
+        $\norm{G_J}_p\leq\sum_{j\leq J}2^{-j}\leq1$. The $G_J^p$
+        increase to $G^p$, so by monotone convergence
+        $\int G^p\,\dd\mu\leq1$.
+  \item \emph{Convergence almost everywhere.} By Markov's inequality,
+        $G < \infty$ outside a null set $N$. At $x\notin N$ the series
+        $g_1(x) + \sum_j(g_{j+1}(x) - g_j(x))$ converges absolutely; its
+        partial sums are $g_J(x)$, which therefore converge. Let $f(x)$
+        be the limit, and $f = 0$ on $N$; $f$ is measurable
+        (\cref{measures:thm:limits}).
+  \item \emph{Convergence in $L^p$ of the subsequence.} Outside $N$,
+        $\abs{f - g_j}\leq\sum_{i\geq j}\abs{g_{i+1} - g_i}\leq G$, and
+        $\abs{f - g_j}^p\to0$. The bound $G^p$ is integrable, so by
+        dominated convergence $\norm{f - g_j}_p\to0$. Also
+        $\abs f\leq\abs{g_1} + G$, so $f\in L^p$.
+  \item \emph{The whole sequence.} A Cauchy sequence with a convergent
+        subsequence converges to the same limit
+        (\cref{norms-banach:prop:cauchy}). So $L^p$ is complete.
+  \item \emph{The last statement.} If $f_k\to f$ in $L^p$, the sequence
+        is Cauchy, so steps~1--4 give a subsequence converging almost
+        everywhere and in $L^p$ to some $f'$. Limits in a normed space
+        are unique, so $f' = f$ in $L^p$, that is, almost everywhere.
+  \item \emph{$p = \infty$.} Let $N$ be the union of the null sets where
+        $\abs{f_k - f_l}\leq\norm{f_k - f_l}_\infty$ fails, over all pairs
+        $(k, l)$: a countable union, hence null. Outside $N$ the sequence
+        is uniformly Cauchy, so it converges uniformly to a function
+        $f$, bounded and measurable, with $\norm{f_k - f}_\infty\to0$.
+        \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{pitfall}[Convergence in $L^p$ is not convergence at points]
@@ -267,39 +395,66 @@ Let $1\leq p < \infty$.
 \end{theorem}
 
 \begin{proof}
-(1) Let $f\geq0$ be in $L^p$ and $s_k$ the simple functions of
-\cref{lebesgue-integral:lem:dyadic}. Then $\abs{f - s_k}^p\leq f^p$
-tends to $0$ at every point, and $\norm{f - s_k}_p\to0$ by dominated
-convergence. Each set $\{s_k = a\}$, $a > 0$, has finite measure, since
-$s_k\in L^p$. For a general $f$ use $f^+$ and $f^-$.
-
-(2) By (1) it is enough to approximate $1_B$ for a Borel set $B$ of
-finite measure, and $\norm{1_B - 1_U}_p^p = \mu(B\triangle U)$,
-the measure of the symmetric difference. Fix a cube $Q = [-k, k)^n$ and
-let $\mathcal D$ be the family of Borel sets $B\subset Q$ such that for
-every $\epsilon > 0$ there is a finite union $U$ of dyadic boxes of $Q$
-with $\mu(B\triangle U) < \epsilon$. The dyadic boxes of $Q$, with
-$\emptyset$, form a $\pi$-system, because the intersection of two of
-them is a dyadic box or is empty; they are in $\mathcal D$, and so is
-$Q$. And $\mathcal D$ is a $\lambda$-system on $Q$: if $A\subset B$ are
-approximated by $U_A$ and $U_B$, then
-$(B\setminus A)\triangle(U_B\setminus U_A)
-\subset(A\triangle U_A)\cup(B\triangle U_B)$,
-and $U_B\setminus U_A$ is again a finite union of dyadic boxes; if $B_j$
-increases to $B$, then $\mu(B\setminus B_j)\to0$, since $\mu(Q)$ is
-finite. By \cref{measures:thm:pilambda}, $\mathcal D$ contains every
-Borel subset of $Q$. For a general $B$ of finite measure,
-$\mu(B\setminus[-k, k)^n)\to0$ as $k\to\infty$.
-
-Finally, let $R = \prod_i[a_i, b_i)$ be a box and $0 < \delta < 1$. Let
-$h_i$ be the continuous function equal to $1$ on
-$[a_i, b_i - \delta]$, to $0$ outside $(a_i - \delta, b_i)$, and affine
-in between. The continuous function $\prod_ih_i(x_i)$ takes its values
-in $[0, 1]$ and differs from $1_R$ only on
-$S_\delta = \prod_i[a_i - \delta, b_i)\setminus
-\prod_i[a_i, b_i - \delta]$. These sets decrease to $\emptyset$ as
-$\delta\to0$ and have finite measure, so $\mu(S_\delta)\to0$
-(\cref{measures:thm:continuity}).
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Simple functions, $f\geq0$.} Let $f\geq0$ be in $L^p$ and
+        $s_k\uparrow f$ the simple functions of
+        \cref{lebesgue-integral:lem:dyadic}. Then $0\leq f - s_k\leq f$,
+        so $\abs{f - s_k}^p\leq f^p$, an integrable bound, and
+        $\abs{f - s_k}^p\to0$ at every point where $f < \infty$, that is,
+        almost everywhere. By dominated convergence
+        $\norm{f - s_k}_p\to0$.
+  \item \emph{The level sets have finite measure.} For a value $a > 0$
+        of $s_k$, $a^p\mu\{s_k = a\}\leq\int s_k^p\leq\int f^p <\infty$.
+        So $s_k$ is a combination of indicators of sets of finite
+        measure. For a general $f$, apply step~1 to $f^+$ and $f^-$. This
+        proves~(1).
+  \item \emph{Reducing (2) to one set.} By (1) and the triangle
+        inequality, it is enough to approximate $1_B$ for a Borel set $B$
+        of finite measure. For a finite union $U$ of dyadic boxes,
+        $\abs{1_B - 1_U} = 1_{B\triangle U}$, where
+        $B\triangle U = (B\setminus U)\cup(U\setminus B)$, so
+        $\norm{1_B - 1_U}_p^p = \mu(B\triangle U)$. And
+        $\mu(B\setminus[-k, k)^n)\to0$ as $k\to\infty$, by continuity
+        from above (the measure of $B$ is finite). So it is enough to
+        treat Borel sets $B\subset Q = [-k, k)^n$ for a fixed $k$.
+  \item \emph{The good sets.} Let $\mathcal D$ be the family of Borel
+        sets $B\subset Q$ such that for every $\epsilon > 0$ there is a
+        finite union $U$ of dyadic boxes contained in $Q$ with
+        $\mu(B\triangle U) < \epsilon$. It contains the dyadic boxes in
+        $Q$ (take $U = B$), and $Q$ itself.
+  \item \emph{$\mathcal D$ is a $\lambda$-system on $Q$.} Differences: if
+        $A\subset B$ are approximated by $U_A$ and $U_B$, a point of
+        $(B\setminus A)\triangle(U_B\setminus U_A)$ is in
+        $A\triangle U_A$ or in $B\triangle U_B$ (check the four cases of
+        membership in $A$ and $B$), so its measure is
+        $< 2\epsilon$; and $U_B\setminus U_A$ is again a finite union of
+        dyadic boxes: a dyadic box of level $k$ is a finite union of
+        dyadic cubes of any level $l\geq k$, so $U_A$ and $U_B$ are
+        unions of cubes of one common level, and $U_B\setminus U_A$ is
+        the union of the cubes of $U_B$ that are not in $U_A$.
+        Increasing unions: if $B_j\uparrow B$, then
+        $\mu(B\setminus B_j)\to0$, because $\mu(Q) < \infty$; so an
+        approximation of $B_j$ for $j$ large approximates $B$.
+  \item \emph{The $\pi$--$\lambda$ theorem.} The dyadic boxes in $Q$,
+        with $\emptyset$, form a $\pi$-system (two of them meet in a
+        dyadic box or not at all, as in the proof of
+        \cref{measures:thm:translation}), and they generate the Borel
+        subsets of $Q$ (\cref{measures:prop:boxes}). By
+        \cref{measures:thm:pilambda}, $\mathcal D$ contains them all.
+  \item \emph{Continuous functions.} It remains to approximate $1_R$ for a
+        box $R = \prod_i[a_i, b_i)$. For $0 < \delta < \min_i(b_i - a_i)$
+        let $h_i$ be the continuous function equal to $1$ on
+        $[a_i, b_i - \delta]$, to $0$ outside $(a_i - \delta, b_i)$, and
+        affine in between. The continuous function $\prod_ih_i(x_i)$,
+        which vanishes outside a bounded set, takes values in $[0, 1]$
+        and differs from $1_R$ only on $S_\delta = \prod_i[a_i - \delta,
+        b_i)\setminus\prod_i[a_i, b_i - \delta]$. So
+        $\norm{1_R - \prod_ih_i}_p^p\leq\mu(S_\delta)$. As
+        $\delta\downarrow0$ the sets $S_\delta$ decrease to $\emptyset$,
+        and they have finite measure, so $\mu(S_\delta)\to0$
+        (\cref{measures:thm:continuity}). \qedhere
+\end{enumerate}
 \end{proof}
 
 So $L^1([0, 1])$ is a complete space in which the continuous functions
@@ -368,13 +523,32 @@ projection of $Z$ on $L^2(\mathcal G)$.
 \end{theorem}
 
 \begin{proof}
-By \cref{norms-banach:thm:projection} the closest point $W$ exists, is
-unique, and $Z - W$ is orthogonal to $L^2(\mathcal G)$: that is (1),
-with $V = 1_G$ and $V = 1$ as special cases. If $W'$ has the same
-property, $W - W'$ is in $L^2(\mathcal G)$ and orthogonal to it, hence
-$0$. (2) The property in (1) is linear in $Z$; and $UW$ is in
-$L^2(\mathcal G)$ with $\E[UWV] = \E[W(UV)] = \E[Z(UV)]$. (3) is the
-theorem of Pythagoras, as $Z - W$ is orthogonal to $W - V$.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Existence and the characterization.} $L^2(\mathcal G)$ is a
+        complete subspace of the inner product space $L^2(P)$. By
+        \cref{norms-banach:thm:projection}, $Z$ has a unique closest
+        point $W$ in it, and $Z - W$ is orthogonal to $L^2(\mathcal G)$:
+        $\E[(Z - W)V] = 0$, that is, $\E[WV] = \E[ZV]$, for every
+        $V\in L^2(\mathcal G)$.
+  \item \emph{Uniqueness in (1).} If $W'\in L^2(\mathcal G)$ also has
+        $\E[W'V] = \E[ZV]$ for all $V$, then $\E[(W - W')V] = 0$ for all
+        $V\in L^2(\mathcal G)$; with $V = W - W'$, $\E[(W - W')^2] = 0$,
+        so $W = W'$.
+  \item \emph{Special cases.} $V = 1_G$ for $G\in\mathcal G$ gives
+        $\E[W1_G] = \E[Z1_G]$; $V = 1$ gives $\E[W] = \E[Z]$.
+  \item \emph{Linearity (2).} If $W_1$, $W_2$ satisfy (1) for $Z_1$,
+        $Z_2$, then $aW_1 + bW_2$ satisfies it for $aZ_1 + bZ_2$; by
+        uniqueness it is the conditional expectation.
+  \item \emph{Taking out what is known.} For bounded
+        $\mathcal G$-measurable $U$, $UW\in L^2(\mathcal G)$, and for
+        $V\in L^2(\mathcal G)$, $UV\in L^2(\mathcal G)$, so
+        $\E[(UW)V] = \E[W(UV)] = \E[Z(UV)] = \E[(UZ)V]$. By uniqueness,
+        $UW = \E[UZ\mid\mathcal G]$.
+  \item \emph{Pythagoras (3).} $Z - V = (Z - W) + (W - V)$, with
+        $W - V\in L^2(\mathcal G)$ orthogonal to $Z - W$. Expanding the
+        square, the cross term $2\E[(Z - W)(W - V)]$ is $0$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{example}[Averaging over blocks]\label{lp-spaces:ex:blocks}
@@ -442,12 +616,24 @@ $W = h\circ X$ for a measurable $h:S\to\R$.
 \end{lemma}
 
 \begin{proof}
-A composition is measurable. Conversely, the indicator of $X^{-1}(A)$ is
-$1_A\circ X$, so the claim holds for simple functions. A
-$\sigma(X)$-measurable $W\geq0$ is the limit of simple functions
-$h_k\circ X$; let $h$ be $\limsup_kh_k$ where this is finite and $0$
-elsewhere. At a point $X(\omega)$ the limit exists and is $W(\omega)$,
-so $h\circ X = W$. For a general $W$ use $W^+$ and $W^-$.
+If $W = h\circ X$ with $h$ measurable, then $W^{-1}(C) = X^{-1}(h^{-1}(C))
+\in\sigma(X)$: $W$ is $\sigma(X)$-measurable. For the converse:
+\begin{enumerate}[nosep]
+  \item \emph{Indicators.} A set of $\sigma(X)$ is $X^{-1}(A)$ for a
+        measurable $A\subset S$, and $1_{X^{-1}(A)} = 1_A\circ X$, since
+        both are $1$ exactly when $X(\omega)\in A$.
+  \item \emph{Simple functions.} A simple $\sigma(X)$-measurable function
+        is $\sum_ia_i1_{X^{-1}(A_i)} = (\sum_ia_i1_{A_i})\circ X$.
+  \item \emph{Non-negative functions.} For $W\geq0$, let the functions
+        $s_k\uparrow W$ be simple and $\sigma(X)$-measurable
+        (\cref{lebesgue-integral:lem:dyadic}), and $s_k = h_k\circ X$ by
+        step~2. Let $h = \limsup_kh_k$ where it is finite and $0$
+        elsewhere; it is measurable on $S$. At a point $X(\omega)$,
+        $h_k(X(\omega)) = s_k(\omega)\to W(\omega)$, so $h(X(\omega)) =
+        W(\omega)$.
+  \item \emph{General $W$.} Apply step~3 to $W^+$ and $W^-$ and subtract.
+        \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{keyidea}[The regression function is a projection]
@@ -488,6 +674,15 @@ learn]
 \section{Densities: the Radon--Nikodym theorem}
 \label{lp-spaces:sec:rn}
 
+A density describes one measure relative to another:
+$\nu(A) = \int_Af\,\dd\mu$ says that near each point $\nu$ has $f$ times
+as much mass as $\mu$. Probability densities, likelihoods, likelihood
+ratios and importance weights are all of this kind. The question of this
+section is when a measure has a density with respect to another. One
+condition is obviously necessary: a set that has no mass for $\mu$ has
+none for $\nu$, since an integral over a null set is $0$. The
+Radon--Nikodym theorem says that it is also sufficient.
+
 \begin{definition}[Absolute continuity]\label{lp-spaces:def:ac}
 A measure $\nu$ on $\mathcal M$ is \emph{absolutely continuous} with
 respect to $\mu$, written $\nu\ll\mu$, if every $\mu$-null set is
@@ -511,42 +706,80 @@ $\nu$ with respect to $\mu$, written $\frac{\dd\nu}{\dd\mu}$.
 \end{theorem}
 
 \begin{proof}
-\emph{Finite measures.} Let $\rho = \mu + \nu$. On the Hilbert space
-$L^2(\rho)$ the linear form $\phi(g) = \int g\,\dd\nu$ is well defined
-and bounded:
-$\abs{\phi(g)}\leq\int\abs g\,\dd\rho\leq\rho(X)^{1/2}\norm g_{L^2(\rho)}$
-by \cref{lp-spaces:prop:inclusion}. By the Riesz representation
-(\cref{norms-banach:thm:riesz}) there is $u\in L^2(\rho)$ with
-\[
-  \int g\,\dd\nu = \int gu\,\dd\rho\qquad\text{for all }g\in L^2(\rho) .
-\]
-With $g = 1_A$: $\nu(A) = \int_Au\,\dd\rho$ and
-$\mu(A) = \int_A(1 - u)\,\dd\rho$. Taking $A = \{u < 0\}$ and
-$A = \{u > 1\}$, where these integrals would be negative unless
-$\rho(A) = 0$, shows that $0\leq u\leq1$ almost everywhere; change $u$ on
-a null set so that it holds everywhere. The displayed identity reads
-\[
-  \int g(1 - u)\,\dd\nu = \int gu\,\dd\mu ,
-\]
-first for bounded measurable $g$, which are in $L^2(\rho)$, then for all
-measurable $g\geq0$ by monotone convergence. Let $N = \{u = 1\}$. With
-$g = 1_N$ we get $\mu(N) = 0$, hence $\nu(N) = 0$: this is where
-absolute continuity is used. With $g = 1_{A\setminus N}/(1 - u)$,
-\[
-  \nu(A) = \nu(A\setminus N) = \int_{A\setminus N}\frac u{1 - u}\,\dd\mu
-  = \int_Af\,\dd\mu , \qquad
-  f = \frac u{1 - u}\text{ outside }N,\quad f = 0\text{ on }N .
-\]
-
-\emph{$\sigma$-finite measures.} Cut $X$ into countably many disjoint
-sets $X_k$ of finite measure for $\mu$ and for $\nu$, apply the first
-part on each, and add (\cref{lebesgue-integral:cor:additive}).
-
-\emph{Uniqueness.} If $f$ and $f'$ are two densities, the set
-$A = \{f > f'\}\cap X_k$ satisfies $\int_A(f - f')\,\dd\mu = 0$ with a
-positive integrand, so $\mu(A) = 0$; likewise with $f$ and $f'$
-exchanged.
+Assume first that $\mu$ and $\nu$ are finite. The idea is to compare both
+with their sum $\rho = \mu + \nu$, with respect to which both have a
+density between $0$ and $1$, and then to divide.
+\begin{enumerate}[nosep]
+  \item \emph{A bounded form on $L^2(\rho)$.} For $g\in L^2(\rho)$, let
+        $\phi(g) = \int g\,\dd\nu$. Since $\nu\leq\rho$,
+        $\abs{\phi(g)}\leq\int\abs g\,\dd\rho\leq\rho(X)^{1/2}
+        \norm g_{L^2(\rho)}$ (\cref{lp-spaces:prop:inclusion}): $\phi$ is
+        defined and bounded. It is also well defined on classes: if
+        $g = g'$ $\rho$-almost everywhere, then also $\nu$-almost
+        everywhere.
+  \item \emph{Riesz.} $L^2(\rho)$ is a Hilbert space, so by
+        \cref{norms-banach:thm:riesz} there is $u\in L^2(\rho)$ with
+        \[
+          \int g\,\dd\nu = \int gu\,\dd\rho\qquad\text{for all }g\in
+          L^2(\rho) .
+        \]
+  \item \emph{$0\leq u\leq1$.} With $g = 1_A$: $\nu(A) = \int_Au\,\dd\rho$
+        and, subtracting from $\rho(A) = \int_A1\,\dd\rho$,
+        $\mu(A) = \int_A(1 - u)\,\dd\rho$. For $A = \{u < 0\}$ the first
+        integral is $< 0$ unless $\rho(A) = 0$; for $A = \{u > 1\}$ the
+        second is. So $0\leq u\leq1$ $\rho$-almost everywhere; change $u$
+        on a null set so that this holds everywhere.
+  \item \emph{The identity with $\mu$.} Since $\rho = \mu + \nu$, the
+        identity of step~2 reads $\int g\,\dd\nu = \int gu\,\dd\mu +
+        \int gu\,\dd\nu$, that is,
+        \[
+          \int g(1 - u)\,\dd\nu = \int gu\,\dd\mu ,
+        \]
+        for bounded measurable $g$ (which are in $L^2(\rho)$), then for
+        all measurable $g\geq0$ by monotone convergence with
+        $\min(g, n)$.
+  \item \emph{The set where $u = 1$.} Let $N = \{u = 1\}$. With
+        $g = 1_N$: $0 = \int_Nu\,\dd\mu = \mu(N)$. By absolute
+        continuity, $\nu(N) = 0$. This is where the hypothesis is used.
+  \item \emph{Dividing.} For $A\in\mathcal M$ take
+        $g = 1_{A\setminus N}/(1 - u)\geq0$ in step~4:
+        \[
+          \nu(A) = \nu(A\setminus N) = \int_{A\setminus N}\frac u{1 - u}
+          \,\dd\mu = \int_Af\,\dd\mu ,
+        \]
+        with $f = u/(1 - u)$ outside $N$ and $f = 0$ on $N$.
+  \item \emph{$\sigma$-finite measures.} Cut $X$ into countably many
+        disjoint sets $X_k$ of finite measure for $\mu$ and for $\nu$
+        (intersect the two sequences of sets), apply steps~1--6 to the
+        restrictions to each $X_k$, and put the densities together:
+        $\nu(A) = \sum_k\nu(A\cap X_k) = \sum_k\int_{A\cap X_k}f_k\,
+        \dd\mu = \int_Af\,\dd\mu$ with $f = f_k$ on $X_k$
+        (\cref{lebesgue-integral:cor:additive}).
+  \item \emph{Uniqueness.} If $f$ and $f'$ are two densities, the set
+        $A = \{f > f'\}\cap X_k$ has $\int_A(f - f')\,\dd\mu = \nu(A) -
+        \nu(A) = 0$ (finite since $\nu(X_k) < \infty$), with a positive
+        integrand on $A$, so $\mu(A) = 0$. Taking the union over $k$ and
+        exchanging $f$ and $f'$, $f = f'$ $\mu$-almost everywhere.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Densities]\label{lp-spaces:ex:rn}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The exponential law} $Q$ is absolutely continuous with
+        respect to Lebesgue measure, with density $e^{-x}1_{x\geq0}$
+        (\cref{lebesgue-integral:ex:sums}).
+  \item \emph{A die} is absolutely continuous with respect to the
+        counting measure on $\{1, \dots, 6\}$, with density the constant
+        $\frac16$: the probability mass function is a density.
+  \item \emph{No density.} The Dirac measure $\delta_0$ on $\R$ is not
+        absolutely continuous with respect to Lebesgue measure:
+        $\lambda(\{0\}) = 0$ but $\delta_0(\{0\}) = 1$. It has a density
+        with respect to $\delta_0 + \lambda$, namely $1_{\{0\}}$: the
+        function $u$ of the proof.
+\end{enumerate}
+\end{example}
 
 \begin{intuition}
 The proof compares both measures to their sum. The function
@@ -627,27 +860,60 @@ with the convention $0\ln0 = 0$.
 \end{theorem}
 
 \begin{proof}
-(1) Let $f = \frac{\dd Q}{\dd P}$ and $\phi(t) = t\ln t$, a strictly
-convex function on $[0, \infty)$ with tangent $t - 1$ at $t = 1$. So
-$\phi(f)\geq f - 1$, which is integrable with
-$\int(f - 1)\,\dd P = Q(X) - P(X) = 0$: the negative part of $\phi(f)$
-is integrable, so the integral of $\phi(f)$ is defined in the extended
-sense of \cref{lebesgue-integral:rem:extended} and is non-negative.
-If it is $0$, then $\phi(f) - (f - 1)\geq0$
-has integral $0$, so $f = 1$ almost everywhere, that is, $Q = P$.
-
-(2) $\int\phi(f)\,\dd P = \int_{\{p > 0\}}\frac qp\ln\frac qp\,p\,\dd\mu$
-by \cref{fubini:lem:density}.
-
-(3) $P$ and $T_\#P$ have corresponding null sets, so
-$T_\#Q\ll T_\#P$ if and only if $Q\ll P$. The density of $T_\#Q$ with
-respect to $T_\#P$ is then $f\circ T^{-1}$, as
-$\int_Bf\circ T^{-1}\,\dd(T_\#P) = \int_{T^{-1}(B)}f\,\dd P
-= Q(T^{-1}(B))$ by \cref{lebesgue-integral:thm:transfer}; and the same
-theorem, applied to the positive and the negative part of $\phi(f)$
-separately (\cref{lebesgue-integral:rem:extended}), gives
-$\int\phi(f\circ T^{-1})\,\dd(T_\#P) = \int\phi(f)\,\dd P$.
+If $Q\not\ll P$ the divergence is $\infty$ by definition, and (1) holds:
+$Q\neq P$. Assume $Q\ll P$ and let $f = \frac{\dd Q}{\dd P}$, so that
+$D(Q\,\|\,P) = \int\phi(f)\,\dd P$ with $\phi(t) = t\ln t$ (the two
+forms of the definition agree by \cref{fubini:lem:density}).
+\begin{enumerate}[nosep]
+  \item \emph{A lower bound.} $\phi$ is strictly convex on
+        $[0, \infty)$ ($\phi''(t) = 1/t > 0$), and its tangent at $t = 1$
+        is $t - 1$. So $\phi(t)\geq t - 1$, with equality only at
+        $t = 1$.
+  \item \emph{The integral is defined and $\geq0$.} $\phi(f)\geq f - 1$,
+        and $f - 1$ is $P$-integrable with
+        $\int(f - 1)\,\dd P = Q(X) - P(X) = 0$. So the negative part of
+        $\phi(f)$ is integrable, $\int\phi(f)\,\dd P$ is defined in
+        $(-\infty, \infty]$ (\cref{lebesgue-integral:rem:extended}), and
+        $\int\phi(f)\,\dd P\geq\int(f - 1)\,\dd P = 0$.
+  \item \emph{Zero only for $Q = P$.} If $D(Q\,\|\,P) = 0$, then
+        $\phi(f) - (f - 1)\geq0$ has integral $0$, so it vanishes
+        $P$-almost everywhere; by step~1, $f = 1$ almost everywhere, and
+        $Q(A) = \int_A1\,\dd P = P(A)$. Conversely $Q = P$ gives $f = 1$
+        and $\phi(1) = 0$. This proves~(1).
+  \item \emph{With densities.} If $P$, $Q$ have densities $p$, $q$ with
+        respect to $\mu$ and $Q\ll P$, then $f = q/p$ on $\{p > 0\}$, and
+        by \cref{fubini:lem:density}, $\int\phi(f)\,\dd P =
+        \int_{\{p > 0\}}\frac qp\ln\frac qp\,p\,\dd\mu =
+        \int q\ln\frac qp\,\dd\mu$, the set $\{p = 0\}$ contributing
+        nothing since $q = 0$ almost everywhere there. This is~(2).
+  \item \emph{Invariance (3).} $T_\#P(B) = P(T^{-1}(B))$, and $T$ is a
+        bijection, so $B$ is $T_\#P$-null exactly when $T^{-1}(B)$ is
+        $P$-null: $T_\#Q\ll T_\#P$ if and only if $Q\ll P$. The density
+        of $T_\#Q$ with respect to $T_\#P$ is $f\circ T^{-1}$: by the
+        transfer theorem (\cref{lebesgue-integral:thm:transfer}),
+        $\int_Bf\circ T^{-1}\,\dd(T_\#P) = \int_{T^{-1}(B)}f\,\dd P =
+        Q(T^{-1}(B)) = T_\#Q(B)$. The same theorem, applied to the
+        positive and the negative part of $\phi(f)$ separately, gives
+        $\int\phi(f\circ T^{-1})\,\dd(T_\#P) = \int\phi(f)\,\dd P$.
+        \qedhere
+\end{enumerate}
 \end{proof}
+
+\begin{example}[Two coins, two Gaussians]\label{lp-spaces:ex:kl}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Coins.} For $P$ and $Q$ on $\{0, 1\}$ with
+        $P(1) = p$, $Q(1) = q$ and $0 < p < 1$, item~(2) with the
+        counting measure gives
+        $D(Q\,\|\,P) = q\ln\frac qp + (1 - q)\ln\frac{1 - q}{1 - p}$. For
+        $q = 1$ and $p = \frac12$ it is $\ln2$; for $p = 1$ and
+        $q < 1$, $Q\not\ll P$ and the divergence is $\infty$.
+  \item \emph{Gaussians.} For $P$ and $Q$ Gaussian on $\R$ with means
+        $0$ and $a$ and variance $1$, $\ln\frac qp(x) = ax - \frac{a^2}2$,
+        and $D(Q\,\|\,P) = \E_Q[aX - \frac{a^2}2] = a^2 - \frac{a^2}2 =
+        \frac{a^2}2$.
+\end{enumerate}
+\end{example}
 
 For the counting measure on a finite set, (2) is the divergence of
 \cref{natural-gradient:def:kl}, and (1) is
@@ -768,29 +1034,45 @@ and the \emph{convolution}
 \end{theorem}
 
 \begin{proof}
-The function $(y, z)\mapsto f(y)g(z - y)$ is measurable on $\R^{2n}$, as
-a product of compositions, so
-$F(z) = \int\abs{f(y)}\abs{g(z - y)}\,\dd y$ is a measurable function
-with values in $[0, \infty]$ (\cref{fubini:thm:tonelli}). For
-$p = \infty$, $F(z)\leq\norm f_1\norm g_\infty$ for every $z$. Let
-$p < \infty$ and $q$ be conjugate to $p$. By H\"older's inequality
-applied to $\abs f^{1/q}$ and $\abs f^{1/p}\abs{g(z - \cdot)}$,
-\[
-  F(z)^p\leq\norm f_1^{p/q}\int\abs{f(y)}\abs{g(z - y)}^p\,\dd y ,
-\]
-which for $p = 1$ is an equality. Integrate in $z$ and exchange by
-Tonelli's theorem; since $\int\abs{g(z - y)}^p\,\dd z = \norm g_p^p$ for
-every $y$,
-\[
-  \int F^p\,\dd\lambda
-  \leq\norm f_1^{p/q}\int\abs{f(y)}\,\norm g_p^p\,\dd y
-  = \norm f_1^p\,\norm g_p^p ,
-\]
-because $\frac pq + 1 = p$. So $F$ is finite almost everywhere; where
-it is, $f*g$ is defined and $\abs{f*g}\leq F$. It is measurable, as the
-difference of the integrals of the positive and negative parts of the
-integrand. Changing $f$ or $g$ on a null set changes the integrand on a
-null set of $\R^{2n}$, hence $f*g$ on a null set.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A dominating function.} $(y, z)\mapsto f(y)g(z - y)$ is
+        measurable on $\R^{2n}$, as a product of compositions of
+        measurable maps. By Tonelli's theorem,
+        $F(z) = \int\abs{f(y)}\abs{g(z - y)}\,\dd y$ is a measurable
+        function with values in $[0, \infty]$.
+  \item \emph{$p = \infty$.} $\abs{g(z - y)}\leq\norm g_\infty$ for
+        almost every $y$, so $F(z)\leq\norm f_1\norm g_\infty$ for every
+        $z$.
+  \item \emph{$p < \infty$: H\"older.} Let $q$ be conjugate to $p$ and
+        write $\abs{f}\abs{g(z - \cdot)} = \abs f^{1/q}\cdot\abs
+        f^{1/p}\abs{g(z - \cdot)}$. H\"older's inequality gives
+        \[
+          F(z)\leq\Bigl(\int\abs f\Bigr)^{1/q}\Bigl(\int\abs{f(y)}
+          \abs{g(z - y)}^p\,\dd y\Bigr)^{1/p} ,
+        \]
+        that is, $F(z)^p\leq\norm f_1^{p/q}\int\abs{f(y)}\abs{g(z -
+        y)}^p\,\dd y$ (for $p = 1$, an equality with $p/q = 0$).
+  \item \emph{Integrating in $z$.} By Tonelli's theorem and the
+        invariance of Lebesgue measure under $z\mapsto z - y$,
+        $\int\abs{g(z - y)}^p\,\dd z = \norm g_p^p$ for every $y$, so
+        \[
+          \int F^p\,\dd\lambda\leq\norm f_1^{p/q}\int\abs{f(y)}\,
+          \norm g_p^p\,\dd y = \norm f_1^{p/q + 1}\norm g_p^p =
+          \norm f_1^p\norm g_p^p ,
+        \]
+        since $\frac pq + 1 = p(\frac1q + \frac1p) = p$.
+  \item \emph{The convolution.} So $F < \infty$ almost everywhere, and
+        where it is, $y\mapsto f(y)g(z - y)$ is integrable and
+        $\abs{(f*g)(z)}\leq F(z)$. The function $f*g$ is measurable, as
+        the difference of the integrals of the positive and negative
+        parts (Tonelli), and $\norm{f*g}_p\leq\norm F_p\leq\norm f_1
+        \norm g_p$.
+  \item \emph{Classes.} Changing $f$ or $g$ on a null set changes the
+        integrand on a null set of $\R^{2n}$ (by Tonelli, its sections
+        are null for almost every $z$), hence $f*g$ on a null set: the
+        convolution is defined on $L^1\times L^p$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{intuition}
