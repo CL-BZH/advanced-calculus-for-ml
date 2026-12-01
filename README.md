@@ -26,6 +26,12 @@ The PDF is rebuilt by GitHub Actions on every push to `main`:
 [PDF of the latest push](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning.pdf).
 Tagged versions (`v*`) also get a release of their own.
 
+Each chapter will also get a two-page **cheat sheet**: the definitions and
+statements, one line of meaning for each, recipes and pitfalls, with the
+book's numbers. They are built with the book and attached to the same
+release; so far:
+[Chapter 16, Measures](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Cheat_Sheet_16-measures.pdf).
+
 ## Contents
 
 Each part adds one layer of structure.
@@ -83,6 +89,7 @@ book/
   preamble/           packages, macros, visual style
   chapters/           one directory per part, one file per chapter
   backmatter/         solutions to the exercises
+  cheatsheets/        one cheat sheet per chapter (make cheatsheets)
   STYLE.md            environments, notation and writing conventions
 notebooks/            one notebook per chapter, and one on the conventions
 references/           the sources cited, with links and licences (no PDFs)
@@ -97,6 +104,7 @@ A TeX Live installation with `latexmk` is enough.
 cd book
 make                                              # the whole book -> main.pdf
 make chapter CH=chapters/01-spaces/01-affine-spaces   # one chapter -> chapter.pdf
+make cheatsheets           # the book, then cheatsheets/*.pdf
 make clean
 ```
 

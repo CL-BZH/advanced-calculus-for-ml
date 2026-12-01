@@ -22,3 +22,13 @@ clean:
 
 distclean: clean
 	rm -f $(MAIN).pdf chapter.pdf
+
+# Cheat sheets (after the book: their numbers come from main.aux).
+SHEETS = $(wildcard cheatsheets/[0-9]*.tex)
+
+.PHONY: cheatsheets
+cheatsheets: all
+	for f in $(SHEETS); do \
+	  latexmk -pdf -interaction=nonstopmode -halt-on-error \
+	    -outdir=cheatsheets $$f || exit 1; \
+	done
