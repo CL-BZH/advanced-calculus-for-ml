@@ -87,8 +87,17 @@ translation table.
 
 ## Writing
 
+- Clarity before elegance: every step of a proof or computation is
+  written out, including the ones a specialist would skip; a reader should
+  never have to guess a detail. When a short, elegant argument and a
+  longer, explicit one are both available, use the explicit one (the
+  short one may follow, as a remark). Rigour is never traded for brevity
+  or for readability: the explicit argument is a complete proof.
 - Explain before formalizing: motivation, then definition, then result and
   proof, then a worked example with numbers.
+- A definition only defines. When a definition relies on a fact (the
+  defined object is a measure, a quantity does not depend on a choice),
+  the fact is stated and proved separately.
 - Every result that is stated is proved; results that are only quoted are
   attributed to a reference.
 - After a definition or a proof, say in words what it means (`intuition`).
