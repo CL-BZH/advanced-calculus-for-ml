@@ -2962,32 +2962,197 @@ precise.
 
 \section{Models and data as measures}\label{measures:sec:ml}
 
-\begin{mlthread}[Machine learning: the law of a model's output]
-\begin{itemize}[nosep]
-  \item \emph{Data.} The data are modelled by a probability measure $P$
-        on the space of examples. A sample $x_1,\dots,x_N$ defines the
-        empirical measure $\hat P_N = \frac1N\sum_i\delta_{x_i}$, and
-        training on the sample is training with $\hat P_N$ in place of
-        $P$.
-  \item \emph{Outputs.} A network $f_\theta$ is a composition of
-        continuous maps, hence measurable; so is a classifier obtained
-        from it by taking the largest score. The predictions on data
-        drawn from $P$ have the law $(f_\theta)_\#P$, and the losses the
-        law $(\ell\circ f_\theta)_\#P$, a measure on $\R$ whose mean is
-        the risk.
-  \item \emph{Shift.} When the data distribution changes from $P$ to
-        $Q$ and the model does not, the law of the outputs changes from
-        $(f_\theta)_\#P$ to $(f_\theta)_\#Q$. Comparing these two
-        measures on the output space is a way to detect the shift
-        without labels.
-\end{itemize}
-\end{mlthread}
+The vocabulary of this chapter describes the basic objects of supervised
+learning: the data, a sample, the predictions of a model and its
+errors. This section follows one small classification problem through
+all of them.
+
+\paragraph{The data.} An \emph{example} is a pair $z = (x, y)$: an input
+$x$ and the label $y$ that should be predicted from it. Here $x\in\R$ is
+a single measured feature and $y\in\{0, 1\}$ a class, so the examples
+form the set $Z = \R\times\{0, 1\}$, two horizontal lines in $\R^2$. Its
+measurable sets are the Borel sets of $\R^2$ contained in $Z$ (the trace
+$\sigma$-algebra, \cref{sets:ex:trace}). The process that produces the
+data is modelled by a probability measure $P$ on $Z$: for a set $A$ of
+examples, $P(A)$ is the probability that the next example falls in $A$.
+For instance $P(\R\times\{1\})$ is the proportion of class $1$ in the
+population, and $P((-\infty, 2]\times\{1\})$ the probability of meeting
+an example of class $1$ with $x\leq2$. The measure $P$ is unknown; only
+a sample of it is available.
+
+\begin{definition}[Empirical measure]\label{measures:def:empirical}
+The \emph{empirical measure} of a sample $z_1, \dots, z_N$ of $Z$ is
+\[
+  \hat P_N = \frac1N\sum_{i=1}^N\delta_{z_i} ,
+  \qquad\text{so that}\qquad
+  \hat P_N(A) = \frac{\#\{i : z_i\in A\}}N
+\]
+is the fraction of the sample that falls in $A$.
+\end{definition}
+
+It is a probability measure (\cref{measures:ex:measures}). An example
+that appears twice in the sample gets the mass $\frac2N$. Every
+proportion computed on a data set, such as the fraction of class $1$ or
+the training error below, is a value of $\hat P_N$; this is the sense in
+which training ``on the sample'' means using $\hat P_N$ in place of the
+unknown $P$. When $N$ grows, $\hat P_N(A)$ approaches $P(A)$ for each
+$A$; this is the law of large numbers, which needs the integral of
+\cref{ch:lebesgue-integral}.
+
+\begin{example}[A sample of five examples]\label{measures:ex:sample}
+Take the sample
+\[
+  z_1 = (0.5, 0),\quad z_2 = (1.0, 0),\quad z_3 = (1.5, 1),\quad
+  z_4 = (2.5, 1),\quad z_5 = (3.0, 0) ,
+\]
+drawn in the top row of \cref{measures:fig:sample}. Each example
+carries the mass $\frac15$. So
+$\hat P_5(\R\times\{1\}) = \frac25$ (the examples $z_3$, $z_4$),
+$\hat P_5((-\infty, 2]\times\{0, 1\}) = \frac35$ (the examples with
+$x\leq2$), and $\hat P_5((-\infty, 2]\times\{1\}) = \frac15$ (only
+$z_3$). A set that contains no example of the sample, such as
+$[5, 6]\times\{0\}$, gets the mass $0$, although $P$ may give it a
+positive one: a sample says nothing about the regions it did not visit.
+\end{example}
+
+\paragraph{The predictions.} A classifier is a map $h:\R\to\{0, 1\}$; the
+simplest one is a threshold, $h(x) = 1$ if $x > t$ and $0$ otherwise.
+The prediction made on an example $z = (x, y)$ is $h(x)$, a measurable
+function of $z$: the set of examples predicted as $1$ is
+$(t, \infty)\times\{0, 1\}$, a Borel set. A network that outputs
+scores, followed by the choice of the largest score, is measurable too,
+by \cref{measures:prop:measurable}: it is built from continuous maps, and
+the set where one score is the largest is closed. The \emph{law of the
+predictions} is the push-forward of the data by the prediction map: the
+probability of predicting class $1$ is
+\[
+  P\bigl(\{z : h(x) = 1\}\bigr) = (h\circ\pi_1)_\#P\bigl(\{1\}\bigr) ,
+\]
+where $\pi_1(x, y) = x$. On a sample, by \cref{measures:ex:pushforward},
+the push-forward of $\hat P_N$ is the empirical measure of the
+predictions $h(x_1), \dots, h(x_N)$.
+
+\paragraph{The errors and the risk.} A \emph{loss} measures the error
+made on one example. For classification the simplest is the $0$--$1$
+loss, $L(x, y) = 1$ if $h(x)\neq y$ and $0$ otherwise. Its law
+$L_\#P$ is a probability measure on $\{0, 1\}$, of the form
+$(1 - r)\delta_0 + r\,\delta_1$, and the number
+\[
+  r = L_\#P(\{1\}) = P\bigl(\{z : h(x)\neq y\}\bigr)
+\]
+is the probability that the classifier is wrong on a new example: its
+\emph{risk}. The same number computed with $\hat P_N$ is the fraction of
+the sample that is misclassified, the \emph{empirical risk} or training
+error. For a loss with more values, such as the squared error
+$(h(x) - y)^2$ of a regression, $L_\#P$ is a measure on $[0, \infty)$
+and the risk is its mean, an integral defined in
+\cref{ch:lebesgue-integral} (it is the mean here too: the mean of
+$(1 - r)\delta_0 + r\,\delta_1$ is $0\cdot(1 - r) + 1\cdot r = r$). On a
+sample the mean is a finite average,
+$\frac1N\sum_iL(z_i)$.
+
+\begin{example}[Predictions and risk on the sample]
+\label{measures:ex:risk}
+With the threshold $t = 1.2$ and the sample of
+\cref{measures:ex:sample}, the predictions are $0, 0, 1, 1, 1$, so the
+law of the predictions on the sample is $\frac25\delta_0 +
+\frac35\delta_1$. Only $z_5 = (3.0, 0)$ is misclassified: it lies to the
+right of the threshold but has class $0$. The law of the loss is
+$\frac45\delta_0 + \frac15\delta_1$, and the empirical risk is
+$\frac15$. With $t = 3.5$ every example is predicted as $0$, and the two
+examples of class $1$ are misclassified: the empirical risk becomes
+$\frac25$. Training means choosing $t$ to make this number small, and
+the hope, which the rest of the book makes precise, is that the risk
+under $P$ is then small as well.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, x=1.5cm, y=1cm]
+  % sample
+  \draw[->] (-0.2,0) -- (4.0,0) node[right] {$x$};
+  \foreach \x in {0,1,2,3} \draw (\x,0.06) -- (\x,-0.06) node[below,
+    font=\scriptsize] {$\x$};
+  \draw[dashed, bookpitfall] (1.2,-0.3) -- (1.2,1.9)
+    node[above, font=\scriptsize] {threshold $t = 1.2$};
+  \foreach \x/\c in {0.5/bookdef, 1.0/bookdef, 1.5/bookaccent,
+      2.5/bookaccent, 3.0/bookdef} {
+    \draw[\c, thick] (\x,0) -- (\x,1);
+    \fill[\c] (\x,1) circle (2.2pt);
+  }
+  \draw[bookpitfall, thick] (3.0,1) circle (6pt);
+  \node[font=\scriptsize, align=left, anchor=west] at (3.25,1.1)
+    {misclassified};
+  \node[font=\scriptsize, anchor=east] at (-0.25,1) {mass $\frac15$};
+  \node[font=\scriptsize, bookdef] at (0.6,1.4) {class $0$};
+  \node[font=\scriptsize, bookaccent] at (2.0,1.4) {class $1$};
+  \node[font=\small] at (1.9,-0.85) {the empirical measure $\hat P_5$};
+  % arrows
+  \draw[->, thick] (0.9,-1.2) -- (0.3,-2.2)
+    node[midway, left, font=\scriptsize] {predictions $h(x)$};
+  \draw[->, thick] (2.9,-1.2) -- (3.5,-2.2)
+    node[midway, right, font=\scriptsize] {loss $L(x, y)$};
+  % law of predictions
+  \begin{scope}[yshift=-4.4cm]
+    \draw[->] (-0.6,0) -- (1.0,0);
+    \foreach \x in {0,1} \node[below, font=\scriptsize] at (\x*0.8-0.2,0)
+      {$\x$};
+    \draw[bookexample, thick] (-0.2,0) -- (-0.2,0.8);
+    \fill[bookexample] (-0.2,0.8) circle (2.2pt)
+      node[left, font=\scriptsize] {$\frac25$};
+    \draw[bookexample, thick] (0.6,0) -- (0.6,1.2);
+    \fill[bookexample] (0.6,1.2) circle (2.2pt)
+      node[right, font=\scriptsize] {$\frac35$};
+    \node[font=\small] at (0.2,-0.75) {law of the predictions};
+  \end{scope}
+  % law of the loss
+  \begin{scope}[xshift=3.6cm, yshift=-4.4cm]
+    \draw[->] (-0.6,0) -- (1.0,0);
+    \foreach \x in {0,1} \node[below, font=\scriptsize] at (\x*0.8-0.2,0)
+      {$\x$};
+    \draw[bookexample, thick] (-0.2,0) -- (-0.2,1.6);
+    \fill[bookexample] (-0.2,1.6) circle (2.2pt)
+      node[left, font=\scriptsize] {$\frac45$};
+    \draw[bookpitfall, thick] (0.6,0) -- (0.6,0.4);
+    \fill[bookpitfall] (0.6,0.4) circle (2.2pt)
+      node[right, font=\scriptsize] {$\frac15$ = empirical risk};
+    \node[font=\small] at (0.2,-0.75) {law of the $0$--$1$ loss};
+  \end{scope}
+\end{tikzpicture}
+\caption{The sample of \cref{measures:ex:sample}. Top: each example is a
+point mass $\frac15$, coloured by its class. Bottom: the push-forwards
+of $\hat P_5$ by the prediction map and by the loss. The mass of the
+loss at $1$ is the fraction of misclassified examples, the empirical
+risk.}
+\label{measures:fig:sample}
+\end{figure}
+
+\paragraph{Distribution shift.} When the model is deployed, the data may
+come from another measure $Q$: the inputs have changed, while the
+classifier has not. The law of the predictions changes from
+$(h\circ\pi_1)_\#P$ to $(h\circ\pi_1)_\#Q$, and this can be observed on
+new inputs without their labels.
+
+\begin{example}[Detecting a shift]\label{measures:ex:shift}
+After deployment, five new inputs arrive without labels: $2.0$, $2.2$,
+$2.8$, $3.1$, $3.5$. With $t = 1.2$ all are predicted as $1$, so the law
+of the predictions on them is $\delta_1$, against $\frac25\delta_0 +
+\frac35\delta_1$ on the training sample. The two measures on $\{0, 1\}$
+differ markedly: the inputs have moved to the right, and the
+proportion of class $1$ the model sees has changed. Whether the
+classifier is still accurate cannot be decided without labels, but the
+change of the law has been detected.
+\end{example}
 
 \begin{mlthread}[Machine learning: generative models are push-forwards]
 A generative model is a map $g_\theta$ from a latent space, with a
 simple probability measure $\pi$ such as a uniform or a Gaussian one, to
 the space of data. The model \emph{is} the measure
-$P_\theta = (g_\theta)_\#\pi$.
+$P_\theta = (g_\theta)_\#\pi$. For instance, with $\pi$ uniform on
+$[0, 1]$ (Lebesgue measure on $[0, 1]$) and $g(z) = (z, z)$, the model
+puts its mass uniformly on the diagonal segment of the unit square:
+$P_\theta([0, \frac12]^2) = \pi(\{z : z\leq\frac12\}) = \frac12$, and
+the whole segment, a set of area zero, has the mass $1$.
 \begin{itemize}[nosep]
   \item \emph{Sampling is easy.} Draw $z$ from $\pi$ and return
         $g_\theta(z)$: this is the definition of the push-forward.
