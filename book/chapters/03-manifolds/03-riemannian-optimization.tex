@@ -77,17 +77,22 @@ smoothness in the charts of one atlas.
         sphere and the stereographic parametrization
         $\psi(t) = (2t, \abs t^2 - 1)/(\abs t^2 + 1)$,
         \[
-          G(t) = \frac4{(1 + \abs t^2)^2}\,I .
+          G(t) = \frac4{(1 + \abs t^2)^2}\,I
         \]
+        (\cref{riemannian-optimization:exr:2}).
   \item \emph{The metric of a chart.} On the domain of a chart, declare
         the coordinate basis orthonormal: $G = I$ in that chart. Seen
         from another chart $x' = \tau(x)$ this metric has the Gram matrix
         $J^{-\top}J^{-1}$, which is not the identity unless $J$ is
         orthogonal. Every chart carries such a metric, and charts that
         do not differ by an isometry carry different ones.
-  \item \emph{Pull-back.} If $F:M\to N$ is an immersion and $N$ is
+  \item \emph{Pull-back.} If $F:M\to N$ is an immersion, that is, a
+        smooth map with $DF(p)$ injective at every $p$, and $N$ is
         Riemannian, $\inner vw_p = \inner{DF(p)v}{DF(p)w}_{F(p)}$ is a
-        Riemannian metric on $M$. Cases 2 and 3 are of this kind.
+        Riemannian metric on $M$: it is positive definite because
+        $\inner vv_p = \norm{DF(p)v}^2 > 0$ for $v\neq0$, and in charts its
+        Gram matrix is $J^\top G_N(F)J$, with $J$ the Jacobian matrix of the
+        local representative of $F$, a smooth function of the point. Cases 2 and 3 are of this kind.
   \item \emph{The hyperbolic ball.} On the open unit ball of $\R^d$, with
         its single chart,
         \[
@@ -107,8 +112,11 @@ smoothness in the charts of one atlas.
   \foreach \r/\n in {0/1, 0.45/6, 0.72/10, 0.88/16} {
     \foreach \k in {1,...,\n} {
       \pgfmathsetmacro{\a}{360*\k/\n + 17*\r}
-      \pgfmathsetmacro{\s}{0.22*(1 - \r*\r)}
-      \draw[bookaccent, thick] ({\r*cos(\a)}, {\r*sin(\a)})
+      % exact Euclidean centre and radius of the metric ball of
+      % radius 2 artanh(0.22) centred at the point of modulus \r
+      \pgfmathsetmacro{\c}{\r*(1 - 0.22*0.22)/(1 - \r*\r*0.22*0.22)}
+      \pgfmathsetmacro{\s}{0.22*(1 - \r*\r)/(1 - \r*\r*0.22*0.22)}
+      \draw[bookaccent, thick] ({\c*cos(\a)}, {\c*sin(\a)})
         circle [radius=\s];
     }
   }
@@ -140,19 +148,28 @@ from $p$ to $q$.
 
 The length does not depend on the parametrization of the curve, by the
 change of variable in the integral. In a Euclidean affine space the
-distance is $\norm{q - p}$. That $d$ is a distance on a connected
-Riemannian manifold, in particular that $d(p, q) > 0$ for $p\neq q$, is
-true in general; we only use it in the examples, where it is checked.
+distance is $\norm{q - p}$: for a curve from $p$ to $q$, smooth on each of
+finitely many pieces, \cref{contractions-newton:thm:mvi-curve} applied on
+each piece with $g(t) = \int_a^t\norm{c'}$ gives
+$\norm{q - p}\leq\ell(c)$, with equality for the segment. That $d$ is a
+distance on a connected Riemannian manifold, in particular that
+$d(p, q) > 0$ for $p\neq q$, is true in general (Lee,
+\emph{Introduction to Riemannian Manifolds}, 2nd ed., Theorem~2.55); we
+only use it in the examples, where it is checked.
 
 \begin{example}[Distance to the centre of the hyperbolic ball]
 \label{riemannian-optimization:ex:radial}
-Let $c$ be a curve from $0$ to $x$ in the hyperbolic ball and
-$\rho(t) = \abs{c(t)}$. Where $\rho\neq0$,
-$\abs{\rho'}\leq\abs{c'}$ (the Euclidean norm of the velocity), so
+Let $c$, defined on $[a, b]$, be a curve in the hyperbolic ball from $0$
+to $x\neq0$, and
+$\rho(t) = \abs{c(t)}$. Let $t_0$ be the last time with $c(t_0) = 0$ (the
+zero set of $\rho$ is closed and contains $a$). On $(t_0, b]$, $\rho > 0$
+and $\abs{\rho'} = \abs{\inner{c}{c'}}/\abs c\leq\abs{c'}$ (the Euclidean
+norm of the velocity), so with $\phi = 2\operatorname{artanh}$, whose
+derivative is $2/(1 - s^2)$,
 \[
-  \ell(c) = \int\lambda(c(t))\,\abs{c'(t)}\,\dd t
-  \geq\int\frac{2\abs{\rho'(t)}}{1 - \rho(t)^2}\,\dd t
-  \geq\int_0^{\abs x}\frac{2\,\dd s}{1 - s^2}
+  \ell(c)\geq\int_{t_0}^b\lambda(c(t))\,\abs{c'(t)}\,\dd t
+  \geq\int_{t_0}^b\frac{2\abs{\rho'(t)}}{1 - \rho(t)^2}\,\dd t
+  \geq\phi(\rho(b)) - \phi(\rho(t_0))
   = 2\operatorname{artanh}\abs x ,
 \]
 with equality for the straight segment. Hence
@@ -307,7 +324,19 @@ which is smooth.
         defined on all of $TS$.
   \item On $\mathrm{St}(n, k)$, the map
         $\rho(Y) = Y(Y^\top Y)^{-1/2}$ is smooth on the matrices of rank
-        $k$ and fixes the matrices with orthonormal columns. For
+        $k$ and fixes the matrices with orthonormal columns. Here
+        $S^{-1/2}$, for $S = Y^\top Y$ symmetric positive definite, is
+        $\sum_i\lambda_i^{-1/2}e_ie_i^\top$ in an orthonormal eigenbasis
+        (\cref{spectral-svd:thm:spectral}); it is symmetric and commutes
+        with $S$, so $\rho(Y)^\top\rho(Y) = S^{-1/2}SS^{-1/2} = I$. It is
+        smooth in $S$: on the open set of symmetric positive definite
+        matrices, $P\mapsto P^2$ is smooth with the differential
+        $H\mapsto PH + HP$, invertible (in an eigenbasis of $P$ it
+        multiplies $H_{ij}$ by $\lambda_i + \lambda_j > 0$), and injective
+        (if $P^2 = S$, then $P$ commutes with $S$, preserves its
+        eigenspaces, and equals $\sqrt\lambda$ on the eigenspace of
+        $\lambda$); so by \cref{inverse-implicit:cor:open} its inverse
+        $S\mapsto S^{1/2}$ is smooth, and so is $S^{-1/2} = (S^{1/2})^{-1}$. For
         $Z\in T_X\mathrm{St}(n, k)$, $X^\top Z$ is antisymmetric, so
         $(X + Z)^\top(X + Z) = I + Z^\top Z$ and
         \[
@@ -316,7 +345,10 @@ which is smooth.
         the \emph{polar retraction}, defined on the whole tangent bundle.
         The first factor of the decomposition $Y = QR$, with $R$ upper
         triangular with positive diagonal, is another choice of $\rho$,
-        cheaper to compute.
+        cheaper to compute: $Q$ is obtained from the columns of $Y$ by the
+        Gram--Schmidt formulas (\cref{inner-products:thm:gs}), which are
+        smooth on the matrices of rank $k$, since they only divide by the
+        positive norms $\norm{u_k}$.
   \item On $\mathrm O(n)$, with $\Omega$ antisymmetric,
         $R_Q(Q\Omega) = Q(I - \frac12\Omega)^{-1}(I + \frac12\Omega)$ is a
         retraction: the product is orthogonal and its derivative at
@@ -352,7 +384,7 @@ The projection $R_p(v)$ brings $p + v$ back along the ray through the
 centre. The exponential map $\operatorname{Exp}_p(v)$ follows the circle
 for a length $\norm v$ (\cref{riemannian-optimization:sec:geodesics}).
 Both leave $p$ with the velocity $v$; they differ at third order in
-$\norm v$.}
+$\norm v$ (\cref{riemannian-optimization:exr:3}).}
 \label{riemannian-optimization:fig:retraction}
 \end{figure}
 
@@ -405,8 +437,10 @@ which iterate, and nothing about global minima: a small gradient is
 found near any critical point, a saddle as well as a minimum.
 \end{example}
 
-The hypothesis holds on the manifolds of
-\cref{riemannian-optimization:ex:retractions}.
+The hypothesis holds on the sphere and on the Stiefel manifold, with the
+retractions (1) and (2) of \cref{riemannian-optimization:ex:retractions},
+by the next proposition; the retraction (3) is not of the form
+$\rho(p + v)$ to which it applies.
 
 \begin{proposition}[Compact submanifolds]
 \label{riemannian-optimization:prop:compact}
@@ -428,8 +462,8 @@ $Dg(p)u = \lim Dg(p_n)u_n = 0$ and $u\in T_pM$. So $K_r$ is compact.
 
 \emph{Step 2: a bound along each direction.} The
 function $h(p, u, t) = f(\rho(p + tu))$ is smooth on an open set
-containing $K_r$; let $L_r$ be the maximum of
-$\abs{\partial^2h/\partial t^2}$ on $K_r$. By Taylor's formula in the
+containing $K_r$; let $L_r$ be the maximum of $1$ and of
+$\abs{\partial^2h/\partial t^2}$ on $K_r$, so that $L_r\geq1 > 0$. By Taylor's formula in the
 variable $t$
 (\cref{gradient-hessian:thm:taylor}), for $s = tu$ with $t\leq r$,
 \[
@@ -554,7 +588,14 @@ stable by $A$. In the basis $(u_j)_{j\neq i}$ of $T_{u_i}S$ the
 Hessian is diagonal, with the entries $2(\lambda_j - \lambda_i)$. For $1
 < i < n$, the entry for $j = 1$ is positive and the one for $j = n$ is
 negative (the eigenvalues being distinct): the Hessian has eigenvalues of
-both signs.
+both signs. Along a curve $c$ with $(f\circ c)'(0) = 0$ and
+$(f\circ c)''(0) < 0$, $f$ takes values below $f(u_i)$ arbitrarily close
+to $u_i$, by Taylor's formula in one variable, so $u_i$ is not a local
+minimum; likewise with $> 0$, it is not a local maximum. The critical
+points are exactly the $\pm u_i$: by \cref{riemannian-optimization:ex:rayleigh}
+they are the unit eigenvectors, and the eigenvalues are distinct. Finally
+$\pm u_n$ and $\pm u_1$ are the global minima and maxima of $f$ on the
+sphere (\cref{spectral-svd:thm:minmax}), hence local ones.
 \end{proof}
 
 \begin{intuition}
@@ -562,7 +603,8 @@ The sphere is not convex and the Rayleigh quotient is not a convex
 function of anything, yet a descent method can only be trapped at the
 global minimum: every other critical point has a direction of descent.
 The same holds for the principal subspaces of
-\cref{riemannian-optimization:ex:pca}.
+\cref{riemannian-optimization:ex:pca} (Baldi and Hornik, \emph{Neural Networks} 2, 1989, in the language of
+linear autoencoders; we do not prove it).
 \end{intuition}
 
 Away from critical points, a second-order object on a manifold needs a
@@ -600,7 +642,9 @@ great circles: for $x\in S$ and $v\in T_xS$,
 satisfies $c(0) = x$, $c'(0) = v$ and $c'' = -\norm v^2c$, which is
 normal to the sphere.
 
-Three facts complete the picture; we state them without proof. A geodesic
+Three facts complete the picture; we state them without proof (Lee,
+\emph{Introduction to Riemannian Manifolds}, 2nd ed., Chapters~4--6). A
+geodesic
 is determined by its initial point and velocity. Geodesics depend only on
 the metric, not on the way $M$ sits in the ambient space: in a chart
 they are the solutions of a differential equation whose coefficients are
@@ -612,10 +656,16 @@ $\operatorname{Exp}_p(v) = c(1)$, where $c$ is the geodesic with
 $c(0) = p$ and $c'(0) = v$, when it is defined up to $t = 1$.
 \end{definition}
 
-Since $t\mapsto\operatorname{Exp}_p(tv)$ is the geodesic with initial
-velocity $v$, the exponential map is a retraction. On the sphere,
-$\operatorname{Exp}_x(v) = \cos\norm v\,x
-+ \sin\norm v\,v/\norm v$. It is the most natural retraction and rarely
+If $c$ is the geodesic with initial velocity $v$, then $s\mapsto c(ts)$ is
+a geodesic with initial velocity $tv$, hence, by the first fact, the
+geodesic; so $t\mapsto\operatorname{Exp}_p(tv)$ is the geodesic with
+initial velocity $v$. With the further fact, quoted from the same
+reference, that $\operatorname{Exp}$ is smooth on an open subset of $TM$
+containing the zero vectors, the exponential map is a retraction. On the
+sphere this can be checked directly:
+$\operatorname{Exp}_x(v) = \cos\norm v\,x + \sin\norm v\,v/\norm v$, a
+smooth function of $(x, v)$ since $\cos\sqrt s$ and $\sin\sqrt s/\sqrt s$
+are power series in $s = \norm v^2$. It is the most natural retraction and rarely
 the cheapest; \cref{riemannian-optimization:thm:rgd} does not prefer it.
 
 \begin{definition}[Flat]\label{riemannian-optimization:def:flat}
@@ -624,7 +674,7 @@ in which the Gram matrix is the identity at every point of the chart.
 \end{definition}
 
 In such a chart, lengths, angles and gradients are those of $\R^d$, the
-geodesics are straight lines, and Riemannian gradient descent with the
+geodesics are straight lines (by the second fact above), and Riemannian gradient descent with the
 retraction of the chart is ordinary gradient descent.
 
 \begin{example}[Flat and not flat]\label{riemannian-optimization:ex:flat}
@@ -639,8 +689,11 @@ retraction of the chart is ordinary gradient descent.
         because the transition maps are translations, with $J = I$.
   \item The torus of \cref{submanifolds:exr:7}, a submanifold of $\R^3$
         with the induced metric, has
-        $G = \diag\bigl((2 + \cos\varphi)^2, 1\bigr)$ and is not flat
-        (we omit the verification). It is the same manifold as the
+        $G = \diag\bigl((2 + \cos\varphi)^2, 1\bigr)$ and is not flat:
+        its Gaussian curvature $\cos\varphi/(2 + \cos\varphi)$ is not
+        zero, while a chart with $G = I$ would make it zero (do Carmo,
+        \emph{Differential Geometry of Curves and Surfaces}, \S3-3 and
+        \S4-3; we omit the computation). It is the same manifold as the
         previous one with another metric: flatness is a property of the
         metric.
   \item The sphere is not flat
@@ -651,9 +704,12 @@ retraction of the chart is ordinary gradient descent.
 \begin{proposition}[Circles measure curvature]
 \label{riemannian-optimization:prop:sphere}
 In a flat manifold of dimension $2$, the points at a small distance $r$
-from $p$ form a curve of length $2\pi r$. On the unit sphere they form a
-curve of length $2\pi\sin r$, and in the hyperbolic disc, of length
-$2\pi\sinh r$. Hence neither is flat.
+from $p$ form a curve of length $2\pi r$. On the unit sphere of a
+Euclidean space, $d(x, y) = \arccos\inner xy$; on the unit sphere of
+dimension $2$ the points at distance $r < \pi$ from $p$ form a curve of
+length $2\pi\sin r$, and in the hyperbolic disc the points at distance $r$
+from the centre form a curve of length $2\pi\sinh r$. Hence neither is
+flat.
 \end{proposition}
 
 \begin{proof}
@@ -664,13 +720,22 @@ distance between its end points, and a curve that leaves the ball has
 length at least $2r$. So the points at distance $r$ from $p$ are those of
 the Euclidean circle of radius $r$.
 
-\emph{Sphere.} Let $c$ be a curve from $x$ and
-$\theta(t) = \arccos\inner x{c(t)}$. Writing
-$c = \cos\theta\,x + \sin\theta\,u$ with $u(t)$ a unit vector orthogonal
-to $x$, one finds
-$\norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2$, so
-the length of $c$ is at least the final value of $\theta$, with equality
-along great circles: $d(x, y) = \arccos\inner xy$. The points at distance
+\emph{Sphere.} Let $c:[a, b]\to S$ be a curve from $x$ to $y$ and
+$\theta(t) = \arccos\inner x{c(t)}\in[0, \pi]$, a continuous function.
+On the open set of times where $0 < \theta < \pi$, $\theta$ is
+differentiable and $u = (c - \cos\theta\,x)/\sin\theta$ is a unit vector
+orthogonal to $x$, with $c = \cos\theta\,x + \sin\theta\,u$. Then
+$c' = \theta'(-\sin\theta\,x + \cos\theta\,u) + \sin\theta\,u'$, where
+$u'\perp u$ (as $\norm u = 1$) and $u'\perp x$; the first vector is a
+unit vector orthogonal to $u'$, so
+$\norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2$. Let
+$0 < \beta < \pi$ with $\beta\leq\theta(b)$, $t_1$ the last time with
+$\theta = 0$, and $t_2$ the first time after $t_1$ with
+$\theta = \beta$. On $(t_1, t_2]$, $0 < \theta\leq\beta$, so
+$\ell(c)\geq\int_{t_1}^{t_2}\abs{\theta'}\geq\theta(t_2) - \theta(t_1)
+= \beta$. Letting $\beta$ increase to $\theta(b)$, $\ell(c)\geq
+\arccos\inner xy$, with equality along great circles:
+$d(x, y) = \arccos\inner xy$. The points at distance
 $r < \pi$ form the circle $\cos r\,x + \sin r\,u$, $\norm u = 1$,
 $u\perp x$, of Euclidean radius $\sin r$.
 
@@ -687,7 +752,8 @@ For a Riemannian manifold of dimension $2$, the number
 where $C(r)$ is the length of the circle of radius $r$ around $p$, is the
 \emph{curvature} at $p$. From $\sin r = r - r^3/6 + \dots$ and
 $\sinh r = r + r^3/6 + \dots$, it is $1$ on the unit sphere, $-1$ in the
-hyperbolic disc and $0$ in a flat manifold
+hyperbolic disc at its centre (and in fact at every point, which we do not
+prove) and $0$ in a flat manifold
 (\cref{riemannian-optimization:fig:circles}). In higher dimension
 curvature is a more complicated object, again built from $G$ and its
 derivatives.
