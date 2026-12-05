@@ -242,7 +242,9 @@ each point, and it is measurable (\cref{measures:thm:limits}).
         and a number $c$ with $0 < c < 1$; the factor $c$ leaves room,
         because $f_n$ may never reach $s$ but will exceed $cs$.
   \item \emph{The sets where $f_n$ is above $cs$.} Let
-        $E_n = \{f_n\geq cs\}$, a measurable set. The sets increase, since
+        $E_n = \{f_n\geq cs\}$. It is measurable: the $A_i$ form a
+        partition of $X$, so
+        $E_n = \bigcup_i\bigl(A_i\cap\{f_n\geq ca_i\}\bigr)$. The sets increase, since
         $f_n\leq f_{n+1}$. They cover $X$: at a point where $s(x) = 0$,
         every $f_n(x)\geq0 = cs(x)$; at a point where $s(x) > 0$,
         $cs(x) < s(x)\leq f(x) = \lim_nf_n(x)$, so $f_n(x)\geq cs(x)$ for
@@ -326,6 +328,55 @@ For measurable $f, g, f_n:X\to[0, \infty]$ and $c\geq0$:
 \end{enumerate}
 \end{proof}
 
+Integrals also behave simply when the measure, rather than the function,
+is changed.
+
+\begin{lemma}\label{lebesgue-integral:lem:measures}
+Let $f:X\to[0, \infty]$ be measurable.
+\begin{enumerate}[nosep]
+  \item If $\mu_1, \mu_2, \dots$ are finitely or countably many measures
+        on $\mathcal M$ and $c_k\geq0$, then for
+        $\nu = \sum_kc_k\mu_k$, $\int f\,\dd\nu = \sum_kc_k\int f\,
+        \dd\mu_k$.
+  \item If $\nu$ and $\rho$ are measures on $\mathcal M$ with
+        $\nu(A)\leq\rho(A)$ for every $A\in\mathcal M$, then
+        $\int f\,\dd\nu\leq\int f\,\dd\rho$.
+  \item For $B\in\mathcal M$, $\mu_B(A) = \mu(A\cap B)$ is a measure on
+        $\mathcal M$, and $\int f\,\dd\mu_B = \int f1_B\,\dd\mu$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $s_n\uparrow f$ be the simple functions of
+\cref{lebesgue-integral:lem:dyadic}, and $s = \sum_ia_i1_{A_i}$ a simple
+function.
+\begin{enumerate}[nosep]
+  \item \emph{Simple functions.} $\nu$ is a measure
+        (\cref{measures:ex:measures}), and
+        $\int s\,\dd\nu = \sum_ia_i\sum_kc_k\mu_k(A_i)
+        = \sum_kc_k\sum_ia_i\mu_k(A_i) = \sum_kc_k\int s\,\dd\mu_k$:
+        the sum over $i$ is finite, so it may be taken inside the series.
+  \item \emph{Passing to the limit.} By monotone convergence,
+        $\int s_n\,\dd\nu\to\int f\,\dd\nu$ and
+        $b_{n,k} = c_k\int s_n\,\dd\mu_k$ increases to
+        $b_k = c_k\int f\,\dd\mu_k$ for each $k$. Then
+        $\sum_kb_{n,k}\to\sum_kb_k$: the left side is at most the
+        right one, and for each $K$ its limit is at least
+        $\sum_{k\leq K}b_k$; let $K\to\infty$. This proves~(1).
+  \item \emph{Comparison.} $\int s\,\dd\nu = \sum_ia_i\nu(A_i)\leq
+        \sum_ia_i\rho(A_i) = \int s\,\dd\rho$. Taking the supremum over
+        simple $s\leq f$ (\cref{lebesgue-integral:def:positive}) gives~(2).
+  \item \emph{Restriction.} $\mu_B(\emptyset) = 0$, and if the $A_n$ are
+        pairwise disjoint, so are the $A_n\cap B$, with union
+        $(\bigcup_nA_n)\cap B$: $\mu_B$ is a measure. By
+        \cref{lebesgue-integral:lem:simple},
+        $\int s\,\dd\mu_B = \sum_ia_i\mu(A_i\cap B) = \int s1_B\,
+        \dd\mu$, since $s1_B = \sum_ia_i1_{A_i\cap B}$. The $s_n1_B$
+        increase to $f1_B$; monotone convergence on both sides
+        gives~(3). \qedhere
+\end{enumerate}
+\end{proof}
+
 \begin{example}[Sums are integrals]\label{lebesgue-integral:ex:sums}
 \leavevmode
 \begin{enumerate}[nosep]
@@ -336,11 +387,15 @@ For measurable $f, g, f_n:X\to[0, \infty]$ and $c\geq0$:
         $\int f\,\dd\delta_a = f(a)$.
   \item \emph{Empirical measure.} For a sample $x_1, \dots, x_N$ and
         $\hat P_N = \frac1N\sum_i\delta_{x_i}$,
-        $\int f\,\dd\hat P_N = \frac1N\sum_if(x_i)$: the average over the
+        $\int f\,\dd\hat P_N = \frac1N\sum_if(x_i)$, by~(1) and
+        \cref{lebesgue-integral:lem:measures}~(1): the average over the
         data set. Training on a sample is integrating against
         $\hat P_N$.
-  \item \emph{Counting measure.} On $\mathbb N$ with the counting
-        measure, $\int f\,\dd\mu = \sum_nf(n)$, a series with
+  \item \emph{Counting measure.} On $\mathbb N$ the counting
+        measure is $\mu = \sum_n\delta_n$, since both give to a set its
+        number of elements. By~(1) and
+        \cref{lebesgue-integral:lem:measures}~(1),
+        $\int f\,\dd\mu = \sum_nf(n)$, a series with
         non-negative terms; item~(2) of the corollary then says that a
         double series with non-negative terms may be summed in either
         order.
@@ -423,12 +478,19 @@ Both terms are finite: $f = f^+ - f^-$ and $\abs f = f^+ + f^-$, so
 $\int f^\pm\leq\int\abs f < \infty$ by
 \cref{lebesgue-integral:cor:additive}.
 
+For a combination $\nu = \sum_kc_k\mu_k$ of measures as in
+\cref{lebesgue-integral:lem:measures}~(1), a $\nu$-integrable $f$ is
+$\mu_k$-integrable for every $k$ with $c_k > 0$, since
+$c_k\int\abs f\,\dd\mu_k\leq\int\abs f\,\dd\nu$. Applying~(1) of the
+lemma to $f^+$ and to $f^-$ and subtracting the two convergent series
+gives $\int f\,\dd\nu = \sum_{c_k > 0}c_k\int f\,\dd\mu_k$.
+
 \begin{example}[Integrable or not]\label{lebesgue-integral:ex:integrable}
 \leavevmode
 \begin{enumerate}[nosep]
   \item \emph{An odd function.} For $f(x) = x$ on $[-1, 1]$ (and $0$
         elsewhere), $f^+ = x$ on $[0, 1]$ and $f^- = -x$ on $[-1, 0]$,
-        each with integral $\frac12$ (\cref{lebesgue-integral:ex:mct}).
+        each with integral $\frac12$ (\cref{lebesgue-integral:thm:riemann}).
         So $f$ is integrable and $\int f = \frac12 - \frac12 = 0$.
   \item \emph{The Cauchy density.} $f(x) = 1/(1 + x^2)$ on $\R$ is
         integrable: by \cref{lebesgue-integral:thm:riemann} and monotone
@@ -475,6 +537,15 @@ Let $f$ and $g$ be integrable and $h = f + g$.
         $-\int f\leq\int\abs f$. \qedhere
 \end{enumerate}
 \end{proof}
+
+The integral of a function $f$ with values in a finite-dimensional
+vector space does not depend on the basis used to define it. If the
+components $f'_j$ in a second basis are given in terms of the components
+$f_i$ in the first by $f'_j = \sum_iP_{ji}f_i$, they are integrable, and
+by linearity $\int f'_j = \sum_iP_{ji}\int f_i$: these are the
+components, in the second basis, of the vector whose components in the
+first basis are the $\int f_i$. In the same way $\int Af = A\int f$ for
+every linear map $A$.
 
 \begin{remark}[The integral in the extended sense]
 \label{lebesgue-integral:rem:extended}
@@ -603,9 +674,15 @@ and
 \begin{enumerate}[nosep]
   \item \emph{Removing the null sets.} The convergence fails on a null
         set $N_0$, and each bound $\abs{f_n}\leq g$ fails on a null set
-        $N_n$; their union $N$ is null. Replacing all the functions by
-        $0$ on $N$ changes no integral
-        (\cref{lebesgue-integral:prop:ae}), so we may assume that
+        $N_n$; their union $N$ is null. Let $\tilde f_n$, $\tilde f$,
+        $\tilde g$ be $f_n$, $f$, $g$ set to $0$ on $N$: they are
+        measurable, $\tilde f_n\to\tilde f$ and
+        $\abs{\tilde f_n}\leq\tilde g$ everywhere. By
+        \cref{lebesgue-integral:prop:ae}, $\tilde g$ is integrable; so
+        is each $\tilde f_n$, since $\int\abs{\tilde f_n}\leq\int\tilde g$,
+        and then so is $f_n$, with the same integral and the same
+        $\int\abs{f_n - f}$ (\cref{lebesgue-integral:prop:ae} again,
+        once $f$ is known to be integrable). So we may assume that
         $f_n\to f$ and $\abs{f_n}\leq g$ everywhere.
   \item \emph{$f$ is integrable.} Letting $n\to\infty$ in
         $\abs{f_n}\leq g$ gives $\abs f\leq g$, and $\int g < \infty$.
@@ -618,7 +695,9 @@ and
           \int2g\,\dd\mu\leq\liminf_n\int\bigl(2g - \abs{f_n - f}\bigr)
           \,\dd\mu = \int2g\,\dd\mu - \limsup_n\int\abs{f_n - f}\,\dd\mu ,
         \]
-        using linearity, and $\liminf(c - a_n) = c - \limsup a_n$.
+        using linearity, and $\liminf(c - a_n) = c - \limsup a_n$
+        (since $\inf_{k\geq n}(c - a_k) = c - \sup_{k\geq n}a_k$ for
+        each $n$).
   \item \emph{Conclusion.} $\int2g$ is finite, so it can be subtracted:
         $\limsup_n\int\abs{f_n - f}\leq0$. As the integrals are
         $\geq0$, they tend to $0$. Finally
@@ -643,7 +722,8 @@ and
   \item \emph{Fatou's inequality can be strict.} For
         $f_n = 1_{[n, n+1)}$, $\liminf_nf_n = 0$ while $\int f_n = 1$:
         $0 < 1$. No integrable $g$ dominates all the $f_n$, since it
-        would have $g\geq1$ on $[0, \infty)$.
+        would have $g\geq1$ on the union of the $[n, n+1)$, a
+        half-line, hence $\int g = \infty$.
 \end{enumerate}
 \end{example}
 
@@ -735,7 +815,11 @@ $\int\sum_nf_n\,\dd\mu = \sum_n\int f_n\,\dd\mu$.
         converges absolutely, hence converges; on $N$ set its sum to $0$.
   \item \emph{Dominated convergence.} The partial sums
         $S_N = f_1 + \dots + f_N$ converge to the sum $S$ outside $N$, and
-        $\abs{S_N}\leq\abs{f_1} + \dots + \abs{f_N}\leq g$. So
+        $\abs{S_N}\leq\abs{f_1} + \dots + \abs{f_N}\leq g$. As $g$ may
+        take the value $\infty$ on $N$, dominate instead by
+        $g1_{X\setminus N}$, which is real-valued, with
+        $\int g1_{X\setminus N}\leq\int g < \infty$, and bounds
+        $\abs{S_N}$ outside $N$. So
         \cref{lebesgue-integral:thm:dct} applies: $S$ is integrable and
         $\int S = \lim_N\int S_N = \lim_N\sum_{n\leq N}\int f_n$, by
         linearity. \qedhere
@@ -814,13 +898,22 @@ Let $f$ be continuous on $[a, b]$.
 
 So every integral computed in a first course keeps its value, and the
 fundamental theorem of calculus remains the way to compute. The theorem
-extends to bounded functions with finitely many discontinuities, and,
-with the larger $\sigma$-algebra of \cref{ch:caratheodory}, to every
-Riemann integrable function. One warning: the Lebesgue integral is an
-\emph{absolute} integral. The limit
-$\lim_{b\to\infty}\int_0^b\frac{\sin x}x\,\dd x$ exists, but
-$\int_0^\infty\abs{\frac{\sin x}x}\,\dd x = \infty$: this function is not
-integrable on $[0, \infty)$.
+extends to bounded functions with finitely many discontinuities (between
+two consecutive discontinuities $c < d$, apply it on
+$[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$: dominated
+convergence on the Lebesgue side, the definition of the Riemann integral
+of a bounded function on the other), and, with the larger
+$\sigma$-algebra of \cref{ch:caratheodory}, to every Riemann integrable
+function. One warning: the Lebesgue integral is an \emph{absolute}
+integral. The limit $\lim_{b\to\infty}\int_0^b\frac{\sin x}x\,\dd x$
+exists, since the integrals over the intervals $[k\pi, (k+1)\pi]$
+alternate in sign and decrease in absolute value to $0$. But on such an
+interval $\abs{\sin x}\geq\frac12$ on a piece of length $\frac{2\pi}3$,
+and $\frac1x\geq\frac1{(k+1)\pi}$, so
+$\int_{k\pi}^{(k+1)\pi}\abs{\frac{\sin x}x}\,\dd x\geq\frac1{3(k+1)}$,
+and the harmonic series diverges:
+$\int_0^\infty\abs{\frac{\sin x}x}\,\dd x = \infty$, and this function is
+not integrable on $[0, \infty)$.
 
 \section{Integrals that depend on a parameter}
 \label{lebesgue-integral:sec:parameter}
@@ -883,7 +976,7 @@ $\theta\mapsto f(x, \theta)$ is Lipschitz on $U$ with constant $g(x)$.
 \end{theorem}
 
 \begin{proof}
-Let $N$ be the null set of the $x$ for which (1) or (2) fails. We
+Let $N$ be a null set outside which (1) and (2) hold. We
 first build the candidate differential, then show that it is one.
 \begin{enumerate}[nosep]
   \item \emph{A bound on the pointwise differentials.} Let $x\notin N$
@@ -896,9 +989,10 @@ first build the candidate differential, then show that it is one.
   \item \emph{It is a measurable function of $x$.} The quotients
         $q_n(x) = n\bigl(f(x, \theta_0 + h/n) - f(x, \theta_0)\bigr)$,
         defined for $n$ large enough that $\theta_0 + h/n\in U$, are
-        measurable in $x$. So $D = \limsup_nq_n$ is measurable
-        (\cref{measures:thm:limits}), and outside $N$ it equals
-        $\dd_\theta f(x, \theta_0)h$. On $N$ the value does not matter
+        measurable in $x$. So $\limsup_nq_n$ is measurable
+        (\cref{measures:thm:limits}), and so is the function $D$ equal
+        to it outside $N$ and to $0$ on $N$. Outside $N$, $D(x) =
+        \dd_\theta f(x, \theta_0)h$; the value on $N$ does not matter
         (\cref{lebesgue-integral:prop:ae}).
   \item \emph{The candidate.} By steps~1 and~2,
         $x\mapsto\dd_\theta f(x, \theta_0)h$ is integrable, with
@@ -927,7 +1021,7 @@ first build the candidate differential, then show that it is one.
 
 \begin{corollary}\label{lebesgue-integral:cor:c1}
 Assume that, for almost every $x$, $\theta\mapsto f(x, \theta)$ is of
-class $C^1$ on a ball $B\subset U$ with
+class $C^1$ on an open ball $B\subset U$ with
 $\norm{\dd_\theta f(x, \theta)}\leq g(x)$ for all $\theta\in B$, where
 $g$ is integrable. Then $F$ is of class $C^1$ on $B$ and
 $\dd F(\theta) = \int\dd_\theta f(x, \theta)\,\dd\mu(x)$.
@@ -1028,7 +1122,8 @@ over $\R$. So $m'(a) = -\sigma^2a\,m(a)$ for every $a$.
 
 \emph{Solving.} The function $a\mapsto m(a)\,e^{\sigma^2a^2/2}$ has
 derivative $\bigl(m'(a) + \sigma^2a\,m(a)\bigr)e^{\sigma^2a^2/2} = 0$ on
-$\R$, so it is constant, equal to $m(0) = \int\phi = 1$:
+$\R$, so it is constant, equal to $m(0) = \int\phi = 1$ (the total mass of the Gaussian
+density, computed in \cref{fubini:ex:gauss}):
 \[
   m(a) = e^{-\sigma^2a^2/2} .
 \]
@@ -1228,7 +1323,10 @@ derivative.}
 
 \begin{mlthread}[Machine learning: when $\nabla$ and $\E$ may be
 exchanged]
-Stochastic gradient descent replaces the gradient of the risk
+As is usual in this context, ``gradient'' here loosely means the
+differential; the gradient proper is its Riesz representative
+(\cref{gradient-hessian:def:gradient}), and the two exchanges are the
+same. Stochastic gradient descent replaces the gradient of the risk
 $R(\theta) = \E_{x\sim P}[\ell(x, \theta)]$ by the gradient of the loss
 on a sample. It is an unbiased estimator exactly when
 $\dd R(\theta) = \E[\dd_\theta\ell(x, \theta)]$.
