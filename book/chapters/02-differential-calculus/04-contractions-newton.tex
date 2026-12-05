@@ -380,6 +380,38 @@ point of $f$, hence its minimizer (\cref{gradient-hessian:cor:global}).
 The optimal step is found as in \cref{spectral-svd:thm:gd}.
 \end{proof}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+  \begin{axis}[width=9cm, height=5.4cm, axis lines=left,
+      xmin=0, xmax=0.55, ymin=0, ymax=1.25,
+      xlabel={step size $\eta$}, ylabel={Lipschitz constant},
+      xtick={0,0.1,0.2,0.3,0.4,0.5}, ytick={0,0.6,1},
+      tick label style={font=\footnotesize}, label style={font=\small}]
+    \addplot[bookdef, dashed, domain=0:0.55, samples=111]
+      {abs(1 - x)};
+    \addplot[bookpitfall, dashed, domain=0:0.55, samples=111]
+      {abs(1 - 4*x)};
+    \addplot[bookaccent, very thick, domain=0:0.55, samples=221]
+      {max(abs(1 - x), abs(1 - 4*x))};
+    \addplot[gray, densely dotted] coordinates {(0,1) (0.55,1)};
+    \addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0.4,0.6)};
+    \node[anchor=north, font=\small] at (axis cs:0.4,0.55)
+      {$\eta = \frac2{L + \mu}$};
+    \node[bookdef, anchor=south west, font=\small] at (axis cs:0.03,0.97)
+      {$\abs{1 - \eta\mu}$};
+    \node[bookpitfall, anchor=north east, font=\small] at (axis cs:0.2,0.22)
+      {$\abs{1 - \eta L}$};
+  \end{axis}
+\end{tikzpicture}
+\caption{The Lipschitz constant $\kappa(\eta)$ of the gradient step in
+\cref{contractions-newton:thm:gd}, for $\mu = 1$ and $L = 4$ (blue, the
+larger of the two dashed curves). It is below $1$ exactly for
+$0 < \eta < 2/L = 0.5$, and smallest at $\eta = 2/(L + \mu) = 0.4$, where
+the two curves cross at $(L - \mu)/(L + \mu) = 0.6$.}
+\label{contractions-newton:fig:kappa}
+\end{figure}
+
 This extends \cref{spectral-svd:thm:gd} from quadratic functions to all
 smooth strongly convex ones, with the same constants. It also sharpens
 \cref{gradient-hessian:thm:rates}: for $\eta = 1/L$ the distance to the
