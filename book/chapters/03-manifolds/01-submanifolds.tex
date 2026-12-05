@@ -376,8 +376,10 @@ a curve in $M$ with velocity $D\psi(t_0)\tau$. So
 $\im D\psi(t_0)\subset T_pM$. Both have dimension $d$, the image because
 $D\psi(t_0)$ is injective on $\R^d$; so they are equal.
 
-\emph{Graph.} This is the previous case for $\psi(u) = p + u + h(u)$,
-with $h(0) = 0$.
+\emph{Graph.} Here $h(0) = 0$, since $p\in M$ and the decomposition
+$p = p + 0 + 0$ is unique. With a linear isomorphism $L:\R^d\to E$, as in
+the proof of \cref{submanifolds:thm:four}, this is the previous case for
+$\psi(t) = p + Lt + h(Lt)$.
 \end{proof}
 
 \begin{keyidea}
@@ -675,8 +677,14 @@ $\inner{u_j}{Hv_k} = 0$ for all $j, k > r$.
 
 The maps of full rank, $r = \min(m, n)$, form an open set. For smaller
 $r$ the set $\mathcal M_r$ is not closed: its closure is the set of maps
-of rank at most $r$, which is not a submanifold. The smallest case shows
-how.
+of rank at most $r$. That set is closed, as the common zero set of the
+minors of size $r + 1$, which are continuous; and a map
+$A = \sum_{i\leq s}\sigma_iu_i\inner{v_i}\cdot$ of rank $s < r$ is the limit
+as $\varepsilon\to0$ of
+$A + \varepsilon\sum_{s<i\leq r}u_i\inner{v_i}\cdot$, of rank $r$. The
+closure is not a submanifold near the maps of smaller rank; we do not
+prove this in general, but the closely related case of the symmetric
+$2\times2$ matrices shows how it happens.
 
 \begin{figure}[ht]
 \centering
@@ -722,7 +730,11 @@ semidefinite ($u > 0$) and negative semidefinite ($u < 0$). The matrices
 of rank at most one include the apex, where the set is not a submanifold
 (\cref{submanifolds:ex:not}). At $A = xx^\top$ the tangent vectors are
 the matrices $xy^\top + yx^\top$, the velocities of
-$t\mapsto(x + ty)(x + ty)^\top$.
+$t\mapsto(x + ty)(x + ty)^\top$. These are all of them: for $x\neq0$ the
+map $y\mapsto xy^\top + yx^\top$ is injective (if $xy^\top = -yx^\top$,
+applying both sides to $x$ gives $(y^\top x)x = -\norm x^2y$, so
+$y = cx$, and then $2c\,xx^\top = 0$ forces $c = 0$), so its image has
+dimension $2$, the dimension of the tangent space.
 \end{example}
 
 \begin{table}[ht]
@@ -915,13 +927,18 @@ sphere. \Cref{ch:riemannian-optimization} deals with both points.
 
 \begin{example}[Normalization]\label{submanifolds:ex:normalization}
 Let $V$ have an inner product, $S$ its unit sphere, and
-$\pi(v) = v/\norm v$ on $V\setminus\{0\}$. With $w = \pi(v)$,
+$\pi(v) = v/\norm v$ on $V\setminus\{0\}$. The norm
+$N(v) = \inner vv^{1/2}$ has the differential
+$\dd N(v)h = \inner vh/\norm v$ there (\cref{differential:ex:quadratic}~(2)
+and the chain rule), and $\pi = v/N$, so by the product rule, with
+$w = \pi(v)$,
 \[
-  D\pi(v)h = \frac1{\norm v}\bigl(h - \inner whw\bigr)
+  D\pi(v)h = \frac h{\norm v} - \frac{\inner vh}{\norm v^3}\,v
+  = \frac1{\norm v}\bigl(h - \inner whw\bigr)
   = \frac1{\norm v}\,\Pi_wh ,
 \]
-where $\Pi_w$ is the orthogonal projection onto $T_wS$
-(\cref{submanifolds:exr:8}). The kernel of $D\pi(v)$ is the line $\R v$
+where $\Pi_wh = h - \inner whw$ is the orthogonal projection onto
+$w^\perp = T_wS$ (\cref{submanifolds:exr:8}). The kernel of $D\pi(v)$ is the line $\R v$
 and its image is $T_wS$: as a map into the sphere, $\pi$ has a surjective
 differential at every point.
 \end{example}
@@ -948,7 +965,13 @@ differential at every point.
         $Q = (I - \Omega)(I + \Omega)^{-1}$ is orthogonal, and
         $\Omega\mapsto Q$ is a bijection onto the orthogonal matrices
         without the eigenvalue $-1$, with the smooth inverse
-        $\Omega = (I - Q)(I + Q)^{-1}$; being smooth with a smooth
+        $\Omega = (I - Q)(I + Q)^{-1}$. (Here $I + \Omega$ is invertible,
+        since $x^\top(I + \Omega)x = \norm x^2$; the factors $I\pm\Omega$
+        commute and $(I + \Omega)^\top = I - \Omega$, which gives
+        $Q^\top Q = I$; solving $Q(I + \Omega) = I - \Omega$ for $\Omega$
+        gives the inverse formula, defined exactly when $I + Q$ is
+        invertible, and it returns an antisymmetric matrix when $Q$ is
+        orthogonal.) being smooth with a smooth
         inverse, it is a parametrization in the sense of
         \cref{submanifolds:thm:four}(d). Such a $Q$ has determinant
         $1$, since $\det Q = -1$ forces the eigenvalue $-1$.
@@ -967,10 +990,15 @@ product $BA$ with $B\in\R^{m\times r}$ and $A\in\R^{r\times n}$. The map
 $\mu(B, A) = BA$ takes its values in the matrices of rank at most $r$,
 and $D\mu(B, A)(\dot B, \dot A) = \dot BA + B\dot A$.
 \begin{itemize}[nosep]
-  \item \emph{Counting.} Where $B$ and $A$ have rank $r$, the image of
-        $D\mu(B, A)$ is the whole tangent space $T_{BA}\mathcal M_r$, of
-        dimension $r(m + n - r)$, and its kernel consists of the pairs
-        $(BG, -GA)$ with $G\in\R^{r\times r}$. The $r(m + n)$ parameters
+  \item \emph{Counting.} Where $B$ and $A$ have rank $r$, the kernel of
+        $D\mu(B, A)$ consists of the pairs $(BG, -GA)$ with
+        $G\in\R^{r\times r}$: if $\dot BA = -B\dot A$, then with a right
+        inverse $A^+$ of the surjective $A$, $\dot B = BG$ for
+        $G = -\dot AA^+$, and $B(GA + \dot A) = 0$ gives $\dot A = -GA$,
+        $B$ being injective. So the image, which lies in
+        $T_{BA}\mathcal M_r$ since $\mu$ takes values in $\mathcal M_r$
+        near $(B, A)$, has dimension $r(m + n) - r^2$: it is the whole
+        tangent space, of dimension $r(m + n - r)$. The $r(m + n)$ parameters
         describe a set of dimension $r(m + n - r)$: the $r^2$ missing
         dimensions are those of the changes $(B, A)\mapsto(BG^{-1}, GA)$,
         which do not change the product. For $m = n = 1000$ and $r = 8$,
@@ -998,7 +1026,9 @@ lying near a submanifold of much smaller dimension $d$.
 \begin{itemize}[nosep]
   \item A decoder or a generator $\psi:\R^d\to\R^n$ is a candidate
         parametrization. Where $D\psi(z)$ is injective, the image of a
-        small neighbourhood of $z$ is a submanifold whose tangent space
+        small neighbourhood of $z$ is a submanifold
+        (\cref{inverse-implicit:thm:immersion} and
+        \cref{submanifolds:cor:produce}~(3)) whose tangent space
         is $\im D\psi(z)$, spanned by the $d$ columns of the Jacobian
         matrix: $d$ forward-mode passes
         (\cref{ch:chain-rule-autodiff}). Nothing ensures that $\psi$ is
@@ -1176,9 +1206,9 @@ $M = \{(x, y, z)\in\R^3 : (\rho - 2)^2 + z^2 = 1\}$, a torus.
 Let $V$ have an inner product and $\pi(v) = v/\norm v$ on
 $V\setminus\{0\}$.
 \begin{enumerate}[nosep]
-  \item Prove the formula for $D\pi(v)$ of
-        \cref{submanifolds:ex:normalization}, and find its kernel and its
-        image.
+  \item Check that $h\mapsto h - \inner whw$ is the orthogonal
+        projection onto $T_wS$, and find the kernel and the image of the
+        map $D\pi(v)$ of \cref{submanifolds:ex:normalization}.
   \item Let $\ell:V\to\R$ be of class $C^1$ and $L = \ell\circ\pi$. Show
         that $\nabla L(v) = \frac1{\norm v}\Pi_w\nabla\ell(w)$ with
         $w = \pi(v)$, and that it is orthogonal to $v$.
