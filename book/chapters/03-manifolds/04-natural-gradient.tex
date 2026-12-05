@@ -63,8 +63,9 @@ a function $h$ on $\mathcal Y$ is
 
 \emph{Standing assumptions.} Either $\mathcal Y$ is finite, and then
 nothing more is assumed; or the sums and integrals that appear may be
-differentiated twice with respect to $p$ under the sum or integral sign.
-\Cref{ch:lebesgue-integral} gives conditions for this. The points of $M$
+differentiated twice with respect to $p$ under the sum or integral sign,
+and the entries of the Fisher matrix defined below are smooth functions of
+the parameters. \Cref{ch:lebesgue-integral} gives conditions for this. The points of $M$
 are distributions; a chart on $M$ is what statistics calls a
 parametrization, and its coordinates are written
 $\theta = (\theta_1,\dots,\theta_d)$.
@@ -156,8 +157,9 @@ is, and
   = \sum_y\rho(y; p)\bigl(\dd\ell_y(p)v\bigr)^2\geq0 .
 \] Since every $\rho(y; p) > 0$, this sum of
 non-negative terms vanishes exactly when $\dd\ell_y(p)v = 0$ for every
-$y$. So $g_p$ is positive definite exactly when this happens only for $v
-= 0$. (2) The
+$y$; with a density, the integral vanishes exactly when
+$\dd\ell_y(p)v = 0$ for almost every $y$. So $g_p$ is positive definite
+exactly when this happens only for $v = 0$. (2) The
 definition uses the covectors $\dd\ell_y(p)$ and the expectation at $p$,
 nothing else; the rule for $F$ follows from
 $[\dd\ell_y]' = [\dd\ell_y]J^{-1}$ (\cref{tangent-bundles:thm:change}).
@@ -238,11 +240,15 @@ $\norm{S(p)}^2 = 4\sum_ip_i = 4$, and $S$ is a bijection onto the stated
 set, with inverse $x\mapsto(x_i^2/4)$. For a tangent vector $v$,
 $DS(p)v = (v_i/\sqrt{p_i})_i$, whose squared norm
 $\sum_iv_i^2/p_i$ is $g_p(v, v)$. So $S$ preserves the lengths of curves.
-On the sphere of radius $2$ the distance between $S(p)$ and $S(q)$ is $2$
-times their angle (\cref{riemannian-optimization:prop:sphere}), whose
-cosine is $\frac14\inner{S(p)}{S(q)} = \sum_i\sqrt{p_iq_i}$; the arc of
-great circle between two points with positive coordinates has positive
-coordinates.
+Lengths on the sphere of radius $2$ are twice the lengths of the images
+of the curves on the unit sphere by $x\mapsto x/2$, so by
+\cref{riemannian-optimization:prop:sphere} the distance on the sphere of
+radius $2$ between $S(p)$ and $S(q)$ is $2$ times their angle, whose
+cosine is $\frac14\inner{S(p)}{S(q)} = \sum_i\sqrt{p_iq_i}$. The distance
+in the family is the infimum over the curves with positive coordinates
+only, so it is at least this; and the arc of great circle between two
+points with positive coordinates has positive coordinates, so it is
+equal.
 \end{proof}
 
 So the geometry of the categorical family is not that of the flat
@@ -252,7 +258,8 @@ $\pi$ (\cref{natural-gradient:fig:arc}). The Gaussian family is at the
 other extreme: its metric $(\dd\mu^2 + 2\,\dd\sigma^2)/\sigma^2$ is,
 after rescaling $\mu$ and up to a constant factor, the metric of the
 hyperbolic plane in another chart than the disc of
-\cref{ch:riemannian-optimization}; we do not prove this.
+\cref{ch:riemannian-optimization}; we do not prove this (Costa, Santos
+and Strapasson, \emph{Discrete Applied Mathematics} 197, 2015).
 
 \begin{figure}[ht]
 \centering
@@ -574,12 +581,12 @@ A(\theta) - \mu^\top(\theta' - \theta)$, with $\mu^\top = \dd A(\theta)$
 by (1).
 
 \emph{(3).} The Jacobian matrix of $\theta\mapsto[\dd A]^\top$ is $[D^2A] = F$,
-which is invertible, and the map is injective because $A$ is strictly
-convex: if $\dd A(\theta) = \dd A(\theta')$, then $\theta'$ is a critical
-point, hence the minimum, of the strictly convex function
-$a\mapsto A(a) - \dd A(\theta)a$, and so is $\theta$; a strictly convex
-function has at most one minimum. So it is a diffeomorphism onto
-an open set (\cref{inverse-implicit:thm:inverse}). The Fisher matrix
+which is invertible. The map is injective: for $\theta\neq\theta'$ in the
+convex set of natural parameters, put $w = \theta' - \theta$ and
+$g(t) = \dd A(\theta + tw)(w)$ on $[0, 1]$; then
+$g'(t) = D^2A(\theta + tw)(w, w) > 0$, so $g(1) > g(0)$ and
+$\dd A(\theta')\neq\dd A(\theta)$. So it is a diffeomorphism onto an open
+set (\cref{inverse-implicit:cor:open}). The Fisher matrix
 becomes $J^{-\top}FJ^{-1} = F^{-1}$, and
 $[\dd_\theta L] = [\dd_\mu L]J = [\dd_\mu L]F$.
 \end{proof}
@@ -663,7 +670,7 @@ Let $U$ be an open convex subset of a vector space $V$ and
 $\psi:U\to\R$ a smooth function with positive definite second
 differential, the \emph{potential}. Its \emph{Bregman divergence} is
 \[
-  D_\psi(a, b) = \psi(a) - \psi(b) - \dd\psi(b)(a - b)\geq0 .
+  D_\psi(a, b) = \psi(a) - \psi(b) - \dd\psi(b)(a - b) .
 \]
 A step of \emph{mirror descent} from $a_k$
 (\cref{natural-gradient:fig:mirror}) is a minimizer of
@@ -671,6 +678,9 @@ A step of \emph{mirror descent} from $a_k$
   a\mapsto\dd L(a_k)(a - a_k) + \frac1\eta D_\psi(a, a_k) .
 \]
 \end{definition}
+
+Since $\psi$ is convex (\cref{gradient-hessian:thm:convex}), the same
+theorem gives $D_\psi\geq0$.
 
 \begin{proposition}\label{natural-gradient:prop:mirror}
 A point $a_{k+1}\in U$ is the step of mirror descent from $a_k$ if and
@@ -682,7 +692,7 @@ only if
 \end{proposition}
 
 \begin{proof}
-The function to minimize is strictly convex in $a$, with differential
+The function to minimize is convex in $a$, with differential
 $\dd L(a_k) + \frac1\eta\bigl(\dd\psi(a) - \dd\psi(a_k)\bigr)$. A point
 of $U$ is its minimizer if and only if this differential vanishes there
 (\cref{gradient-hessian:cor:global}).
@@ -745,8 +755,8 @@ dashed arrow is the gradient descent step.}
 \label{natural-gradient:thm:mirror}
 The second differential of the potential defines a Riemannian metric on
 $U$, with Gram matrix $G = [D^2\psi]$ in linear coordinates $a$. The map
-$a\mapsto m = [\dd\psi(a)]^\top$ is a chart on a neighbourhood of each
-point, in which mirror descent reads
+$a\mapsto m = [\dd\psi(a)]^\top$ is a chart on $U$, in which mirror
+descent reads
 \[
   m_{k+1} = m_k - \eta\,G'(m_k)^{-1}[\dd_mL]^\top ,
 \]
@@ -757,8 +767,9 @@ $m$.
 
 \begin{proof}
 The Jacobian matrix of $a\mapsto m$ is $J = [D^2\psi] = G$, invertible,
-so it is a chart near each point
-(\cref{inverse-implicit:thm:inverse}), and the Gram matrix becomes
+and the map is injective on the convex set $U$, as in the proof of
+\cref{natural-gradient:thm:expfam}~(3); so it is a chart on $U$
+(\cref{inverse-implicit:cor:open}), and the Gram matrix becomes
 $J^{-\top}GJ^{-1} = G^{-1}$. By \cref{natural-gradient:prop:mirror} the
 step is $m_{k+1} = m_k - \eta[\dd_aL]^\top$, and
 $[\dd_aL] = [\dd_mL]J$ gives $[\dd_aL]^\top = G[\dd_mL]^\top
