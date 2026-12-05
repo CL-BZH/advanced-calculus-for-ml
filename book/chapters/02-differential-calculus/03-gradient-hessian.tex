@@ -227,7 +227,9 @@ The first statement is \eqref{gradient-hessian:eq:iterated} with
 $h = e_i$ and $k = e_j$. The components of $\dd f$ in the dual basis are
 the functions $\partial_jf$, so by \cref{differential:cor:c1} applied to
 $\dd f$, this map is of class $C^1$ if and only if the partial derivatives
-$\partial_i(\partial_jf)$ exist and are continuous.
+$\partial_i(\partial_jf)$ exist and are continuous. When they do, each
+$\partial_jf$ is of class $C^1$, hence continuous, so $f$ is of class $C^1$
+and $\dd f$ is defined.
 \end{proof}
 
 \begin{example}[A Hessian matrix]\label{gradient-hessian:ex:matrix}
@@ -286,15 +288,13 @@ Fix $h$ and $k$.
 
 \begin{example}[Continuity is needed]\label{gradient-hessian:ex:schwarz}
 For $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$, extended by $0$ at the
-origin, one computes $\partial_xf(0, y) = -y$ and $\partial_yf(x, 0) =
-x$, so $\partial_y\partial_xf(0, 0) = -1$ and $\partial_x\partial_yf(0,
+origin, $\partial_xf(0, y) = \lim_{x\to0}f(x, y)/x
+= \lim_{x\to0}y(x^2 - y^2)/(x^2 + y^2) = -y$ for $y\neq0$, and also for
+$y = 0$, since $f(x, 0) = 0$; likewise $\partial_yf(x, 0) =
+\lim_{y\to0}f(x, y)/y = x$. So $\partial_y\partial_xf(0, 0) = -1$ and $\partial_x\partial_yf(0,
 0) = 1$. The second partial derivatives exist but are not continuous at
 the origin, and the theorem does not apply there.
 \end{example}
-
-Continuity matters: there are functions whose two mixed partial
-derivatives exist at a point and differ
-(\cref{gradient-hessian:exr:4}).
 
 \begin{proposition}[Affine changes of variable]
 \label{gradient-hessian:prop:affine}
@@ -316,10 +316,37 @@ $x\mapsto\dd f(\varphi(x))(Ak)$ is, by the chain rule,
 $D^2f(\varphi(x))(Ah, Ak)$.
 \end{proof}
 
+For a map $\varphi$ with values in an affine space, of class $C^2$, write
+$D^2\varphi(x)(h, k)$ for the derivative along $h$ of
+$x\mapsto D\varphi(x)k$, a vector.
+
+\begin{proposition}[Second differential of a composition]
+\label{gradient-hessian:prop:composition}
+Let $\varphi:U'\to U$ be of class $C^2$ on an open subset of an affine
+space, $f$ of class $C^2$ on $U$, and $g = f\circ\varphi$. Then
+\[
+  D^2g(x)(h, k) = D^2f(\varphi(x))\bigl(D\varphi(x)h, D\varphi(x)k\bigr)
+  + \dd f(\varphi(x))\bigl(D^2\varphi(x)(h, k)\bigr) .
+\]
+\end{proposition}
+
+\begin{proof}
+By the chain rule, $\dd g(x)(k) = \dd f(\varphi(x))\bigl(D\varphi(x)k\bigr)$
+for every $k$. This is the evaluation, a bilinear map, of the covector
+$\alpha(x) = \dd f(\varphi(x))$ at the vector $v(x) = D\varphi(x)k$. By the
+product rule (\cref{differential:prop:bilinear}) its derivative along $h$
+is $\bigl(D\alpha(x)h\bigr)(v(x)) + \alpha(x)\bigl(Dv(x)h\bigr)$. By the
+chain rule $D\alpha(x)h = D(\dd f)(\varphi(x))\bigl(D\varphi(x)h\bigr)$,
+so the first term is $D^2f(\varphi(x))(D\varphi(x)h, D\varphi(x)k)$;
+and $Dv(x)h = D^2\varphi(x)(h, k)$. By \eqref{gradient-hessian:eq:iterated}
+the sum is $D^2g(x)(h, k)$.
+\end{proof}
+
 \begin{remark}[Changes of variable that are not affine]
 \label{gradient-hessian:rem:nonlinear}
 For a general $\varphi$ a second term appears, which involves the
-\emph{first} differential of $f$. In one variable,
+\emph{first} differential of $f$
+(\cref{gradient-hessian:prop:composition}). In one variable,
 $(f\circ\varphi)'' = f''(\varphi)\,\varphi'^2 + f'(\varphi)\,\varphi''$.
 The second differential is therefore a well-defined bilinear form on an
 affine space, where the allowed changes of frame are affine, and at the
@@ -369,10 +396,15 @@ number, a covector and a symmetric bilinear form. It involves no inner
 product, and it is the object studied in \cref{ch:spectral-svd}.
 \end{intuition}
 
-Higher differentials are defined in the same way: $D^kf(a)$ is a
-symmetric $k$-linear form, and $f(a + h)$ is approximated to order $k$ by
-$\sum_{j\leq k}\frac1{j!}D^jf(a)(h,\dots,h)$. We shall not need them
-before \cref{ch:multilinear-algebra}.
+Higher differentials are defined in the same way, by induction:
+$D^kf(a)(h_1,\dots,h_k)$ is the derivative along $h_1$ of
+$x\mapsto D^{k-1}f(x)(h_2,\dots,h_k)$, and $f$ is of class $C^k$ when these
+exist and depend continuously on the point. For $f$ of class $C^k$,
+$D^kf(a)$ is a symmetric $k$-linear form, and
+$f(a + h) = \sum_{j\leq k}\frac1{j!}D^jf(a)(h,\dots,h) + r(h)$ with
+$r(h)/\norm h^k\to0$. We quote these two facts (Loomis and Sternberg,
+\emph{Advanced Calculus}, \S3.16--3.17) and shall not need them before
+\cref{ch:multilinear-algebra}.
 
 \begin{theorem}[Second-order conditions]
 \label{gradient-hessian:thm:second-order}
@@ -505,7 +537,8 @@ limit what that number means.
   \item It depends on the parametrization, even at a minimum. If the same
         model is parametrized through $\varphi$, the Hessian matrix at the
         minimum becomes $P^\top HP$ with $P$ the Jacobian matrix of
-        $\varphi$ (\cref{gradient-hessian:rem:nonlinear}), and its
+        $\varphi$ (\cref{gradient-hessian:prop:composition}, where the
+        second term vanishes since $\dd f = 0$), and its
         eigenvalues can be made as large or as small as one wishes
         without changing the function computed by the model. For networks
         with ReLU units such reparametrizations exist inside the usual
@@ -566,10 +599,14 @@ If $f$ is of class $C^2$, they are also equivalent to
 \end{proof}
 
 \begin{example}[Log-sum-exp]\label{gradient-hessian:ex:convex}
-The function $f(x) = \ln(e^{x_1} + e^{x_2})$ on $\R^2$ has gradient $p =
-(e^{x_1}, e^{x_2})/(e^{x_1} + e^{x_2})$, the softmax, and Hessian
-$\diag(p) - pp^\top$. For every $h$, $h^\top(\diag(p) - pp^\top)h =
-\sum_ip_ih_i^2 - (\sum_ip_ih_i)^2\geq0$, the variance of $h$ under $p$.
+The function $f(x) = \ln(e^{x_1} + e^{x_2})$ on $\R^2$ has the partial
+derivatives $\partial_if = e^{x_i}/(e^{x_1} + e^{x_2}) = p_i$: its gradient
+for the dot product is $p = (e^{x_1}, e^{x_2})/(e^{x_1} + e^{x_2})$, the
+softmax. By the quotient rule, $\partial_jp_i = \delta_{ij}p_i - p_ip_j$,
+so the Hessian matrix is $\diag(p) - pp^\top$. For every $h$, with
+$m = \sum_ip_ih_i$ and since $\sum_ip_i = 1$,
+$h^\top(\diag(p) - pp^\top)h = \sum_ip_ih_i^2 - m^2
+= \sum_ip_i(h_i - m)^2\geq0$, the variance of $h$ under $p$.
 By (3), $f$ is convex, and by (2) it lies above its tangent planes.
 \end{example}
 
@@ -609,7 +646,7 @@ If $\dd f(a) = 0$, (2) reads $f(b)\geq f(a)$ for all $b$.
       plot (\x, {1.711 + 1.810*(\x-1.5) + (\x-1.5)*(\x-1.5)});
     \fill (1.5,1.711) circle (1.4pt);
     \fill[bookpitfall] (0.595,0.892) circle (1.4pt);
-    \fill[bookaccent] (0.595,0.339) circle (1.4pt);
+    \fill[bookaccent] (0.595,0.335) circle (1.4pt);
     \draw[densely dotted] (1.5,0) -- (1.5,1.711);
     \draw[densely dotted] (0.595,0) -- (0.595,0.892);
     \node[below] at (1.5,0) {$a$};
@@ -844,7 +881,9 @@ the map from covectors to vectors. It therefore passes the origin test
 and the basis test, and its behaviour does not depend on how the
 parameters are scaled, rotated or mixed. On a quadratic function with
 positive definite second differential it reaches the minimum in one
-step (\cref{gradient-hessian:tab:updates}).
+step (\cref{gradient-hessian:tab:updates}): such a function is its own
+quadratic model at every point, so the step goes to the minimizer of
+$f$ by (1) of \cref{gradient-hessian:prop:newton}.
 \end{keyidea}
 
 \begin{table}[ht]
