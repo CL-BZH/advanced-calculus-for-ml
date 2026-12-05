@@ -74,6 +74,7 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $V^*$ | | dual space; its elements are covectors |
 | $A^\top$ | `\dual{A}` | **dual operator** $W^*\to V^*$ (no inner product) |
 | $A^*$ | `\adj{A}` | **adjoint** $W\to V$ (needs inner products) |
+| $A^*\omega$, $F^*\omega$ | | **pull-back** of a form (Part V); the star applied to a form is never the adjoint |
 | $\mathrm d f_a$, $Df(a)$ | `\dd f_a` | differential at $a$ (a covector if $f$ is scalar) |
 | $\nabla f(a)$ | | gradient: the vector representing $\mathrm d f_a$ for an inner product |
 

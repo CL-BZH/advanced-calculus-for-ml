@@ -607,8 +607,9 @@ On $\R^3$ let $\omega(u, v) = \det[u\ v\ w]$ for a fixed $w = (1, 2, 3)$:
 the volume of the parallelepiped on $u$, $v$, $w$. It is alternating and
 bilinear, so by the theorem
 $\omega = \omega(e_1, e_2)\,e_1^*\wedge e_2^* + \omega(e_1, e_3)\,
-e_1^*\wedge e_3^* + \omega(e_2, e_3)\,e_2^*\wedge e_3^*$. Expanding the
-determinants along their last column, $\omega(e_1, e_2) = 3$,
+e_1^*\wedge e_3^* + \omega(e_2, e_3)\,e_2^*\wedge e_3^*$. In Leibniz's
+formula for each of these three determinants only one of the six terms
+is not zero, and $\omega(e_1, e_2) = 3$,
 $\omega(e_1, e_3) = -2$ and $\omega(e_2, e_3) = 1$:
 \[
   \omega = 3\,e_1^*\wedge e_2^* - 2\,e_1^*\wedge e_3^*
@@ -709,9 +710,10 @@ linear in $\omega$, and directly from the definitions
   (AB)^* = B^*A^* , \qquad
   A^*(\omega\wedge\eta) = A^*\omega\wedge A^*\eta .
 \]
-(In this part the star on a linear map means pull-back. The adjoint of
-\cref{ch:inner-products}, which needs inner products, will not be
-used.) Both rules are checked by evaluating on vectors:
+(In this part the star on a map applied to a form, $A^*\omega$ or
+$F^*\omega$, means pull-back. The adjoint of \cref{ch:inner-products}
+appears only as $\adj\dd$, $\adj{\operatorname{grad}}$ and $\adj A$ for
+an operator, never applied to a form.) Both rules are checked by evaluating on vectors:
 $((AB)^*\omega)(v_1, \dots) = \omega(ABv_1, \dots) = (A^*\omega)(Bv_1,
 \dots) = (B^*A^*\omega)(v_1, \dots)$; and since $\omega\wedge\eta$ is
 $\mathcal A(\omega\otimes\eta)$ up to a constant, and replacing each
@@ -777,13 +779,13 @@ not $0$ and takes the value $1$ on $(e_1, \dots, e_n)$.
         The definition of $\det A$ involves no basis, so all matrices of
         $A$, in particular $[A]$ and $P^{-1}[A]P$, have the same
         determinant.
-  \item \emph{Transpose.} In Leibniz's formula $\det M =
-        \sum_\sigma\operatorname{sgn}(\sigma)\prod_iM_{\sigma(i)i}$,
-        reorder each product by the second index: $\prod_iM_{\sigma(i)i}
+  \item \emph{Transpose.} By definition $\det M^\top =
+        \sum_\sigma\operatorname{sgn}(\sigma)\prod_iM_{\sigma(i)i}$.
+        Reorder each product by the first index: $\prod_iM_{\sigma(i)i}
         = \prod_jM_{j\sigma^{-1}(j)}$. As $\sigma$ runs over all
         permutations so does $\sigma^{-1}$, with the same sign (since
-        $\sigma\sigma^{-1} = \mathrm{id}$ has sign $1$). So $\det M =
-        \det M^\top$.
+        $\sigma\sigma^{-1} = \mathrm{id}$ has sign $1$). So
+        $\det M^\top = \det M$.
   \item \emph{Invertibility (2).} If $A$ is invertible, (1) gives
         $\det A\det A^{-1} = \det I = 1$, so $\det A\neq0$. If not, the
         $Ae_j$ are dependent (if they were independent, they would be a
@@ -906,13 +908,18 @@ integration of forms will need.
 
 \begin{definition}[Orientation]\label{multilinear-algebra:def:orientation}
 Two bases $e$ and $e' = eP$ of $V$ have the \emph{same orientation} if
-$\det P > 0$. This is an equivalence relation with two classes, and an
-\emph{orientation} of $V$ is the choice of one of them, whose bases are
-called \emph{positive}. Equivalently, an orientation is the choice of
-one of the two halves of the line $\Lambda^nV^*$ without $0$: the bases
-on which these forms are positive.
+$\det P > 0$. An \emph{orientation} of $V$ is the choice of a class for
+this relation, whose bases are called \emph{positive}.
 \end{definition}
 
+\begin{proposition}\label{multilinear-algebra:prop:orientation}
+Having the same orientation is an equivalence relation with exactly two
+classes. Choosing a class amounts to choosing one of the two halves of
+the line $\Lambda^nV^*$ without $0$: the class of the bases on which
+the forms of that half are positive.
+\end{proposition}
+
+\begin{proof}
 The relation is an equivalence: $\det I = 1 > 0$; if $e' = eP$ then
 $e = e'P^{-1}$ with $\det P^{-1} = 1/\det P$, of the same sign; and if
 $e'' = e'Q$ then $e'' = e(PQ)$ with $\det(PQ) = \det P\det Q$. There
@@ -920,7 +927,12 @@ are two classes: every basis $e'$ has the orientation of $e$ or of
 $(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$. The two
 descriptions agree by (4) of \cref{multilinear-algebra:thm:det}: a
 non-zero $n$-form has the same sign on $e$ and $e'$ exactly when
-$\det P > 0$. An invertible operator of $V$ maps
+$\det P > 0$, and two non-zero $n$-forms are proportional
+(\cref{multilinear-algebra:thm:basis}), with a positive factor exactly
+when they lie in the same half.
+\end{proof}
+
+An invertible operator of $V$ maps
 positive bases to positive bases if $\det A > 0$, and to negative ones
 if $\det A < 0$: it \emph{preserves} or \emph{reverses} the orientation.
 On $\R^n$ the standard orientation is that of the standard basis. A
@@ -998,7 +1010,9 @@ orthonormal basis. In a positive basis $e$ with Gram matrix $G$,
 \begin{proof}
 \leavevmode
 \begin{enumerate}[nosep]
-  \item \emph{A candidate.} Let $o$ be a positive orthonormal basis and
+  \item \emph{A candidate.} Let $o$ be a positive orthonormal basis (an
+        orthonormal basis exists by \cref{inner-products:thm:gs}; if it
+        is negative, replace $o_1$ by $-o_1$), and
         $\operatorname{vol} = o_1^*\wedge\dots\wedge o_n^*$, which takes
         the value $1$ on $o$.
   \item \emph{Its value on other bases.} If $e = oP$ is a basis, then
@@ -1036,17 +1050,56 @@ that is the measure $\sqrt{\det G}\,\lambda_e$ of
 \cref{measures:prop:affine} and the volume of
 \cref{change-of-variables:sec:volume}.
 
-The inner product of $V$ gives one on $V^*$, for which the Riesz map
-preserves inner products, and then on each $\Lambda^kV^*$:
+The inner product of $V$ gives one on $V^*$,
+$\inner\phi\psi = \inner{R_V^{-1}\phi}{R_V^{-1}\psi}$, for which the Riesz
+map preserves inner products. For an orthonormal basis $o$ of $V$,
+$R_Vo_i = \inner{o_i}\cdot = o_i^*$, so the dual basis $o^*$ is
+orthonormal in $V^*$.
+
+\begin{proposition}[Inner product on $\Lambda^kV^*$]
+\label{multilinear-algebra:prop:inner}
+There is exactly one inner product on $\Lambda^kV^*$ with
 \[
   \inner{\phi_1\wedge\dots\wedge\phi_k}{\psi_1\wedge\dots\wedge\psi_k}
-  = \det\bigl[\inner{\phi_i}{\psi_j}\bigr] .
+  = \det\bigl[\inner{\phi_i}{\psi_j}\bigr]
 \]
-Indeed, declare the forms $o_I^*$ of one orthonormal basis $o$ to be
-orthonormal. Both sides of the formula are then multilinear and
-alternating in the $\phi_i$ and in the $\psi_j$, and they agree when
-these are taken among the $o_i^*$. So the formula holds, and since it
-does not mention $o$, the inner product does not depend on it.
+for all covectors. For every orthonormal basis $o$ of $V$, the $o_I^*$,
+$I$ increasing, are an orthonormal basis of it.
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{A candidate.} Fix an orthonormal basis $o$, and let the
+        inner product be the one for which the basis $(o_I^*)$ of
+        \cref{multilinear-algebra:thm:basis} is orthonormal.
+  \item \emph{The formula on basis covectors.} Take
+        $\phi_a = o_{i_a}^*$ and $\psi_b = o_{j_b}^*$ for index lists
+        $(i_a)$ and $(j_b)$, repeated or not. If a list has a repeated
+        index, the left side is $0$ (a repeated factor), and so is the
+        right side, which has two equal rows or columns. Otherwise,
+        reordering gives $o_{i_1}^*\wedge\dots\wedge o_{i_k}^* =
+        \operatorname{sgn}(\pi)\,o_I^*$ and similarly
+        $\operatorname{sgn}(\pi')\,o_J^*$, with $I$, $J$ increasing; the
+        left side is $\operatorname{sgn}(\pi)\operatorname{sgn}(\pi')
+        \delta_{IJ}$. On the right, $[\delta_{i_aj_b}]$ has a zero row
+        unless the two lists have the same elements, and then it is the
+        matrix of the permutation that reorders one list into the other,
+        with determinant $\operatorname{sgn}(\pi)\operatorname{sgn}(\pi')$.
+  \item \emph{All covectors.} Both sides are multilinear in the
+        $\phi_a$ and in the $\psi_b$: the left side since $\wedge$ is
+        multilinear and the inner product bilinear, the right side since
+        the determinant is multilinear in its rows and in its columns.
+        Expanding every covector in the basis $o^*$, they agree.
+  \item \emph{Uniqueness, and other bases.} The products
+        $\phi_1\wedge\dots\wedge\phi_k$ span $\Lambda^kV^*$, so a
+        bilinear form is determined by its values on them. The formula
+        does not mention $o$: the candidate built from another
+        orthonormal basis $o'$ satisfies it as well, hence is the same
+        inner product, and the $o'^*_I$ are orthonormal for it.
+        \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{theorem}[Hodge star]\label{multilinear-algebra:thm:hodge}
 On an oriented inner product space, for each $k$ there is exactly one
@@ -1058,15 +1111,19 @@ linear map $\star:\Lambda^kV^*\to\Lambda^{n-k}V^*$ such that
 For a positive orthonormal basis $o$ and an increasing $I$ with
 complement $I^c$, also increasing,
 $\star\,o_I^* = \pm\,o_{I^c}^*$, the sign being that of
-$o_I^*\wedge o_{I^c}^* = \pm\operatorname{vol}$. Moreover
-$\star\star = (-1)^{k(n-k)}$ and $\star1 = \operatorname{vol}$.
+$o_I^*\wedge o_{I^c}^* = \pm\operatorname{vol}$. For each $\beta$,
+$\star\beta$ is the only form $\gamma$ with
+$\alpha\wedge\gamma = \inner\alpha\beta\operatorname{vol}$ for all
+$\alpha$. Moreover $\star\star = (-1)^{k(n-k)}$ and
+$\star1 = \operatorname{vol}$.
 \end{theorem}
 
 \begin{proof}
 \leavevmode
 \begin{enumerate}[nosep]
   \item \emph{Definition on a basis.} Fix a positive orthonormal basis
-        $o$. The $o_I^*$ are an orthonormal basis of $\Lambda^kV^*$, and
+        $o$. The $o_I^*$ are an orthonormal basis of $\Lambda^kV^*$
+        (\cref{multilinear-algebra:prop:inner}), and
         the $o_{I^c}^*$ one of $\Lambda^{n-k}V^*$. Define $\star$ as the
         linear map with $\star\,o_I^* = \epsilon_I\,o_{I^c}^*$, where
         $\epsilon_I = \pm1$ is given by $o_I^*\wedge o_{I^c}^* =
@@ -1083,9 +1140,11 @@ $\star\star = (-1)^{k(n-k)}$ and $\star1 = \operatorname{vol}$.
         $\alpha\wedge\star\beta = \inner\alpha\beta\operatorname{vol}$ are
         bilinear in $(\alpha, \beta)$, and they agree on basis forms by
         step~2.
-  \item \emph{Uniqueness.} If $\star'$ is another such map, $\gamma =
-        \star\beta - \star'\beta$ satisfies $\alpha\wedge\gamma = 0$ for
-        all $\alpha$. Write $\gamma = \sum_Lc_Lo_L^*$ over increasing $L$
+  \item \emph{Uniqueness.} If $\gamma'$ is a form with
+        $\alpha\wedge\gamma' = \inner\alpha\beta\operatorname{vol}$ for
+        all $\alpha$ (for instance $\star'\beta$ for another such map
+        $\star'$), then $\gamma = \star\beta - \gamma'$ satisfies
+        $\alpha\wedge\gamma = 0$ for all $\alpha$. Write $\gamma = \sum_Lc_Lo_L^*$ over increasing $L$
         of length $n - k$. Taking $\alpha = o_J^*$ kills all terms except
         $L = J^c$, so $0 = c_{J^c}\,\epsilon_J\operatorname{vol}$ and
         $c_{J^c} = 0$, for every $J$. So $\gamma = 0$.
@@ -1096,7 +1155,11 @@ $\star\star = (-1)^{k(n-k)}$ and $\star1 = \operatorname{vol}$.
         \epsilon_I\,o_I^*$ and $\star\star\,o_I^* = (-1)^{k(n-k)}
         \epsilon_I^2\,o_I^* = (-1)^{k(n-k)}o_I^*$. For $k = 0$, $I$ is
         empty, $I^c = (1, \dots, n)$ and $\star1 = \operatorname{vol}$.
-        \qedhere
+  \item \emph{Every positive orthonormal basis.} The construction of
+        step~1 from another positive orthonormal basis $o'$ gives a map
+        with the same property, hence, by step~4, the same map: the
+        formula $\star\,o_I^* = \pm o_{I^c}^*$ holds for every such
+        basis. \qedhere
 \end{enumerate}
 \end{proof}
 
