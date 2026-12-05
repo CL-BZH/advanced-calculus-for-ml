@@ -62,12 +62,17 @@ words whenever more than one is in play.
 
 \begin{definition}[Change of basis]\label{duality:def:change}
 Let $e' = (e'_1,\dots,e'_n)$ be a second basis of $V$. The \emph{change of
-basis matrix} from $e$ to $e'$ is the invertible matrix $P$ whose $j$th
+basis matrix} from $e$ to $e'$ is the matrix $P$ whose $j$th
 column holds the components of $e'_j$ in the basis $e$:
 \[
   e'_j = \sum_iP_{ij}e_i .
 \]
 \end{definition}
+
+$P$ is invertible: if $P'$ is the change of basis matrix from $e'$ to $e$,
+substituting $e_k = \sum_jP'_{jk}e'_j$ into $e'_j = \sum_iP_{ij}e_i$ and
+using the uniqueness of components gives $PP' = I$, and likewise
+$P'P = I$.
 
 \begin{proposition}[Vectors and maps under a change of basis]
 \label{duality:prop:vector-change}
@@ -253,6 +258,8 @@ the basis $e$:
   \begin{cases}1 & \text{if } i = j,\\ 0 & \text{if } i\neq j.\end{cases}
 \]
 The family $e^* = (e_1^*,\dots,e_n^*)$ is the \emph{dual basis} of $e$.
+Each $e_i^*$ is linear: by uniqueness of the components, those of $u + v$
+and of $cu$ are the sums and the multiples of those of $u$ and $v$.
 \end{definition}
 
 \begin{theorem}[The dual basis is a basis]\label{duality:thm:dual-basis}
@@ -410,8 +417,8 @@ the present section.
 A linear map $A:V\to W$ sends vectors of $V$ to vectors of $W$. A way of
 measuring vectors of $W$, a covector $\psi$, then gives a way of
 measuring vectors of $V$: send them to $W$ first. This is how a
-gradient with respect to the outputs of a layer becomes a gradient with
-respect to its inputs.
+sensitivity to the outputs of a layer becomes a sensitivity to its
+inputs.
 
 \begin{definition}[Dual operator]\label{duality:def:dual-operator}
 Let $A:V\to W$ be linear. The \emph{dual operator} of $A$ is the map
@@ -687,8 +694,11 @@ matrix $P$ between them satisfies $P^\top P = I$
 \begin{definition}[Bilinear form, Gram matrix]\label{duality:def:bilinear}
 A \emph{bilinear form} on $V$ is a map $b:V\times V\to\R$ that is linear
 in each argument. Its \emph{Gram matrix} in a basis $e$ is
-$G_{ij} = b(e_i, e_j)$, so that $b(u, v) = [u]^\top G[v]$.
+$G_{ij} = b(e_i, e_j)$.
 \end{definition}
+
+By bilinearity, $b(u, v) = \sum_{i,j}[u]_i[v]_jb(e_i, e_j)
+= [u]^\top G[v]$.
 
 A bilinear form is the same thing as a linear map $\Phi:V\to V^*$: given
 $b$, put $\Phi(u) = b(u,\cdot)$; given $\Phi$, put
@@ -727,7 +737,14 @@ For the third, by
   = P^{-1}BP^{-\top}[\phi]'^\top .
 \]
 The invariants of an operator are those of the similarity class of its
-matrix. For the other two rules, $P^\top GP$ is symmetric if and only if
+matrix: $\det(P^{-1}AP - tI) = \det\bigl(P^{-1}(A - tI)P\bigr)
+= \det(A - tI)$, by the multiplicativity of the determinant, so the
+characteristic polynomial is unchanged, and with it the eigenvalues (its
+roots), the trace (up to sign, the coefficient of $t^{n-1}$) and the
+determinant (its constant term). The third rule is the second one with
+$P^{-\top}$ in place of $P$, since $P^{-1}BP^{-\top} =
+(P^{-\top})^\top BP^{-\top}$; so it suffices to treat the second.
+$P^\top GP$ is symmetric if and only if
 $G$ is, and has the rank of $G$ because $P$ is invertible; the invariance
 of the numbers of positive and negative eigenvalues of a symmetric $G$ is
 Sylvester's law of inertia, proved in \cref{ch:spectral-svd}.
