@@ -120,10 +120,10 @@ chapter makes the idea systematic.
   \end{scope}
   \begin{scope}[xshift=8.4cm, yshift=-2.4cm]
     \draw[gray, ->] (-1.4,0) -- (1.5,0);
-    \draw[gray, ->] (0,-1.0) -- (0,1.4);
-    \draw[bookaccent, very thick] (-1.3,-0.7) -- (0,-0.7);
-    \draw[bookaccent, very thick] (0,0.7) -- (1.3,0.7);
-    \node[align=center] at (0,-1.55)
+    \draw[gray, ->] (0,-1.2) -- (0,1.4);
+    \draw[bookaccent, very thick] (-1.3,-1) -- (0,-1);
+    \draw[bookaccent, very thick] (0,1) -- (1.3,1);
+    \node[align=center] at (0,-1.85)
       {$\abs x' = \sign$\\$\abs x'' = 2\delta_0$};
   \end{scope}
 \end{tikzpicture}
@@ -431,7 +431,11 @@ alone, like an integral against a measure; the Riesz representation
 theorem quoted in \cref{change-of-variables:sec:functionals} then
 produces the measure. In the other direction, $\delta_0'$ is not
 positive: it changes sign with the slope of $\varphi$ at $0$, and no
-bound by $\sup\abs\varphi$ holds for it.
+bound by $\sup\abs\varphi$ holds for it. With $\chi$ a plateau function
+equal to $1$ near $0$ and vanishing outside $[-1, 1]$, the test functions
+$\varphi_k(x) = \chi(x)\sin(kx)/k$ vanish outside $[-1, 1]$, have
+$\sup\abs{\varphi_k}\leq\sup\abs\chi/k\to0$, and
+$\abs{\langle\delta_0', \varphi_k\rangle} = \abs{\varphi_k'(0)} = 1$.
 
 \section{Derivatives}\label{distributions:sec:derivatives}
 
@@ -524,7 +528,9 @@ Let $\varphi$ vanish outside $[-R, R]$, with $-R < a < R$.
 \end{enumerate}
 \end{proof}
 
-With several jump points, each contributes its own point mass, by the
+With finitely many jump points $a_1 < \dots < a_m$, $f$ being of class
+$C^1$ on each open interval between them with one-sided limits of $f$
+and $f'$ at each $a_j$, each jump contributes its own point mass, by the
 same proof with the integral cut at each of them. Applied twice, the
 proposition gives second derivatives: a jump of $f'$ at $a$ gives the
 point mass $\bigl(f'(a^+) - f'(a^-)\bigr)\delta_a$ in $f''$.
@@ -704,15 +710,24 @@ Lipschitz, and second derivatives that live on hypersurfaces.
         \]
         The second derivative is not a point mass but a mass spread
         uniformly along the line $\{x_1 = 0\}$, where the unit has its
-        kink; the other second derivatives,
-        $\partial_1\partial_2u$ and $\partial_2^2u$, are $0$.
+        kink. The other second derivatives are $0$: $u$ does not depend
+        on $x_2$, so $\langle\partial_2u, \varphi\rangle =
+        -\int\mathrm{ReLU}(x_1)\bigl(\int\partial_2\varphi\,\dd x_2\bigr)
+        \dd x_1 = 0$, and $\partial_1\partial_2u$, $\partial_2\partial_1u$
+        and $\partial_2^2u$ are derivatives of $\partial_2u = 0$ (the
+        derivatives of a distribution commute, since those of a test
+        function do).
   \item \emph{The Euclidean norm.} $\norm x$ is $C^\infty$ outside $0$
         with gradient $x/\norm x$, and its distributional gradient is
-        this function, of norm $1$, with nothing at $0$: a single point
-        has no length in the plane, and the integral of
-        $\norm x\,\partial_i\varphi$ can be computed on the complement
-        of small discs, whose boundary terms tend to $0$
-        (\cref{distributions:exr:norm}).
+        this function, of norm $1$, with nothing at $0$. For
+        $\partial_1$: for each fixed $x_2\neq0$, $x_1\mapsto\norm x$ is of
+        class $C^1$ with derivative $x_1/\norm x$, so integrating by parts
+        in $x_1$, $-\int\norm x\,\partial_1\varphi\,\dd x_1
+        = \int\frac{x_1}{\norm x}\varphi\,\dd x_1$; the line $x_2 = 0$ is
+        a null set, and Fubini's theorem gives
+        $\partial_1\norm x = x_1/\norm x$. Likewise for $\partial_2$
+        (\cref{distributions:exr:norm} does the same computation by
+        cutting out small discs).
 \end{enumerate}
 \end{example}
 
@@ -754,9 +769,12 @@ the same holds for every $\partial^\alpha$.
         Gaussians $g_\sigma$ of variance $\sigma^2$ are an instance:
         $g_\sigma\to\delta_0$ as $\sigma\to0$
         (\cref{distributions:fig:smoothing}).
-  \item \emph{Oscillations tend to $0$.} $\sin(kx)$ has no limit at
-        any point $x\neq0$, but for a test function, integrating by
-        parts,
+  \item \emph{Oscillations tend to $0$.} $\sin(kx)$ has a limit only at
+        the points of $\pi\Z$, where it is $0$. (If $\sin(kx)\to L$
+        with $\sin x\neq0$, then $\sin((k + 1)x) - \sin((k - 1)x)
+        = 2\cos(kx)\sin x\to0$, so $\cos(kx)\to0$ and $L^2 = 1$; but
+        $\sin(2kx) = 2\sin(kx)\cos(kx)\to0$, a subsequence that should
+        tend to $L$.) Yet for a test function, integrating by parts,
         \[
           \int\sin(kx)\,\varphi(x)\,\dd x
           = \frac1k\int\cos(kx)\,\varphi'(x)\,\dd x ,
@@ -800,9 +818,11 @@ applied to it, and so on, for every $\alpha$.
         1_{B'}(y)$, which is integrable, and it is continuous in $x$. By
         dominated convergence, $f*\rho$ is continuous on $B$.
   \item \emph{Derivatives.} For $x, x'\in B$, the mean value inequality
-        gives $\abs{\rho(x - y) - \rho(x' - y)}\leq\sup\norm{\nabla\rho}
-        \norm{x - x'}$, so the integrand is Lipschitz in $x$ with constant
-        $\sup\norm{\nabla\rho}\abs{f(y)}1_{B'}(y)$, which is integrable.
+        gives $\abs{\rho(x - y) - \rho(x' - y)}\leq\sup\norm{D\rho}
+        \norm{x - x'}$, the supremum of the operator norms, finite since
+        $D\rho$ is continuous and vanishes outside a ball; so the integrand
+        is Lipschitz in $x$ with constant
+        $\sup\norm{D\rho}\abs{f(y)}1_{B'}(y)$, which is integrable.
         Differentiation under the integral sign
         (\cref{lebesgue-integral:thm:differentiation}) gives
         $\partial_i(f*\rho)(x) = \int f(y)\,\partial_i\rho(x - y)\,\dd y$,
@@ -843,7 +863,13 @@ bridges the gap.
         vanishes outside the ball of radius $R + 1$ for $\epsilon\leq1$:
         it is a test function.
   \item $\varphi_\epsilon\to\varphi$ uniformly: $\varphi$ is uniformly
-        continuous, being continuous with bounded support, and
+        continuous (otherwise there would be $\eta > 0$ and points with
+        $\norm{x_k - y_k}\to0$ and $\abs{\varphi(x_k) - \varphi(y_k)}
+        \geq\eta$, in the ball of radius $R + 1$ for $k$ large, since
+        $\varphi = 0$ outside the ball of radius $R$; a subsequence of
+        $(x_k)$ converges, by \cref{norms-banach:thm:bw}, and so does the
+        same subsequence of $(y_k)$, to the same limit, which contradicts
+        continuity there), and
         $\abs{\varphi_\epsilon(x) - \varphi(x)}\leq\int\rho_\epsilon(y)
         \abs{\varphi(x - y) - \varphi(x)}\,\dd y$ is at most the largest
         change of $\varphi$ over a distance $\epsilon$.
@@ -902,7 +928,7 @@ sees; and this is why one writes $f$ for $T_f$, as in $H' = \delta_0$.
 \caption{Smoothing the step. Left: $H*k_\sigma$ for a narrowing kernel
 $k_\sigma$ (here the logistic density, $\sigma = 0.3, 0.12, 0.04$,
 darker for smaller $\sigma$), which tends to $H$. Right: their
-derivatives $k_\sigma$, drawn at a fifth of their height, which tend to
+derivatives $k_\sigma$, drawn at $0.16$ times their height, which tend to
 $H' = \delta_0$. Smoothing and differentiation commute.}
 \label{distributions:fig:smoothing}
 \end{figure}
@@ -956,8 +982,13 @@ function that is affine on each of finitely many polyhedral regions.
         \mathrm{ReLU}$: the curvature that ReLU concentrates at $0$,
         softplus spreads over a width of order $1/\beta$. GELU,
         $x\Phi(x)$ with $\Phi$ the standard Gaussian distribution function,
-        behaves in the same way with a Gaussian in place of the logistic
-        kernel.
+        is not a smoothing of this kind: its second derivative
+        $\phi(x)(2 - x^2)$, with $\phi = \Phi'$, has integral $1$ but is
+        negative for $\abs x > \sqrt2$. Still, $x\Phi(\beta x)\to
+        \mathrm{ReLU}(x)$ as $\beta\to\infty$, and its second derivative
+        $\beta k(\beta x)$, with $k(u) = \phi(u)(2 - u^2)$, tends to
+        $\delta_0$ by the argument of \cref{distributions:ex:limits}~(2),
+        which does not use the sign of the kernel.
 \end{itemize}
 \end{mlthread}
 
@@ -975,14 +1006,22 @@ the symmetry of $g_\sigma$.
         the Gaussian in place of a test function, gives
         $F_\sigma' = f*g_\sigma'$, and in the same way every derivative.
         The integrals are no longer over a bounded set; the domination
-        now comes from $f$ being bounded and from the Gaussian tails: for
-        $x$ within $1$ of $x_0$, $\abs{g_\sigma'(x - y)}$ is at most a
-        function of $y$ with a finite integral.
+        now comes from $f$ being bounded and from the Gaussian tails. The
+        $m$th derivative is $g_\sigma^{(m)}(u) = P_m(u)\,g_\sigma(u)$ for
+        a polynomial $P_m$, by induction. For $x$ within $1$ of $x_0$,
+        $\abs{x - y}$ lies between $(\abs{y - x_0} - 1)^+$ and
+        $\abs{y - x_0} + 1$, so $\abs{g_\sigma^{(m)}(x - y)}$ is at most
+        $Q_m(\abs{y - x_0} + 1)\,g_\sigma\bigl((\abs{y - x_0} - 1)^+\bigr)$,
+        where $Q_m$ has the absolute values of the coefficients of $P_m$:
+        a function of $y$ with a finite integral.
   \item \emph{For a step, the gradient is the density at the threshold.}
         For $f = H$, $F_\sigma(x) = P(x + \sigma Z\geq0) = \Phi(x/\sigma)$
-        and $F_\sigma'(x) = g_\sigma(x)$, that is, $F_\sigma' =
-        H'*g_\sigma = \delta_0*g_\sigma$: smoothing commutes with the
-        distributional derivative. As $\sigma\to0$, $F_\sigma'\to
+        and $F_\sigma'(x) = g_\sigma(x)$. This is what $H'*g_\sigma$ should
+        be: with $H' = \delta_0$, the formula
+        $(T*g)(x) = \langle T, g(x - \cdot)\rangle$, which for $T = T_f$ is
+        $f*g$, gives $\langle\delta_0, g_\sigma(x - \cdot)\rangle =
+        g_\sigma(x)$. Smoothing commutes with the distributional
+        derivative. As $\sigma\to0$, $F_\sigma'\to
         \delta_0$.
   \item \emph{The gradient as an expectation.} Since $g_\sigma'(y) =
         -\frac y{\sigma^2}g_\sigma(y)$, the substitution $y = \sigma z$
