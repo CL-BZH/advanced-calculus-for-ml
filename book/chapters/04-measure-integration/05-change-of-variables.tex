@@ -436,9 +436,10 @@ degree.
     \draw[bookdef, very thick, domain=-3:3, samples=80, smooth]
       plot ({\x}, {nn(\x)});
     \draw[densely dotted] (0,0) -- (0,0.399);
-    \node[below] at (0,0) {\small$0$};
-    \node[below] at (-0.6,0) {\small$-\frac12$};
-    \node[below] at (0.6,0) {\small$\frac12$};
+    \foreach \t in {-0.5,0,0.5} \draw (\t,0) -- (\t,-0.012);
+    \node[below] at (0,-0.012) {\small$0$};
+    \node[below left=0pt and -4pt] at (-0.5,-0.012) {\small$-\frac12$};
+    \node[below right=0pt and -4pt] at (0.5,-0.012) {\small$\frac12$};
     \node[bookdef] at (1.6,0.33) {$p$};
   \end{scope}
   \begin{scope}[xshift=5.2cm, xscale=1.5, yscale=5.2]
@@ -449,9 +450,10 @@ degree.
       plot ({\x}, {lnn(\x)});
     \draw[densely dotted] (1,0) -- (1,0.399);
     \draw[densely dotted] (0.3679,0) -- (0.3679,0.658);
-    \node[below] at (1,0) {\small$1$};
-    \node[below] at (0.33,0) {\small$e^{-1}$};
-    \node[below] at (1.75,0) {\small$e^{1/2}$};
+    \foreach \t in {0.3679,0.6065,1,1.6487} \draw (\t,0) -- (\t,-0.012);
+    \node[below] at (1,-0.012) {\small$1$};
+    \node[below left=0pt and -6pt] at (0.3679,-0.012) {\small$e^{-1}$};
+    \node[below] at (1.6487,-0.012) {\small$e^{1/2}$};
     \node[bookpitfall] at (2.0,0.3) {$q$};
   \end{scope}
 \end{tikzpicture}
@@ -498,8 +500,13 @@ $(0, \infty)\times(-\pi, \pi)$, of class $C^1$, with
   = \det\begin{bmatrix}\cos\theta & -r\sin\theta\\
                        \sin\theta & r\cos\theta\end{bmatrix} = r > 0 .
 \]
-Its image is the plane without the half-line $\{(x, 0) : x\leq0\}$,
-which is a null set. So for every measurable $f\geq0$ on $\R^2$, by
+It is injective, and its image is the plane without the half-line
+$\{(x, 0) : x\leq0\}$: a point $(x, y)$ off the half-line is
+$P(r, \theta)$ exactly for $r = \norm{(x, y)} > 0$ and the unique
+$\theta\in(-\pi, \pi)$ with $(\cos\theta, \sin\theta) = (x, y)/r$. So
+$P$ is a diffeomorphism onto this open set
+(\cref{inverse-implicit:cor:open}), and the half-line, a piece of a line,
+is a null set (\cref{measures:prop:lebesgue}). So for every measurable $f\geq0$ on $\R^2$, by
 \cref{change-of-variables:thm:cov} and Tonelli's theorem,
 \[
   \int_{\R^2}f\,\dd\lambda
@@ -616,11 +623,21 @@ $\sqrt{\det G}\,\dd u_1\,\dd u_2$.}
 \end{figure}
 
 A submanifold of $\R^n$ is covered by countably many images of
-parametrizations, because the open sets of $\R^n$ have a countable
-base. Cutting $M$ into disjoint Borel pieces, each inside one image, and
-adding their volumes defines a measure $\operatorname{vol}_M$ on the
-Borel sets of $M$; by \cref{change-of-variables:thm:independent} it does
-not depend on the pieces. By \cref{fubini:lem:density} and the transfer
+parametrizations $\psi_j$, because the open sets of $\R^n$ have a
+countable base. The images are of the form $M\cap U_j$ with $U_j$ open,
+hence Borel, so $B_1 = \psi_1(\Omega_1)$ and
+$B_j = \psi_j(\Omega_j)\setminus(B_1\cup\dots\cup B_{j-1})$ cut $M$ into
+disjoint Borel pieces, each inside one image. Put
+$\operatorname{vol}_M(A) = \sum_j\operatorname{vol}_M(A\cap B_j)$, each
+term computed with $\psi_j$. Each term is a measure in $A$: it is the
+measure with density $\sqrt{\det G_j}$ of \cref{lebesgue-integral:cor:additive}
+evaluated at $\psi_j^{-1}(A\cap B_j)$, and $\psi_j^{-1}$ preserves
+disjoint unions; so $\operatorname{vol}_M$ is a measure on the Borel sets
+of $M$. It does not depend on the pieces: for a second cut $(B'_k)$,
+both sums equal $\sum_{j,k}\operatorname{vol}_M(A\cap B_j\cap B'_k)$, by
+additivity within one parametrization and
+\cref{change-of-variables:thm:independent} for the sets
+$A\cap B_j\cap B'_k$, which lie in two images. By \cref{fubini:lem:density} and the transfer
 theorem, for measurable $f\geq0$,
 \[
   \int_{\psi(\Omega)}f\,\dd\!\operatorname{vol}_M
@@ -638,7 +655,8 @@ theorem, for measurable $f\geq0$,
         (\cref{riemannian-optimization:def:length}).
   \item \emph{Graphs.} For $\psi(u) = (u, \phi(u))$ with
         $\phi:\Omega\to\R$, $G = I + \nabla\phi\,\nabla\phi^\top$ and
-        $\det G = 1 + \norm{\nabla\phi}^2$.
+        $\det G = 1 + \norm{\nabla\phi}^2$
+        (\cref{contractions-newton:prop:woodbury}~(2)).
   \item \emph{The sphere.} With longitude $\theta$ and latitude
         $\varphi$,
         $\psi(\theta, \varphi) = (\cos\varphi\cos\theta,
@@ -646,7 +664,10 @@ theorem, for measurable $f\geq0$,
         $G = \diag(\cos^2\varphi, 1)$. The area of the unit sphere is
         $\int_{-\pi}^\pi\int_{-\pi/2}^{\pi/2}\cos\varphi\,
         \dd\varphi\,\dd\theta = 4\pi$; the meridian that the chart
-        omits has area $0$.
+        omits has area $0$: it is the image of a segment, a null set of
+        $\R^2$, by the same chart rotated about the vertical axis, except
+        for the two poles, which are images of single points by a
+        stereographic parametrization.
 \end{enumerate}
 \end{example}
 
@@ -704,8 +725,16 @@ For every measurable $f:\R^n\to[0, \infty]$,
         $\psi(u) = (2u, \norm u^2 - 1)/(\norm u^2 + 1)$, parametrizes the
         sphere without the point $e_n$ by $\R^{n-1}$. It lands on the
         sphere: with $s = \norm u^2$, $\norm{2u}^2 + (s - 1)^2 = 4s + s^2
-        - 2s + 1 = (s + 1)^2$, so $\norm{\psi(u)} = 1$. Let $G$ be its
-        Gram matrix.
+        - 2s + 1 = (s + 1)^2$, so $\norm{\psi(u)} = 1$. It is a
+        bijection onto the sphere minus $e_n$, with inverse the
+        stereographic projection $\pi(x) = x'/(1 - x_n)$, where $x'$ is
+        made of the first $n - 1$ coordinates (substitute: $1 - \psi_n =
+        2/(s + 1)$, and for $x$ on the sphere $\norm{x'}^2 = 1 - x_n^2$).
+        As $\pi$ is smooth on $\{x_n < 1\}$ and $\pi\circ\psi = \id$,
+        $D\psi$ is injective and $\psi$ is a homeomorphism onto its
+        image, so it is a parametrization
+        (\cref{submanifolds:cor:produce}~(3)). Let $G$ be its Gram
+        matrix.
   \item \emph{Polar coordinates.} $\Phi(r, u) = r\psi(u)$ is a bijection
         of $(0, \infty)\times\R^{n-1}$ onto $\R^n$ minus the half-line
         $\{te_n : t\geq0\}$, a null set: a point $x\neq0$ off this
@@ -732,14 +761,17 @@ For every measurable $f:\R^n\to[0, \infty]$,
   \item \emph{The inner integral.} By the formula after
         \cref{change-of-variables:fig:surface}, it is
         $\int_{S^{n-1}}f(r\omega)\,\dd\sigma(\omega)$, the point $e_n$
-        having area $0$. \qedhere
+        having area $0$ (it is the image of a single point by the stereographic
+        parametrization from $-e_n$). \qedhere
 \end{enumerate}
 \end{proof}
 
-Let $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,\dd t$ for $s > 0$; an
-integration by parts gives $\Gamma(s + 1) = s\Gamma(s)$, so
-$\Gamma(n + 1) = n!$, and $\Gamma(\frac12) = \sqrt\pi$ by
-\cref{fubini:ex:gauss}.
+Let $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,\dd t$ for $s > 0$. An
+integration by parts on $[\epsilon, R]$, then $\epsilon\to0$ and
+$R\to\infty$ (\cref{lebesgue-integral:thm:riemann}), gives
+$\Gamma(s + 1) = s\Gamma(s)$; with $\Gamma(1) = 1$, $\Gamma(n + 1) = n!$.
+The substitution $t = x^2$ gives $\Gamma(\frac12)
+= 2\int_0^\infty e^{-x^2}\,\dd x = \sqrt\pi$ by \cref{fubini:ex:gauss}.
 
 \begin{corollary}\label{change-of-variables:cor:ball}
 The area of the unit sphere and the volume of the ball of radius $R$ in
