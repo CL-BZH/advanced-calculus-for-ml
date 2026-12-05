@@ -40,11 +40,14 @@ No inner product is used in this section.
 \begin{definition}[Quadratic form]\label{spectral-svd:def:quadratic}
 Let $b$ be a symmetric bilinear form on $V$
 (\cref{duality:def:bilinear}). The function $q(v) = b(v, v)$ is the
-\emph{quadratic form} of $b$. It determines $b$:
+\emph{quadratic form} of $b$.
+\end{definition}
+
+It determines $b$: expanding $q(u + v) = b(u + v, u + v)$ by bilinearity
+and symmetry gives
 \[
   b(u, v) = \tfrac12\bigl(q(u + v) - q(u) - q(v)\bigr) .
 \]
-\end{definition}
 
 In a basis with Gram matrix $G$, $q(v) = [v]^\top G[v]$, and in another
 basis $G$ becomes $P^\top GP$ (\cref{duality:prop:three}).
@@ -124,6 +127,14 @@ The pair $(p, m)$ is the \emph{signature} of $q$, and $p + m$ its
 \emph{positive semidefinite} if $m = 0$, \emph{indefinite} if $p > 0$ and
 $m > 0$, and \emph{non-degenerate} if $z = 0$.
 \end{definition}
+
+So $q$ is positive definite if and only if $q(v) > 0$ for every $v\neq0$,
+and positive semidefinite if and only if $q(v)\geq0$ for every $v$. In
+the coordinates of \cref{spectral-svd:thm:diagonal},
+$q = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots - x_{p+m}^2$: if $p = n$
+this is $> 0$ off $0$, and if $m = 0$ it is $\geq0$. Conversely, if
+$p < n$ the last basis vector $v_n$ has $q(v_n)\in\{-1, 0\}$, and if
+$m > 0$ the vector $v_{p+1}$ has $q(v_{p+1}) = -1$.
 
 In terms of arrays, the two theorems say that every symmetric matrix $G$
 can be brought to the form $P^\top GP = \diag(I_p, -I_m, 0)$ by an
@@ -257,7 +268,9 @@ $\lambda_1\geq\dots\geq\lambda_n$ real.
 \begin{proof}
 By induction on $n$. The unit sphere $\{v : \norm v = 1\}$ is compact
 (\cref{norms-banach:cor:finite}) and $v\mapsto\inner v{Sv}$ is continuous
-(in coordinates it is a polynomial), so by
+(in coordinates it is a polynomial: the coordinates are continuous by
+\cref{norms-banach:cor:finite}~(2), and sums and products of continuous
+functions are continuous), so by
 \cref{norms-banach:thm:extreme} it attains a largest value $\lambda_1$ at
 some unit vector $e_1$.
 
@@ -421,14 +434,14 @@ $M^{-1}H$. For $M = I$ this is the affine map of
 \cref{affine-spaces:ex:quadratic}, whose powers are now easy to describe.
 
 \begin{theorem}[Convergence rate on a quadratic]\label{spectral-svd:thm:gd}
-Let $e_k = a_k - a^*$ and let $\lambda_1\geq\dots\geq\lambda_n > 0$ be the
-eigenvalues of $S$. Then $e_k = (\id - \eta S)^ke_0$, and
+Let $\epsilon_k = a_k - a^*$ and let $\lambda_1\geq\dots\geq\lambda_n > 0$ be the
+eigenvalues of $S$. Then $\epsilon_k = (\id - \eta S)^ke_0$, and
 \[
-  \norm{e_k}\leq r(\eta)^k\norm{e_0} ,
+  \norm{\epsilon_k}\leq r(\eta)^k\norm{\epsilon_0} ,
   \qquad
   r(\eta) = \max\bigl(\abs{1 - \eta\lambda_1}, \abs{1 - \eta\lambda_n}\bigr) ,
 \]
-with equality for a suitable $e_0$.
+with equality for a suitable $\epsilon_0$.
 \begin{enumerate}[nosep]
   \item The iterates converge to $a^*$ from every starting point if and
         only if $0 < \eta < 2/\lambda_1$.
@@ -441,19 +454,19 @@ with equality for a suitable $e_0$.
 
 \begin{proof}
 \emph{Step 1: the error is multiplied by a fixed operator.} Subtracting
-$a^*$ from the update gives $e_{k+1} = (\id - \eta S)e_k$. The
+$a^*$ from the update gives $\epsilon_{k+1} = (\id - \eta S)\epsilon_k$. The
 operator $\id - \eta S$ is self-adjoint, with the eigenvectors of $S$ and
 the eigenvalues $1 - \eta\lambda_i$, so its norm is
 $\max_i\abs{1 - \eta\lambda_i}$ (\cref{spectral-svd:cor:norm}). Since
 $t\mapsto\abs{1 - \eta t}$ is convex, its maximum over
 $[\lambda_n, \lambda_1]$ is attained at an end point: the norm is
-$r(\eta)$, and $\norm{e_k}\leq r(\eta)^k\norm{e_0}$ by
-\cref{norms-banach:prop:opnorm}, with equality when $e_0$ is an
+$r(\eta)$, and $\norm{\epsilon_k}\leq r(\eta)^k\norm{\epsilon_0}$ by
+\cref{norms-banach:prop:opnorm}, with equality when $\epsilon_0$ is an
 eigenvector for the extreme eigenvalue.
 
 \emph{Step 2: convergence, (1).} In the eigenbasis the $i$th
-component of $e_k$ is $(1 - \eta\lambda_i)^k$ times that of $e_0$. All
-components tend to $0$ for every $e_0$ if and only if
+component of $\epsilon_k$ is $(1 - \eta\lambda_i)^k$ times that of $\epsilon_0$. All
+components tend to $0$ for every $\epsilon_0$ if and only if
 $\abs{1 - \eta\lambda_i} < 1$ for all $i$, that is,
 $0 < \eta\lambda_i < 2$ for all $i$, that is, $0 < \eta < 2/\lambda_1$.
 
@@ -546,20 +559,40 @@ of $\adj AA$.
 \end{theorem}
 
 \begin{proof}
-By \cref{inner-products:prop:rules}, $\adj AA$ is self-adjoint with
-$\inner v{\adj AAv} = \norm{Av}^2\geq0$ and $\ker\adj AA = \ker A$. By
-the spectral theorem there is an orthonormal basis $(v_i)$ of $V$ with
-$\adj AAv_i = \lambda_iv_i$, $\lambda_1\geq\dots\geq\lambda_n\geq0$, and
-exactly $n - \dim\ker A = r$ of the $\lambda_i$ are positive. Put
-$\sigma_i = \sqrt{\lambda_i}$ and, for $i\leq r$, $w_i = Av_i/\sigma_i$.
-These are orthonormal:
-$\inner{Av_i}{Av_j} = \inner{v_i}{\adj AAv_j} = \lambda_j\delta_{ij}$.
-Complete them into an orthonormal basis of $W$
-(\cref{inner-products:thm:gs}). For $i\leq r$,
-$\adj Aw_i = \adj AAv_i/\sigma_i = \sigma_iv_i$. For $i > r$,
-$Av_i = 0$ because $\norm{Av_i}^2 = \lambda_i = 0$, and $w_i$ is
-orthogonal to $\Span(w_1,\dots,w_r) = \im A$, so
-$w_i\in(\im A)^\perp = \ker\adj A$ (\cref{inner-products:thm:four}).
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The operator $\adj AA$.} By
+        \cref{inner-products:prop:rules}, $\adj AA$ is self-adjoint with
+        $\inner v{\adj AAv} = \norm{Av}^2\geq0$ and
+        $\ker\adj AA = \ker A$. By the spectral theorem there is an
+        orthonormal basis $(v_i)$ of $V$ with $\adj AAv_i = \lambda_iv_i$,
+        $\lambda_1\geq\dots\geq\lambda_n$, and $\lambda_i =
+        \inner{v_i}{\adj AAv_i}\geq0$.
+  \item \emph{Exactly $r$ of them are positive.} The $v_i$ with
+        $\lambda_i = 0$ span $\ker\adj AA = \ker A$ (a vector
+        $\sum_ic_iv_i$ is in the kernel if and only if $c_i\lambda_i = 0$
+        for all $i$), so there are $n - \dim\ker A = r$ positive
+        $\lambda_i$, by rank--nullity.
+  \item \emph{The vectors $w_i$.} Put $\sigma_i = \sqrt{\lambda_i}$ and,
+        for $i\leq r$, $w_i = Av_i/\sigma_i$. These are orthonormal:
+        $\inner{Av_i}{Av_j} = \inner{v_i}{\adj AAv_j}
+        = \lambda_j\delta_{ij}$. Complete them into an orthonormal basis
+        of $W$ (apply \cref{inner-products:thm:gs} to them followed by a
+        basis of $W$, discarding the vectors that depend on the previous
+        ones).
+  \item \emph{The relations.} For $i\leq r$,
+        $\adj Aw_i = \adj AAv_i/\sigma_i = \sigma_iv_i$. For $i > r$,
+        $Av_i = 0$ because $\norm{Av_i}^2 = \lambda_i = 0$, and $w_i$ is
+        orthogonal to $\Span(w_1,\dots,w_r) = \im A$, so
+        $w_i\in(\im A)^\perp = \ker\adj A$
+        (\cref{inner-products:thm:four}).
+  \item \emph{The $\sigma_i$ are determined.} Given any bases and numbers
+        as in the statement, $\adj AAv_i = \sigma_i^2v_i$ for $i\leq r$
+        and $\adj AAv_i = 0$ for $i > r$. So, for $\lambda > 0$, the number
+        of indices with $\sigma_i^2 = \lambda$ is
+        $\dim\ker(\adj AA - \lambda\id)$, which depends only on $A$ and
+        the inner products. \qedhere
+\end{enumerate}
 \end{proof}
 
 In other words $Av = \sum_{i\leq r}\sigma_i\inner{v_i}v\,w_i$: in the two
@@ -728,6 +761,11 @@ $(\adj AA)^{-1}\adj Aw_i = \sigma_i(\adj AA)^{-1}v_i = v_i/\sigma_i$ for
 $i\leq n$, and $0$ for $i > n$.
 \end{proof}
 
+Since the least-squares solution of smallest norm is a single point
+(\cref{inner-products:thm:min-norm}), $A^+b$ does not depend on the
+bases chosen in \cref{spectral-svd:thm:svd}: the pseudo-inverse is
+determined by $A$ and the two inner products.
+
 \begin{example}[A rank-one matrix]\label{spectral-svd:ex:pinv}
 For $A = \begin{bsmallmatrix}1 & 1\\ 1 & 1\end{bsmallmatrix}$, $\sigma_1 =
 2$ with $v_1 = w_1 = \frac1{\sqrt2}(1, 1)$, and $r = 1$. For $b = (1,
@@ -793,9 +831,13 @@ $\sum_i\norm{Ae_i}^2 = \sum_{i,j}\inner{f_j}{Ae_i}^2
 last expression does not involve $(e_i)$. With the bases of
 \cref{spectral-svd:thm:svd},
 $\norm A_{\mathrm{HS}}^2 = \sum_i\sigma_i^2$. In orthonormal bases it is
-the sum of the squares of the entries of the matrix, the \emph{Frobenius
-norm}; it is the norm of the inner product
-$\inner AB = \sum_i\inner{Ae_i}{Be_i}$ on the space of linear maps.
+the sum of the squares of the entries $\inner{f_j}{Ae_i}$ of the matrix,
+the \emph{Frobenius norm}. It is the norm of the inner product
+$\inner AB = \sum_i\inner{Ae_i}{Be_i}$ on the space of linear maps: this
+is bilinear and symmetric, $\inner AA = 0$ forces $Ae_i = 0$ for all $i$,
+hence $A = 0$, and it does not depend on the basis either, since
+$\inner AB = \frac12(\norm{A + B}_{\mathrm{HS}}^2 - \norm A_{\mathrm{HS}}^2
+- \norm B_{\mathrm{HS}}^2)$.
 
 \begin{theorem}[Eckart--Young--Mirsky]\label{spectral-svd:thm:eckart-young}
 Let $A:V\to W$ have the singular value decomposition of
@@ -904,12 +946,12 @@ $c = \frac1N\sum_ip_i$ be their centroid, a barycentre, defined without
 an origin (\cref{ch:affine-spaces}), $v_i = p_i - c$, and
 $B_{ij} = \inner{v_i}{v_j}$ the Gram matrix of the centred
 configuration. Write $\mathbf 1$ for the column of $N$ ones and
-$H = I - \frac1N\mathbf 1\mathbf 1^\top$.
+$J = I - \frac1N\mathbf 1\mathbf 1^\top$.
 
 \begin{proposition}[Distances determine a configuration]
 \label{spectral-svd:prop:distances}
 \begin{enumerate}[nosep]
-  \item $B = -\frac12\,HDH$.
+  \item $B = -\frac12\,JDJ$.
   \item If two configurations $(p_i)$ and $(p'_i)$, possibly in
         different Euclidean affine spaces, have the same matrix $D$,
         there is a linear isometry $Q$ from
@@ -917,9 +959,9 @@ $H = I - \frac1N\mathbf 1\mathbf 1^\top$.
         $p'_i = c' + Q(p_i - c)$ for all $i$.
   \item A symmetric matrix $D$ with zero diagonal is the matrix of
         squared distances of $N$ points of a Euclidean space of
-        dimension $k$ if and only if $-\frac12HDH$ is positive
+        dimension $k$ if and only if $-\frac12JDJ$ is positive
         semidefinite of rank at most $k$. If
-        $-\frac12HDH = \sum_{a\leq k}\lambda_a\,u_au_a^\top$ with
+        $-\frac12JDJ = \sum_{a\leq k}\lambda_a\,u_au_a^\top$ with
         orthonormal columns $u_a$ and $\lambda_a\geq0$
         (\cref{spectral-svd:thm:spectral}), the points
         $x_i = \bigl(\sqrt{\lambda_1}\,(u_1)_i,\dots,
@@ -931,9 +973,9 @@ $H = I - \frac1N\mathbf 1\mathbf 1^\top$.
 \begin{proof}
 (1) With $b_i = \norm{v_i}^2$,
 $D_{ij} = \norm{v_i - v_j}^2 = b_i + b_j - 2B_{ij}$, that is,
-$D = b\mathbf 1^\top + \mathbf 1b^\top - 2B$. Now $H\mathbf 1 = 0$, and
-$B\mathbf 1 = 0$ because $\sum_jv_j = 0$; so $HBH = B$ and
-$HDH = -2B$.
+$D = b\mathbf 1^\top + \mathbf 1b^\top - 2B$. Now $J\mathbf 1 = 0$, and
+$B\mathbf 1 = 0$ because $\sum_jv_j = 0$; so $JBJ = B$ and
+$JDJ = -2B$.
 
 (2) By (1) the two centred configurations have the same Gram matrix
 $B$. For coefficients $a_i$,
@@ -943,11 +985,15 @@ combination that vanishes is sent to a vector of norm $0$; it is linear,
 preserves norms, and sends $v_i$ to $v'_i$.
 
 (3) If $D$ comes from points of a space of dimension $k$, then
-$-\frac12HDH = B$ is a Gram matrix: $a^\top Ba\geq0$, and its rank is
-the dimension of $\Span(v_i)$, at most $k$. Conversely let
-$B = -\frac12HDH$ be positive semidefinite of rank at most $k$, so
+$-\frac12JDJ = B$ is a Gram matrix: $a^\top Ba = \norm{\sum_ia_iv_i}^2
+\geq0$, and its rank is the dimension of $\Span(v_i)$, at most $k$.
+Indeed $Ba = 0$ if and only if $\sum_ia_iv_i = 0$ (if $Ba = 0$ then
+$a^\top Ba = 0$; conversely $(Ba)_j = \inner{v_j}{\sum_ia_iv_i}$), so
+$\ker B$ is the kernel of $a\mapsto\sum_ia_iv_i$, whose image is
+$\Span(v_i)$; rank--nullity gives the claim. Conversely let
+$B = -\frac12JDJ$ be positive semidefinite of rank at most $k$, so
 that $B_{ij} = \inner{x_i}{x_j}$ for the points $x_i$ of the statement.
-Since $H(e_i - e_j) = e_i - e_j$,
+Since $J(e_i - e_j) = e_i - e_j$,
 \[
   \norm{x_i - x_j}^2 = (e_i - e_j)^\top B\,(e_i - e_j)
   = -\tfrac12(e_i - e_j)^\top D\,(e_i - e_j)
@@ -966,17 +1012,18 @@ produces such coordinates from the spectral theorem.
 
 For the second problem, let $(x_i)$ and $(y_i)$ be two families of $N$
 vectors of an inner product space $V$, for instance two centred
-configurations. We look for the orthogonal operator $Q$ of $V$ that
-brings the first as close as possible to the second.
+configurations. We look for the orthogonal operator $Q$ of $V$, one that
+preserves the inner product, $\inner{Qu}{Qv} = \inner uv$ for all $u$ and
+$v$, that brings the first as close as possible to the second.
 
 \begin{proposition}[Orthogonal Procrustes problem]
 \label{spectral-svd:prop:procrustes}
-Let $M = \sum_iy_i\inner{x_i}\cdot$, the operator
+Let $K = \sum_iy_i\inner{x_i}\cdot$, the operator
 $v\mapsto\sum_i\inner{x_i}v\,y_i$, with the singular value
-decomposition $Mv_a = \sigma_aw_a$ of \cref{spectral-svd:thm:svd}. The
+decomposition $Kv_a = \sigma_aw_a$ of \cref{spectral-svd:thm:svd}. The
 orthogonal operator $Q$ defined by $Qv_a = w_a$ for $a = 1,\dots,n$
 minimizes $\sum_i\norm{Qx_i - y_i}^2$ among orthogonal operators. It is
-the only minimizer if $M$ is invertible.
+the only minimizer if $K$ is invertible.
 \end{proposition}
 
 \begin{proof}
@@ -988,14 +1035,16 @@ $(v_a)$,
 \[
   \sum_i\inner{Qx_i}{y_i}
   = \sum_a\Bigl\langle Qv_a, \sum_i\inner{x_i}{v_a}y_i\Bigr\rangle
-  = \sum_a\inner{Qv_a}{Mv_a}
+  = \sum_a\inner{Qv_a}{Kv_a}
   = \sum_{a\leq r}\sigma_a\inner{Qv_a}{w_a}
   \leq\sum_{a\leq r}\sigma_a ,
 \]
 by the Cauchy--Schwarz inequality, since $Qv_a$ and $w_a$ are unit
 vectors. Equality holds if and only if $Qv_a = w_a$ for all $a\leq r$.
 The operator of the statement is orthogonal, as it maps an orthonormal
-basis to an orthonormal basis, and it is the only one with this
+basis to an orthonormal basis: in such bases, inner products are dot
+products of the components (\cref{inner-products:prop:onb}), and $Q$ does
+not change components. And it is the only one with this
 property when $r = n$.
 \end{proof}
 
@@ -1005,7 +1054,9 @@ $Y$: if $Y^\top X = W\Sigma\,V^\top$ is a singular value decomposition,
 then $Q = WV^\top$, and the largest value of
 $\sum_i\inner{Qx_i}{y_i}$ is the sum of the singular values. When a
 translation is allowed as well, the best one matches the centroids
-(\cref{spectral-svd:exr:10}). When $Q$ must be a rotation and
+(\cref{spectral-svd:exr:10}): with $z_i = Qx_i - y_i$ and their mean
+$\bar z$, $\sum_i\norm{z_i + t}^2 = \sum_i\norm{z_i - \bar z}^2
++ N\norm{\bar z + t}^2$, smallest for $t = -\bar z$. When $Q$ must be a rotation and
 $\det(WV^\top) = -1$, one changes the sign of the last column of $W$;
 that this is optimal among rotations needs a further argument, omitted
 here.
@@ -1015,7 +1066,7 @@ here.
   \item \emph{Multidimensional scaling.} Given only dissimilarities
         between $N$ items, (3) of
         \cref{spectral-svd:prop:distances} places the items in $\R^k$:
-        keep the $k$ largest eigenvalues of $-\frac12HDH$. When the
+        keep the $k$ largest eigenvalues of $-\frac12JDJ$. When the
         dissimilarities are Euclidean distances this is principal
         component analysis started from the distances instead of the
         coordinates.
@@ -1184,7 +1235,7 @@ values of $A + E$ lie?
 \begin{exercise}\label{spectral-svd:exr:10}
 \begin{enumerate}[nosep]
   \item For the points $(0, 0)$, $(3, 0)$, $(0, 4)$ of the plane,
-        write $D$, compute $B = -\frac12HDH$ from the centred
+        write $D$, compute $B = -\frac12JDJ$ from the centred
         configuration, and check that
         $B_{11} + B_{22} - 2B_{12} = D_{12}$.
   \item Show that the symmetric matrix with zero diagonal and
