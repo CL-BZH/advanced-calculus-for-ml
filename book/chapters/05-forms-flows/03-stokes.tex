@@ -106,9 +106,13 @@ $\mu$ is positive define an orientation of $M$.
         $S = \R\times(-1, 1)$ by $(s, t)\sim(s + 1, -t)$, with the
         charts given by the pieces $(a, a + 1)\times(-1, 1)$ of the
         strip. It is not orientable. An orientation would lift to an
-        orientation of $S$ whose sign with respect to the canonical one
-        is locally constant, hence constant along every segment, hence
-        constant on $S$. It would also be preserved by the gluing map
+        orientation of $S$ (the charts are local inverses of the
+        quotient map). Its sign with respect to the canonical orientation
+        is locally constant, since in a positive chart the Jacobian
+        determinant of the change to the canonical coordinates is
+        continuous and does not vanish; hence it is constant along every
+        segment, by the intermediate value theorem, and so constant on
+        the convex set $S$. It would also be preserved by the gluing map
         $(s, t)\mapsto(s + 1, -t)$, whose determinant is $-1$: a
         contradiction (\cref{stokes:fig:moebius}).
 \end{enumerate}
@@ -166,10 +170,46 @@ It is continuous, smooth or non-negative if the functions
 $\rho_\varphi$ are.
 \end{definition}
 
-It is enough to give the functions $\rho_\varphi$ for the charts of one
-atlas, with \eqref{stokes:eq:density} on the overlaps: the rule then
-defines $\rho_\varphi$ for every other chart, consistently, because
-determinants multiply under composition. Densities are added and
+\begin{lemma}[A density from one atlas]\label{stokes:lem:one-atlas}
+Let $(U_i, \varphi_i)$ be an atlas of $M$ and $\rho_i$ Borel functions
+on $\varphi_i(U_i)$ satisfying \eqref{stokes:eq:density} on the
+overlaps. For a chart $(U, \varphi)$, put
+$\rho_\varphi = (\rho_i\circ\tau_i)\,\abs{\det D\tau_i}$ on
+$\varphi(U\cap U_i)$, with $\tau_i = \varphi_i\circ\varphi^{-1}$. This
+is a density, the only one with $\rho_{\varphi_i} = \rho_i$.
+\end{lemma}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Agreement on overlaps.} On $\varphi(U\cap U_i\cap U_j)$,
+        $\tau_j = \tau_{ij}\circ\tau_i$ with $\tau_{ij} =
+        \varphi_j\circ\varphi_i^{-1}$, so by the chain rule
+        $\abs{\det D\tau_j} = (\abs{\det D\tau_{ij}}\circ\tau_i)\,
+        \abs{\det D\tau_i}$, and with \eqref{stokes:eq:density} for
+        $\rho_i$ and $\rho_j$,
+        $(\rho_j\circ\tau_j)\abs{\det D\tau_j} = \bigl((\rho_j\circ
+        \tau_{ij})\abs{\det D\tau_{ij}}\bigr)\circ\tau_i\,
+        \abs{\det D\tau_i} = (\rho_i\circ\tau_i)\abs{\det D\tau_i}$.
+        So $\rho_\varphi$ is well defined; for $\varphi = \varphi_i$ it
+        is $\rho_i$.
+  \item \emph{Borel.} Countably many of the $U_i$ cover $M$
+        (\cref{tangent-bundles:def:manifold}), so $\rho_\varphi$ is glued
+        from countably many Borel functions on the open sets
+        $\varphi(U\cap U_i)$: it is Borel.
+  \item \emph{The rule between two charts.} For charts $\varphi$ and
+        $\varphi'$ with $\tau = \varphi'\circ\varphi^{-1}$, the same
+        computation with $\tau_i = \tau'_i\circ\tau$ gives
+        \eqref{stokes:eq:density} near each point of
+        $\varphi(U\cap U')$. Uniqueness: a density with
+        $\rho_{\varphi_i} = \rho_i$ must satisfy the formula, by
+        \eqref{stokes:eq:density} between $\varphi$ and $\varphi_i$.
+        \qedhere
+\end{enumerate}
+\end{proof}
+
+So it is enough to give the functions $\rho_\varphi$ for the charts of
+one atlas, with \eqref{stokes:eq:density} on the overlaps. Densities are added and
 multiplied by functions, $(h\rho)_\varphi
 = (h\circ\varphi^{-1})\rho_\varphi$, and $\abs\rho$ is a density.
 
@@ -284,8 +324,33 @@ the result is again $2\pi$.
 A density $\rho$ is \emph{integrable} if $\int_M\abs\rho < \infty$, and
 then
 $\int_B\rho = \int_B\rho^+ - \int_B\rho^-$,
-with $\rho^\pm$ the positive and negative parts. The integral is linear
-in $\rho$. A function $h$ is integrated \emph{against} a density:
+with $\rho^\pm$ the positive and negative parts, taken in each chart
+(the rule \eqref{stokes:eq:density} respects them, since
+$\abs{\det D\tau} > 0$).
+
+\begin{proposition}[Linearity]\label{stokes:prop:linear}
+If $\rho$ and $\rho'$ are integrable densities and $c\in\R$, then
+$\rho + \rho'$ and $c\rho$ are integrable, and for every Borel $B$,
+$\int_B(\rho + \rho') = \int_B\rho + \int_B\rho'$ and
+$\int_Bc\rho = c\int_B\rho$.
+\end{proposition}
+
+\begin{proof}
+With the pieces of \cref{stokes:thm:density}, write
+$I_i(\rho) = \int_{\varphi_i(B\cap E_i)}\rho_{\varphi_i}\,\dd\lambda$. Since
+$\sum_i\int_{\varphi_i(E_i)}\abs{\rho_{\varphi_i}} = \int_M\abs\rho < \infty$,
+each $\rho_{\varphi_i}$ is integrable on $\varphi_i(B\cap E_i)$, and the
+series of $I_i(\rho^+)$ and of $I_i(\rho^-)$ converge; subtracting them
+term by term, $\int_B\rho = \sum_iI_i(\rho)$, an absolutely convergent
+series. The same holds for $\rho'$. Now
+$\abs{\rho + \rho'}\leq\abs\rho + \abs{\rho'}$ chartwise, so
+$\rho + \rho'$ is integrable by \cref{stokes:thm:density} and the
+linearity of the Lebesgue integral for non-negative functions; and
+$I_i(\rho + \rho') = I_i(\rho) + I_i(\rho')$,
+$I_i(c\rho) = cI_i(\rho)$ by linearity of the Lebesgue integral. Summing
+the convergent series gives the claim.
+\end{proof}
+ A function $h$ is integrated \emph{against} a density:
 $\int_Mh\,\rho$ is the integral of $h$ for the measure defined by
 $\rho$ when $\rho\geq0$. On a Riemannian manifold, the measure of the
 volume density is the \emph{Riemannian volume}
@@ -329,7 +394,9 @@ reversing the orientation of $M$ changes the sign of every integral.
 Let $M$ be oriented and $\omega$ an integrable $n$-form.
 \begin{enumerate}[nosep]
   \item If $N$ is oriented and $F:N\to M$ is a diffeomorphism that
-        preserves orientation, then $\int_NF^*\omega = \int_M\omega$.
+        preserves orientation, that is, $DF(p)$ maps positive bases of
+        $T_pN$ to positive bases of $T_{F(p)}M$ for every $p$, then
+        $\int_NF^*\omega = \int_M\omega$.
   \item Let $\psi:\Omega\to M$ be a diffeomorphism from an open subset
         of $\R^n$ onto an open subset of $M$ whose complement is a null
         set, such that $\psi^{-1}$ is a positive chart. If
@@ -493,8 +560,10 @@ $x' = \tau(x)$.
         first row of $J$ is $(c, 0, \dots, 0)$ with $c > 0$.
   \item \emph{(2).} By step~2, $\dd x'_1(p) = c\,\dd x_1(p)$ with
         $c > 0$: $\dd x_1(p)v$ and $\dd x'_1(p)v$ have the same sign.
-  \item \emph{The charts of $\partial D$.} Expanding $\det J$ along its
-        first row,
+  \item \emph{The charts of $\partial D$.} In Leibniz's formula for
+        $\det J$, only the permutations with $\sigma(1) = 1$ contribute,
+        since $J_{1j} = 0$ for $j\geq2$; they are the permutations of
+        $\{2,\dots,n\}$, with the same sign. So
         \begin{equation}\label{stokes:eq:block}
           \det J = c\,\det\tilde J ,
         \end{equation}
@@ -536,16 +605,35 @@ has the sign $+1$ if the outward vectors at $p$ are positive, and $-1$
 otherwise.
 \end{definition}
 
-In words: \emph{outward first}. The choice of $\nu$ does not matter:
-two outward vectors differ by a positive factor and a vector tangent to
-$\partial D$, which does not change the sign of
-$\mu(\nu, v_2,\dots,v_n)$ for an $n$-form $\mu$. This is an orientation
-of $\partial D$. Indeed, around $p\in\partial D$ take an adapted chart
-of kind (iii); if it is not positive for $M$, replace $x_2$ by $-x_2$.
-Now $\partial_1$ is outward and $(\partial_1,\dots,\partial_n)$ is
-positive, so $(\partial_2,\dots,\partial_n)$ is positive on
-$\partial D\cap U$: the chart $(x_2,\dots,x_n)$ of $\partial D$ is
-positive. For the ball this is the orientation of the sphere of
+In words: \emph{outward first}.
+
+\begin{proposition}\label{stokes:prop:bdry-orientation}
+The positivity of \cref{stokes:def:bdry-orientation} does not depend on
+the outward vector $\nu$, and it is an orientation of $\partial D$.
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The choice of $\nu$.} For two outward vectors $\nu$ and
+        $\nu'$ at $p$, in an adapted chart, $a = \dd x_1(\nu')/
+        \dd x_1(\nu) > 0$ and $w = \nu' - a\nu$ is in
+        $\ker\dd x_1(p) = T_p\partial D$, the span of $v_2,\dots,v_n$. For
+        an $n$-form $\mu$, $\mu(w, v_2,\dots,v_n) = 0$ since $\mu$ is
+        alternating, so $\mu(\nu', v_2,\dots,v_n)
+        = a\,\mu(\nu, v_2,\dots,v_n)$ has the same sign.
+  \item \emph{An orientation.} Around $p\in\partial D$ take an adapted
+        chart of kind (iii); if it is not positive for $M$, replace
+        $x_2$ by $-x_2$. Now $\partial_1$ is outward and
+        $(\partial_1,\dots,\partial_n)$ is positive, so
+        $(\partial_2,\dots,\partial_n)$ is positive on
+        $\partial D\cap U$: the chart $(x_2,\dots,x_n)$ of $\partial D$
+        is positive. These charts form an atlas of $\partial D$ whose
+        transition maps have positive Jacobian determinants. \qedhere
+\end{enumerate}
+\end{proof}
+
+For the ball this is the orientation of the sphere of
 \cref{stokes:ex:orientations}. For a domain of the oriented plane, the
 boundary is traversed with the domain on its left
 (\cref{stokes:fig:domain}).
@@ -683,8 +771,11 @@ $\rho_1 + \dots + \rho_N = 1$ on $K$.
   \item \emph{Finitely many bumps.} By \cref{stokes:lem:cover} finitely
         many $W_p$ cover $K$; let $b_1,\dots,b_N$ be the corresponding
         functions and $\sigma = b_1 + \dots + b_N$. It is positive on
-        $K$, and attains a smallest value $c > 0$ there, as in
-        \cref{norms-banach:thm:extreme}.
+        $K$, and attains a smallest value $c > 0$ there: take a sequence
+        in $K$ along which $\sigma$ tends to its infimum, and a
+        convergent subsequence (compactness of $K$); $\sigma$ is
+        continuous, so the infimum is the value at the limit, which is
+        in $K$.
   \item \emph{Normalizing.} With $\theta$ from \cref{stokes:lem:step},
         put
         \[
@@ -732,7 +823,8 @@ In the second, $\omega' = \omega$ on $D$; then
 $\dd\omega' = \dd\omega$ at the points of $D$ that have a chart of kind
 (i), and by continuity at the points of $\partial D$, which are limits
 of such points. Both sides of the formula are thus the same for
-$\omega$ and $\omega'$, and both are linear. So we may assume that
+$\omega$ and $\omega'$, and both are linear
+(\cref{stokes:prop:linear}). So we may assume that
 $\omega$ has compact support in the domain $U$ of an adapted chart
 $x$, positive if $n\geq2$. In this chart
 \[
@@ -742,8 +834,9 @@ $x$, positive if $n\geq2$. In this chart
   \dd\omega = \sum_{i=1}^n(-1)^{i-1}\,\partial_if_i\;
   \dd x_1\wedge\dots\wedge\dd x_n ,
 \]
-where the $f_i$, read in the chart, are smooth functions on $\R^n$ that
-vanish outside a bounded set.
+where the $f_i$, read in the chart and extended by $0$ outside $x(U)$,
+are smooth functions on $\R^n$ that vanish outside a bounded set: they
+stay smooth because their support is a compact subset of $x(U)$.
 
 \emph{Kind (ii).} Both sides are $0$.
 
