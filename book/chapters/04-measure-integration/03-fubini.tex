@@ -229,7 +229,11 @@ which gives the equality of the two formulas.
         $\int_0^1(1 - y)\,\dd y$, both $\frac12$.
   \item \emph{A segment.} The diagonal $D = \{(x, x) : 0\leq x\leq1\}$
         has sections that are single points, of length $0$, so
-        $\lambda^2(D) = 0$: a curve of the plane has area $0$.
+        $\lambda^2(D) = 0$. The same argument shows that the graph of a
+        measurable function $g:\R\to\R$ has area $0$: it is measurable,
+        as the zero set of the measurable map $(x, y)\mapsto y - g(x)$,
+        and its vertical sections are single points. For smooth curves
+        that are not graphs, see \cref{change-of-variables:cor:lowdim}.
 \end{enumerate}
 \end{example}
 
@@ -373,10 +377,39 @@ points: $\nu(D_x) = 1$ and $\lambda(D^y) = 0$. So
 $\int\nu(D_x)\,\dd\lambda = 1$ while $\int\lambda(D^y)\,\dd\nu = 0$.
 \end{pitfall}
 
-For three or more factors the product is formed step by step, and
-$(\mu_1\otimes\mu_2)\otimes\mu_3 = \mu_1\otimes(\mu_2\otimes\mu_3)$,
-since both give $\mu_1(A_1)\mu_2(A_2)\mu_3(A_3)$ to a product of three
-sets. We write $\mu^{\otimes N}$ for the product of $N$ copies of $\mu$.
+For three or more factors the product is formed step by step.
+
+\begin{proposition}\label{fubini:prop:associative}
+For $\sigma$-finite measures $\mu_1$, $\mu_2$, $\mu_3$, identifying
+$(X_1\times X_2)\times X_3$ with $X_1\times(X_2\times X_3)$,
+$(\mathcal M_1\otimes\mathcal M_2)\otimes\mathcal M_3
+= \mathcal M_1\otimes(\mathcal M_2\otimes\mathcal M_3)$ and
+$(\mu_1\otimes\mu_2)\otimes\mu_3 = \mu_1\otimes(\mu_2\otimes\mu_3)$.
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{The $\sigma$-algebras.} Both contain the boxes
+        $A_1\times A_2\times A_3$. Let $\mathcal T$ be the
+        $\sigma$-algebra these boxes generate. The sets $E$ of
+        $\mathcal M_1\otimes\mathcal M_2$ with $E\times A_3\in\mathcal T$
+        for every $A_3$ form a $\sigma$-algebra containing the rectangles
+        $A_1\times A_2$, hence all of $\mathcal M_1\otimes\mathcal M_2$;
+        so the generators $E\times A_3$ of
+        $(\mathcal M_1\otimes\mathcal M_2)\otimes\mathcal M_3$ lie in
+        $\mathcal T$, and this $\sigma$-algebra is $\mathcal T$. The same
+        argument applies on the other side.
+  \item \emph{The measures.} Both give $\mu_1(A_1)\mu_2(A_2)\mu_3(A_3)$
+        to a box, by \cref{fubini:thm:product} applied twice. The boxes
+        form a $\pi$-system generating $\mathcal T$, and $X_1\times X_2
+        \times X_3$ is the union of an increasing sequence of boxes of
+        finite measure, products of sets of finite measure. So the two
+        measures agree by \cref{measures:cor:uniqueness}. \qedhere
+\end{enumerate}
+\end{proof}
+
+We write $\mu^{\otimes N}$ for the product of $N$ copies of $\mu$.
 
 \section{The theorems of Tonelli and Fubini}\label{fubini:sec:theorems}
 
@@ -682,7 +715,8 @@ $\sigma^2$, since the $Z_i$ have the law of $Z_1$ (transfer theorem).
 \begin{example}[Estimating $\pi$]\label{fubini:ex:pi}
 Let $Z_i$ be independent and uniform in the square $[0, 1]^2$, and
 $g = 1_D$ for the quarter disc $D = \{x^2 + y^2\leq1\}$. Then
-$m = P(Z_1\in D) = \frac\pi4$ (\cref{fubini:ex:areas}) and, as $g^2 = g$,
+$m = P(Z_1\in D) = \lambda^2(D) = \int_0^1\sqrt{1 - x^2}\,\dd x = \frac\pi4$,
+computed as the area of the disc in \cref{fubini:ex:areas} and, as $g^2 = g$,
 $\sigma^2 = m - m^2\approx0.169$. With $N = 10^4$ points,
 $P(\abs{\hat g_N - \frac\pi4}\geq0.02)\leq0.169/(10^4\cdot4\cdot
 10^{-4})\approx0.042$: four times the fraction of points in $D$ is within
@@ -737,7 +771,10 @@ $(x, y)\mapsto x + y$:
 \end{definition}
 
 If $Z_1$ and $Z_2$ are independent with laws $\mu$ and $\nu$, then
-$\mu*\nu$ is the law of $Z_1 + Z_2$.
+$\mu*\nu$ is the law of $Z_1 + Z_2$: the pair $(Z_1, Z_2)$ has the law
+$\mu\otimes\nu$ (\cref{fubini:def:independent}), and $Z_1 + Z_2$ is its
+image by the sum, so its law is the push-forward of $\mu\otimes\nu$ by
+the sum.
 
 \begin{theorem}\label{fubini:thm:convolution}
 Let $\mu$ be a finite measure on $\mathcal B(\R^n)$ and let $\nu$ be a
@@ -910,8 +947,12 @@ $P$-integrable $h$,
           \item where $p_X(x) = \infty$: a $\mu$-null set, which does not
                 change the outer integral.
         \end{itemize}
-  \item \emph{Integrable $h$.} Apply step~4 to $h^+$ and $h^-$ and
-        subtract; this is Fubini's theorem. \qedhere
+  \item \emph{Integrable $h$.} Apply step~4 to $h^+$, $h^-$ and
+        $\abs h$. Since $\int\abs h\,\dd P < \infty$, the inner integral
+        of $\abs h$ is finite for $\mu$-almost every $x$; for these $x$
+        the inner integrals of $h^+$ and $h^-$ are finite and may be
+        subtracted, and the other $x$ form a null set, which does not
+        change the outer integrals. This is Fubini's theorem. \qedhere
 \end{enumerate}
 \end{proof}
 
