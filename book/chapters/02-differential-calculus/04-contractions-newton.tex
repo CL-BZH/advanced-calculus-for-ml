@@ -68,8 +68,9 @@ $2\pi$ (\cref{contractions-newton:fig:circle}).
 \end{tikzpicture}
 \caption{A curve travelled at speed $1$ from $c(\alpha)$ to $c(\beta)$.
 The displacement (red) is shorter than the distance travelled,
-$\beta - \alpha$, and it is not parallel to any of the velocities. After a
-full turn it is zero.}
+$\beta - \alpha$. It is parallel to the velocity at the middle of the arc
+(not drawn), but $(\beta - \alpha)\,c'(t)$ is longer than it for every
+$t$. After a full turn it is zero.}
 \label{contractions-newton:fig:circle}
 \end{figure}
 
@@ -108,7 +109,8 @@ $\norm{c(\beta) - c(\alpha)}\leq K(\beta - \alpha)$.
   \item \emph{$\tau$ cannot be less than $\beta$.} Suppose $\tau < \beta$;
         then $\tau\in(\alpha, \beta)$, where $c$ and $g$ are
         differentiable. By the definition of the two derivatives, there
-        is $s_0 > 0$ such that for $0 < \sigma\leq s_0$
+        is $s_0 > 0$, with $\tau + s_0\leq\beta$, such that for
+        $0 < \sigma\leq s_0$
         \[
           \norm{c(\tau + \sigma) - c(\tau) - \sigma c'(\tau)}
           \leq\tfrac\varepsilon2\sigma ,
@@ -154,16 +156,6 @@ norm at most $K\norm{b - a}$. Apply
 \cref{contractions-newton:thm:mvi-curve}.
 \end{proof}
 
-\begin{example}[The equality of the mean value theorem fails]
-\label{contractions-newton:ex:mvi}
-For the curve $c(t) = (\cos t, \sin t)$ on $[0, 2\pi]$, $c(2\pi) - c(0)
-= 0$, while $c'(t)$ is never $0$: there is no $t$ with $c(2\pi) - c(0)
-= 2\pi\,c'(t)$, so the mean value \emph{theorem} has no analogue for
-maps with values in $\R^2$. The inequality holds: $\norm{c'} = 1$ and
-$\norm{c(\beta) - c(\alpha)}\leq\beta - \alpha$, the chord being shorter
-than the arc.
-\end{example}
-
 \begin{intuition}
 A bound on the speed gives a bound on the distance covered. The operator
 norm $\norm{Df(x)}$ is the largest factor by which $f$ stretches
@@ -207,6 +199,11 @@ $c'(t) = \bigl(Df(a + th) - Df(a)\bigr)h$ has norm at most
 $Lt\norm h^2$, the derivative of $g(t) = \frac L2t^2\norm h^2$, and
 \cref{contractions-newton:thm:mvi-curve} gives
 $\norm{c(1) - c(0)}\leq\frac L2\norm h^2$.
+
+The proofs use only the segments between the points considered. So
+(1)--(4) hold, for $a$ and $b$ in a convex subset $C$ of an open set $U$
+and with the bounds assumed on $C$ only, whether or not $C$ is open: a
+closed ball, for instance.
 \end{proof}
 
 \begin{example}[A Lipschitz constant]\label{contractions-newton:ex:cor-mvi}
@@ -243,11 +240,14 @@ $\norm{D(\nabla f)(a)}\leq L$ for all $a$, and the statement is
 \end{proof}
 
 \begin{mlthread}[Machine learning: Lipschitz constants of networks]
-Let a layer be $x\mapsto\sigma(Wx + b)$ with an activation such that
-$\abs{s'}\leq1$ (ReLU away from $0$, $\tanh$, the logistic function). Its
+Let a layer be $x\mapsto\sigma(Wx + b)$ with a differentiable activation
+such that $\abs{s'}\leq1$ ($\tanh$, the logistic function). Its
 differential is $\diag(s'(z))W$, of norm at most $\norm W$ for the
 Euclidean norms, so by \cref{contractions-newton:cor:mvi} the layer is
-Lipschitz with constant $\norm W$, the largest singular value of $W$. By
+Lipschitz with constant $\norm W$, the largest singular value of $W$. For
+ReLU, which is not differentiable at $0$, the same constant follows
+directly from $\abs{s(u) - s(v)}\leq\abs{u - v}$:
+$\norm{\sigma(Wx + b) - \sigma(Wy + b)}\leq\norm{W(x - y)}$. By
 the chain rule a network is Lipschitz with constant at most
 $\prod_k\norm{W_k}$. This is the bound behind spectral normalization
 (\cref{ch:norms-banach}); it is usually far from tight, because the
@@ -346,7 +346,9 @@ follows by induction.
 The hypothesis $\norm{Dg(a^*)} < 1$ depends on the norm, whereas
 convergence does not (\cref{norms-banach:cor:finite}). The condition that
 does not depend on the norm is that all the eigenvalues of $Dg(a^*)$,
-real or complex, have modulus less than $1$; we shall not need it. When
+real or complex, have modulus less than $1$: then some norm makes
+$\norm{Dg(a^*)} < 1$ (Horn and Johnson, \emph{Matrix Analysis}, 2nd ed.,
+Lemma~5.6.10). We shall not need it. When
 $Dg(a^*)$ is self-adjoint for an inner product, its norm for that inner
 product is the largest $\abs{\lambda_i}$
 (\cref{spectral-svd:cor:norm}), and nothing is lost.
@@ -373,7 +375,8 @@ $Dg(a) = \id - \eta\operatorname{Hess}f(a)$, a self-adjoint operator
 whose eigenvalues are the $1 - \eta\lambda_i$ with
 $\lambda_i\in[\mu, L]$. Its norm is the largest $\abs{1 - \eta\lambda_i}$
 (\cref{spectral-svd:cor:norm}), at most $\kappa(\eta)$ because
-$t\mapsto\abs{1 - \eta t}$ is convex. So $g$ is $\kappa(\eta)$-Lipschitz
+$t\mapsto\abs{1 - \eta t}$ is convex, so that its largest value on
+$[\mu, L]$ is taken at an end point. So $g$ is $\kappa(\eta)$-Lipschitz
 on $\Aff$ (\cref{contractions-newton:cor:mvi}), and the contraction
 principle applies with $X = \Aff$. A fixed point of $g$ is a critical
 point of $f$, hence its minimizer (\cref{gradient-hessian:cor:global}).
@@ -659,7 +662,9 @@ $\norm{F(a_{k+1})}\leq\frac L2\eta_k^2\to0$.
 
 The inequality $h_{k+1}\leq2h_k^2$ shows that the convergence is quadratic
 as soon as $h_0 < \frac12$. Kantorovich's theorem also gives the
-uniqueness of the zero in a ball, which we do not prove. Its hypothesis
+uniqueness of the zero in a ball, which we do not prove (Ortega and
+Rheinboldt, \emph{Iterative Solution of Nonlinear Equations in Several
+Variables}, \S12.6). Its hypothesis
 combines three quantities: how large the first step is ($\eta_0$), how
 badly conditioned the linearized problem is ($\beta_0$), and how fast the
 linearization changes ($L$).
@@ -685,13 +690,13 @@ $v\mapsto\phi(v)\,u$, of rank one when $u$ and $\phi$ are not zero; its
 matrix is the column $[u]$ times the row $[\phi]$.
 
 \begin{proposition}[Low-rank updates]\label{contractions-newton:prop:woodbury}
-Let $A$ be an invertible operator on $V$, and $U:\R^k\to V$ and
+Let $A$ be an invertible operator on $V$, and $B:\R^k\to V$ and
 $C:V\to\R^k$ linear maps.
 \begin{enumerate}[nosep]
-  \item $A + UC$ is invertible if and only if the $k\times k$ matrix
-        $S = I + CA^{-1}U$ is, and then
+  \item $A + BC$ is invertible if and only if the $k\times k$ matrix
+        $S = I + CA^{-1}B$ is, and then
         \[
-          (A + UC)^{-1} = A^{-1} - A^{-1}U\,S^{-1}\,CA^{-1} .
+          (A + BC)^{-1} = A^{-1} - A^{-1}B\,S^{-1}\,CA^{-1} .
         \]
   \item In particular $A + u\otimes\phi$ is invertible if and only if
         $s = 1 + \phi(A^{-1}u)\neq0$, and then
@@ -707,13 +712,16 @@ $C:V\to\R^k$ linear maps.
 \begin{proof}
 (1) If $S$ is invertible, multiply:
 \[
-  (A + UC)\bigl(A^{-1} - A^{-1}US^{-1}CA^{-1}\bigr)
-  = I + UCA^{-1} - U\,(I + CA^{-1}U)\,S^{-1}CA^{-1} = I .
+  (A + BC)\bigl(A^{-1} - A^{-1}BS^{-1}CA^{-1}\bigr)
+  = I + BCA^{-1} - B\,(I + CA^{-1}B)\,S^{-1}CA^{-1} = I .
 \]
-If $S$ is not, take $z\neq0$ with $Sz = 0$ and let $w = A^{-1}Uz$. Then
-$Cw = -z\neq0$, so $w\neq0$, and $(A + UC)w = Uz + UCw = 0$.
+If $S$ is not, take $z\neq0$ with $Sz = 0$ and let $w = A^{-1}Bz$. Then
+$Cw = -z\neq0$, since $0 = Sz = z + Cw$; so $w\neq0$, and
+$(A + BC)w = Bz + BCw = 0$. (In the first case the product is the
+identity on one side only, which suffices for operators on a space of
+finite dimension.)
 
-(2) is the case $k = 1$, $U:t\mapsto tu$ and $C = \phi$. For the
+(2) is the case $k = 1$, $B:t\mapsto tu$ and $C = \phi$. For the
 determinant, $A + u\otimes\phi = A\bigl(I + (A^{-1}u)\otimes\phi\bigr)$,
 so it is enough to show $\det(I + w\otimes\phi) = 1 + \phi(w)$. If $w =
 0$, both sides are $1$. Otherwise complete $w$ into a basis
@@ -727,7 +735,7 @@ and its determinant is $1 + \phi(w)$.
 The formulas are named after Sherman, Morrison and Woodbury. Given
 $A^{-1}$, they cost a number of operations of order $n^2k$, and the
 inversion of a $k\times k$ matrix, instead of $n^3$. To first order in
-$H = UC$ they reduce to $-A^{-1}HA^{-1}$, the differential of the
+$H = BC$ they reduce to $-A^{-1}HA^{-1}$, the differential of the
 inverse (\cref{differential:prop:inverse}); they are the exact form of
 that differential for increments of low rank.
 
@@ -902,8 +910,8 @@ points.
   \item Compute the inverse and the determinant of the $n\times n$
         matrix $I + \mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the
         column of ones.
-  \item For $U:\R^k\to V$ and $C:V\to\R^k$ with $I + UC$
-        invertible, show that $(I + UC)^{-1}U = U(I + CU)^{-1}$, and
+  \item For $B:\R^k\to V$ and $C:V\to\R^k$ with $I + BC$
+        invertible, show that $(I + BC)^{-1}B = B(I + CB)^{-1}$, and
         deduce that
         $(X^\top X + \lambda I)^{-1}X^\top
         = X^\top(XX^\top + \lambda I)^{-1}$ for every matrix $X$ and
