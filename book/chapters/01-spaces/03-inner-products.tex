@@ -59,8 +59,11 @@ $M_{ij} = \inner{e_i}{e_j}$ and
   \inner uv = [u]^\top M[v] .
 \]
 $M$ is symmetric, and positive definite in the sense that
-$x^\top Mx > 0$ for every non-zero column $x$. Conversely every symmetric
-positive definite matrix defines an inner product by this formula. Under
+$x^\top Mx > 0$ for every non-zero column $x$: $x^\top Mx = \inner vv$ for
+the vector $v$ with $[v] = x$. Conversely every symmetric positive
+definite matrix defines an inner product by this formula: the formula is
+bilinear, symmetric because $M$ is, and $\inner vv = [v]^\top M[v] > 0$
+for $v\neq0$. Under
 a change of basis, $M$ becomes $P^\top MP$ (\cref{duality:prop:three}).
 
 \begin{example}[Inner products in practice]\label{inner-products:ex:examples}
@@ -149,8 +152,10 @@ norm by the \emph{polarization identity}
 \begin{equation}\label{inner-products:eq:polarization}
   \inner uv = \tfrac12\bigl(\norm{u + v}^2 - \norm u^2 - \norm v^2\bigr) ,
 \end{equation}
-so it is entirely described by its \emph{unit ball}
-$\{v : \norm v\leq1\}$. For the dot product of $\R^2$ the unit ball is a
+(expand $\norm{u + v}^2 = \inner{u + v}{u + v}$ by bilinearity and
+symmetry), so it is entirely described by its \emph{unit ball}
+$\{v : \norm v\leq1\}$, which determines the norm:
+$\norm v = \inf\{t > 0 : v/t\text{ is in the ball}\}$. For the dot product of $\R^2$ the unit ball is a
 disc; for $\inner xy_M$ it is the region bounded by the ellipse
 $x^\top Mx = 1$ (\cref{inner-products:fig:balls}). Choosing an inner product
 is choosing which ellipsoid is called round.
@@ -277,8 +282,11 @@ with $L$ lower triangular and invertible.
 Apply \cref{inner-products:thm:gs} to the standard basis of $\R^n$ with the
 inner product $\inner xy_M$. The change of basis matrix $P$ to the
 resulting orthonormal basis is upper triangular, since $e_k$ is a
-combination of $v_1,\dots,v_k$, and $P^\top MP = I$. Hence
-$M = P^{-\top}P^{-1} = LL^\top$ with $L = P^{-\top}$.
+combination of $v_1,\dots,v_k$, and $P^\top MP = I$. Its inverse is upper
+triangular too: it is the change of basis matrix from $e$ back to $v$, and
+$v_k$ is a combination of $e_1,\dots,e_k$, since the two families span
+the same subspace (\cref{inner-products:thm:gs}). Hence
+$M = P^{-\top}P^{-1} = LL^\top$ with $L = P^{-\top}$, lower triangular.
 \end{proof}
 
 \begin{keyidea}
@@ -374,14 +382,18 @@ $\frac15$ from the origin, closest at $\frac1{25}(3, 4)$.
 
 \begin{definition}[Dual norm]\label{inner-products:def:dual-norm}
 The \emph{dual norm} of $\phi\in V^*$ is
-$\norm\phi_* = \max_{\norm v\leq1}\phi(v)$. By
-\cref{inner-products:prop:riesz-geometry},
-$\norm\phi_* = \norm{R_V^{-1}\phi}$, and in a basis
-$\norm\phi_*^2 = [\phi]M^{-1}[\phi]^\top$.
+$\norm\phi_* = \sup_{\norm v\leq1}\phi(v)$.
 \end{definition}
 
-The formula for $\norm\phi_*^2$ is $\phi(u) = [\phi][u]$ with
-$[u] = M^{-1}[\phi]^\top$. It matches the picture of \cref{ch:duality}: a
+The supremum is a maximum, equal to $\norm{R_V^{-1}\phi}$: for
+$\phi\neq0$ by \cref{inner-products:prop:riesz-geometry}~(2), and for
+$\phi = 0$ both are $0$. Since $R_V^{-1}$ is a linear bijection
+(\cref{inner-products:thm:riesz}), $\phi\mapsto\norm{R_V^{-1}\phi}$
+inherits the three properties of the norm of $V$: $\norm\cdot_*$ is a
+norm on $V^*$. In a basis, with $u = R_V^{-1}\phi$,
+$\norm\phi_*^2 = \inner uu = \phi(u) = [\phi][u]$ and
+$[u] = M^{-1}[\phi]^\top$, so
+$\norm\phi_*^2 = [\phi]M^{-1}[\phi]^\top$. This matches the picture of \cref{ch:duality}: a
 covector with tight level sets is a large covector, and the distance
 between consecutive unit levels is $1/\norm\phi_*$.
 
@@ -760,7 +772,11 @@ drawn at an angle with them.}
 the annihilators into $V$ and $W$ (\cref{inner-products:prop:perp}), at
 positions that depend on the inner products: with another inner product
 on $V$, the subspace $\ker A$ stays where it is and $(\ker A)^\perp$
-turns around it.
+turns around it. The caption's claim that $A$ is one-to-one from
+$(\ker A)^\perp$ onto $\im A$ follows from the theorem: the kernel of the
+restriction is $\ker A\cap(\ker A)^\perp = \{0\}$, and since every $v$ is
+$k + w$ with $k\in\ker A$ and $w\in(\ker A)^\perp$, $Av = Aw$, so the
+restriction already reaches all of $\im A$.
 
 \begin{pitfall}[Self-adjoint is not ``symmetric matrix'']
 An operator $A:V\to V$ is \emph{self-adjoint} if $\adj A = A$. By
@@ -878,8 +894,11 @@ is
   x_{k+1} = x_k - \eta\,\adj A(Ax_k - b) ,
 \]
 since the partial derivatives of this loss are
-$\gamma = [A]^\top N([A]x - b)$ and $M^{-1}\gamma$ is the column of
-$\adj A(Ax - b)$. Every step adds an element of $\im\adj A$, so all
+$\gamma = [A]^\top N([A]x - b)$ (the loss is the quadratic polynomial
+$\frac12([A]x - b)^\top N([A]x - b)$ in the coordinates $x_i$, with $N$
+the Gram matrix of $W$; differentiate it in $x_i$, using the symmetry of
+$N$), and $M^{-1}\gamma$ is the column of $\adj A(Ax - b)$ by
+\cref{inner-products:thm:matrix}. Every step adds an element of $\im\adj A$, so all
 iterates stay in the affine subspace $x_0 + \im\adj A$. If they converge
 to a solution (conditions on $\eta$ are given in \cref{ch:spectral-svd}),
 \cref{inner-products:thm:min-norm} identifies the limit: it is the
@@ -968,7 +987,8 @@ $\norm{S(0, 1)} = \sqrt2$.
 
 \begin{proposition}[Distance to a hyperplane]\label{inner-products:prop:margin}
 Let $\ell:\Aff\to\R$ be an affine form with linear part $\phi\neq0$, and
-$H = \{\ell = c\}$. For every point $a$,
+$H = \{\ell = c\}$. For every point $a$, the distance
+$d(a, H) = \inf_{h\in H}\norm{h - a}$ is
 \[
   d(a, H) = \frac{\abs{\ell(a) - c}}{\norm\phi_*} ,
 \]
