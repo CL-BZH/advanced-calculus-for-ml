@@ -208,11 +208,16 @@ that looks affine near each point but not globally;
 \end{pitfall}
 
 \begin{remark}[An equivalent definition]
-Some authors start from the map $\Aff\times\Aff\to V$, $(a, b)\mapsto b - a$,
+Some authors (Berger, \emph{Geometry~I}, 2.1.5 and~2.1.6) start from the map $\Aff\times\Aff\to V$, $(a, b)\mapsto b - a$,
 and ask for two properties: Chasles' relation, and that for every $a$ the
 map $b\mapsto b - a$ is a bijection from $\Aff$ onto $V$. The operation
 $a + v$ is then \emph{defined} as the unique $b$ with $b - a = v$. The two
-definitions describe the same objects; the one adopted here puts forward
+definitions describe the same objects. From \cref{affine-spaces:def:affine},
+Chasles' relation is \cref{affine-spaces:prop:rules}~(2), and the bijection
+is axiom~3. Conversely, Chasles' relation with $a = b = c$ gives
+$a - a = 0$, so $a + 0 = a$; and if $b = a + u$ and $c = b + v$, then
+$c - a = (b - a) + (c - b) = u + v$, so $(a + u) + v = a + (u + v)$;
+axiom~3 is the bijection. The the one adopted here puts forward
 the operation that an update rule uses.
 \end{remark}
 
@@ -252,7 +257,7 @@ The coordinates of a vector are the same in both frames.
 \end{proposition}
 
 \begin{proof}
-By rule (4) of \cref{affine-spaces:prop:rules},
+By rule (4) of \cref{affine-spaces:prop:rules} with $u = 0$ and $v = w$,
 $a - o' = (a + 0) - (o + w) = (a - o) - w$. Taking components in the basis
 gives $x' = x - \omega$. The coordinates of a vector are its components in
 the basis, which has not changed.
@@ -304,7 +309,8 @@ and, since $o' = o + w$,
 \]
 The vector is the same for every $w$ if and only if $\sum_i\lambda_i = 0$,
 and the point is the same for every $w$ if and only if
-$\sum_i\lambda_i = 1$.
+$\sum_i\lambda_i = 1$: for the ``only if'', take $w\neq0$, which exists
+when $V\neq\{0\}$, and use (1) of \cref{affine-spaces:prop:rules}.
 \end{proof}
 
 \begin{intuition}
@@ -540,7 +546,9 @@ $\conv(S)$ is the set of all convex combinations of points of $S$.
 \end{definition}
 
 By \cref{affine-spaces:prop:associativity}, an affine combination of
-affine combinations of points of $S$ is again one, so $\aff(S)$ is an
+affine combinations of points of $S$ is again one (list together the
+finitely many points used by all of them, with the weight $0$ on the points
+that a combination does not use), so $\aff(S)$ is an
 affine subspace by \cref{affine-spaces:prop:subspace-comb}. It is the
 smallest one containing $S$, since any affine subspace containing $S$
 contains all affine combinations of its points. Likewise $\conv(S)$ is
@@ -785,8 +793,10 @@ follow from this section.
         the family of maps $x\mapsto Wx$ singles out one input, the
         origin, which every member of the family sends to zero
         (\cref{affine-spaces:exr:6}).
-  \item If $g$ is affine and $f$ is convex, then $f\circ g$ is convex
-        (\cref{affine-spaces:exr:9}). This is why least squares and
+  \item If $g$ is affine and $f$ is convex, then $f\circ g$ is convex:
+        $g$ preserves barycentres (\cref{affine-spaces:prop:map-comb}), so
+        $f\bigl(g((1 - t)a + tb)\bigr) = f\bigl((1 - t)g(a) + tg(b)\bigr)
+        \leq(1 - t)f(g(a)) + tf(g(b))$ (\cref{affine-spaces:exr:9}). This is why least squares and
         logistic regression are convex problems in their parameters: the
         predictions depend on the parameters through an affine map.
 \end{itemize}
@@ -956,7 +966,10 @@ Weight decay modifies the update \eqref{affine-spaces:eq:update} into
 The coefficient of the point $x_k$ is not $1$, and the formula fails the
 test: computed in two frames whose origins differ by $w$, from the same
 point, it gives two points that differ by the vector $\eta\lambda w$
-(\cref{affine-spaces:exr:5}). Written without coordinates, with $o$ the
+(\cref{affine-spaces:exr:5}). Indeed, with $x'_k = x_k - \omega$ and
+$\gamma'(x') = \gamma(x' + \omega)$, the update in the second frame gives
+$(1 - \eta\lambda)(x_k - \omega) + \eta\gamma(x_k) = x_{k+1} - \omega +
+\eta\lambda\omega$, not $x_{k+1} - \omega$. Written without coordinates, with $o$ the
 point whose coordinates are zero, the update is
 \[
   a_{k+1} = \bigl(o + (1 - \eta\lambda)(a_k - o)\bigr) + \eta\,g(a_k) :
@@ -974,7 +987,8 @@ $0 < \eta < 2/(1 + \lambda)$ it converges, by
 \[
   a^* = \frac1{1 + \lambda}\,c + \frac\lambda{1 + \lambda}\,o ,
 \]
-a barycentre of $c$ and $o$. With $\lambda = 1$ and $c$ of coordinates
+the solution of $(c - a) + \lambda(o - a) = 0$, a barycentre of $c$ and
+$o$. With $\lambda = 1$ and $c$ of coordinates
 $(3, 1)$: if $o$ is the point $(0, 0)$, training ends at $(1.5, 0.5)$; if
 the decay is centred at the point $(2, 2)$ instead, it ends at
 $(2.5, 1.5)$ (\cref{affine-spaces:fig:decay}).
@@ -990,16 +1004,19 @@ $(2.5, 1.5)$ (\cref{affine-spaces:fig:decay}).
   \fill (0.5,2.5) circle (1.6pt) node[above left] {$a_0$};
   \draw[bookaccent, thick, mark=*, mark size=1.2pt] plot coordinates
     {(0.5,2.5) (1.0,1.5) (1.25,1.0) (1.375,0.75) (1.4375,0.625)
-     (1.46875,0.5625) (1.5,0.5)};
+     (1.46875,0.5625) (1.484375,0.53125)};
+  \draw[bookaccent, thick] (1.5,0.5) circle (2.2pt);
   \draw[bookpitfall, thick, mark=*, mark size=1.2pt] plot coordinates
     {(0.5,2.5) (1.5,2.0) (2.0,1.75) (2.25,1.625) (2.375,1.5625)
-     (2.4375,1.53125) (2.5,1.5)};
+     (2.4375,1.53125) (2.46875,1.515625)};
+  \draw[bookpitfall, thick] (2.5,1.5) circle (2.2pt);
   \node[bookaccent, anchor=north west] at (1.5,0.45) {$a^*$ (decay to $o$)};
   \node[bookpitfall, anchor=west] at (2.56,1.55) {$a^*$ (decay to $o'$)};
 \end{tikzpicture}
 \caption{The same training run with weight decay centred at two different
-points ($\lambda = 1$, $\eta = 0.25$, field $g(a) = c - a$). Each run ends
-at the midpoint of $c$ and its own centre of decay.}
+points ($\lambda = 1$, $\eta = 0.25$, field $g(a) = c - a$): the first six
+steps of each run, and their limits (open circles). Each run converges to
+the midpoint of $c$ and its own centre of decay.}
 \label{affine-spaces:fig:decay}
 \end{figure}
 
@@ -1021,7 +1038,9 @@ Decoupling changes how the decay interacts with the rescaling. It does not
 change the geometry. The step $s_k$ of Adam is a vector that passes the
 origin test, and the factor $1 - \eta\lambda$ is the same contraction
 towards the point whose coordinates are zero:
-$a_{k+1} = \bigl(o + (1 - \eta\lambda)(a_k - o)\bigr) + s_k$. Both forms
+$a_{k+1} = \bigl(o + (1 - \eta\lambda)(a_k - o)\bigr) + s_k$. (Adam's
+step passes the test because it is computed from the gradient alone, and
+the gradient, a field of vectors, does not change when the origin moves.) Both forms
 fail the origin test, and the decoupled form shows why in its formula. To
 centre the decay of AdamW at pretrained weights $\theta_0$, one stores
 $\theta - \theta_0$ as the parameter, or applies the contraction by hand.
