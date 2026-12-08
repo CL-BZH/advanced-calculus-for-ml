@@ -1,0 +1,158 @@
+% Essentials of Chapter 11: Constrained Optimization
+\esschapter{ch:constrained-optimization}{Constrained Optimization}{At a
+regular extremum of $f$ under $g=0$, the differential of $f$ vanishes on
+the tangent space $\ker Dg(a)$, hence is a pull-back by $Dg(a)$: this is
+the Lagrange condition, with a multiplier that is a covector on the space
+of constraint values and measures the sensitivity of the optimal value.
+Second-order conditions use the Lagrangian on the tangent space.
+Inequality constraints add signs and complementary slackness (KKT), which
+are sufficient in the convex case. On a closed convex set, projected
+gradient descent converges like gradient descent.}
+
+\esssection{Equality constraints}
+
+\begin{essdef}[3]{Constraint set, regular point}{}
+Let $U$ be an open subset of an affine space with $n$-dimensional direction
+$V$, $X$ a vector space of dimension $m\le n$, and $g\colon U\to X$,
+$f\colon U\to\R$ of class $C^1$. The constraint set is
+$S=\{x\in U:g(x)=0\}$. A point $a\in S$ is regular if $Dg(a)$ is
+surjective, that is, if $\dd g_1(a),\dots,\dd g_m(a)$ are linearly
+independent. Then the velocities at $a$ of $C^1$ curves in $S$ are exactly
+the $v$ with $Dg(a)v=0$ (\bk{constrained-optimization:lem:tangent}).
+\end{essdef}
+
+\begin{essthm}[3]{Lagrange multipliers}{constrained-optimization:thm:lagrange}
+In this setting, let $a\in S$ be a regular point where $f|_S$ has a local
+minimum or maximum. There is a unique covector $\lambda\in X^*$ with
+$\dd f(a)+\lambda\circ Dg(a)=0$; in coordinates,
+$\dd f(a)+\lambda_1\dd g_1(a)+\dots+\lambda_m\dd g_m(a)=0$.
+\end{essthm}
+
+\begin{essex}[2]{A linear form on a sphere}{constrained-optimization:ex:first}
+Maximizing a linear form $\phi$ on the unit sphere of an inner product
+space gives $x=\pm R_V^{-1}\phi/\norm\phi_*$ with values $\pm\norm\phi_*$:
+the Lagrange condition recovers the vector that represents a covector.
+\end{essex}
+
+\begin{essthm}[3]{Multipliers are sensitivities}{constrained-optimization:prop:sensitivity}
+In this setting, suppose that for every $c$ near $0$ in $X$ the problem
+``extremize $f$ subject to $g=c$'' has a regular solution $a(c)$, $C^1$ in
+$c$, with multiplier $\lambda(c)$, and let $v(c)=f(a(c))$. Then
+$\dd v(c)=-\lambda(c)$. For $xy$ under $x+y=2+c$,
+$v(c)=(1+c/2)^2$ and $\lambda(c)=-(1+c/2)$
+(\bk{constrained-optimization:ex:sensitivity}).
+\end{essthm}
+
+\begin{essthm}[3]{Second-order conditions}{constrained-optimization:thm:second}
+In this setting, let $f$ and $g$ be $C^2$, $a\in S$ regular and
+$\dd f(a)+\lambda\circ Dg(a)=0$. Let $\ell=f+\lambda\circ g$ and $Q$ the
+restriction of $D^2\ell(a)$ to $T_aS=\ker Dg(a)$. A local minimum of $f$ on
+$S$ at $a$ has $Q$ positive semidefinite; if $Q$ is positive definite, $a$
+is a strict local minimum on $S$.
+\end{essthm}
+
+\begin{essex}[2]{The curvature of the constraint}{constrained-optimization:ex:second}
+Minimize $y$ on $y=x^2$: $\lambda=-1$, $\ell=x^2$, and on the tangent line
+$Q=2>0$, although $D^2f=0$: the multiplier carries the curvature of the
+constraint into $\ell$.
+\end{essex}
+
+\esssection{Inequality constraints}
+
+\begin{essthm}[3]{Karush--Kuhn--Tucker conditions}{constrained-optimization:thm:kkt}
+Let $f\colon U\to\R$, $g\colon U\to X$ and $h_j\colon U\to\R$ be $C^1$ on an
+open subset of a finite-dimensional affine space, and consider
+``minimize $f$ subject to $g=0$, $h_j\le0$ ($j=1,\dots,p$)''. Let $a$ be a
+feasible point, regular in the sense that $g$ together with the active
+$h_j$ (those with $h_j(a)=0$) form a submersion at $a$. If $a$ is a local
+minimum, there are $\lambda\in X^*$ and numbers $\mu_j$ with
+$\dd f(a)+\lambda\circ Dg(a)+\sum_j\mu_j\dd h_j(a)=0$, $\mu_j\ge0$, and
+$\mu_jh_j(a)=0$ for all $j$ (complementary slackness).
+\end{essthm}
+
+\begin{essthm}[3]{The convex case}{constrained-optimization:thm:convex}
+In the setting of \bk{constrained-optimization:thm:kkt}, let $U$ be convex,
+$f$ and the $h_j$ convex and differentiable, and $g$ affine. A feasible
+point that satisfies the KKT conditions for some $\lambda$, $\mu$ is a
+global minimum; no regularity is needed for this direction.
+\end{essthm}
+
+\begin{essex}[3]{Maximum entropy and support vector machines}{}
+Maximizing the entropy $-\sum_ip_i\log p_i$ with prescribed mean energy gives
+$p_i\propto e^{\beta E_i}$, a softmax in which the multiplier $\beta$ of the
+mean constraint is minus the inverse temperature
+(\exr{constrained-optimization:exr:8}). For the support vector machine,
+complementary slackness says that only the points on the margin have non-zero
+multipliers: the support vectors (\exr{constrained-optimization:exr:9}).
+\end{essex}
+
+\esssection{Projected gradient descent}
+
+\begin{essthm}[3]{Projection on a convex set}{constrained-optimization:prop:projection}
+Let $C$ be a non-empty closed convex subset of a finite-dimensional
+Euclidean affine space. Every $a$ has a unique closest point $P_C(a)$ in
+$C$; $p=P_C(a)$ iff $p\in C$ and $\inner{a-p}{c-p}\le0$ for all $c\in C$;
+and $P_C$ is $1$-Lipschitz. For a box and the dot product, $P_C$ clips each
+coordinate (\bk{constrained-optimization:ex:projection}).
+\end{essthm}
+
+\begin{essthm}[3]{Optimality on a convex set}{constrained-optimization:prop:optimality}
+With $C$ as in \bk{constrained-optimization:prop:projection}, let $f$ be
+convex and differentiable on an open convex set containing $C$, and
+$a^*\in C$. The following are equivalent: $a^*$ minimizes $f$ on $C$;
+$\dd f(a^*)(c-a^*)\ge0$ for all $c\in C$;
+$a^*=P_C(a^*-\eta\nabla f(a^*))$ for some, and then every, $\eta>0$.
+\end{essthm}
+
+\begin{essthm}[3]{Projected gradient descent}{constrained-optimization:thm:pgd}
+With $C$ as in \bk{constrained-optimization:prop:projection}, let $f$ be
+$C^2$, $L$-smooth and $\mu$-strongly convex on the whole space, and
+$0<\eta<2/L$. The iteration $a_{k+1}=P_C(a_k-\eta\nabla f(a_k))$ converges
+from every start to the unique minimizer $a^*$ of $f$ on $C$, with
+$\norm{a_k-a^*}\le\kappa(\eta)^k\norm{a_0-a^*}$,
+$\kappa(\eta)=\max(\abs{1-\eta\mu},\abs{1-\eta L})$.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Regularity cannot be dropped: $x$ on the cusp $y^2=x^3$ is
+        minimal at the origin, where $\dd g=0$ and no multiplier satisfies
+        $\dd f+\lambda\dd g=0$.
+  \item At a minimum on the boundary the derivative need not vanish:
+        $(x-2)^2$ on $[0,1]$ is minimal at $1$, where $f'=-2$; the
+        variational inequality $\dd f(a^*)(c-a^*)\ge0$ replaces $\dd f=0$
+        (\bk{constrained-optimization:ex:optimality}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{constrained-optimization:exr:1}: $x+2y$ on $x^2+y^2=5$ has
+        maximum $5$ at $(1,2)$ and minimum $-5$, with multipliers
+        $\mp\frac12$ (\stars{3}).
+  \item \exr{constrained-optimization:exr:2}: maximizing $[1\ \ 2]$ on the
+        unit sphere of $\mathrm{diag}(1,4)$ gives the value $\sqrt2$, in
+        the direction of the gradient for that inner product (\stars{2}).
+  \item \exr{constrained-optimization:exr:3}: the critical points of a
+        quadratic form on the circle are its unit eigenvectors, the
+        minima those of the smallest eigenvalue (\stars{3}).
+  \item \exr{constrained-optimization:exr:4}: the points of $xy=1$ closest
+        to the origin are $\pm(1,1)$ (\stars{2}).
+  \item \exr{constrained-optimization:exr:5}: $v(c)=c^2/2$ and
+        $\lambda=-c$ confirm $v'=-\lambda$ (\stars{2}).
+  \item \exr{constrained-optimization:exr:6}: the projection of $(2,1)$
+        on the unit disc has multiplier $\sqrt5-1$; for an interior centre
+        the multiplier is $0$ (\stars{3}).
+  \item \exr{constrained-optimization:exr:7}: projected gradient descent
+        on the unit square stops at $(1,1)$, which satisfies the
+        optimality condition (\stars{2}).
+  \item \exr{constrained-optimization:exr:8}: the maximum-entropy
+        distribution with mean energy $\frac12$ is about
+        $(0.616,0.268,0.116)$, with $\beta\approx-0.834$ (\stars{2}).
+  \item \exr{constrained-optimization:exr:9}: the SVM on two points gives
+        $w=1$, $b=0$; a third point beyond the margin gets a zero
+        multiplier and changes nothing (\stars{3}).
+\end{tight}
+\end{essexercises}

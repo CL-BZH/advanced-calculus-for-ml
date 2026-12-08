@@ -1,0 +1,181 @@
+% Essentials of Chapter 14: Riemannian Optimization
+\esschapter{ch:riemannian-optimization}{Riemannian Metrics and
+Optimization}{A Riemannian metric chooses an inner product on every
+tangent space; it gives lengths, distances and gradients, which change
+with the chart as vectors must. Gradient descent on a manifold steps along
+minus the gradient and comes back to the manifold through a retraction,
+with the same guarantee as in a Euclidean space. On submanifolds the
+gradient is a projection and normalization is a retraction; the Rayleigh
+quotient on the sphere becomes a shifted power iteration and has no
+spurious minima. Geodesics, the exponential map and flatness are the
+metric's own notions.}
+
+\esssection{Metrics and gradients}
+
+\begin{essdef}[3]{Riemannian metric}{riemannian-optimization:def:metric}
+A Riemannian metric on a manifold $M$ is an inner product
+$\inner\cdot\cdot_p$ on each $T_pM$ such that, in every chart, the Gram
+matrix $G=[g_{ij}]$, $g_{ij}=\inner{\partial_i}{\partial_j}_p$, depends
+smoothly on $p$. Under a change of chart with Jacobian $J$,
+$G=J^\top G'J$. The length of a curve is
+$\ell(c)=\int_a^b\norm{c'(t)}_{c(t)}\dd t$, and $d(p,q)$ is the infimum of
+the lengths of piecewise smooth curves from $p$ to $q$
+(\bk{riemannian-optimization:def:length}).
+\end{essdef}
+
+\begin{essex}[3]{Metrics}{riemannian-optimization:ex:metrics}
+The Euclidean plane has $G=I$ in Cartesian and $G=\mathrm{diag}(1,r^2)$ in
+polar coordinates: one metric, two Gram matrices. A submanifold of a
+Euclidean space has the induced metric
+$g_{ij}=\inner{\partial_i\psi}{\partial_j\psi}$. The hyperbolic ball has
+$G(x)=\lambda(x)^2I$, $\lambda(x)=2/(1-\abs x^2)$, and the distance from
+its centre to $x$ is $2\operatorname{artanh}\abs x$
+(\bk{riemannian-optimization:ex:radial}).
+\end{essex}
+
+\begin{essdef}[3]{Gradient}{riemannian-optimization:def:gradient}
+On a Riemannian manifold, the gradient of a smooth $f$ is the vector
+$\operatorname{grad}f(p)\in T_pM$ with
+$\inner{\operatorname{grad}f(p)}v_p=\dd f(p)v$ for all $v\in T_pM$. In a
+chart $[\operatorname{grad}f]=G^{-1}[\dd f]^\top$, which changes with the
+chart as a tangent vector; the critical points do not depend on the metric;
+and on a submanifold with the induced metric,
+$\operatorname{grad}f=\Pi_p\nabla F$
+(\bk{riemannian-optimization:prop:gradient}).
+\end{essdef}
+
+\begin{essex}[3]{The Rayleigh quotient}{riemannian-optimization:ex:rayleigh}
+For self-adjoint $A$ and $f(x)=\inner x{Ax}$ on the unit sphere,
+$\operatorname{grad}f(x)=2(Ax-\inner x{Ax}x)$, which vanishes exactly at
+the unit eigenvectors.
+\end{essex}
+
+\esssection{Riemannian gradient descent}
+
+\begin{essdef}[3]{Retraction}{riemannian-optimization:def:retraction}
+A retraction on $M$ is a smooth map $(p,v)\mapsto R_p(v)\in M$ on an open
+subset of $TM$ containing the $(p,0)$, such that $t\mapsto R_p(tv)$ passes
+through $p$ at $t=0$ with velocity $v$. Riemannian gradient descent is
+$p_{k+1}=R_{p_k}(-\eta\operatorname{grad}f(p_k))$.
+\end{essdef}
+
+\begin{essthm}[3]{Sources of retractions}{riemannian-optimization:prop:retractions}
+On an affine space $R_p(v)=p+v$ is a retraction; on a chart domain,
+$R_p(v)=\varphi^{-1}(\varphi(p)+[v])$; on a submanifold $M$ of an affine
+space, $R_p(v)=\rho(p+v)$ for any smooth $\rho$ on an open set $W\supset M$
+fixing the points of $M$. On the unit sphere $R_x(v)=(x+v)/\sqrt{1+\norm v^2}$;
+on $\mathrm{St}(n,k)$ the polar retraction uses
+$\rho(Y)=Y(Y^\top Y)^{-1/2}$ (\bk{riemannian-optimization:ex:retractions}).
+\end{essthm}
+
+\begin{essthm}[3]{Convergence of Riemannian gradient descent}{riemannian-optimization:thm:rgd}
+Let $f$ be bounded below on a Riemannian manifold with a retraction, with
+infimum $f_*$, and $L>0$ such that
+$f(R_p(s))\le f(p)+\dd f(p)s+\frac L2\norm s_p^2$ for every $p$ and
+$s=-\frac1L\operatorname{grad}f(p)$. Riemannian gradient descent with
+$\eta=1/L$ satisfies
+$f(p_{k+1})\le f(p_k)-\frac1{2L}\norm{\operatorname{grad}f(p_k)}^2$ and
+$\min_{k<K}\norm{\operatorname{grad}f(p_k)}^2\le2L(f(p_0)-f_*)/K$. On a
+compact submanifold of a Euclidean space with the induced metric and a
+retraction $\rho(p+v)$ defined on all of $TM$, such an $L$ exists for every
+smooth $f$ (\bk{riemannian-optimization:prop:compact}).
+\end{essthm}
+
+\begin{essex}[3]{The sphere: a shifted power iteration}{riemannian-optimization:ex:power}
+One step of Riemannian gradient ascent of the Rayleigh quotient with the
+normalization retraction is one step of the power iteration for
+$A+cI$, with $c=(1-2\eta\inner x{Ax})/(2\eta)$.
+\end{essex}
+
+\begin{essthm}[2]{Projection on the Stiefel manifold}{riemannian-optimization:prop:stiefel}
+For the Frobenius inner product, the orthogonal projection onto
+$T_X\mathrm{St}(n,k)$ is $\Pi_X(Z)=Z-X\operatorname{sym}(X^\top Z)$, with
+$\operatorname{sym}(S)=\frac12(S+S^\top)$. For $f(X)=\tr(X^\top AX)$ with
+$A$ symmetric, $\operatorname{grad}f(X)=2(AX-XX^\top AX)$, which vanishes
+when the columns of $X$ span an invariant subspace: principal components
+(\bk{riemannian-optimization:ex:pca}).
+\end{essthm}
+
+\begin{essthm}[3]{Hessian and saddles of the Rayleigh quotient}{riemannian-optimization:thm:saddles}
+At a critical point $p$ of $f$ and for any retraction,
+$H_pf(v,v)=\frac{\dd^2}{\dd t^2}f(R_p(tv))|_{t=0}$
+(\bk{riemannian-optimization:prop:hessian}). For self-adjoint $A$ with
+eigenvalues $\lambda_1\ge\dots\ge\lambda_n$ and orthonormal eigenvectors
+$u_i$, the Hessian operator of $\inner x{Ax}$ on the unit sphere at $u_i$
+has
+eigenvectors $u_j$, $j\ne i$, with eigenvalues $2(\lambda_j-\lambda_i)$. If
+the eigenvalues are distinct, $\pm u_n$ are the only local minima, $\pm u_1$
+the only local maxima, and the other critical points are saddles.
+\end{essthm}
+
+\esssection{Geodesics and flatness}
+
+\begin{essdef}[3]{Geodesic, exponential map}{riemannian-optimization:def:geodesic}
+On a submanifold of a Euclidean space with the induced metric, a curve is
+a geodesic if its acceleration is normal: $\Pi_{c(t)}c''(t)=0$. The
+exponential map is $\operatorname{Exp}_p(v)=c(1)$ for the geodesic with
+$c(0)=p$, $c'(0)=v$ (\bk{riemannian-optimization:def:exp}). On the unit
+sphere $\operatorname{Exp}_x(v)=\cos\norm v\,x+\sin\norm v\,v/\norm v$, and
+$R_x(v)-\operatorname{Exp}_x(v)=-\frac13\norm v^2v+O(\norm v^4)$ for the
+normalization retraction $R$ (\exr{riemannian-optimization:exr:3}).
+\end{essdef}
+
+\begin{essdef}[2]{Flat}{riemannian-optimization:def:flat}
+A Riemannian manifold is flat if every point has a chart in which $G=I$.
+The cylinder is flat (\bk{riemannian-optimization:ex:flat}); the unit sphere
+of dimension $2$ and the hyperbolic disc are not: on the sphere the circle
+of radius $r<\pi$ has length $2\pi\sin r$, in the hyperbolic disc the
+circle of radius $r$ around the centre has length $2\pi\sinh r$, not $2\pi
+r$ (\bk{riemannian-optimization:prop:sphere}).
+\end{essdef}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Gradient descent ``in the parameters'' is the Riemannian gradient
+        of the metric whose Gram matrix is $I$ in that chart: changing the
+        parametrization changes the metric, hence the trajectory
+        (\exr{riemannian-optimization:exr:4}).
+  \item The bound of \bk{riemannian-optimization:thm:rgd} finds small
+        gradients, not minima: a small gradient occurs near any critical
+        point, a saddle as well as a minimum
+        (\bk{riemannian-optimization:ex:rgd}).
+  \item Three different things are called flat: an atlas with translations
+        as transitions ($\R/\Z$), a metric with charts where $G=I$, and a
+        minimum where the Hessian has small eigenvalues, which depends on
+        the parametrization.
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{riemannian-optimization:exr:1}: in polar coordinates
+        $\operatorname{grad}(r^2\theta)=2r\theta\,\partial_r+\partial_\theta$
+        (\stars{2}).
+  \item \exr{riemannian-optimization:exr:2}: the stereographic metric of
+        the sphere is $4(1+\abs t^2)^{-2}I$, and the gradient of the height has
+        components $t$ in that chart (\stars{2}).
+  \item \exr{riemannian-optimization:exr:3}: normalization and the
+        exponential agree to second order on the sphere (\stars{2}).
+  \item \exr{riemannian-optimization:exr:4}: the metric of the chart
+        $(\mu,\ln\sigma)$ is $\mathrm{diag}(1,1/\sigma^2)$ in $(\mu,\sigma)$
+        (\stars{2}).
+  \item \exr{riemannian-optimization:exr:5}: one Riemannian ascent step with
+        $\eta=\frac14$ from $(1,1)/\sqrt2$ for $\mathrm{diag}(3,1)$ reaches
+        $(3,1)/\sqrt{10}$, raising $f$ from $2$ to $2.8$ (\stars{3}).
+  \item \exr{riemannian-optimization:exr:6}: on $\mathrm{St}(3,2)$ at
+        $X=[e_1\ e_2]$, $\Pi_X(Z)$ has rows $(0,-\frac12)$, $(\frac12,0)$,
+        $(5,6)$, and the polar retraction of $W=e_3e_1^\top$ has columns
+        $(e_1+e_3)/\sqrt2$ and $e_2$ (\stars{2}).
+  \item \exr{riemannian-optimization:exr:7}: in the hyperbolic disc the
+        gradient of $x_1$ has norm $\frac12(1-\abs x^2)$, and a point at
+        distance $3$ is at Euclidean radius $\tanh1.5\approx0.905$
+        (\stars{2}).
+  \item \exr{riemannian-optimization:exr:8}: helices are the geodesics of
+        the cylinder, straight lines in the flat chart (\stars{2}).
+  \item \exr{riemannian-optimization:exr:9}: for $\mathrm{diag}(3,2,1)$ on
+        the sphere, $\pm e_1$ are maxima, $\pm e_2$ saddles and $\pm e_3$
+        minima (\stars{3}).
+\end{tight}
+\end{essexercises}

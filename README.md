@@ -26,14 +26,13 @@ The PDF is rebuilt by GitHub Actions on every push to `main`:
 [PDF of the latest push](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning.pdf).
 Tagged versions (`v*`) also get a release of their own.
 
-Each chapter and appendix also has a **cheat sheet**, one page or two:
-the definitions and statements, one line of meaning for each, recipes and
-pitfalls, with the book's numbers. They are built with the book and
-attached to the same release:
-[all cheat sheets in one PDF](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Cheat_Sheets_All_Chapters.pdf),
-with a bookmark per chapter, or one file per chapter
-(`Cheat_Sheet_<nn>-<name>.pdf`) on the
-[release page](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/tag/latest).
+The **Essentials** (`book/essentials.tex`) are a revision volume: for
+each chapter and Appendix A, the definitions, statements, methods,
+classic examples, pitfalls and typical exercises with their results,
+ranked by stars (0 to 3), without the proofs. Every box can be read on its
+own; its corner gives the number and page of the result in the book. They
+are built with the book and attached to the same release:
+[the Essentials](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning_Essentials.pdf).
 
 ## Contents
 
@@ -92,7 +91,8 @@ book/
   preamble/           packages, macros, visual style
   chapters/           one directory per part, one file per chapter
   backmatter/         solutions to the exercises
-  cheatsheets/        one cheat sheet per chapter (make cheatsheets)
+  essentials.tex      the Essentials (make essentials)
+  essentials/         one file per chapter of the Essentials
   STYLE.md            environments, notation and writing conventions
 notebooks/            one notebook per chapter, and one on the conventions
 references/           the sources cited, with links and licences (no PDFs)
@@ -107,7 +107,7 @@ A TeX Live installation with `latexmk` is enough.
 cd book
 make                                              # the whole book -> main.pdf
 make chapter CH=chapters/01-spaces/01-affine-spaces   # one chapter -> chapter.pdf
-make cheatsheets           # the book, then cheatsheets/*.pdf
+make essentials            # the book, then the Essentials -> essentials.pdf
 make clean
 ```
 

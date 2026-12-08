@@ -1,7 +1,7 @@
 # Style guide
 
 The book's visual and pedagogical conventions, shared with the companion
-book *Notes on Machine Learning*. All definitions are in
+book *Notes on Machine Learning*, and those of the Essentials. All definitions are in
 `preamble/style.tex`; chapters use only the environments listed here and
 define no boxes of their own.
 
@@ -39,6 +39,37 @@ Labels are prefixed with the chapter slug: `slug:sec:...`, `slug:thm:...`,
 
 A chapter that is not written yet contains only its title, subtitle and a
 `chapterplan` box listing its planned contents.
+
+## Structure of a chapter of the Essentials
+
+One file per chapter of the book (and Appendix A) in `book/essentials/`,
+opened by `\esschapter{chapter label}{title}{what to retain, in a few
+sentences}`, in one column. The boxes (defined in
+`preamble/essentials.tex`) take the stars and the label of the book result
+they restate: `\begin{essthm}[stars]{Title}{label}`. `essdef`, `essthm`,
+`essex`, `essproof` (the idea of a proof worth knowing) and
+`essmethod[stars]{what it does}` (numbered `steps`) are followed by one
+`esspitfall` and one `essexercises` box per chapter. `\bk{label}` cites a
+result of the book, `\exr{label}` an exercise. Rules:
+
+- Every box is readable on its own, in full sentences: it states its
+  setting and all its hypotheses (or refers to the setting of another box
+  with `\bk`). The book reference in the corner is a pointer, never a
+  prerequisite.
+- A definition box only defines; a result it needs is cited with `\bk`
+  or given its own box.
+- A proof box follows the book's proof, cut into `\emph{Step k.}` when
+  it is longer.
+- A pitfall gives the counterexample itself, taken from the book or its
+  solutions; an exercise line says what the exercise shows.
+- Stars: 3 core, 2 working knowledge, 1 recognise, 0 reference. They are
+  proposed from how often a result is cited later in the book, then
+  checked against the share of standard textbooks of the same level,
+  English and French, that treat it (`math-series/tools/standard_terms.py
+  advanced_calculus`). The machine-learning results (backpropagation,
+  natural gradient, KKT, projected gradient descent, Lie derivative) are
+  absent from that corpus and keep the stars the book's use gives them.
+- Nothing that is not in the book or its solutions.
 
 ## Environments
 

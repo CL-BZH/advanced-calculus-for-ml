@@ -1,0 +1,210 @@
+% Essentials of Chapter 26: Differential Equations and Flows
+\esschapter{ch:odes-flows}{Differential Equations and Flows}{A Lipschitz
+vector field has unique solutions, obtained as limits of Picard iterates,
+and Gr\"onwall's lemma bounds how fast they separate. Linear equations are
+solved by the exponential of an operator, with variation of constants for
+a source term. The solutions of an autonomous field form a flow, a group
+of diffeomorphisms whose Jacobian determinant is the exponential of the
+integrated divergence; it transports probability measures by the
+continuity equation and pulls back forms with the Lie derivative. Gradient
+flows decrease the loss, Euler's method is gradient descent, and the
+adjoint equation computes gradients through a flow.}
+
+\esssection{Existence and uniqueness}
+
+\begin{essdef}[3]{Solution}{odes-flows:def:solution}
+Let $X\colon J\times U\to V$ be continuous, $J$ an interval and $U$ an open
+subset of a finite-dimensional normed affine space $\Aff$. A solution of
+$x'=X(t,x)$ is a differentiable curve $x\colon I\to U$, $I\subset J$, with
+$x'(t)=X(t,x(t))$.
+\end{essdef}
+
+\begin{essthm}[3]{Picard--Lindel\"of}{odes-flows:thm:picard}
+Let $I_0$ be a compact interval containing $t_0$, $B$ the closed ball
+$\bar B(a,r)$ or the whole space, and $X\colon I_0\times B\to V$ continuous
+and $L$-Lipschitz in $x$. If $B$ is a ball, assume $\norm X\le K$ and let
+$I=I_0\cap[t_0-r/K,t_0+r/K]$; otherwise $I=I_0$. There is exactly one
+solution $x\colon I\to B$ with $x(t_0)=a$, the uniform limit of the Picard
+iterates $x_{k+1}(t)=a+\int_{t_0}^tX(s,x_k(s))\dd s$.
+\end{essthm}
+
+\begin{essthm}[3]{Gr\"onwall and dependence on the initial point}{odes-flows:thm:dependence}
+If $u\ge0$ is continuous on $[0,T]$, $c,L\ge0$ and $u(t)\le c+L\int_0^tu$,
+then
+$u(t)\le ce^{Lt}$ (\bk{odes-flows:lem:gronwall}). Hence, for $X$
+continuous and $L$-Lipschitz in $x$, two solutions on the same interval
+satisfy $\norm{x(t)-y(t)}\le e^{L\abs{t-t_0}}\norm{x(t_0)-y(t_0)}$; for
+$x'=Lx$ on $\R$ and $t\ge t_0$ this is an equality.
+\end{essthm}
+
+\begin{essthm}[3]{Maximal solutions}{odes-flows:cor:maximal}
+Let $X$ be continuous and locally Lipschitz in $x$ on $J\times U$, $J$ open.
+Two solutions that agree at one time agree on their common interval; each
+$(t_0,a)$ has a unique maximal solution, on an open interval; and if this
+interval has an end $b\in J$, the solution leaves every compact subset of
+$U$ near $b$. If $U=\Aff$ and $X$ is $L$-Lipschitz in $x$ on $J\times\Aff$,
+every maximal solution is defined on all of $J$.
+\end{essthm}
+
+\esssection{Linear equations}
+
+\begin{essthm}[3]{Exponential of an operator}{odes-flows:thm:exp}
+For an operator $A$ on a finite-dimensional $V$, $e^{tA}=\sum_kt^kA^k/k!$
+converges; $x(t)=e^{tA}a$ is the solution of $x'=Ax$, $x(0)=a$;
+$e^{(s+t)A}=e^{sA}e^{tA}$, so $e^{tA}$ is invertible with inverse
+$e^{-tA}$; and $\det e^{tA}=e^{t\tr A}$. If $A$ is antisymmetric, each
+$e^{tA}$ is a rotation (\bk{odes-flows:ex:rotations}).
+\end{essthm}
+
+\begin{essthm}[3]{Variation of constants}{odes-flows:cor:duhamel}
+Let $A$ be an operator on $V$, $b\colon J\to V$ continuous on an interval
+$J\ni0$, and $a\in V$. The equation $x'=Ax+b(t)$ has exactly one solution on
+$J$ with $x(0)=a$:
+$x(t)=e^{tA}a+\int_0^te^{(t-s)A}b(s)\dd s$.
+\end{essthm}
+
+\begin{essex}[2]{A quadratic loss}{odes-flows:ex:quadratic}
+For $H$ self-adjoint positive definite with eigenvalues $\lambda_i$ and
+orthonormal eigenvectors $v_i$, $x'=-Hx$ gives
+$e^{-tH}a=\sum_ie^{-\lambda_it}\inner{v_i}av_i$: each component decays at
+its own rate. Gradient descent replaces $e^{-k\eta\lambda_i}$ by
+$(1-\eta\lambda_i)^k$, which agrees to first order and diverges when
+$\eta\lambda_i>2$.
+\end{essex}
+
+\esssection{Flows}
+
+\begin{essdef}[3]{Flow}{odes-flows:def:flow}
+Let $\Aff$ be a finite-dimensional normed affine space with direction $V$
+and $X\colon\Aff\to V$ a $C^1$ autonomous field with $\norm{DX}\le L$ and
+$DX$ Lipschitz. The flow is the family $\varphi_t$, $t\in\R$, $\varphi_t(a)$
+being the value at time $t$ of the solution with $x(0)=a$, defined for all
+times (\bk{odes-flows:cor:maximal}).
+\end{essdef}
+
+\begin{essthm}[3]{The flow is a group of diffeomorphisms}{odes-flows:thm:flow}
+In the setting of \bk{odes-flows:def:flow}: $\varphi_0=\id$,
+$\varphi_{s+t}=\varphi_s\circ\varphi_t$, $\varphi_t^{-1}=\varphi_{-t}$;
+$\norm{\varphi_t(a)-\varphi_t(b)}\le e^{L\abs t}\norm{a-b}$; and each
+$\varphi_t$ is $C^1$, with $\Phi(t)=D\varphi_t(a)$ the solution of the
+variational equation $\Phi'=DX(\varphi_t(a))\Phi$, $\Phi(0)=I$.
+\end{essthm}
+
+\begin{essthm}[3]{Liouville}{odes-flows:thm:liouville}
+In the setting of \bk{odes-flows:def:flow},
+$\det D\varphi_t(a)=\exp\int_0^t\operatorname{div}X(\varphi_s(a))\dd s>0$,
+so flows preserve orientation, and for a bounded Borel set $B$,
+$\frac{\dd}{\dd t}\lambda(\varphi_t(B))=\int_{\varphi_t(B)}
+\operatorname{div}X\dd\lambda$: divergence-free fields preserve volume.
+\end{essthm}
+
+\begin{essthm}[3]{Transport of a probability measure}{odes-flows:thm:transport}
+In the setting of \bk{odes-flows:def:flow}, let $P_0$ be a probability
+measure on $\Aff$ and $P_t=(\varphi_t)_\#P_0$.
+For $C^1$ $f$ with compact support,
+$\frac{\dd}{\dd t}\int f\dd P_t=\int\dd f(X)\dd P_t$. If $P_0$ has density
+$p_0$, $P_t$ has density $p_t$ with
+$p_t(\varphi_t(a))\det D\varphi_t(a)=p_0(a)$, so where $p_0(a)>0$,
+$\ln p_t(\varphi_t(a))=\ln p_0(a)-\int_0^t\operatorname{div}X(\varphi_s(a))
+\dd s$; and if $p_t(x)$ is $C^1$ in $(t,x)$, it satisfies the continuity
+equation $\partial_tp_t+\operatorname{div}(p_tX)=0$.
+\end{essthm}
+
+\begin{essdef}[3]{Lie derivative}{odes-flows:def:lie}
+In the setting of \bk{odes-flows:def:flow}, the Lie derivative of a form
+$\omega$ is $\mathcal L_X\omega=\frac{\dd}{\dd t}|_{t=0}\varphi_t^*\omega$.
+\end{essdef}
+
+\begin{essthm}[3]{Cartan's formula}{odes-flows:thm:cartan}
+In the setting of \bk{odes-flows:def:lie}, for a $C^1$ $k$-form $\omega$ on
+$\Aff$, $\mathcal L_X\omega$ exists, with
+$(\mathcal L_X\omega)(v_1,\dots,v_k)=(D\omega X)(v_1,\dots,v_k)+\sum_j
+\omega(v_1,\dots,DXv_j,\dots,v_k)$; $\mathcal L_X\omega=\dd(i_X\omega)+
+i_X\dd\omega$; and $\frac{\dd}{\dd t}\varphi_t^*\omega=\varphi_t^*(\mathcal
+L_X\omega)$. So $\mathcal L_Xf=\dd f(X)$, $\mathcal L_X\mu=
+(\operatorname{div}X)\mu$ for a constant $n$-form, and $\mathcal L_X$
+commutes with $\dd$ for $C^2$ data (\bk{odes-flows:cor:lie}).
+\end{essthm}
+
+\esssection{Flows and optimization}
+
+\begin{essthm}[3]{Gradient flow}{odes-flows:prop:gradient-flow}
+On a Euclidean affine space, for $f$ of class $C^2$ with
+$X=-\operatorname{grad}f$ as in \bk{odes-flows:def:flow}, along a solution
+of $x'=-\operatorname{grad}f(x)$,
+$\frac{\dd}{\dd t}f(x(t))=-\norm{\operatorname{grad}f(x(t))}^2\le0$; if $f$ is
+$\mu$-strongly convex with minimizer $x^*$,
+$\norm{x(t)-x^*}\le e^{-\mu t}\norm{x(0)-x^*}$ for $t\ge0$.
+\end{essthm}
+
+\begin{essthm}[2]{Euler's method}{odes-flows:prop:euler}
+In the setting of \bk{odes-flows:def:flow} with $L>0$, let $x$ solve
+$x'=X(x)$, $x(0)=a$, and $x_{k+1}=x_k+\eta X(x_k)$, $x_0=a$. If
+$\norm{DX(x(t))X(x(t))}\le M$ for $0\le t\le T$, then for $k\eta\le T$,
+$\norm{x_k-x(k\eta)}\le\frac{M\eta}{2L}(e^{Lk\eta}-1)$. Gradient descent is
+Euler's method for the gradient flow.
+\end{essthm}
+
+\begin{essthm}[3]{Adjoint equation}{odes-flows:prop:adjoint}
+In the setting of \bk{odes-flows:def:flow}, let $x(t)=\varphi_t(a)$, $\ell$
+a $C^1$ function and $\alpha(t)=\dd(\ell\circ\varphi_{T-t})(x(t))$. Then
+$\alpha'=-\alpha\circ DX(x(t))$, $\alpha(T)=\dd\ell(x(T))$, and
+$\alpha(0)=\dd(\ell\circ\varphi_T)(a)$: the gradient with respect to the
+initial point is obtained by integrating backwards. For a field
+$X(x,\theta)$, with $\theta$ in a vector space and $X$ satisfying the
+hypotheses of \bk{odes-flows:def:flow} as a field on the pairs
+$(x,\theta)$, the differential of $\theta\mapsto\ell(x(T))$ is
+$\int_0^T\alpha(t)\circ D_\theta X(x(t),\theta)\dd t$.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item Two ways to fail: without the Lipschitz condition uniqueness is
+        lost ($x'=\sqrt{\abs x}$ has, through $(0,0)$, the solution $0$ and the
+        solution equal to $0$ for $t\le0$ and to $t^2/4$ for $t\ge0$, and for
+        each $c\ge0$ the one equal to $0$ up to $c$, then $(t-c)^2/4$); with a
+        condition that is only local, solutions may blow up ($x'=x^2$, $x(0)=1$
+        gives $1/(1-t)$) (\exr{odes-flows:exr:1}).
+  \item Nearby initial points can separate exponentially fast:
+        $e^{L\abs{t-t_0}}$ is attained by $x'=Lx$
+        (\bk{odes-flows:ex:dependence}).
+  \item The density at a moving point is not conserved: for $X=-x$ and a
+        standard Gaussian, $\ln p_t(\varphi_t(a))=\ln p_0(a)+t$
+        (\bk{odes-flows:ex:transport}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{odes-flows:exr:1}: $x'=\sqrt{\abs x}$ has infinitely many
+        solutions through $0$; the Picard iterates of $x'=x$ are the
+        partial sums of $e^t$ (\stars{3}).
+  \item \exr{odes-flows:exr:2}: $e^{tA}$ is $\begin{psmallmatrix}1&t\\0&1
+        \end{psmallmatrix}$, the rotation by $t$, and
+        $\mathrm{diag}(e^t,e^{-t})$; all have determinant
+        $e^{t\tr A}=1$ and preserve areas, only the rotation preserves
+        distances (\stars{3}).
+  \item \exr{odes-flows:exr:3}: $e^{tN}=I+\sin t\,N+(1-\cos t)N^2$ for
+        $N=[u]_\times$ with $u$ a unit vector, the rotation about $u$
+        (\stars{2}).
+  \item \exr{odes-flows:exr:4}: the flow of $(x,-y)$ preserves area, and
+        $\mathcal L_X(x\dd y)=0$ by both formulas (\stars{2}).
+  \item \exr{odes-flows:exr:5}: a Gaussian carried by $x'=-x$ stays
+        Gaussian with variance $e^{-2t}$, and satisfies the continuity
+        equation (\stars{2}).
+  \item \exr{odes-flows:exr:6}: the radial field multiplies volumes by
+        $e^{nt}$, and $\mathcal L_E\omega=k\omega$ for constant $k$-forms
+        (\stars{2}).
+  \item \exr{odes-flows:exr:7}: gradient descent on $\frac\lambda2x^2$
+        tends to the gradient flow as $\eta\to0$, within Euler's bound
+        (\stars{2}).
+  \item \exr{odes-flows:exr:8}: the adjoint of $x'=\theta x$,
+        $\ell=cx$, gives $\alpha(0)=ce^{\theta T}$ and
+        $\partial_\theta\ell(x(T))=cTe^{\theta T}a$ (\stars{2}).
+  \item \exr{odes-flows:exr:9}: $x'=-x+1$ gives $1-e^{-t}$; a rotation
+        driven at its own frequency gives the resonance $x_1=\frac t2\sin t$
+        (\stars{2}).
+\end{tight}
+\end{essexercises}

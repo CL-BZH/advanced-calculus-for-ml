@@ -1,0 +1,142 @@
+% Essentials of Chapter 7: Chain Rule and Automatic Differentiation
+\esschapter{ch:chain-rule-autodiff}{The Chain Rule and Automatic
+Differentiation}{The differential of a composite is the composite of the
+differentials. Read on velocities, the chain rule pushes them forward;
+read on covectors, it pulls them back, in the opposite order. These two
+readings are the forward and reverse modes of automatic differentiation:
+one forward pass gives a column of the Jacobian, one reverse pass a row,
+so a scalar loss needs a single reverse pass. Backpropagation is reverse
+mode on a layered network. Where a value is used twice the pulled-back
+covectors add.}
+
+\esssection{The chain rule}
+
+\begin{essthm}[3]{Chain rule}{chain-rule-autodiff:thm:chain}
+Let $\Aff,\Bff,\mathcal C$ be normed affine spaces with directions $V,W,X$,
+$f$ defined on an open set of $\Aff$ with values in an open set of $\Bff$,
+and $g$ defined there with values in $\mathcal C$. If $f$ is differentiable
+at $a$ and $g$ at $b=f(a)$, then $g\circ f$ is differentiable at $a$ and
+$D(g\circ f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian of $g\circ f$ is
+the product $J_g(b)J_f(a)$, that is
+$\partial z_i/\partial x_j=\sum_k(\partial z_i/\partial y_k)
+(\partial y_k/\partial x_j)$ (\bk{chain-rule-autodiff:cor:jacobian}).
+\end{essthm}
+
+\begin{essthm}[3]{Consequences}{chain-rule-autodiff:cor:consequences}
+In the setting of \bk{chain-rule-autodiff:thm:chain}: if $f$ and $g$ are
+$C^1$ so is $g\circ f$; for a bilinear $B$ and maps $f_1$, $f_2$
+differentiable at $a$, $p=B(f_1,f_2)$ has
+$Dp(a)h=B(Df_1(a)h,f_2(a))+B(f_1(a),Df_2(a)h)$ (product rule); and if $f$
+is a bijection differentiable at $a$ whose inverse is differentiable at
+$f(a)$, then $Df(a)$ is invertible, $D(f^{-1})(f(a))=Df(a)^{-1}$ and
+$\dim V=\dim W$.
+\end{essthm}
+
+\begin{essex}[2]{Two first uses}{chain-rule-autodiff:ex:first}
+In an inner product space, away from $0$,
+$\dd(\norm\cdot)(x)(h)=\inner xh/\norm x$. Along a differentiable curve
+$c$, $(L\circ c)'(t)=\dd L(c(t))\,c'(t)$.
+\end{essex}
+
+\begin{essdef}[3]{Push-forward and pull-back}{chain-rule-autodiff:def:push-pull}
+Let $f$ be differentiable at $a$. The push-forward of a velocity $v$ at $a$
+is $Df(a)v$ at $f(a)$; the pull-back of a covector $\psi$ at $f(a)$ is
+$\dual{Df(a)}\psi=\psi\circ Df(a)$ at $a$.
+\end{essdef}
+
+\begin{essthm}[3]{The two readings of the chain rule}{chain-rule-autodiff:prop:two-readings}
+In the setting of \bk{chain-rule-autodiff:thm:chain}, velocities are pushed
+forward in the order of the composition,
+$D(g\circ f)(a)v=Dg(b)(Df(a)v)$, and covectors pulled back in the opposite
+order, $\dual{D(g\circ f)(a)}\chi=\dual{Df(a)}(\dual{Dg(b)}\chi)$. For a
+real function $g$, $\dd(g\circ f)(a)=\dual{Df(a)}\dd g(b)$: the
+differential of the composite is the pull-back of $\dd g$.
+\end{essthm}
+
+\esssection{Automatic differentiation}
+
+\begin{essthm}[3]{Forward and reverse modes}{chain-rule-autodiff:prop:modes}
+Let $f=f_N\circ\dots\circ f_1$, differentiable at $a_0$, with
+$a_k=f_k(a_{k-1})$ and Jacobians $J_k$ of $f_k$ at $a_{k-1}$. Forward
+mode: $v_0=v$, $v_k=J_kv_{k-1}$ gives $v_N=Df(a_0)v$. Reverse mode:
+$\psi_N=\psi$, $\psi_{k-1}=\dual{J_k}\psi_k$ gives
+$\psi_0=\dual{Df(a_0)}\psi$. For an $m\times n$ Jacobian, a forward pass
+with $e_j$ gives column $j$ and a reverse pass with $e_i^*$ gives row $i$,
+so the whole matrix costs $n$ forward or $m$ reverse passes, and a scalar
+function needs one reverse pass (\bk{chain-rule-autodiff:prop:cost}).
+\end{essthm}
+
+\begin{essthm}[3]{Backpropagation}{chain-rule-autodiff:thm:backprop}
+Consider a network $z_k=W_ka_{k-1}+b_k$, $a_k=\sigma_k(z_k)$ for
+$k=1,\dots,N$, with $a_0=x$, $\sigma_k$ applying a $C^1$ function $s_k$ to
+each coordinate, and loss $L(\theta)=\ell(a_N)$ for a differentiable
+$\ell$ and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Define rows
+$\delta_N=[\dd\ell(a_N)]\diag(s_N'(z_N))$ and
+$\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$. Then
+$\dd L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+
+\beta_k)$; in components
+$\partial L/\partial(b_k)_i=(\delta_k)_i$ and
+$\partial L/\partial(W_k)_{ij}=(\delta_k)_i(a_{k-1})_j$.
+\end{essthm}
+
+\begin{essthm}[3]{A value used twice}{chain-rule-autodiff:prop:fanout}
+Copying and adding are dual: the dual of $v\mapsto(v,v)$ is
+$(\phi_1,\phi_2)\mapsto\phi_1+\phi_2$, and the dual of the addition is the
+copy (\bk{chain-rule-autodiff:lem:copy}). Hence if $U$ is open in a normed
+affine space and $G\colon U\times U\to\R$
+is differentiable at $(a,a)$ and $g(x)=G(x,x)$, then
+$\dd g(a)=\partial_1G(a,a)+\partial_2G(a,a)$, the partial differentials
+being $h\mapsto\dd G(a,a)(h,0)$ and $h\mapsto\dd G(a,a)(0,h)$.
+\end{essthm}
+
+\begin{essex}[2]{A variable used twice}{chain-rule-autodiff:ex:copy}
+In $x\sin x$ the value $x$ goes to two factors; reverse mode sends back
+$\sin x$ and $x\cos x$ and adds them: $(x\sin x)'=\sin x+x\cos x$.
+\end{essex}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The words ``adjoint'' and ``vector'' again: the ``adjoint mode''
+        and the ``adjoint'' $\bar x$ of automatic differentiation are a
+        dual operator and the components of a pulled-back covector, with no
+        inner product; the ``vector'' of a vector--Jacobian product is a
+        covector. The transpose in backpropagation comes from storing rows
+        as columns, not from a metric.
+  \item The order of the products matters for the cost: for Jacobians of
+        sizes $100\times1000$, $100\times100$, $1\times100$, computing
+        $J_3(J_2J_1)$ takes about $92$ times more multiplications than
+        $(J_3J_2)J_1$ (\exr{chain-rule-autodiff:exr:6}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{chain-rule-autodiff:exr:1}: $J_gJ_f=\begin{psmallmatrix}12&13\\-1&3\\8&4
+        \end{psmallmatrix}$ at $(1,2)$; forward mode gives its first column
+        $(12,-1,8)$, reverse mode its third row $[8\ \ 4]$ (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:2}: the partial derivatives in polar
+        coordinates, and their inversion:
+        $\partial f/\partial x=\cos\theta\,\partial_\rho g-
+        \frac{\sin\theta}\rho\partial_\theta g$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:3}: $x\mapsto x/\norm x$ has
+        differential $\frac1{\norm x}(h-\inner uh\,u)$, with kernel the line
+        of $x$ and image $x^\perp$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:4}: Jacobi's formula gives
+        $\frac{d}{dt}\det(A_0+tI)|_0=3$ (\stars{1}).
+  \item \exr{chain-rule-autodiff:exr:5}: if $\norm{u(t)}$ is constant then
+        $u'\perp u$; a scale-invariant $L$ has $\dd L(w)w=0$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:6}: $1.01\times10^7$ against
+        $1.1\times10^5$ multiplications for the two orders (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:7}: backpropagation by hand through a
+        two-layer network gives $\partial L/\partial w_2=4$ and
+        $\partial L/\partial w_1=\partial L/\partial b_1=2$ (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:8}: in $(x_1+x_2)x_1$ at $(3,2)$,
+        $\bar x_1=5+3=8$ adds two contributions and $\bar x_2=3$
+        (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:9}: a shared weight receives the sum
+        of the partial differentials; a residual layer pulls back
+        $\psi\mapsto\psi+\dual{DF(x)}\psi$ (\stars{2}).
+\end{tight}
+\end{essexercises}

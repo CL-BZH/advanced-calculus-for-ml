@@ -1,0 +1,206 @@
+% Essentials of Chapter 8: Gradient and Hessian
+\esschapter{ch:gradient-hessian}{Gradient, Hessian and Convexity}{The
+gradient is the vector that represents the differential through an inner
+product; it changes with the inner product and is the column of partial
+derivatives only in an orthonormal basis. The second differential is a
+symmetric bilinear form that needs no inner product; with one it becomes
+the Hessian operator. Taylor's formula gives the second-order conditions,
+convexity is read on the second differential, and smoothness and strong
+convexity give the rates of gradient descent. Newton's method uses the
+second differential itself as inner product and depends on no choice.}
+
+\esssection{Gradient}
+
+\begin{essdef}[3]{Gradient}{gradient-hessian:def:gradient}
+Let $f$ be a real function differentiable at $a$ on an open subset of a
+finite-dimensional affine space whose direction $V$ is an inner product
+space. Its gradient is $\nabla f(a)=R_V^{-1}(\dd f(a))$, the unique vector
+with $\inner{\nabla f(a)}h=\dd f(a)(h)$ for all $h\in V$.
+\end{essdef}
+
+\begin{essthm}[3]{Properties of the gradient}{gradient-hessian:prop:gradient}
+In the setting of \bk{gradient-hessian:def:gradient}: in a basis where the
+inner product has Gram matrix $M$, $[\nabla f(a)]=M^{-1}[\dd f(a)]^\top$,
+the column of partial derivatives in an orthonormal basis;
+$\nabla f(a)=0$ iff $a$ is critical, whatever the inner product;
+$\nabla f(a)$ is orthogonal to $\ker\dd f(a)$; and if $\dd f(a)\ne0$, the
+unit vector $\nabla f(a)/\norm{\nabla f(a)}$ is the direction of steepest
+ascent, along which the derivative is $\norm{\nabla f(a)}$.
+\end{essthm}
+
+\begin{essex}[3]{One covector, two gradients}{gradient-hessian:ex:two}
+On $\R^2$ the differential $[1\ \ 2]$ has gradient $(1,2)$ for the dot
+product and $(1,\frac12)$ for $M=\mathrm{diag}(1,4)$: two directions of
+steepest ascent for two notions of length.
+\end{essex}
+
+\esssection{Second differential}
+
+\begin{essdef}[3]{Second differential}{gradient-hessian:def:second}
+Let $f$ be a real function differentiable on an open subset $U$ of a
+finite-dimensional affine space with direction $V$ (no inner product is
+needed). It is twice differentiable at $a$ if $\dd f\colon U\to V^*$ is
+differentiable at $a$; the second differential is the bilinear form
+$D^2f(a)(h,k)=(D(\dd f)(a)h)(k)$, and $f$ is $C^2$ if it is twice
+differentiable at every point of $U$ and $a\mapsto D(\dd f)(a)$ is
+continuous. In a frame its Gram matrix is the
+Hessian matrix $H_{ij}=\partial_i\partial_jf(a)$, and $f$ is $C^2$ iff the
+second partial derivatives exist and are continuous
+(\bk{gradient-hessian:prop:matrix}).
+\end{essdef}
+
+\begin{essthm}[3]{Symmetry of the second differential}{gradient-hessian:thm:schwarz}
+If $f$ is a real function of class $C^2$ on an open subset of a
+finite-dimensional affine space, then for every $a$, $D^2f(a)$ is symmetric:
+$\partial_i\partial_jf=\partial_j\partial_if$.
+\end{essthm}
+
+\begin{essthm}[3]{Changes of variable}{gradient-hessian:prop:composition}
+Let $\varphi$ be $C^2$ on an open subset of an affine space with values in
+the domain $U$ of a $C^2$ function $f$, and $g=f\circ\varphi$. Then
+$D^2g(x)(h,k)=D^2f(\varphi(x))(D\varphi(x)h,D\varphi(x)k)+\dd f(\varphi(x))
+(D^2\varphi(x)(h,k))$. For affine $\varphi$ with linear part $A$ the second
+term vanishes, and under a change of basis $P$ the Hessian matrix becomes
+$P^\top HP$ (\bk{gradient-hessian:prop:affine}). Where $\varphi(x)$ is a
+critical point of $f$, the second term vanishes for every $\varphi$
+(\bk{gradient-hessian:rem:nonlinear}).
+\end{essthm}
+
+\begin{essthm}[3]{Taylor's formula of order two}{gradient-hessian:thm:taylor}
+Let $f$ be $C^2$ on an open set $U$ containing the segment $[a,a+h]$. Then
+$f(a+h)=f(a)+\dd f(a)(h)+\frac12D^2f(a+\theta h)(h,h)$ for some
+$\theta\in(0,1)$, hence
+$f(a+h)=f(a)+\dd f(a)(h)+\frac12D^2f(a)(h,h)+r(h)$ with
+$r(h)/\norm h^2\to0$.
+\end{essthm}
+
+\begin{essthm}[3]{Second-order conditions}{gradient-hessian:thm:second-order}
+Let $f$ be $C^2$ on an open set $U$ and $a\in U$. A local minimum has
+$\dd f(a)=0$ and $D^2f(a)$ positive semidefinite. If $\dd f(a)=0$ and
+$D^2f(a)$ is positive definite, $a$ is a strict local minimum; if it is
+indefinite, $a$ is a saddle point (neither a local minimum nor a local
+maximum).
+\end{essthm}
+
+\begin{essex}[2]{Classifying critical points}{gradient-hessian:ex:critical}
+$x^3-3x+y^2$ has Hessian $\mathrm{diag}(6x,2)$: a strict local minimum at
+$(1,0)$, signature $(2,0)$, and a saddle at $(-1,0)$, signature $(1,1)$.
+\end{essex}
+
+\begin{essdef}[3]{Hessian operator}{gradient-hessian:def:hessian}
+Let $f$ be $C^2$ on an open subset of a finite-dimensional Euclidean affine
+space. Its Hessian operator at $a$ is the self-adjoint operator with
+$D^2f(a)(h,k)=\inner h{\operatorname{Hess}f(a)k}$. In a basis where the
+inner product has Gram matrix $M$ and $H$ is the Hessian matrix, its matrix
+is $M^{-1}H$; it is the differential of the gradient field, and
+its eigenvalues depend on the inner product while their signs give the
+signature of $D^2f(a)$ (\bk{gradient-hessian:prop:hessian}).
+\end{essdef}
+
+\esssection{Convexity and gradient descent}
+
+\begin{essthm}[3]{Characterizations of convexity}{gradient-hessian:thm:convex}
+Let $f$ be differentiable on a convex open set $U$. Then $f$ is convex iff
+$f(b)\ge f(a)+\dd f(a)(b-a)$ for all $a,b\in U$; if $f$ is $C^2$, iff
+$D^2f(a)$ is positive semidefinite at every $a$. A critical point of a
+differentiable convex function is a global minimum
+(\bk{gradient-hessian:cor:global}).
+\end{essthm}
+
+\begin{essex}[3]{Log-sum-exp}{gradient-hessian:ex:convex}
+$\ln(e^{x_1}+e^{x_2})$ on $\R^2$ has partial derivatives the softmax $p$
+(its gradient for the dot product) and Hessian matrix
+$\diag(p)-pp^\top$, whose quadratic form is the variance of $h$ under $p$:
+it is convex.
+\end{essex}
+
+\begin{essdef}[3]{Smoothness and strong convexity}{gradient-hessian:def:smooth}
+Let $f$ be $C^2$ on a convex open set $U$ of a Euclidean affine space and
+$L\ge\mu>0$. It is $L$-smooth if $\abs{D^2f(a)(h,h)}\le L\norm h^2$, and
+$\mu$-strongly convex if $D^2f(a)(h,h)\ge\mu\norm h^2$, for all $a\in U$
+and $h$.
+\end{essdef}
+
+\begin{essthm}[3]{Quadratic bounds}{gradient-hessian:prop:bounds}
+In the setting of \bk{gradient-hessian:def:smooth}: if $f$
+is $L$-smooth, $f(b)\le f(a)+\dd f(a)(b-a)+\frac L2\norm{b-a}^2$ (descent
+lemma); if $f$ is $\mu$-strongly convex,
+$f(b)\ge f(a)+\dd f(a)(b-a)+\frac\mu2\norm{b-a}^2$. Hence one step
+$a_+=a-\eta\nabla f(a)\in U$ of an $L$-smooth $f$ gives
+$f(a_+)\le f(a)-\eta(1-\frac{L\eta}2)\norm{\nabla f(a)}^2$, a decrease for
+$0<\eta<2/L$, largest for $\eta=1/L$ (\bk{gradient-hessian:cor:step}).
+\end{essthm}
+
+\begin{essthm}[3]{Convergence of gradient descent}{gradient-hessian:thm:rates}
+Let $f$ be $L$-smooth on a whole Euclidean affine space and
+$a_{k+1}=a_k-\frac1L\nabla f(a_k)$. If $f$ is bounded below with infimum
+$f_*$, then $\min_{k<K}\norm{\nabla f(a_k)}^2\le2L(f(a_0)-f_*)/K$. If $f$
+is moreover $\mu$-strongly convex, it has a unique minimizer $a_*$ and
+$f(a_k)-f_*\le(1-\mu/L)^k(f(a_0)-f_*)$.
+\end{essthm}
+
+\begin{essdef}[3]{Newton step}{gradient-hessian:def:newton}
+Let $f$ be $C^2$ with $D^2f(a)$ non-degenerate, and $\Phi_a$ the map
+$h\mapsto D^2f(a)(h,\cdot)$. The Newton step is
+$n(a)=-\Phi_a^{-1}(\dd f(a))$, in coordinates $-H^{-1}\gamma$, and Newton's
+method iterates $a_{k+1}=a_k+n(a_k)$.
+\end{essdef}
+
+\begin{essthm}[3]{Properties of the Newton step}{gradient-hessian:prop:newton}
+In the setting of \bk{gradient-hessian:def:newton}, $n(a)$ is the unique
+critical point of the quadratic model
+$f(a)+\dd f(a)(h)+\frac12D^2f(a)(h,h)$, its minimizer when $D^2f(a)$ is
+positive definite; it is then minus the gradient for the inner product
+$D^2f(a)$; and it is affine invariant: for an affine isomorphism
+$\varphi$ with linear part $A$, the Newton step of $f\circ\varphi$ at $x$ is
+$A^{-1}n(\varphi(x))$, so Newton's method does not depend on the frame.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item The gradient is not the column of partial derivatives: it is
+        $M^{-1}[\dd f]^\top$; at $(1,1)$, $x^2+3xy$ has gradients $(5,3)$,
+        $(5,\frac34)$ and $(\frac73,\frac13)$ for three inner products
+        (\exr{gradient-hessian:exr:1}).
+  \item Symmetry needs $C^2$: $xy(x^2-y^2)/(x^2+y^2)$ has mixed partial
+        derivatives $-1$ and $1$ at the origin
+        (\bk{gradient-hessian:ex:schwarz}).
+  \item Sharpness is not intrinsic: for $g(x)=f(cx)$ the second derivative
+        at the minimum is multiplied by $c^2$, with the same function
+        values (\exr{gradient-hessian:exr:9}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{gradient-hessian:exr:1}: at $(1,1)$, $x^2+3xy$ has
+        $[\dd f]=[5\ \ 3]$ and $\nabla f=(5,3)$, $(5,\frac34)$,
+        $(\frac73,\frac13)$ for the dot product, $\mathrm{diag}(1,4)$ and
+        $\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ (\stars{3}).
+  \item \exr{gradient-hessian:exr:2}: in polar coordinates the metric is
+        $\mathrm{diag}(1,\rho^2)$ and
+        $\nabla g=\partial_\rho g\,e_\rho+\rho^{-2}\partial_\theta g\,e_\theta$
+        (\stars{2}).
+  \item \exr{gradient-hessian:exr:3}: $x^2y-x^2-2y^2$ has a strict local
+        maximum at $0$ and saddles at $(\pm2,1)$ (\stars{3}).
+  \item \exr{gradient-hessian:exr:4}: mixed partial derivatives $-1$ and
+        $1$ at the origin for a function that is not $C^2$ (\stars{2}).
+  \item \exr{gradient-hessian:exr:5}: the quadratic model
+        $1+x+\frac12(x^2-y^2)$ of $e^x\cos y$ errs by about $0.002$ at
+        $(0.1,0.2)$ (\stars{2}).
+  \item \exr{gradient-hessian:exr:6}: log-sum-exp has second differential
+        the variance of $h$ under the softmax, convex, degenerate along
+        $(1,\dots,1)$, and $\frac12$-smooth for the dot product (\stars{3}).
+  \item \exr{gradient-hessian:exr:7}: one step of gradient descent on
+        $x_1^2+4x_2^2$ from $(2.5,1)$, with $L=8$ and $\mu=2$, gives
+        $a_1=(1.875,0)$ and $f(a_1)=3.515625\le4.6875$, the one-step bound
+        (\stars{2}).
+  \item \exr{gradient-hessian:exr:8}: the Newton step from $(1,1)$ leads to
+        $(e^{-1},0)$ in both coordinate systems, while the gradient step
+        $x-0.1\gamma$ gives $(0.828,0.600)$ and $(0.256,0.428)$ (\stars{2}).
+  \item \exr{gradient-hessian:exr:9}: rescaling a parameter by $c$
+        multiplies the sharpness by $c^2$ (\stars{2}).
+\end{tight}
+\end{essexercises}

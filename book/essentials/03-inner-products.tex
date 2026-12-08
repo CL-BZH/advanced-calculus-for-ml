@@ -1,0 +1,199 @@
+% Essentials of Chapter 3: Inner Products
+\esschapter{ch:inner-products}{Inner Products}{An inner product is a
+symmetric positive definite bilinear form. It is the dot product of the
+components in any of its orthonormal bases, which Gram--Schmidt provides.
+Through the Riesz map it turns covectors into vectors, and this is the
+structure that gradient descent needs: the update $x-\eta M^{-1}\gamma$
+passes the basis test. It defines adjoints, orthogonal complements,
+orthogonal projections and least squares. Self-adjoint means symmetric
+only in an orthonormal basis.}
+
+\esssection{Inner products and orthonormal bases}
+
+\begin{essdef}[3]{Inner product}{inner-products:def:inner}
+An inner product on a real vector space $V$ is a bilinear form
+$\inner\cdot\cdot$ that is symmetric and positive definite
+($\inner vv>0$ for $v\ne0$); the norm is $\norm v=\sqrt{\inner vv}$. On
+$\R^n$, $\inner xy_M=x^\top My$ for a symmetric positive definite $M$, the
+Gram matrix; $M=\Sigma^{-1}$ gives the Mahalanobis distance
+(\bk{inner-products:ex:examples}).
+\end{essdef}
+
+\begin{essthm}[3]{Cauchy--Schwarz}{inner-products:thm:cs}
+In an inner product space, $\abs{\inner uv}\le\norm u\norm v$ for all $u$
+and $v$, with equality iff $u$ and $v$ are collinear. Consequently
+$\norm\cdot$ is a norm (\bk{inner-products:cor:norm}).
+\end{essthm}
+
+\begin{essthm}[3]{Computing in an orthonormal basis}{inner-products:prop:onb}
+In an inner product space, an orthonormal family is linearly independent.
+If $e$ is an orthonormal basis, then $v=\sum_i\inner{e_i}v\,e_i$,
+$\inner uv=\sum_iu_iv_i$ and $\norm v^2=\sum_iv_i^2$ in components, and
+the dual basis is $e_i^*=\inner{e_i}\cdot$.
+\end{essthm}
+
+\begin{essthm}[3]{Gram--Schmidt}{inner-products:thm:gs}
+Let $(v_1,\dots,v_n)$ be a basis of an inner product space $V$, and set
+$u_k=v_k-\sum_{i<k}\inner{e_i}{v_k}e_i$, $e_k=u_k/\norm{u_k}$. Then
+$(e_1,\dots,e_n)$ is an orthonormal basis with
+$\Span(e_1,\dots,e_k)=\Span(v_1,\dots,v_k)$ for every $k$; so every
+finite-dimensional inner product space has an orthonormal basis, and every
+symmetric positive definite matrix is $LL^\top$ with $L$ lower triangular
+and invertible (Cholesky, \bk{inner-products:cor:cholesky}).
+\end{essthm}
+
+\esssection{Riesz map and adjoint}
+
+\begin{essthm}[3]{Riesz representation}{inner-products:thm:riesz}
+Let $V$ be a finite-dimensional inner product space. The Riesz map
+$R_V\colon V\to V^*$, $R_V(u)=\inner u\cdot$ (\bk{inner-products:def:riesz}),
+is a linear isomorphism: every $\phi\in V^*$ is $\inner u\cdot$ for exactly
+one $u$. In a basis with Gram matrix $M$, $[R_Vu]=[u]^\top M$ and
+$[R_V^{-1}\phi]=M^{-1}[\phi]^\top$.
+\end{essthm}
+
+\begin{essthm}[3]{The vector that represents a covector}{inner-products:prop:riesz-geometry}
+Let $\phi\ne0$ be a linear form on a finite-dimensional inner product space,
+and $u=R_V^{-1}\phi$. Then $u$ is orthogonal to the level sets of $\phi$;
+on the unit ball, $\phi$ is largest at the single point $u/\norm u$, with
+value $\norm u$, which is the dual norm
+$\norm\phi_*=\sup_{\norm v\le1}\phi(v)$ (\bk{inner-products:def:dual-norm});
+and the point of $\{\phi=1\}$ closest to $0$ is $u/\norm u^2$.
+\end{essthm}
+
+\begin{essex}[3]{One covector, two representatives}{inner-products:ex:two-reps}
+On $\R^2$ the covector with row $[2\ \ 1]$ is represented by $(2,1)$ for the
+dot product ($\norm\phi_*=\sqrt5$) and by $(8,1)$ for
+$M=\mathrm{diag}(\frac14,1)$ ($\norm\phi_*=\sqrt{17}$): two different
+directions of steepest ascent.
+\end{essex}
+
+\begin{essthm}[3]{Metric gradient descent passes the basis test}{inner-products:prop:basis-test}
+Let a loss have partial derivatives $\gamma$ at $x$ and let $M$ be the Gram
+matrix of an inner product, all in a basis $e$. Under a change of basis
+$P$, $x'=P^{-1}x$, $\gamma'=P^\top\gamma$, $M'=P^\top MP$, and
+\[
+  x'-\eta\,M'^{-1}\gamma'=P^{-1}\bigl(x-\eta\,M^{-1}\gamma\bigr):
+\]
+the update is the same point, $a_+=a-\eta R_V^{-1}\phi$, with $\phi$ the
+covector of row $\gamma^\top$, in every basis.
+\end{essthm}
+
+\begin{essthm}[3]{Adjoint}{inner-products:thm:adjoint}
+For every linear map $A\colon V\to W$ between finite-dimensional inner
+product spaces there is a unique map $\adj A\colon W\to V$ with
+$\inner{Av}w_W=\inner v{\adj Aw}_V$ for all $v,w$. It is linear, and
+$\adj A=R_V^{-1}\circ\dual A\circ R_W$.
+\end{essthm}
+
+\begin{essthm}[3]{Matrix of the adjoint}{inner-products:thm:matrix}
+In the setting of \bk{inner-products:thm:adjoint}, let $M$ and $N$ be the
+Gram matrices of the inner products of $V$ and $W$ in bases $e$ and $f$.
+Then $[\adj A]=M^{-1}[A]^\top N$, which is $[A]^\top$ when both bases are
+orthonormal. The adjoint is linear in $A$, $\adj{(BA)}=\adj A\,\adj B$,
+$\adj{(\adj A)}=A$, and $\norm{Av}^2=\inner v{\adj AAv}$, so
+$\ker\adj AA=\ker A$ (\bk{inner-products:prop:rules}).
+\end{essthm}
+
+\esssection{Orthogonality, projection, least squares}
+
+\begin{essthm}[3]{Orthogonal complement}{inner-products:prop:perp}
+For a subspace $U$ of a finite-dimensional inner product space $V$, let
+$U^\perp=\{v:\inner vu=0\text{ for all }u\in U\}$. Then
+$U^\perp=R_V^{-1}(U^\circ)$; hence $\dim U^\perp=\dim V-\dim U$,
+$V=U\oplus U^\perp$ and $(U^\perp)^\perp=U$. For a linear map $A\colon V\to W$
+between finite-dimensional inner product spaces, $\ker\adj A=(\im A)^\perp$ and
+$\im\adj A=(\ker A)^\perp$ (\bk{inner-products:thm:four}).
+\end{essthm}
+
+\begin{essthm}[3]{Orthogonal projection}{inner-products:thm:projection}
+Let $U$ be a subspace of a finite-dimensional inner product space $V$.
+Every $v$ is uniquely $p+q$ with $p\in U$, $q\in U^\perp$; the map
+$\Pi_U\colon v\mapsto p$ is linear, $\Pi_U^2=\Pi_U=\adj{\Pi_U}$, and
+$\norm{v-u}^2=\norm{v-\Pi_Uv}^2+\norm{\Pi_Uv-u}^2$ for $u\in U$, so $\Pi_Uv$
+is the point of $U$ closest to $v$. If $(e_1,\dots,e_k)$ is an orthonormal
+basis of $U$, $\Pi_Uv=\sum_i\inner{e_i}ve_i$.
+\end{essthm}
+
+\begin{essthm}[3]{Least squares}{inner-products:thm:ls}
+Let $A\colon V\to W$ be linear between finite-dimensional inner product
+spaces and $b\in W$. Then $x$ minimizes $\norm{Ax-b}_W$ iff
+$\adj AAx=\adj Ab$, in matrices $[A]^\top N[A][x]=[A]^\top N[b]$, with $N$
+the Gram matrix of the inner product of $W$.
+Solutions exist, form an affine subspace with direction $\ker A$, and are
+unique iff $A$ is injective. For any $x_0\in V$, exactly one solution lies
+in $x_0+\im\adj A$, and it is the solution closest to $x_0$
+(\bk{inner-products:thm:min-norm}).
+\end{essthm}
+
+\begin{essdef}[2]{Euclidean affine space}{inner-products:def:euclidean}
+A Euclidean affine space is an affine space whose direction is an inner
+product space, with distance $d(a,b)=\norm{b-a}$. An affine map between
+Euclidean affine spaces preserves distances iff
+$\adj{(\lin f)}\lin f=\id$ (\bk{inner-products:prop:isometry}).
+\end{essdef}
+
+\begin{essthm}[3]{Distance to a hyperplane}{inner-products:prop:margin}
+In a Euclidean affine space with finite-dimensional direction $V$, let
+$\ell$ be an affine form with linear part $\phi\ne0$ and $H=\{\ell=c\}$.
+Then $d(a,H)=\abs{\ell(a)-c}/\norm\phi_*$, and the closest point of $H$ is
+$a-\frac{\ell(a)-c}{\norm\phi_*^2}R_V^{-1}\phi$.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item There is no ``the'' dot product of a vector space: $\sum_iu_iv_i$
+        on components defines a different inner product in each basis,
+        unless the bases are related by $P^\top P=I$. Choosing to
+        compute with the dot product of the components is choosing an
+        inner product.
+  \item Self-adjoint is not ``symmetric matrix'': $\adj A=A$ means that
+        $M[A]$ is symmetric. The operator with matrix
+        $\begin{psmallmatrix}1&1\\0&2\end{psmallmatrix}$ is not
+        self-adjoint for the dot product, but it is for the Gram matrix
+        $\begin{psmallmatrix}1&-1\\-1&2\end{psmallmatrix}$
+        (\exr{inner-products:exr:4}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{inner-products:exr:1}: Gram--Schmidt for the Gram matrix
+        $\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ gives $P$ with
+        $P^\top MP=I$: $e_1=\frac1{\sqrt2}(1,0)$, $e_2=\frac1{\sqrt6}(-1,2)$,
+        and the Cholesky factor is $L=P^{-\top}=\begin{psmallmatrix}\sqrt2&0\\
+        \frac1{\sqrt2}&\frac{\sqrt6}2\end{psmallmatrix}$ (\stars{2}).
+  \item \exr{inner-products:exr:2}: the covector $[2\ \ 1]$ has the
+        representatives $(2,1)$, $(8,1)$, $(1,0)$, with dual norms
+        $\sqrt5$, $\sqrt{17}$, $\sqrt2$, for three inner products (\stars{3}).
+  \item \exr{inner-products:exr:3}: the adjoint of the derivative on
+        polynomials of degree at most $1$, for
+        $\int_{-1}^1pq\,dt$: $M=\mathrm{diag}(2,\frac23)$, $\adj D(1)=3t$,
+        $\adj D(t)=0$; $\adj D\ne-D$ because the boundary term of the
+        integration by parts does not vanish (\stars{2}).
+  \item \exr{inner-products:exr:4}: an operator that is not self-adjoint
+        for the dot product is self-adjoint for another inner product, and
+        its eigenvectors are orthogonal for it (\stars{2}).
+  \item \exr{inner-products:exr:5}: $\adj AA$ is self-adjoint and
+        positive, invertible iff $A$ is injective, and then
+        $A(\adj AA)^{-1}\adj A$ is the orthogonal projection onto $\im A$
+        (\stars{3}).
+  \item \exr{inner-products:exr:6}: the least-squares line through three
+        points is $t\mapsto\frac76+\frac12t$; with weight $4$ on the third
+        point it becomes $\frac{25}{21}+\frac37t$ (\stars{3}).
+  \item \exr{inner-products:exr:7}: with $M=I$, $\gamma=(2,1)$ and
+        $P=\mathrm{diag}(2,1)$, $M'=\mathrm{diag}(4,1)$ and $\gamma'=(4,1)$:
+        the metric step computed in $e'$ is the same vector $-\eta(2,1)$,
+        whereas the raw step $-\eta\gamma'$ computed in $e'$ gives
+        $-\eta(8,1)$ (\stars{2}).
+  \item \exr{inner-products:exr:8}: the solution of $\theta_1+\theta_2=2$
+        closest to $x_0=(0.5,-0.5)$ is $(1.5,0.5)$ for the dot product and
+        $(2.1,-0.1)$ for $\mathrm{diag}(1,4)$; the iteration converges for
+        $0<\eta<1$ (\stars{2}).
+  \item \exr{inner-products:exr:9}: the distance from $0$ to
+        $3x_1+4x_2=5$ is $1$ for the dot product and $5/\sqrt{13}$ for
+        $\mathrm{diag}(1,4)$ (\stars{2}).
+\end{tight}
+\end{essexercises}

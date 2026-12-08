@@ -1,0 +1,167 @@
+% Essentials of Chapter 9: Mean Value Inequality, Contractions, Newton
+\esschapter{ch:contractions-newton}{Mean Value Inequality, Contractions
+and Newton's Method}{For maps with values in a vector space there is no
+mean value equality, but there is an inequality: the displacement is at
+most the bound on the differential times the distance. It turns bounds on
+differentials into Lipschitz constants, and with the contraction principle
+it gives the linear convergence of fixed-point iterations, gradient
+descent among them. Newton's method replaces a map by its tangent affine
+map and converges quadratically near a non-degenerate zero; it is
+affine-invariant but local.}
+
+\esssection{The mean value inequality}
+
+\begin{essthm}[3]{Mean value inequality}{contractions-newton:thm:mvi}
+Let $\Bff$ be a normed affine space. For continuous $c\colon[\alpha,\beta]
+\to\Bff$ and $g\colon[\alpha,\beta]\to\R$, differentiable on
+$(\alpha,\beta)$ with $\norm{c'(t)}\le g'(t)$, one has
+$\norm{c(\beta)-c(\alpha)}\le g(\beta)-g(\alpha)$
+(\bk{contractions-newton:thm:mvi-curve}). Consequently, if $f\colon U\to\Bff$
+is differentiable on an open set $U$ of a normed affine space containing
+$[a,b]$ and $\norm{Df(x)}\le K$ on $[a,b]$, then
+$\norm{f(b)-f(a)}\le K\norm{b-a}$.
+\end{essthm}
+
+\begin{essthm}[3]{Consequences}{contractions-newton:cor:mvi}
+Let $U$ be a convex open subset of a normed affine space and
+$f\colon U\to\Bff$ differentiable, $\Bff$ a normed affine space. Then $f$
+is $K$-Lipschitz iff $\norm{Df(x)}\le K$ on $U$; if $Df=0$ then $f$ is
+constant;
+$\norm{f(b)-f(a)-Df(a)(b-a)}\le\sup_{[a,b]}\norm{Df(x)-Df(a)}\,\norm{b-a}$;
+and if $Df$ is $L$-Lipschitz,
+$\norm{f(b)-f(a)-Df(a)(b-a)}\le\frac L2\norm{b-a}^2$. For a $C^2$ real
+function on a convex open subset of a Euclidean space, $L$-smoothness is
+equivalent to an $L$-Lipschitz gradient (\bk{contractions-newton:prop:smooth}).
+\end{essthm}
+
+\begin{essthm}[2]{Differentiating a limit}{contractions-newton:thm:limit}
+Let $U$ be convex and open and $f_k\colon U\to W$ differentiable into a
+normed space $W$. If $(f_k(a_0))$ converges for some $a_0$ and $Df_k\to G$
+uniformly on $U$, then $f_k$ converges, uniformly on bounded subsets, to a
+differentiable $f$ with $Df=G$.
+\end{essthm}
+
+\esssection{Fixed-point iterations}
+
+\begin{essthm}[3]{Local convergence}{contractions-newton:thm:local}
+Let $U$ be an open subset of a finite-dimensional normed affine space $\Aff$ and
+$g\colon U\to\Aff$ be $C^1$ with a fixed point $a^*$ and $q=\norm{Dg(a^*)}<1$.
+For every $\kappa\in(q,1)$ there is $r>0$ such that $g$ maps $\bar B(a^*,r)$
+into itself and the iterates satisfy $\norm{a_k-a^*}\le\kappa^k\norm{a_0-a^*}$.
+The condition that does not depend on the norm is that all eigenvalues of
+$Dg(a^*)$ have modulus less than $1$ (\bk{contractions-newton:rem:norm}).
+\end{essthm}
+
+\begin{essthm}[3]{Gradient descent is a contraction}{contractions-newton:thm:gd}
+Let $f$ be $C^2$, $L$-smooth and $\mu$-strongly convex on a
+finite-dimensional Euclidean affine space. For $0<\eta<2/L$ the map
+$a\mapsto a-\eta\nabla f(a)$ is Lipschitz with constant
+$\kappa(\eta)=\max(\abs{1-\eta\mu},\abs{1-\eta L})<1$, so gradient descent
+converges from every start to the unique minimizer, with
+$\norm{a_k-a^*}\le\kappa(\eta)^k\norm{a_0-a^*}$; the best step
+$\eta=2/(L+\mu)$ gives $\kappa=(L-\mu)/(L+\mu)$.
+\end{essthm}
+
+\esssection{Newton's method}
+
+\begin{essdef}[3]{Newton's method}{contractions-newton:def:newton}
+Let $F\colon U\to W$ be of class $C^1$ on an open subset $U$ of a
+finite-dimensional normed affine space with direction $V$, with values in a
+normed space $W$ with $\dim W=\dim V$. Where $DF(a)$ is invertible, the Newton
+map $N(a)=a-DF(a)^{-1}F(a)$ is the zero of the tangent affine map
+$x\mapsto F(a)+DF(a)(x-a)$, and Newton's method iterates $a_{k+1}=N(a_k)$. For
+an affine isomorphism $\varphi$ and a linear isomorphism $B$, the Newton
+iterates of $B\circ F\circ\varphi$ are the images by $\varphi^{-1}$ of those of
+$F$ (\bk{contractions-newton:prop:invariance}).
+\end{essdef}
+
+\begin{essthm}[3]{Local quadratic convergence}{contractions-newton:thm:quadratic}
+In the setting of \bk{contractions-newton:def:newton}, let $F(a^*)=0$ with
+$DF(a^*)$ invertible, $\beta=\norm{DF(a^*)^{-1}}$, and $DF$ $L$-Lipschitz on
+$\bar B(a^*,r)\subset U$ with $r\le1/(2\beta L)$. From every $a_0$ in the ball
+the iterates stay in it and $\norm{a_{k+1}-a^*}\le\beta L\norm{a_k-a^*}^2$, so
+$\norm{a_k-a^*}\le\frac1{\beta L}(\frac12)^{2^k}$. Newton's method for
+minimization, started close enough to a non-degenerate critical point $a^*$ of a
+$C^3$ function, converges with $\norm{a_{k+1}-a^*}\le C\norm{a_k-a^*}^2$
+(\bk{contractions-newton:cor:min}).
+\end{essthm}
+
+\begin{essex}[2]{Square roots}{contractions-newton:ex:sqrt}
+For $x^2-2$, $N(x)=\frac12(x+2/x)$ and
+$N(x)-\sqrt2=(x-\sqrt2)^2/(2x)$: from $1$ the errors are $8.6\times10^{-2}$,
+$2.5\times10^{-3}$, $2.1\times10^{-6}$, $1.6\times10^{-12}$, the number of
+correct digits doubling at each step.
+\end{essex}
+
+\begin{essthm}[2]{Kantorovich}{contractions-newton:thm:kantorovich}
+In the setting of \bk{contractions-newton:def:newton}, let $DF(a_0)$ be
+invertible, $\beta_0=\norm{DF(a_0)^{-1}}$ and
+$\eta_0=\norm{DF(a_0)^{-1}F(a_0)}$. If $\bar B(a_0,2\eta_0)\subset U$, $DF$ is
+$L$-Lipschitz there and $\beta_0L\eta_0\le\frac12$, the iterates stay in the
+ball and converge to a zero $a^*$, with $\norm{a_k-a^*}\le\eta_0/2^{k-1}$: the
+existence of the zero is part of the conclusion.
+\end{essthm}
+
+\begin{essthm}[2]{Low-rank updates}{contractions-newton:prop:woodbury}
+Let $A$ be invertible on a finite-dimensional $V$, $B\colon\R^k\to V$ and
+$C\colon V\to\R^k$ linear. Then $A+BC$ is invertible iff
+$S=I+CA^{-1}B$ is, and $(A+BC)^{-1}=A^{-1}-A^{-1}BS^{-1}CA^{-1}$. For a
+rank-one update, where $u\otimes\phi$ is $v\mapsto\phi(v)u$ for $u\in V$,
+$\phi\in V^*$, $A+u\otimes\phi$ is invertible iff
+$s=1+\phi(A^{-1}u)\ne0$, its inverse is
+$A^{-1}-\frac1s(A^{-1}u)\otimes(\phi\circ A^{-1})$ and its determinant is
+$s\det A$.
+\end{essthm}
+
+\begin{esspitfall}
+\begin{tight}
+  \item There is no mean value equality: $c(t)=(\cos t,\sin t)$ has
+        $c(2\pi)-c(0)=0$ while $\norm{c'}=1$
+        (\bk{contractions-newton:ex:circle}).
+  \item Convexity of $U$ is needed: on $(0,1)\cup(2,3)$, a function equal
+        to $0$ and then to $1$ has zero derivative and is not constant
+        (\exr{contractions-newton:exr:3}).
+  \item Newton's method is local: for $\arctan$ it converges from $1$ and
+        diverges from $1.5$, and cycles between $\pm x_c$ in between
+        (\exr{contractions-newton:exr:9}).
+\end{tight}
+\end{esspitfall}
+
+\esssection{Exercises}
+
+\begin{essexercises}
+\begin{tight}
+  \item \exr{contractions-newton:exr:1}: the helix satisfies the mean value
+        inequality $2\pi\le\sqrt2\cdot2\pi$, with no mean value equality
+        (\stars{2}).
+  \item \exr{contractions-newton:exr:2}: a $\tanh$ layer with weight $W$
+        is $\norm W$-Lipschitz, here $3\sqrt5$, and two layers are
+        $45$-Lipschitz; $3\sqrt5$ is the best constant for one layer
+        (\stars{3}).
+  \item \exr{contractions-newton:exr:3}: zero derivative on a non-convex
+        set does not imply constant (\stars{2}).
+  \item \exr{contractions-newton:exr:4}: the descent lemma for a
+        differentiable function with $L$-Lipschitz gradient, without $C^2$
+        (\stars{3}).
+  \item \exr{contractions-newton:exr:5}: $\cos$ is a contraction of
+        $[0,1]$ with $\kappa=\sin1$; the a priori estimate asks for $87$
+        iterations for an error $10^{-6}$, while near the fixed point the
+        rate is $\sin(0.739)\approx0.67$ and $32$ iterations suffice
+        (\stars{2}).
+  \item \exr{contractions-newton:exr:6}: $\mu=1$, $L=4$; the theorem applies
+        for $0<\eta<\frac12$, with rate $\frac34$ for $\eta=1/L$ and
+        $\frac35$ for the best step (\stars{2}).
+  \item \exr{contractions-newton:exr:7}: Kantorovich applies to $x^2-2$
+        from $1$ exactly at its limit $h_0=\frac12$, with a pessimistic
+        bound $2^{-k}$ (\stars{2}).
+  \item \exr{contractions-newton:exr:8}: one Newton step on a $2\times2$
+        system reduces the residual from $0.25$ to about $0.005$
+        (\stars{2}).
+  \item \exr{contractions-newton:exr:9}: Newton on $\arctan$ converges from
+        $1$, diverges from $1.5$, and has a two-cycle between them
+        (\stars{2}).
+  \item \exr{contractions-newton:exr:10}: $(I+\mathbf1\mathbf1^\top)^{-1}=
+        I-\frac1{n+1}\mathbf1\mathbf1^\top$, determinant $n+1$; and the
+        push-through identity $(I+BC)^{-1}B=B(I+CB)^{-1}$ (\stars{2}).
+\end{tight}
+\end{essexercises}
