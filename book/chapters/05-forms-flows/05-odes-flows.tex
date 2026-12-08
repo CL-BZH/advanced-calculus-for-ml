@@ -17,8 +17,9 @@ models are discretizations or uses of flows. You will learn
 \begin{itemize}[nosep]
   \item existence and uniqueness of solutions, by the contraction
         principle, and how solutions depend on their starting point;
-  \item linear equations and the exponential of an operator, with
-        rotations as the flows of antisymmetric operators;
+  \item linear equations and the exponential of an operator, the
+        variation of constants formula, and rotations as the flows of
+        antisymmetric operators;
   \item the flow of a vector field and its differential;
   \item how a flow changes volumes and densities: Liouville's formula
         and the continuity equation;
@@ -307,6 +308,38 @@ converges in $L(V, V)$ for every $t$, and
         \,\tr(\Phi^{-1}\Phi') = w\tr(\Phi^{-1}A\Phi) = (\tr A)\,w$, and
         $w(0) = 1$. The solution of this scalar equation is
         $e^{t\tr A}$ (unique by step~1 in dimension $1$). \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Variation of constants]\label{odes-flows:cor:duhamel}
+Let $A$ be an operator on $V$, $b:J\to V$ continuous on an interval $J$
+containing $0$, and $a\in V$. The equation $x' = Ax + b(t)$ has exactly one
+solution on $J$ with $x(0) = a$, namely
+\[
+  x(t) = e^{tA}a + \int_0^te^{(t-s)A}\,b(s)\,\dd s .
+\]
+\end{corollary}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{$A$ commutes with $e^{tA}$.} It commutes with every partial
+        sum of the series, and $L\mapsto AL - LA$ is continuous on
+        $L(V, V)$, so it commutes with the limit.
+  \item \emph{Change of unknown.} Let $x:J\to V$ be differentiable and
+        $y(t) = e^{-tA}x(t)$. The map $(L, v)\mapsto Lv$ is bilinear, so by
+        \cref{differential:prop:bilinear}, the chain rule and (1) of
+        \cref{odes-flows:thm:exp} applied to $-A$,
+        $y'(t) = -Ae^{-tA}x(t) + e^{-tA}x'(t) = e^{-tA}\bigl(x'(t) -
+        Ax(t)\bigr)$, using step~1.
+  \item \emph{Solving.} So $x$ is a solution with $x(0) = a$ if and only
+        if $y' = e^{-tA}b(t)$ and $y(0) = a$ (as $e^{-tA}$ is
+        invertible), that is, by the fundamental theorem of calculus,
+        $y(t) = a + \int_0^te^{-sA}b(s)\,\dd s$. Applying the bounded
+        operator $e^{tA}$, which passes under the integral, and (2) of
+        \cref{odes-flows:thm:exp}, $x(t) = e^{tA}a + \int_0^te^{(t-s)A}
+        b(s)\,\dd s$. Conversely this curve is differentiable, as $y$
+        is, and satisfies the equation. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1208,8 +1241,9 @@ with PyTorch in \notebook{26-odes-flows.ipynb}.
         the limit of the Picard iterates; two solutions separate at
         most like $e^{Lt}$.
   \item $x' = Ax$ is solved by $e^{tA}$, with
-        $\det e^{tA} = e^{t\tr A}$. Antisymmetric operators generate
-        rotations.
+        $\det e^{tA} = e^{t\tr A}$; $x' = Ax + b(t)$ by
+        $e^{tA}a + \int_0^te^{(t-s)A}b(s)\,\dd s$. Antisymmetric operators
+        generate rotations.
   \item The flow is a group of diffeomorphisms, and its differential
         solves the equation linearized along the trajectory.
   \item $\det D\varphi_t = \exp\int\operatorname{div}X$: the
@@ -1318,5 +1352,18 @@ $x(0) = a$, and $\ell(x) = cx$.
         \cref{odes-flows:prop:adjoint} and directly.
 \end{enumerate}
 \solutionlink{odes-flows:exr:8}
+\end{exercise}
+
+\begin{exercise}\label{odes-flows:exr:9}
+\begin{enumerate}[nosep]
+  \item Solve $x' = -x + 1$ on $\R$ with $x(0) = 0$ by the variation of
+        constants formula, and find the limit of $x(t)$ as
+        $t\to\infty$.
+  \item Solve the system $x_1' = x_2$, $x_2' = -x_1 + \cos t$ with
+        $x(0) = 0$, writing it as $x' = Ax + b(t)$ with $A$ the
+        generator of rotations of \cref{odes-flows:ex:rotations}, and
+        check that $x_1(t) = \frac t2\sin t$ (resonance).
+\end{enumerate}
+\solutionlink{odes-flows:exr:9}
 \end{exercise}
 \end{notechapter}
