@@ -55,7 +55,8 @@ result of the book, `\exr{label}` an exercise. Rules:
 - Every box is readable on its own, in full sentences: it states its
   setting and all its hypotheses (or refers to the setting of another box
   with `\bk`). The book reference in the corner is a pointer, never a
-  prerequisite.
+  prerequisite. A proof box opens with its setting, or with "The setting
+  is that of `\bk{label}`." for the result it proves.
 - A definition box only defines; a result it needs is cited with `\bk`
   or given its own box.
 - A proof box follows the book's proof, cut into `\emph{Step k.}` when
