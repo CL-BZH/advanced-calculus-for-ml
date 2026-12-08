@@ -94,6 +94,28 @@ In $x\sin x$ the value $x$ goes to two factors; reverse mode sends back
 $\sin x$ and $x\cos x$ and adds them: $(x\sin x)'=\sin x+x\cos x$.
 \end{essex}
 
+\begin{essmethod}[3]{compute a gradient by hand in reverse mode}
+Let $f=f_N\circ\dots\circ f_1$, with $a_k=f_k(a_{k-1})$ and Jacobians $J_k$
+of $f_k$ at $a_{k-1}$, be followed by a differentiable loss $\ell$.
+\begin{steps}
+  \item Forward pass: evaluate the intermediate values $a_1,\dots,a_N$ and
+        keep them.
+  \item Backward pass: start from the covector $\psi_N=\dd\ell(a_N)$ and
+        pull it back, $\psi_{k-1}=\dual{J_k}\psi_k$, with the local Jacobians
+        at the stored values (\bk{chain-rule-autodiff:prop:modes}).
+  \item A value used several times receives the sum of the covectors
+        sent back by its uses (\bk{chain-rule-autodiff:prop:fanout}); the
+        partial derivatives with respect to the parameters are read off on
+        the way (\bk{chain-rule-autodiff:thm:backprop}).
+\end{steps}
+In $y=(x_1+x_2)x_1$ at $(3,2)$, the partial derivative
+$\bar x_1=5+3=8$ adds two contributions and $\bar x_2=3$
+(\exr{chain-rule-autodiff:exr:8}). For the network $a_1=(w_1x+b_1)^2$,
+$\hat y=w_2a_1$, $L=\frac12(\hat y-y)^2$ at $x=y=w_1=b_1=1$,
+$w_2=\frac12$: $\partial L/\partial w_2=4$ and $\partial L/\partial
+w_1=\partial L/\partial b_1=2$ (\exr{chain-rule-autodiff:exr:7}).
+\end{essmethod}
+
 \begin{esspitfall}
 \begin{tight}
   \item The words ``adjoint'' and ``vector'' again: the ``adjoint mode''
@@ -113,9 +135,10 @@ $\sin x$ and $x\cos x$ and adds them: $(x\sin x)'=\sin x+x\cos x$.
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{chain-rule-autodiff:exr:1}: $J_gJ_f=\begin{psmallmatrix}12&13\\-1&3\\8&4
-        \end{psmallmatrix}$ at $(1,2)$; forward mode gives its first column
-        $(12,-1,8)$, reverse mode its third row $[8\ \ 4]$ (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:1}:
+        $J_gJ_f=\begin{psmallmatrix}12&13\\-1&3\\8&4\end{psmallmatrix}$
+        at $(1,2)$; forward mode gives its first column $(12,-1,8)$, reverse
+        mode its third row $[8\ \ 4]$ (\stars{3}).
   \item \exr{chain-rule-autodiff:exr:2}: the partial derivatives in polar
         coordinates, and their inversion:
         $\partial f/\partial x=\cos\theta\,\partial_\rho g-
