@@ -13,29 +13,28 @@ covectors add.}
 
 \begin{essthm}[3]{Chain rule}{chain-rule-autodiff:thm:chain}
 Let $\Aff,\Bff,\mathcal C$ be normed affine spaces with directions $V,W,X$,
-$f$ defined on an open set of $\Aff$ with values in an open set of $\Bff$,
-and $g$ defined there with values in $\mathcal C$. If $f$ is differentiable
-at $a$ and $g$ at $b=f(a)$, then $g\circ f$ is differentiable at $a$ and
-$D(g\circ f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian of $g\circ f$ is
-the product $J_g(b)J_f(a)$, that is
-$\partial z_i/\partial x_j=\sum_k(\partial z_i/\partial y_k)
-(\partial y_k/\partial x_j)$ (\bk{chain-rule-autodiff:cor:jacobian}).
+$f$ defined on an open set of $\Aff$ with values in an open set of $\Bff$, and
+$g$ defined there with values in $\mathcal C$. If $f$ is differentiable at $a$
+and $g$ at $b=f(a)$, then $g\circ f$ is differentiable at $a$ and $D(g\circ
+f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian of $g\circ f$ is the product
+$J_g(b)J_f(a)$, that is $\partial z_i/\partial x_j=\sum_k(\partial
+z_i/\partial y_k) (\partial y_k/\partial x_j)$
+(\bk{chain-rule-autodiff:cor:jacobian}).
 \end{essthm}
 
 \begin{essthm}[3]{Consequences}{chain-rule-autodiff:cor:consequences}
-In the setting of \bk{chain-rule-autodiff:thm:chain}: if $f$ and $g$ are
-$C^1$ so is $g\circ f$; for a bilinear $B$ and maps $f_1$, $f_2$
-differentiable at $a$, $p=B(f_1,f_2)$ has
-$Dp(a)h=B(Df_1(a)h,f_2(a))+B(f_1(a),Df_2(a)h)$ (product rule); and if $f$
-is a bijection differentiable at $a$ whose inverse is differentiable at
-$f(a)$, then $Df(a)$ is invertible, $D(f^{-1})(f(a))=Df(a)^{-1}$ and
-$\dim V=\dim W$.
+In the setting of \bk{chain-rule-autodiff:thm:chain}: if $f$ and $g$ are $C^1$
+so is $g\circ f$; for a bilinear $B$ and maps $f_1$, $f_2$ differentiable at
+$a$, $p=B(f_1,f_2)$ has $Dp(a)h=B(Df_1(a)h,f_2(a))+B(f_1(a),Df_2(a)h)$
+(product rule); and if $f$ is a bijection differentiable at $a$ whose inverse
+is differentiable at $f(a)$, then $Df(a)$ is invertible,
+$D(f^{-1})(f(a))=Df(a)^{-1}$ and $\dim V=\dim W$.
 \end{essthm}
 
 \begin{essex}[2]{Two first uses}{chain-rule-autodiff:ex:first}
-In an inner product space, away from $0$,
-$\dd(\norm\cdot)(x)(h)=\inner xh/\norm x$. Along a differentiable curve
-$c$, $(L\circ c)'(t)=\dd L(c(t))\,c'(t)$.
+In an inner product space, away from $0$, $\dd(\norm\cdot)(x)(h)=\inner
+xh/\norm x$. Along a differentiable curve $c$, $(L\circ c)'(t)=\dd
+L(c(t))\,c'(t)$.
 \end{essex}
 
 \begin{essdef}[3]{Push-forward and pull-back}{chain-rule-autodiff:def:push-pull}
@@ -46,11 +45,11 @@ $\dual{Df(a)}\psi=\psi\circ Df(a)$ at $a$.
 
 \begin{essthm}[3]{The two readings of the chain rule}{chain-rule-autodiff:prop:two-readings}
 In the setting of \bk{chain-rule-autodiff:thm:chain}, velocities are pushed
-forward in the order of the composition,
-$D(g\circ f)(a)v=Dg(b)(Df(a)v)$, and covectors pulled back in the opposite
-order, $\dual{D(g\circ f)(a)}\chi=\dual{Df(a)}(\dual{Dg(b)}\chi)$. For a
-real function $g$, $\dd(g\circ f)(a)=\dual{Df(a)}\dd g(b)$: the
-differential of the composite is the pull-back of $\dd g$.
+forward in the order of the composition, $D(g\circ f)(a)v=Dg(b)(Df(a)v)$, and
+covectors pulled back in the opposite order, $\dual{D(g\circ
+f)(a)}\chi=\dual{Df(a)}(\dual{Dg(b)}\chi)$. For a real function $g$,
+$\dd(g\circ f)(a)=\dual{Df(a)}\dd g(b)$: the differential of the composite is
+the pull-back of $\dd g$.
 \end{essthm}
 
 \esssection{Automatic differentiation}
@@ -69,24 +68,22 @@ function needs one reverse pass (\bk{chain-rule-autodiff:prop:cost}).
 \begin{essthm}[3]{Backpropagation}{chain-rule-autodiff:thm:backprop}
 Consider a network $z_k=W_ka_{k-1}+b_k$, $a_k=\sigma_k(z_k)$ for
 $k=1,\dots,N$, with $a_0=x$, $\sigma_k$ applying a $C^1$ function $s_k$ to
-each coordinate, and loss $L(\theta)=\ell(a_N)$ for a differentiable
-$\ell$ and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Define rows
+each coordinate, and loss $L(\theta)=\ell(a_N)$ for a differentiable $\ell$
+and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Define rows
 $\delta_N=[\dd\ell(a_N)]\diag(s_N'(z_N))$ and
-$\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$. Then
-$\dd L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+
-\beta_k)$; in components
-$\partial L/\partial(b_k)_i=(\delta_k)_i$ and
-$\partial L/\partial(W_k)_{ij}=(\delta_k)_i(a_{k-1})_j$.
+$\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$. Then $\dd
+L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+ \beta_k)$;
+in components $\partial L/\partial(b_k)_i=(\delta_k)_i$ and $\partial
+L/\partial(W_k)_{ij}=(\delta_k)_i(a_{k-1})_j$.
 \end{essthm}
 
 \begin{essthm}[3]{A value used twice}{chain-rule-autodiff:prop:fanout}
 Copying and adding are dual: the dual of $v\mapsto(v,v)$ is
 $(\phi_1,\phi_2)\mapsto\phi_1+\phi_2$, and the dual of the addition is the
 copy (\bk{chain-rule-autodiff:lem:copy}). Hence if $U$ is open in a normed
-affine space and $G\colon U\times U\to\R$
-is differentiable at $(a,a)$ and $g(x)=G(x,x)$, then
-$\dd g(a)=\partial_1G(a,a)+\partial_2G(a,a)$, the partial differentials
-being $h\mapsto\dd G(a,a)(h,0)$ and $h\mapsto\dd G(a,a)(0,h)$.
+affine space and $G\colon U\times U\to\R$ is differentiable at $(a,a)$ and
+$g(x)=G(x,x)$, then $\dd g(a)=\partial_1G(a,a)+\partial_2G(a,a)$, the partial
+differentials being $h\mapsto\dd G(a,a)(h,0)$ and $h\mapsto\dd G(a,a)(0,h)$.
 \end{essthm}
 
 \begin{essex}[2]{A variable used twice}{chain-rule-autodiff:ex:copy}
@@ -140,9 +137,9 @@ w_1=\partial L/\partial b_1=2$ (\exr{chain-rule-autodiff:exr:7}).
         at $(1,2)$; forward mode gives its first column $(12,-1,8)$, reverse
         mode its third row $[8\ \ 4]$ (\stars{3}).
   \item \exr{chain-rule-autodiff:exr:2}: the partial derivatives in polar
-        coordinates, and their inversion:
-        $\partial f/\partial x=\cos\theta\,\partial_\rho g-
-        \frac{\sin\theta}\rho\partial_\theta g$ (\stars{2}).
+        coordinates, and their inversion: $\partial f/\partial
+        x=\cos\theta\,\partial_\rho g- \frac{\sin\theta}\rho\partial_\theta g$
+        (\stars{2}).
   \item \exr{chain-rule-autodiff:exr:3}: $x\mapsto x/\norm x$ has
         differential $\frac1{\norm x}(h-\inner uh\,u)$, with kernel the line
         of $x$ and image $x^\perp$ (\stars{2}).
