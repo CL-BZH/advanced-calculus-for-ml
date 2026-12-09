@@ -22,6 +22,18 @@ z_i/\partial y_k) (\partial y_k/\partial x_j)$
 (\bk{chain-rule-autodiff:cor:jacobian}).
 \end{essthm}
 
+\begin{essproof}[3]{compose the expansions}{chain-rule-autodiff:thm:chain}
+The setting is that of \bk{chain-rule-autodiff:thm:chain}.
+\emph{Step 1.} Write $f(a+h)=b+Df(a)h+r(h)$ and $g(b+k)=g(b)+Dg(b)k+s(k)$,
+with $r(h)=o(h)$, $s(k)=o(k)$, and put $k(h)=Df(a)h+r(h)$. Then
+$g(f(a+h))=g(b)+Dg(b)Df(a)h+Dg(b)r(h)+s(k(h))$.
+\emph{Step 2.} $Dg(b)r(h)=o(h)$, a linear map applied to an $o(h)$.
+\emph{Step 3.} $\norm{k(h)}\le C\norm h$ for small $h$, with
+$C=\norm{Df(a)}+1$, so for every $\varepsilon>0$ and small $h$,
+$\norm{s(k(h))}\le\varepsilon\norm{k(h)}\le\varepsilon C\norm h$: also
+$o(h)$.
+\end{essproof}
+
 \begin{essthm}[3]{Consequences}{chain-rule-autodiff:cor:consequences}
 In the setting of \bk{chain-rule-autodiff:thm:chain}: if $f$ and $g$ are $C^1$
 so is $g\circ f$; for a bilinear $B$ and maps $f_1$, $f_2$ differentiable at
@@ -76,6 +88,19 @@ L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+ \beta_k)$;
 in components $\partial L/\partial(b_k)_i=(\delta_k)_i$ and $\partial
 L/\partial(W_k)_{ij}=(\delta_k)_i(a_{k-1})_j$.
 \end{essthm}
+
+\begin{essproof}[3]{a backward induction on the layers}{chain-rule-autodiff:thm:backprop}
+The setting is that of \bk{chain-rule-autodiff:thm:backprop}.
+\emph{Step 1.} Let $\Lambda_k$ be the loss as a function of $z_k$, the later
+parameters fixed. By descending induction, $[\dd\Lambda_k(z_k)]=\delta_k$:
+for $k=N$, $\Lambda_N=\ell\circ\sigma_N$; and $\Lambda_{k-1}$ is $\sigma_{k-1}$,
+then $a\mapsto W_ka+b_k$, then $\Lambda_k$, whose differential is
+$\delta_kW_k\diag(s'_{k-1}(z_{k-1}))$ by the chain rule.
+\emph{Step 2.} $\dd L(\theta)$ is linear, so it is the sum of its values on
+increments of one layer at a time. As a function of $(W_k,b_k)$,
+$L=\Lambda_k(W_ka_{k-1}+b_k)$, with $a_{k-1}$ fixed; the chain rule gives
+the term $\delta_k(H_ka_{k-1}+\beta_k)$.
+\end{essproof}
 
 \begin{essthm}[3]{A value used twice}{chain-rule-autodiff:prop:fanout}
 Copying and adding are dual: the dual of $v\mapsto(v,v)$ is
