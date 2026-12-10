@@ -97,9 +97,12 @@ Let $m = \E[Z]$.
 \begin{example}[Jensen's inequality]\label{lp-spaces:ex:jensen}
 \leavevmode
 \begin{enumerate}[nosep]
-  \item \emph{Squares.} With $\phi(z) = z^2$, $(\E Z)^2\leq\E[Z^2]$: the
-        variance $\E[Z^2] - (\E Z)^2$ is non-negative, and zero only for a
-        constant.
+  \item \emph{Squares.} With $\phi(z) = z^2$, $(\E Z)^2\leq\E[Z^2]$ for
+        integrable $Z$: the variance $\E[Z^2] - (\E Z)^2$ is
+        non-negative, and zero only for an almost surely constant $Z$,
+        since $z^2$ is strictly convex:
+        $ta^2 + (1 - t)b^2 - (ta + (1 - t)b)^2 = t(1 - t)(a - b)^2 > 0$
+        for $a\neq b$ and $0 < t < 1$.
   \item \emph{Logarithms.} With $\phi = -\ln$ on $(0, \infty)$,
         $\E[\ln Z]\leq\ln\E[Z]$. For $Z$ taking the values $a_i > 0$ with
         probabilities $w_i$, this is
@@ -118,14 +121,17 @@ For a measurable $f:X\to\R$ and $1\leq p < \infty$,
   \norm f_p = \Bigl(\int\abs f^p\,\dd\mu\Bigr)^{1/p}\in[0, \infty] ,
   \qquad
   \norm f_\infty
-  = \inf\bigl\{c : \abs f\leq c\text{ almost everywhere}\bigr\} .
+  = \inf\bigl\{c : \abs f\leq c\text{ almost everywhere}\bigr\} ,
 \]
+with $\inf\emptyset = \infty$.
 Two exponents $p, q\in[1, \infty]$ are \emph{conjugate} if
 $\frac1p + \frac1q = 1$, with $\frac1\infty = 0$.
 \end{definition}
 
-The infimum is attained: $\abs f\leq\norm f_\infty$ almost everywhere.
-Indeed, $\abs f\leq\norm f_\infty + \frac1k$ outside a null set $N_k$ for
+The infimum is attained when it is finite: $\abs f\leq\norm f_\infty$
+almost everywhere (when $\norm f_\infty = \infty$ this inequality holds
+trivially). Indeed, if $\norm f_\infty < \infty$, $\abs f\leq\norm f_\infty +
+\frac1k$ outside a null set $N_k$ for
 each $k$, so $\abs f\leq\norm f_\infty$ outside $\bigcup_kN_k$, a
 countable union of null sets, hence null.
 
@@ -247,7 +253,8 @@ Let $1\leq p\leq r\leq\infty$.
         $1/p$: $\norm f_p\leq\norm f_\infty\mu(X)^{1/p}$.
   \item \emph{Sequences.} Both sides are multiplied by $c$ when $a$ is,
         so we may assume $\norm a_p = 1$ (the case $\norm a_p = 0$ is
-        trivial). Then $\abs{a_n}^p\leq\sum_k\abs{a_k}^p = 1$, so
+        trivial, and so is $\norm a_p = \infty$). Then
+        $\abs{a_n}^p\leq\sum_k\abs{a_k}^p = 1$, so
         $\abs{a_n}\leq1$ for every $n$. For $r = \infty$ this is
         $\norm a_\infty\leq1$. For $r < \infty$, $\abs{a_n}^r\leq
         \abs{a_n}^p$, since $r\geq p$, and $\norm a_r^r\leq\norm a_p^p = 1$.
@@ -358,7 +365,12 @@ sequence, converges to $f$ in $L^p$.
         $\abs{f_k - f_l}\leq\norm{f_k - f_l}_\infty$ fails, over all pairs
         $(k, l)$: a countable union, hence null. Outside $N$ the sequence
         is uniformly Cauchy, so it converges uniformly to a function
-        $f$, bounded and measurable, with $\norm{f_k - f}_\infty\to0$.
+        $f$, bounded and measurable (\cref{measures:thm:limits}), with
+        $\norm{f_k - f}_\infty\to0$. For the last statement, if
+        $f_k\to f$ in $L^\infty$, then
+        $\abs{f_k - f}\leq\norm{f_k - f}_\infty$ outside a null set
+        $N_k$, so outside the null set $\bigcup_kN_k$ the whole sequence
+        converges to $f$, a fortiori a subsequence.
         \qedhere
 \end{enumerate}
 \end{proof}
@@ -605,8 +617,11 @@ the average of $Z$ over the block that contains the outcome
       declare function={zz(\x) = 0.25 + 0.9*\x + 0.35*sin(540*\x);}]
     \draw[->] (-0.03,0) -- (1.08,0) node[right] {$\omega$};
     \draw[->] (0,-0.05) -- (0,1.5);
-    \foreach \a/\b/\m in {0/0.25/0.616, 0.25/0.5/0.482, 0.5/0.75/0.707,
-                          0.75/1/1.291} {
+    % block averages: the mean of zz over [a, b], from the primitive
+    % 0.25 x + 0.45 x^2 - 0.35 cos(540 x)/(3 pi)
+    \foreach \a/\b in {0/0.25, 0.25/0.5, 0.5/0.75, 0.75/1} {
+      \pgfmathsetmacro{\m}{(0.25*(\b - \a) + 0.45*(\b*\b - \a*\a)
+        + 0.35*(cos(540*\a) - cos(540*\b))/(3*pi))/(\b - \a)}
       \fill[bookaccent!15] (\a,0) rectangle (\b,\m);
       \draw[bookaccent, very thick] (\a,\m) -- (\b,\m);
       \draw[densely dotted] (\b,0) -- (\b,1.45);
@@ -643,8 +658,9 @@ subspace the three points form a right triangle.}
 
 When the information is the value of another random variable $X$, with
 values in a measurable space $S$, the $\sigma$-algebra is
-$\sigma(X) = \{X^{-1}(A) : A\text{ measurable}\}$, and one writes
-$\E[Z\mid X]$.
+$\sigma(X) = \{X^{-1}(A) : A\text{ measurable}\}$, a $\sigma$-algebra by
+\cref{sets:prop:pullback}~(1), contained in $\mathcal F$ since $X$ is
+measurable, and one writes $\E[Z\mid X]$.
 
 \begin{lemma}[Doob--Dynkin]\label{lp-spaces:lem:doob}
 A function $W:\Omega\to\R$ is $\sigma(X)$-measurable if and only if
@@ -672,21 +688,47 @@ If $W = h\circ X$ with $h$ measurable, then $W^{-1}(C) = X^{-1}(h^{-1}(C))
 \end{enumerate}
 \end{proof}
 
-\begin{keyidea}[The regression function is a projection]
-$\E[Z\mid X] = m(X)$ for a measurable function $m$
-(\cref{lp-spaces:lem:doob}), unique up to a $P_X$-null set (if
-$m(X) = m'(X)$ almost surely, then $P_X\{m\neq m'\} =
-P\{m(X)\neq m'(X)\} = 0$), and by \cref{lp-spaces:thm:condexp}
-\[
-  \E\bigl[(Z - h(X))^2\bigr]
-  = \E\bigl[(Z - m(X))^2\bigr] + \E\bigl[(m(X) - h(X))^2\bigr]
-\]
-for every $h$ with $h(X)\in L^2$. No density is needed. When the pair
-has a joint density, $m$ is the conditional mean $m'$ of
-\cref{fubini:prop:regression}, up to a $P_X$-null set: $m'$ satisfies
-the same identity, so both minimize $\E[(Z - h(X))^2]$, and the identity
-with $h = m'$ gives $\E[(m(X) - m'(X))^2] = 0$.
-\end{keyidea}
+\begin{corollary}[The regression function is a projection]
+\label{lp-spaces:cor:regression}
+Let $Z\in L^2(P)$ and $X$ a random variable with values in $S$.
+\begin{enumerate}[nosep]
+  \item $\E[Z\mid X] = m(X)$ for a measurable $m:S\to\R$ with
+        $m\in L^2(P_X)$, unique up to a $P_X$-null set.
+  \item For every measurable $h:S\to\R$ with $h(X)\in L^2$,
+        \[
+          \E\bigl[(Z - h(X))^2\bigr]
+          = \E\bigl[(Z - m(X))^2\bigr] + \E\bigl[(m(X) - h(X))^2\bigr] .
+        \]
+  \item When $(X, Z)$ has a joint density as in
+        \cref{fubini:prop:regression}, $m$ equals the conditional mean
+        of that proposition up to a $P_X$-null set.
+\end{enumerate}
+No density is needed for (1) and (2).
+\end{corollary}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item $\E[Z\mid X]$ is $\sigma(X)$-measurable, so it is $m(X)$ for a
+        measurable $m$ (\cref{lp-spaces:lem:doob}), and
+        $\int m^2\,\dd P_X = \E[m(X)^2] < \infty$ by the transfer theorem
+        (\cref{lebesgue-integral:thm:transfer}). If also
+        $m'(X) = \E[Z\mid X]$ almost surely, then
+        $P_X\{m\neq m'\} = P\{m(X)\neq m'(X)\} = 0$.
+  \item $h(X)$ is $\sigma(X)$-measurable and in $L^2$, so it lies in
+        $L^2(\sigma(X))$, and \cref{lp-spaces:thm:condexp}~(3) with
+        $V = h(X)$ is the identity.
+  \item Let $m'$ be the conditional mean of
+        \cref{fubini:prop:regression}. It satisfies the identity of that
+        proposition, which is (2) with $m'$ in place of $m$; so (2) with
+        $h = m'$ and the same identity with $h = m$ give
+        $\E[(Z - m'(X))^2] = \E[(Z - m(X))^2] + \E[(m(X) - m'(X))^2]$
+        and $\E[(Z - m(X))^2] = \E[(Z - m'(X))^2] +
+        \E[(m'(X) - m(X))^2]$. Adding,
+        $\E[(m(X) - m'(X))^2] = 0$, so $m = m'$ $P_X$-almost
+        everywhere. \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{mlthread}[Machine learning: what a regression can and cannot
 learn]
@@ -935,10 +977,12 @@ $Q\neq P$. Assume $Q\ll P$ and let $f = \frac{\dd Q}{\dd P}$, so that
 $D(Q\,\|\,P) = \int\phi(f)\,\dd P$ with $\phi(t) = t\ln t$ (the two
 forms of the definition agree by \cref{fubini:lem:density}).
 \begin{enumerate}[nosep]
-  \item \emph{A lower bound.} $\phi$ is strictly convex on
-        $[0, \infty)$ ($\phi''(t) = 1/t > 0$), and its tangent at $t = 1$
-        is $t - 1$. So $\phi(t)\geq t - 1$, with equality only at
-        $t = 1$.
+  \item \emph{A lower bound.} Let $g(t) = \phi(t) - (t - 1)$ on
+        $[0, \infty)$, with $\phi(0) = 0$; $g$ is continuous, and on
+        $(0, \infty)$, $g'(t) = \ln t + 1 - 1 = \ln t$, negative on
+        $(0, 1)$ and positive on $(1, \infty)$. So $g$ decreases on
+        $[0, 1]$ and increases on $[1, \infty)$, and $g(1) = 0$:
+        $\phi(t)\geq t - 1$, with equality only at $t = 1$.
   \item \emph{The integral is defined and $\geq0$.} $\phi(f)\geq f - 1$,
         and $f - 1$ is $P$-integrable with
         $\int(f - 1)\,\dd P = Q(X) - P(X) = 0$. So the negative part of

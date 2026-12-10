@@ -470,8 +470,10 @@ $\int\abs f\,\dd\mu < \infty$. Its integral is
   f^+ = \max(f, 0),\quad f^- = \max(-f, 0) .
 \]
 A function with values in $\R^n$, or in a finite-dimensional vector
-space, is integrable if its components are, and it is integrated
-component by component. On a probability space the integral of a random
+space, is integrable if its components in a basis are, and it is
+integrated component by component; neither notion depends on the basis
+(\cref{lebesgue-integral:prop:vector}). On a probability space the integral of a
+random
 variable $Z$ is its \emph{expectation} $\E[Z] = \int Z\,\dd P$.
 \end{definition}
 
@@ -539,14 +541,27 @@ Let $f$ and $g$ be integrable and $h = f + g$.
 \end{enumerate}
 \end{proof}
 
-The integral of a function $f$ with values in a finite-dimensional
-vector space does not depend on the basis used to define it. If the
-components $f'_j$ in a second basis are given in terms of the components
-$f_i$ in the first by $f'_j = \sum_iP_{ji}f_i$, they are integrable, and
-by linearity $\int f'_j = \sum_iP_{ji}\int f_i$: these are the
-components, in the second basis, of the vector whose components in the
-first basis are the $\int f_i$. In the same way $\int Af = A\int f$ for
-every linear map $A$.
+\begin{proposition}[Vector-valued integrals]
+\label{lebesgue-integral:prop:vector}
+Let $f$ be a function with values in a finite-dimensional vector space
+$V$. If the components of $f$ in one basis are integrable, so are its
+components in every basis, and the vector $\int f\,\dd\mu$ does not
+depend on the basis. For every linear map $A:V\to W$ into a
+finite-dimensional space, $Af$ is integrable and $\int Af = A\int f$.
+\end{proposition}
+
+\begin{proof}
+Let $f_i$ be the components of $f$ in a basis $(e_i)$ and $f'_j$ those
+in a basis $(e'_j)$, with $e_i = \sum_jP_{ji}e'_j$. Then
+$f = \sum_if_ie_i = \sum_j\bigl(\sum_iP_{ji}f_i\bigr)e'_j$, so
+$f'_j = \sum_iP_{ji}f_i$, a linear combination of integrable functions,
+integrable by \cref{lebesgue-integral:thm:linear}, with
+$\int f'_j = \sum_iP_{ji}\int f_i$. These are the components in
+$(e'_j)$ of $\sum_i(\int f_i)e_i$, the integral computed in the first
+basis. For $A$, the components of $Af$ in a basis of $W$ are linear
+combinations of the $f_i$, with the coefficients of the matrix of $A$;
+the same computation gives $\int Af = A\int f$.
+\end{proof}
 
 \begin{remark}[The integral in the extended sense]
 \label{lebesgue-integral:rem:extended}
@@ -722,9 +737,9 @@ and
         $\int_0^1x^n\,\dd x\to0$; indeed it equals $\frac1{n+1}$.
   \item \emph{Fatou's inequality can be strict.} For
         $f_n = 1_{[n, n+1)}$, $\liminf_nf_n = 0$ while $\int f_n = 1$:
-        $0 < 1$. No integrable $g$ dominates all the $f_n$, since it
-        would have $g\geq1$ on the union of the $[n, n+1)$, a
-        half-line, hence $\int g = \infty$.
+        $0 < 1$. No integrable $g$ dominates all the $f_n$: dominated
+        convergence would then give $\int f_n\to\int0 = 0$, while
+        $\int f_n = 1$.
 \end{enumerate}
 \end{example}
 
@@ -739,7 +754,8 @@ $0$ at every point while $\int f_n = 1$ for all $n$
 \]
 The mass escapes to infinity, concentrates at a point, or spreads out.
 Fatou's inequality is strict, and no integrable function dominates the
-sequence. Monotone convergence excludes these by an order; dominated
+sequence, since dominated convergence would give $\int f_n\to0$. Monotone
+convergence excludes these by an order; dominated
 convergence excludes them by a common bound of finite integral.
 \end{pitfall}
 
@@ -905,10 +921,19 @@ $[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$: dominated
 convergence on the Lebesgue side, the definition of the Riemann integral
 of a bounded function on the other), and, with the larger
 $\sigma$-algebra of \cref{ch:caratheodory}, to every Riemann integrable
-function. One warning: the Lebesgue integral is an \emph{absolute}
-integral. The limit $\lim_{b\to\infty}\int_0^b\frac{\sin x}x\,\dd x$
-exists, since the integrals over the intervals $[k\pi, (k+1)\pi]$
-alternate in sign and decrease in absolute value to $0$. But on such an
+function (\cref{caratheodory:prop:riemann}). One warning: the Lebesgue
+integral is an \emph{absolute} integral. The limit
+$\lim_{b\to\infty}\int_0^b\frac{\sin x}x\,\dd x$ exists. Let
+$I_k = \int_{k\pi}^{(k+1)\pi}\frac{\sin x}x\,\dd x$; the sign of
+$\sin x$ on that interval is $(-1)^k$, so the $I_k$ alternate in sign.
+The substitution $x\mapsto x + \pi$ gives
+$\abs{I_{k+1}} = \int_{k\pi}^{(k+1)\pi}\frac{\abs{\sin x}}{x + \pi}\,
+\dd x < \abs{I_k}$, and for $k\geq1$,
+$\abs{I_k}\leq\pi\cdot\frac1{k\pi} = \frac1k\to0$. So
+$\sum_kI_k$ converges (alternating series), and for
+$k\pi\leq b\leq(k+1)\pi$,
+$\abs{\int_{k\pi}^b\frac{\sin x}x\,\dd x}\leq\frac1k$, so
+$\int_0^b$ tends to the sum of the series as $b\to\infty$. But on such an
 interval $\abs{\sin x}\geq\frac12$ on a piece of length $\frac{2\pi}3$,
 and $\frac1x\geq\frac1{(k+1)\pi}$, so
 $\int_{k\pi}^{(k+1)\pi}\abs{\frac{\sin x}x}\,\dd x\geq\frac1{3(k+1)}$,
@@ -1099,7 +1124,11 @@ $x$, $a\mapsto f(x, a)$ is of class $C^1$, with
   \abs{\partial_af(x, a)} = \abs{x\sin(ax)}\,\phi(x)\leq g(x) ,
   \qquad g(x) = \abs x\,\phi(x) ,
 \]
-and $g$ is integrable, with integral $\sigma\sqrt{2/\pi}$. So
+and $g$ is integrable: $g$ is even and, on $[0, b]$,
+$\int_0^bx\phi(x)\,\dd x = \sigma^2\bigl(\phi(0) - \phi(b)\bigr)$ since
+$(-\sigma^2\phi)' = x\phi$, so by
+\cref{lebesgue-integral:thm:riemann} (infinite intervals)
+$\int g = 2\sigma^2\phi(0) = \sigma\sqrt{2/\pi}$. So
 \cref{lebesgue-integral:cor:c1} applies on every ball of $\R$: $m$ is of
 class $C^1$ and
 \[
@@ -1123,9 +1152,16 @@ over $\R$. So $m'(a) = -\sigma^2a\,m(a)$ for every $a$.
 
 \emph{Solving.} The function $a\mapsto m(a)\,e^{\sigma^2a^2/2}$ has
 derivative $\bigl(m'(a) + \sigma^2a\,m(a)\bigr)e^{\sigma^2a^2/2} = 0$ on
-$\R$, so it is constant, equal to $m(0) = \int\phi = 1$ (the total mass of the
-Gaussian
-density, computed in \cref{fubini:ex:gauss}):
+$\R$, so it is constant, equal to $m(0) = \int\phi$. This is $1$: $\phi$
+is even, and on $[0, b]$ the substitution $x = \sigma\sqrt2\,u$ in the
+Riemann integral gives
+$\int_0^be^{-x^2/(2\sigma^2)}\,\dd x
+= \sigma\sqrt2\int_0^{b/(\sigma\sqrt2)}e^{-u^2}\,\dd u$; letting
+$b\to\infty$ (\cref{lebesgue-integral:thm:riemann}) and using
+$\int_0^\infty e^{-u^2}\,\dd u = \frac{\sqrt\pi}2$
+(\cref{fubini:ex:gauss}),
+$\int\phi = \frac{2\sigma\sqrt2\cdot\sqrt\pi/2}{\sigma\sqrt{2\pi}} = 1$.
+Hence
 \[
   m(a) = e^{-\sigma^2a^2/2} .
 \]
@@ -1177,8 +1213,7 @@ with respect to $\theta$ are bounded, for $\theta$ in a neighbourhood of
 each point, by an integrable function of $y$
 (\cref{lebesgue-integral:cor:c1}, applied twice). This
 is what \cref{natural-gradient:lem:score,natural-gradient:thm:fisher}
-used. It holds for exponential families on the interior of their
-parameter set.
+used. For a given family the bounds must be checked case by case.
 \end{remark}
 
 \section{Integrating against a push-forward}
@@ -1306,6 +1341,7 @@ They correspond to two ways of placing $\theta$ inside the integral.
   \foreach \e in {-1.6,-0.7,-0.1,0.5,1.3}
     \draw[gray, thick] (-3.2,0.012) -- (\e,0.012) -- (\e,0.988)
       -- (3.3,0.988);
+  % the values of Phi, computed with scipy.stats.norm.cdf (4 decimals)
   \draw[bookaccent, very thick] plot[smooth] coordinates
     {(-3,0.0013) (-2.5,0.0062) (-2,0.0228) (-1.5,0.0668) (-1,0.1587)
      (-0.5,0.3085) (0,0.5) (0.5,0.6915) (1,0.8413) (1.5,0.9332)

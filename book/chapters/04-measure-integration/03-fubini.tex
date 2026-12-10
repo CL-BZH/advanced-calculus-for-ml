@@ -394,11 +394,20 @@ $(\mu_1\otimes\mu_2)\otimes\mu_3 = \mu_1\otimes(\mu_2\otimes\mu_3)$.
         $A_1\times A_2\times A_3$. Let $\mathcal T$ be the
         $\sigma$-algebra these boxes generate. The sets $E$ of
         $\mathcal M_1\otimes\mathcal M_2$ with $E\times A_3\in\mathcal T$
-        for every $A_3$ form a $\sigma$-algebra containing the rectangles
-        $A_1\times A_2$, hence all of $\mathcal M_1\otimes\mathcal M_2$;
-        so the generators $E\times A_3$ of
+        for every $A_3\in\mathcal M_3$ form a $\sigma$-algebra: it
+        contains $X_1\times X_2$, since $X_1\times X_2\times A_3$ is a
+        box; if it contains $E$, then
+        $((X_1\times X_2)\setminus E)\times A_3
+        = (X_1\times X_2\times A_3)\setminus(E\times A_3)\in\mathcal T$;
+        and $(\bigcup_nE_n)\times A_3 = \bigcup_n(E_n\times A_3)$. It
+        contains the rectangles $A_1\times A_2$, hence all of
+        $\mathcal M_1\otimes\mathcal M_2$. So the generators
+        $E\times A_3$ of
         $(\mathcal M_1\otimes\mathcal M_2)\otimes\mathcal M_3$ lie in
-        $\mathcal T$, and this $\sigma$-algebra is $\mathcal T$. The same
+        $\mathcal T$; conversely the boxes
+        $(A_1\times A_2)\times A_3$ are among these generators. Hence
+        $(\mathcal M_1\otimes\mathcal M_2)\otimes\mathcal M_3
+        = \mathcal T$. The same
         argument applies on the other side.
   \item \emph{The measures.} Both give $\mu_1(A_1)\mu_2(A_2)\mu_3(A_3)$
         to a box, by \cref{fubini:thm:product} applied twice. The boxes
@@ -514,8 +523,11 @@ To exchange two integrals, or an integral and a sum:
 \begin{example}[The Gaussian integral]\label{fubini:ex:gauss}
 Let $I = \int_0^\infty e^{-x^2}\dd x$, which is finite since
 $e^{-x^2}\leq e^{1 - 2x}$ (as $(x - 1)^2\geq0$). For $x > 0$ the
-substitution $y = xs$ in $I = \int_0^\infty e^{-y^2}\dd y$ gives
-$I = \int_0^\infty xe^{-x^2s^2}\,\dd s$. Multiplying by
+substitution $y = xs$ in the Riemann integral
+$\int_0^{bx}e^{-y^2}\dd y = \int_0^bxe^{-x^2s^2}\,\dd s$, followed by
+$b\to\infty$ on both sides (\cref{lebesgue-integral:thm:riemann},
+infinite intervals), gives $I = \int_0^\infty xe^{-x^2s^2}\,\dd s$. Multiplying
+by
 $I = \int_0^\infty e^{-x^2}\dd x$ and writing the product as an iterated
 integral,
 \[
@@ -534,11 +546,17 @@ $\varphi(u) = e^{-u^2/2}/\sqrt{2\pi}$ has integral $1$.
 
 \begin{example}[Double series]\label{fubini:ex:series}
 For the counting measures on two countable sets, a function is a doubly
-indexed family $a_{mn}$ and the product measure is the counting measure
-on the pairs. Tonelli: if $a_{mn}\geq0$, then
+indexed family $a_{mn}$, and the product measure is the counting measure
+on the pairs: a singleton $\{(m, n)\} = \{m\}\times\{n\}$ is a rectangle,
+of product measure $1\cdot1$, and every set of pairs is the countable
+disjoint union of its singletons, so its product measure is its number
+of elements, by countable additivity. Tonelli: if $a_{mn}\geq0$, then
 $\sum_m\sum_na_{mn} = \sum_n\sum_ma_{mn}$. Fubini: the same holds if
-$\sum_m\sum_n\abs{a_{mn}} < \infty$, and the family may then be summed
-in any order.
+$\sum_m\sum_n\abs{a_{mn}} < \infty$. The family may then also be summed
+along any enumeration $(m_k, n_k)$ of the pairs: for the non-negative
+families $a^+_{mn}$ and $a^-_{mn}$ the sum does not depend on the order
+(\cref{measures:def:measure} and the remarks after it), and
+$\sum_ka_{m_kn_k} = \sum_ka^+_{m_kn_k} - \sum_ka^-_{m_kn_k}$.
 \end{example}
 
 \begin{pitfall}[When the exchange fails]
@@ -552,8 +570,12 @@ continuous version: on $(0, 1)^2$,
   \int_0^1\Bigl(\int_0^1f\,\dd y\Bigr)\dd x = \frac\pi4 , \qquad
   \int_0^1\Bigl(\int_0^1f\,\dd x\Bigr)\dd y = -\frac\pi4
 \]
-(\cref{fubini:exr:3}). Both iterated integrals exist; the function is
-not integrable on the square.
+Indeed $\partial_y\bigl(y/(x^2 + y^2)\bigr) = f(x, y)$, so
+$\int_0^1f(x, y)\,\dd y = 1/(1 + x^2)$ for $x > 0$, of integral
+$\arctan1 = \frac\pi4$; and $f(y, x) = -f(x, y)$ gives the other value
+(\cref{fubini:exr:3} asks for the details). Both iterated integrals
+exist; the function is not integrable on the square, since otherwise
+Fubini's theorem would make them equal.
 \end{pitfall}
 
 \begin{figure}[ht]
@@ -614,6 +636,11 @@ $(Z_1,\dots,Z_N)$ is the product of their laws:
 \]
 for all measurable $A_i\subset X_i$.
 \end{definition}
+
+Any two of them, $Z_i$ and $Z_j$ with $i\neq j$, are then independent:
+take $A_k = X_k$ for $k\neq i, j$ in the second form, whose factors
+$P(Z_k\in X_k)$ are $1$, to get
+$P(Z_i\in A_i, Z_j\in A_j) = P(Z_i\in A_i)P(Z_j\in A_j)$.
 
 The two forms are equivalent because a measure on the product is
 determined by its values on rectangles. Independent variables with given
@@ -700,7 +727,8 @@ $\sigma^2$, since the $Z_i$ have the law of $Z_1$ (transfer theorem).
           = \frac1{N^2}\Bigl(\sum_i\E[W_i^2] + \sum_{i\neq j}\E[W_iW_j]
           \Bigr) .
         \]
-        For $i\neq j$, $Z_i$ and $Z_j$ are independent, so
+        For $i\neq j$, $Z_i$ and $Z_j$ are independent (as noted after
+        \cref{fubini:def:independent}), so
         $\E[W_iW_j] = \E[W_i]\E[W_j] = 0$ by \cref{fubini:prop:product}.
         The first sum is $N\sigma^2$, so $\Var(\hat g_N) = \sigma^2/N$.
   \item \emph{The probability bound.} $\abs{\hat g_N - m}\geq\epsilon$
@@ -811,9 +839,12 @@ integral over $A$ of the proposed density.
         This holds for every Borel $A$, which is the claim.
   \item \emph{Two densities.} If $\mu$ has the density $f$,
         \cref{fubini:lem:density} gives $\int g(z - x)\,\dd\mu(x) =
-        \int f(x)g(z - x)\,\dd x$, and the substitution $y = z - x$ (a
-        reflection and a translation, both preserving Lebesgue measure)
-        gives the last form. \qedhere
+        \int f(x)g(z - x)\,\dd x$, and the substitution $y = z - x$ gives
+        the last form: it is a reflection, of determinant $-1$, followed
+        by a translation, so it preserves Lebesgue measure
+        (\cref{measures:thm:linear,measures:thm:translation}), and the
+        transfer theorem (\cref{lebesgue-integral:thm:transfer}) applies.
+        \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -965,8 +996,10 @@ $\E_{y\mid x}[\ell(\hat y, y)]$.
 \end{keyidea}
 
 \begin{proposition}[Regression function]\label{fubini:prop:regression}
-Let $Y = \R$ and $\int y^2\,\dd P < \infty$, and let
-$m(x) = \int y\,p(y\mid x)\,\dd\nu(y)$. For every measurable
+Let $Y = \R$ and $\int y^2\,\dd P < \infty$, let
+$v(x) = \int y^2\,p(y\mid x)\,\dd\nu(y)$, and let
+$m(x) = \int y\,p(y\mid x)\,\dd\nu(y)$ where $v(x) < \infty$, and
+$m(x) = 0$ elsewhere. For every measurable
 $h:X\to\R$ with $\int h(x)^2\,\dd P < \infty$,
 \[
   \int\bigl(y - h(x)\bigr)^2\dd P
@@ -979,8 +1012,17 @@ $h:X\to\R$ with $\int h(x)^2\,\dd P < \infty$,
 Write $P_x$ for the probability $p(y\mid x)\,\dd\nu(y)$ on $Y$, defined
 for $P_X$-almost every $x$.
 \begin{enumerate}[nosep]
+  \item \emph{Measurability.} $p_X$ is measurable by Tonelli's
+        theorem, so the set $\{0 < p_X < \infty\}$ is measurable, and
+        $(x, y)\mapsto p(y\mid x)$, a quotient of measurable functions on
+        it and $0$ off it, is measurable. By Tonelli's theorem again,
+        $v$ and $m_\pm(x) = \int y^\pm\,p(y\mid x)\,\dd\nu(y)$ are
+        measurable functions of $x$ with values in $[0, \infty]$; where
+        $v < \infty$ both $m_\pm$ are finite (step~2) and
+        $m = m_+ - m_-$, so $m$, equal to $0$ on the measurable set
+        $\{v = \infty\}$, is measurable.
   \item \emph{$m$ is defined.} By \cref{fubini:prop:marginal} with
-        $h = y^2$, $\int_X v\,\dd P_X = \int y^2\,\dd P < \infty$, where
+        $h = y^2$, $\int_X v\,\dd P_X = \int y^2\,\dd P < \infty$, with
         $v(x) = \int y^2\,\dd P_x(y)$. So $v(x) < \infty$ for
         $P_X$-almost every $x$. For such $x$, $y$ is square integrable
         under $P_x$, hence integrable ($\abs y\leq1 + y^2$), and $m(x)$
@@ -993,7 +1035,7 @@ for $P_X$-almost every $x$.
         \[
           (y - h)^2 = (y - m)^2 + (m - h)^2 + 2(y - m)(m - h) .
         \]
-        All terms are integrable for $P$: the squares by step~2 and the
+        All terms are integrable for $P$: the squares by step~3 and the
         hypotheses, the product because $2\abs{ab}\leq a^2 + b^2$.
   \item \emph{The cross term vanishes.} By \cref{fubini:prop:marginal},
         \[
@@ -1002,7 +1044,7 @@ for $P_X$-almost every $x$.
             \Bigl(\int_Y\bigl(y - m(x)\bigr)\dd P_x(y)\Bigr)\dd P_X(x) ,
         \]
         and the inner integral is $m(x) - m(x) = 0$.
-  \item \emph{Conclusion.} Integrating step~3, and noting that
+  \item \emph{Conclusion.} Integrating step~4, and noting that
         $(m - h)^2$ depends only on $x$, so that its integral for $P$ is
         its integral for $P_X$, gives the formula. \qedhere
 \end{enumerate}
