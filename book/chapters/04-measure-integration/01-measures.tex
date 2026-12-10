@@ -60,7 +60,12 @@ integral over a set that is not a box of $\R^n$.
 
 \emph{Completeness.} The continuous functions on $[0, 1]$ with the norm
 $\int\abs f$ are not complete (\cref{norms-banach:ex:incomplete}), and
-adding the Riemann integrable functions does not repair this.
+adding the Riemann integrable functions, which are all bounded, does not
+obviously repair this: the continuous functions
+$f_n(x) = \min(n, x^{-1/2})$ satisfy
+$\int_0^1\abs{f_m - f_n}\leq\int_0^{1/n^2}x^{-1/2}\,\dd x = 2/n$ for
+$m > n$, so they form a Cauchy sequence, and their natural limit
+$x^{-1/2}$ is unbounded.
 
 The cure, due to Lebesgue, is to cut the range of the function instead
 of its domain (\cref{measures:fig:slicing}). The sum
@@ -103,7 +108,18 @@ than intervals.
     \draw[bookpitfall, dashed] (0,2.0) -- (5,2.0);
     \draw[bookaccent, very thick, domain=0:5, samples=80, smooth,
           variable=\x] plot ({\x}, {1.4 + 0.9*sin(1.8*\x r)});
-    \foreach \a/\b in {0.124/0.405, 1.340/1.621, 3.615/3.896, 4.830/5} {
+    % where 1.4 + 0.9 sin(1.8 x) crosses 1.6 and 2.0: 1.8 x = asin(2/9)
+    % or asin(2/3), modulo 2 pi and up to x -> pi - x
+    \pgfmathsetmacro{\sa}{asin(2/9)*pi/180}
+    \pgfmathsetmacro{\sb}{asin(2/3)*pi/180}
+    \pgfmathsetmacro{\xa}{\sa/1.8}
+    \pgfmathsetmacro{\xb}{\sb/1.8}
+    \pgfmathsetmacro{\xc}{(pi - \sb)/1.8}
+    \pgfmathsetmacro{\xd}{(pi - \sa)/1.8}
+    \pgfmathsetmacro{\xe}{(2*pi + \sa)/1.8}
+    \pgfmathsetmacro{\xf}{(2*pi + \sb)/1.8}
+    \pgfmathsetmacro{\xg}{(3*pi - \sb)/1.8}
+    \foreach \a/\b in {\xa/\xb, \xc/\xd, \xe/\xf, \xg/5} {
       \draw[bookpitfall, line width=2.4pt] (\a,0) -- (\b,0);
       \draw[bookpitfall, densely dotted] (\a,0) -- (\a,1.6);
       \draw[bookpitfall, densely dotted] (\b,0) -- (\b,1.6);
@@ -353,37 +369,29 @@ union of $2^n$ cubes of level $k + 1$, obtained by halving every side
     }
   \end{scope}
   \begin{scope}[xshift=2.9cm]
-    \foreach \x/\y/\s/\c in {
-      0.5/0.5/0.5/45, 0.5/1/0.5/45, 1/0.5/0.5/45, 1/1/0.5/45,
-      0.25/0.75/0.25/30, 0.25/1/0.25/30, 0.75/0.25/0.25/30,
-      0.75/1.5/0.25/30, 1/0.25/0.25/30, 1/1.5/0.25/30,
-      1.5/0.75/0.25/30, 1.5/1/0.25/30, 0.375/0.625/0.125/18,
-      0.375/1.25/0.125/18, 0.625/0.375/0.125/18,
-      0.625/1.5/0.125/18, 1.25/0.375/0.125/18, 1.25/1.5/0.125/18,
-      1.5/0.625/0.125/18, 1.5/1.25/0.125/18,
-      0.3125/0.625/0.0625/10, 0.3125/0.6875/0.0625/10,
-      0.3125/1.25/0.0625/10, 0.3125/1.3125/0.0625/10,
-      0.375/0.5625/0.0625/10, 0.375/1.375/0.0625/10,
-      0.4375/0.4375/0.0625/10, 0.4375/0.5/0.0625/10,
-      0.4375/0.5625/0.0625/10, 0.4375/1.375/0.0625/10,
-      0.4375/1.4375/0.0625/10, 0.4375/1.5/0.0625/10,
-      0.5/0.4375/0.0625/10, 0.5/1.5/0.0625/10,
-      0.5625/0.375/0.0625/10, 0.5625/0.4375/0.0625/10,
-      0.5625/1.5/0.0625/10, 0.5625/1.5625/0.0625/10,
-      0.625/0.3125/0.0625/10, 0.625/1.625/0.0625/10,
-      0.6875/0.3125/0.0625/10, 0.6875/1.625/0.0625/10,
-      1.25/0.3125/0.0625/10, 1.25/1.625/0.0625/10,
-      1.3125/0.3125/0.0625/10, 1.3125/1.625/0.0625/10,
-      1.375/0.375/0.0625/10, 1.375/0.4375/0.0625/10,
-      1.375/1.5/0.0625/10, 1.375/1.5625/0.0625/10,
-      1.4375/0.4375/0.0625/10, 1.4375/1.5/0.0625/10,
-      1.5/0.4375/0.0625/10, 1.5/0.5/0.0625/10,
-      1.5/0.5625/0.0625/10, 1.5/1.375/0.0625/10,
-      1.5/1.4375/0.0625/10, 1.5/1.5/0.0625/10,
-      1.5625/0.5625/0.0625/10, 1.5625/1.375/0.0625/10,
-      1.625/0.625/0.0625/10, 1.625/0.6875/0.0625/10,
-      1.625/1.25/0.0625/10, 1.625/1.3125/0.0625/10} {
-      \draw[bookdef, fill=bookdef!\c] (\x,\y) rectangle ++(\s,\s);
+    % the walk of the remark: a dyadic square of level k (side 2^-k) is
+    % kept when it lies in the open disc of centre (1,1) and radius 0.8
+    % (its farthest corner is at distance < 0.8) and its parent does not
+    \foreach \k/\c in {1/45, 2/30, 3/18, 4/10} {
+      \pgfmathsetmacro{\s}{2^(-\k)}
+      \pgfmathtruncatemacro{\N}{2^(\k + 1) - 1}
+      \foreach \i in {0,...,\N} {
+        \foreach \j in {0,...,\N} {
+          \pgfmathsetmacro{\x}{\i*\s}
+          \pgfmathsetmacro{\y}{\j*\s}
+          \pgfmathsetmacro{\dx}{max(abs(\x - 1), abs(\x + \s - 1))}
+          \pgfmathsetmacro{\dy}{max(abs(\y - 1), abs(\y + \s - 1))}
+          \pgfmathsetmacro{\px}{floor(\i/2)*2*\s}
+          \pgfmathsetmacro{\py}{floor(\j/2)*2*\s}
+          \pgfmathsetmacro{\ex}{max(abs(\px - 1), abs(\px + 2*\s - 1))}
+          \pgfmathsetmacro{\ey}{max(abs(\py - 1), abs(\py + 2*\s - 1))}
+          \pgfmathtruncatemacro{\keep}{(\dx*\dx + \dy*\dy < 0.64)
+            && ((\k == 1) || (\ex*\ex + \ey*\ey >= 0.64))}
+          \ifnum\keep=1
+            \draw[bookdef, fill=bookdef!\c] (\x,\y) rectangle ++(\s,\s);
+          \fi
+        }
+      }
     }
     \draw[bookaccent, thick] (1,1) circle (0.8);
     \draw[gray] (0,0) rectangle (2,2);
@@ -658,9 +666,15 @@ additivity.
         disjoint sets $A_n$, at most one contains $a$; so both sides
         of countable additivity are $1$ if $a$ lies in one of them, and
         $0$ otherwise. All the mass sits at $a$.
-  \item \emph{Non-negative combinations} $\sum_iw_i\delta_{a_i}$, with
-        $w_i\geq0$. A sum of measures with non-negative weights is a
-        measure, since the sums can be added term by term. With weights
+  \item \emph{Non-negative combinations}
+        $\sum_{i=1}^mw_i\delta_{a_i}$ of finitely many Dirac measures,
+        with $w_i\geq0$. A finite sum of measures with non-negative
+        weights is a measure: for pairwise disjoint $A_n$,
+        $\sum_iw_i\delta_{a_i}(\bigcup_nA_n)
+        = \sum_iw_i\sum_n\delta_{a_i}(A_n)
+        = \sum_n\sum_iw_i\delta_{a_i}(A_n)$, since a finite sum of
+        series with terms in $[0, \infty]$ is the series of the sums
+        (add the partial sums and pass to the limit). With weights
         summing to $1$ this is a discrete probability distribution: a
         fair die is $\frac16(\delta_1 + \dots + \delta_6)$ on $\R$, and
         gives the set $\{2, 4, 6\}$, or the interval $[1.5, 6.5]$, the
@@ -710,6 +724,38 @@ pieces.
         $\mu(A_n)$ are $0$, the right-hand side is $0$.
 \end{enumerate}
 \end{proof}
+
+\begin{lemma}[Restriction]\label{measures:lem:restriction}
+Let $(X, \mathcal M, \mu)$ be a measure space and $A\in\mathcal M$.
+\begin{enumerate}[nosep]
+  \item $\mathcal M_A = \{B\in\mathcal M : B\subset A\}$ is a
+        $\sigma$-algebra on $A$, and $\mu_A(B) = \mu(B)$ for
+        $B\in\mathcal M_A$ defines a measure on it, the
+        \emph{restriction} of $\mu$ to $A$.
+  \item If $X = \R^n$ and $\mathcal M = \mathcal B(\R^n)$, then
+        $\mathcal M_A$ is the $\sigma$-algebra generated by the open sets
+        $U\cap A$ of $A$ ($U$ open in $\R^n$): the Borel sets of $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $A\in\mathcal M_A$; if $B\in\mathcal M_A$ then
+$A\setminus B = A\cap(X\setminus B)\in\mathcal M$ and lies in $A$; a
+countable union of members of $\mathcal M_A$ is in $\mathcal M$ and lies
+in $A$. Countable additivity of $\mu_A$ is that of $\mu$, and
+$\mu_A(\emptyset) = 0$. (2) Let $\mathcal B_A$ be the $\sigma$-algebra on
+$A$ generated by the sets $U\cap A$. Each $U\cap A$ is Borel in $\R^n$ and
+lies in $A$, so $\mathcal B_A\subset\mathcal M_A$. Conversely, the family
+$\mathcal F$ of the $C\subset\R^n$ with $C\cap A\in\mathcal B_A$ is a
+$\sigma$-algebra on $\R^n$ (\cref{sets:prop:pullback}~(3)). It contains the open
+sets,
+hence $\mathcal B(\R^n)$. So every $B\in\mathcal M_A$, which is Borel
+with $B = B\cap A$, lies in $\mathcal B_A$.
+\end{proof}
+
+For instance, Lebesgue measure on $[0, 1]$ or $[0, 1)$, below, is the
+restriction of Lebesgue measure on $\R$ (\cref{measures:thm:lebesgue})
+to that interval, defined on its Borel sets.
 
 \begin{example}[Using the basic properties]\label{measures:ex:basic}
 Throw a fair die, $\mu = \frac16(\delta_1 + \dots + \delta_6)$, and let
@@ -1047,8 +1093,11 @@ $\{1\}\cup\{2\}$.
         $\emptyset$, form a $\pi$-system: the intersection of
         $\prod_i[a_i, b_i)$ and $\prod_i[a'_i, b'_i)$ is
         $\prod_i[\max(a_i, a'_i), \min(b_i, b'_i))$, a box or the empty
-        set. It generates $\mathcal B(\R^n)$
-        (\cref{measures:prop:boxes}).
+        set. It generates $\mathcal B(\R^n)$: it contains the dyadic
+        half-open boxes, which generate $\mathcal B(\R^n)$
+        (\cref{measures:prop:boxes}), and each half-open box is Borel,
+        as a countable intersection of open boxes (shown in the proof of
+        the same proposition).
   \item \emph{Half-lines.} The half-lines $(-\infty, t]$, $t\in\R$,
         form a $\pi$-system:
         $(-\infty, s]\cap(-\infty, t] = (-\infty, \min(s, t)]$. It
@@ -1687,7 +1736,7 @@ Item~(1) is the tool, and the other items follow from it.
         coordinate: $\pi_i$ is continuous, hence measurable by~(3), and
         (2) applies. Conversely, suppose that each $f_i$ is measurable,
         and apply~(1) with $\mathcal C$ the half-open boxes, which
-        generate $\mathcal B(\R^n)$ (\cref{measures:prop:boxes}). A
+        generate $\mathcal B(\R^n)$ (\cref{measures:ex:pilambda}~(1)). A
         point $x$ lies in $f^{-1}\bigl(\prod_i[a_i, b_i)\bigr)$ when
         $f_i(x)\in[a_i, b_i)$ for every $i$, so
         \[
@@ -1864,26 +1913,23 @@ $(\sup_nf_n)(x) = \sup_nf_n(x)$, and so on.
   \draw[gray, ->] (0,-2.2) -- (0,1.8);
   \foreach \y in {-2,-1,1} \node[left] at (0,\y) {\small$\y$};
   \draw[gray, dashed] (0,1) -- (6.4,1) (0,-1) -- (6.4,-1);
-  \draw[bookdef, thick] (0.25,1.5000) -- (0.75,1.5000) -- (0.75,1.5000)
-    -- (1.25,1.5000) -- (1.25,1.2500) -- (1.75,1.2500) -- (1.75,1.2500)
-    -- (2.25,1.2500) -- (2.25,1.1667) -- (2.75,1.1667) -- (2.75,1.1667)
-    -- (3.25,1.1667) -- (3.25,1.1250) -- (3.75,1.1250) -- (3.75,1.1250)
-    -- (4.25,1.1250) -- (4.25,1.1000) -- (4.75,1.1000) -- (4.75,1.1000)
-    -- (5.25,1.1000) -- (5.25,1.0833) -- (5.75,1.0833) -- (5.75,1.0833)
-    -- (6.25,1.0833);
-  \draw[bookpitfall, thick] (0.25,-2.0000) -- (0.75,-2.0000) -- (0.75,-1.3333)
-    -- (1.25,-1.3333) -- (1.25,-1.3333) -- (1.75,-1.3333) -- (1.75,-1.2000)
-    -- (2.25,-1.2000) -- (2.25,-1.2000) -- (2.75,-1.2000) -- (2.75,-1.1429)
-    -- (3.25,-1.1429) -- (3.25,-1.1429) -- (3.75,-1.1429) -- (3.75,-1.1111)
-    -- (4.25,-1.1111) -- (4.25,-1.1111) -- (4.75,-1.1111) -- (4.75,-1.0909)
-    -- (5.25,-1.0909) -- (5.25,-1.0909) -- (5.75,-1.0909) -- (5.75,-1.0769)
-    -- (6.25,-1.0769);
-  \foreach \x/\y in {%
-    0.50/-2.0000,1.00/1.5000,1.50/-1.3333,2.00/1.2500,2.50/-1.2000,%
-    3.00/1.1667,3.50/-1.1429,4.00/1.1250,4.50/-1.1111,5.00/1.1000,%
-    5.50/-1.0909,6.00/1.0833
-  } {
-    \fill (\x,\y) circle (1.6pt);
+  % a_n = (-1)^n (1 + 1/n) at x = n/2; sup of the tail from n is
+  % 1 + 1/m with m the first even index >= n, inf is -(1 + 1/m') with m'
+  % the first odd index >= n
+  \foreach \n in {1,...,12} {
+    \pgfmathsetmacro{\x}{\n/2}
+    \pgfmathsetmacro{\a}{(-1)^\n*(1 + 1/\n)}
+    \pgfmathsetmacro{\S}{1 + 1/(2*ceil(\n/2))}
+    \pgfmathsetmacro{\T}{1 + 1/(2*ceil((\n + 1)/2))}
+    \pgfmathsetmacro{\I}{-(1 + 1/(2*floor(\n/2) + 1))}
+    \pgfmathsetmacro{\J}{-(1 + 1/(2*floor((\n + 1)/2) + 1))}
+    \draw[bookdef, thick] (\x - 0.25,\S) -- (\x + 0.25,\S);
+    \draw[bookpitfall, thick] (\x - 0.25,\I) -- (\x + 0.25,\I);
+    \ifnum\n<12
+      \draw[bookdef, thick] (\x + 0.25,\S) -- (\x + 0.25,\T);
+      \draw[bookpitfall, thick] (\x + 0.25,\I) -- (\x + 0.25,\J);
+    \fi
+    \fill (\x,\a) circle (1.6pt);
   }
   \node[bookdef, right] at (6.4,1.2) {\small$\sup_{k\geq n}a_k\downarrow1$};
   \node[bookpitfall, right] at (6.4,-1.2) {\small$\inf_{k\geq n}a_k\uparrow-1$};
@@ -2289,7 +2335,8 @@ into $B$.}
   \item \emph{Stretching and squeezing a uniform measure.} Let $\mu$ be
         the uniform probability on $[0, 1]$, which gives an interval
         its length (Lebesgue measure, \cref{measures:thm:lebesgue},
-        restricted to $[0, 1]$). It is enough to compute
+        restricted to $[0, 1]$ by \cref{measures:lem:restriction}). It is enough
+        to compute
         $f_\#\mu([0, t])$, since a probability measure on $\R$ is
         determined by its distribution function
         (\cref{measures:ex:uniqueness}).
@@ -2709,11 +2756,29 @@ Lebesgue measure; the factor is then computed on simple maps.
 \emph{(2) Non-invertible $T$.} Its image $T(\R^n)$ is a subspace of
 dimension less than $n$, so it lies in a hyperplane $H$ through $0$,
 which is a null set (the paragraph after \cref{measures:prop:lebesgue},
-using~(1)). So $T(\R^n)$ is a null set.
+using~(1)). The subspace $T(\R^n)$ is closed
+(\cref{norms-banach:cor:subspace-closed}), hence a Borel set, and it is
+contained in $H$, so $\lambda(T(\R^n))\leq\lambda(H) = 0$: it is a null
+set.
 \end{proof}
 
 \begin{figure}[ht]
 \centering
+% the images of the corners (1,0), (1,1), (0,1) of the unit square under
+% V^T (rotation by -30 degrees), then Sigma = diag(2, 0.75), then U
+% (rotation by 20 degrees)
+\pgfmathsetmacro{\ax}{cos(30)}\pgfmathsetmacro{\ay}{-sin(30)}
+\pgfmathsetmacro{\bx}{cos(30) + sin(30)}\pgfmathsetmacro{\by}{cos(30) - sin(30)}
+\pgfmathsetmacro{\cx}{sin(30)}\pgfmathsetmacro{\cy}{cos(30)}
+\pgfmathsetmacro{\Ax}{2*\ax}\pgfmathsetmacro{\Ay}{0.75*\ay}
+\pgfmathsetmacro{\Bx}{2*\bx}\pgfmathsetmacro{\By}{0.75*\by}
+\pgfmathsetmacro{\Cx}{2*\cx}\pgfmathsetmacro{\Cy}{0.75*\cy}
+\pgfmathsetmacro{\ux}{cos(20)*\Ax - sin(20)*\Ay}
+\pgfmathsetmacro{\uy}{sin(20)*\Ax + cos(20)*\Ay}
+\pgfmathsetmacro{\vx}{cos(20)*\Bx - sin(20)*\By}
+\pgfmathsetmacro{\vy}{sin(20)*\Bx + cos(20)*\By}
+\pgfmathsetmacro{\wx}{cos(20)*\Cx - sin(20)*\Cy}
+\pgfmathsetmacro{\wy}{sin(20)*\Cx + cos(20)*\Cy}
 \begin{tikzpicture}[>=Stealth, scale=1.05]
   \begin{scope}
     \draw[gray, ->] (-0.3,0) -- (1.6,0);
@@ -2728,7 +2793,7 @@ using~(1)). So $T(\R^n)$ is a null set.
     \draw[gray, ->] (-0.3,0) -- (1.8,0);
     \draw[gray, ->] (0,-0.6) -- (0,1.6);
     \draw[bookaccent, thick, fill=bookaccent!15]
-      (0,0) -- (0.866,-0.5) -- (1.366,0.366) -- (0.5,0.866) -- cycle;
+      (0,0) -- (\ax,\ay) -- (\bx,\by) -- (\cx,\cy) -- cycle;
     \node at (0.7,-1.0) {area $1$};
   \end{scope}
   \draw[->, thick] (5.2,0.5) -- (6.0,0.5);
@@ -2737,7 +2802,7 @@ using~(1)). So $T(\R^n)$ is a null set.
     \draw[gray, ->] (-0.3,0) -- (3.1,0);
     \draw[gray, ->] (0,-0.6) -- (0,1.6);
     \draw[bookaccent, thick, fill=bookaccent!15]
-      (0,0) -- (1.732,-0.375) -- (2.732,0.275) -- (1.0,0.650) -- cycle;
+      (0,0) -- (\Ax,\Ay) -- (\Bx,\By) -- (\Cx,\Cy) -- cycle;
     \node at (1.4,-1.0) {area $\sigma_1\sigma_2$};
   \end{scope}
   \draw[->, thick] (9.8,0.5) -- (10.6,0.5);
@@ -2746,7 +2811,7 @@ using~(1)). So $T(\R^n)$ is a null set.
     \draw[gray, ->] (-0.3,0) -- (2.9,0);
     \draw[gray, ->] (0,-0.6) -- (0,1.6);
     \draw[bookaccent, thick, fill=bookaccent!15]
-      (0,0) -- (1.756,0.240) -- (2.473,1.193) -- (0.717,0.953) -- cycle;
+      (0,0) -- (\ux,\uy) -- (\vx,\vy) -- (\wx,\wy) -- cycle;
     \node at (1.4,-1.0) {area $\abs{\det T}$};
   \end{scope}
 \end{tikzpicture}
@@ -2773,8 +2838,9 @@ $\sigma_1\sigma_2 = \abs{\det T} = 1.5$.}
         keep every volume.
   \item \emph{A projection flattens everything.} The projection
         $(x, y)\mapsto(x, 0)$ of $\R^2$ is not invertible; its image,
-        the horizontal axis, is a null set, and so is the image of any
-        set, however large.
+        the horizontal axis, is a null set, and the image of any set,
+        however large, lies in it: it is null whenever it is a Borel
+        set.
   \item \emph{Densities after a linear change of variables.} If a
         random vector $Z$ is uniform on the unit cube and $A$ is
         invertible, then $X = AZ$ is spread over the parallelepiped
@@ -2991,7 +3057,7 @@ with $P(\Omega) = 1$. Its measurable sets are the \emph{events}. A
 \emph{random variable} with values in a measurable space $X$ is a
 measurable map $Z:\Omega\to X$, and its \emph{law}, or
 \emph{distribution}, is the push-forward $P_Z = Z_\#P$, a probability
-measure on $X$:
+measure on $X$ (\cref{measures:prop:pushforward}~(1), (2)):
 \[
   P_Z(B) = P(Z\in B) = P\bigl(\{\omega : Z(\omega)\in B\}\bigr) .
 \]
@@ -3025,13 +3091,17 @@ without returning to $\Omega$.
 \end{example}
 
 \begin{example}[Sampling by push-forward]\label{measures:ex:inverse}
-On $\Omega = [0, 1)$ with Lebesgue measure, $U(\omega) = \omega$ is a
+On $\Omega = [0, 1)$ with Lebesgue measure (restricted as in
+\cref{measures:lem:restriction}), $U(\omega) = \omega$ is a
 \emph{uniform} random variable: $P(U\leq u) = u$ for $0\leq u\leq1$.
 Almost surely $U$ is irrational, since the rationals form a null set
 (\cref{measures:prop:lebesgue}).
 \begin{enumerate}[nosep]
-  \item \emph{An exponential variable.} Let $Z = -\ln(1 - U)$. For
-        $t\geq0$, the inequality $-\ln(1 - U)\leq t$ means
+  \item \emph{An exponential variable.} Let $Z = -\ln(1 - U)$, a
+        continuous function of $U$ on $[0, 1)$, hence measurable
+        (\cref{measures:prop:measurable}). Since $Z\geq0$,
+        $P(Z\leq t) = 0$ for $t < 0$. For $t\geq0$, the inequality $-\ln(1 -
+        U)\leq t$ means
         $1 - U\geq e^{-t}$, that is, $U\leq1 - e^{-t}$. So
         \[
           P(Z\leq t) = P(U\leq1 - e^{-t}) = 1 - e^{-t} ,
@@ -3045,9 +3115,14 @@ Almost surely $U$ is irrational, since the rationals form a null set
         exponential: $I = (0, \infty)$; the Gaussian: $I = \R$). Then
         $F$ is a bijection from $I$ onto $(0, 1)$, and $Z = F^{-1}(U)$ is
         defined for $U\in(0, 1)$, that is, except at the single point
-        $\omega = 0$, of probability $0$ (set $Z = 0$ there). For $t\in I$
-        the inequality $F^{-1}(U)\leq t$ means $U\leq F(t)$, so
-        $P(Z\leq t) = F(t)$. The exponential case is
+        $\omega = 0$, of probability $0$ (set $Z = 0$ there). $Z$ is
+        measurable: $F^{-1}$ is continuous on $(0, 1)$ (the inverse of a
+        continuous strictly increasing function on an interval), and
+        changing a function at one point keeps it measurable. For
+        $t\in I$ the inequality $F^{-1}(U)\leq t$ means $U\leq F(t)$, so
+        $P(Z\leq t) = F(t)$; for $t$ below $I$ both sides are $0$ (up to
+        the null set $\{\omega = 0\}$) and above $I$ both are $1$, since
+        $Z$ takes its values in $I$ off that null set. The exponential case is
         $F(t) = 1 - e^{-t}$ on $(0, \infty)$, whose inverse is
         $u\mapsto-\ln(1 - u)$.
         With a suitable generalized inverse, every distribution on $\R$
@@ -3075,7 +3150,8 @@ $x$ and the label $y$ that should be predicted from it. Here $x\in\R$ is
 a single measured feature and $y\in\{0, 1\}$ a class, so the examples
 form the set $Z = \R\times\{0, 1\}$, two horizontal lines in $\R^2$. Its
 measurable sets are the Borel sets of $\R^2$ contained in $Z$ (the trace
-$\sigma$-algebra, \cref{sets:ex:trace}). The process that produces the
+$\sigma$-algebra, \cref{sets:prop:pullback}~(3) and
+\cref{measures:lem:restriction}). The process that produces the
 data is modelled by a probability measure $P$ on $Z$: for a set $A$ of
 examples, $P(A)$ is the probability that the next example falls in $A$.
 For instance $P(\R\times\{1\})$ is the proportion of class $1$ in the
@@ -3123,9 +3199,13 @@ simplest one is a threshold, $h(x) = 1$ if $x > t$ and $0$ otherwise.
 The prediction made on an example $z = (x, y)$ is $h(x)$, a measurable
 function of $z$: the set of examples predicted as $1$ is
 $(t, \infty)\times\{0, 1\}$, a Borel set. A network that outputs
-scores, followed by the choice of the largest score, is measurable too,
-by \cref{measures:prop:measurable}: it is built from continuous maps, and
-the set where one score is the largest is closed. The \emph{law of the
+scores $s_1,\dots,s_K$, followed by the choice of the largest score (the
+smallest index among ties), is measurable too, by
+\cref{measures:prop:measurable}: the scores are continuous functions of
+the input, and the set where class $k$ is chosen,
+$\{s_k > s_j\text{ for } j < k\}\cap\{s_k\geq s_j\text{ for } j > k\}$,
+is the intersection of an open set and a closed set, hence a Borel set. The
+\emph{law of the
 predictions} is the push-forward of the data by the prediction map: the
 probability of predicting class $1$ is
 \[
@@ -3252,7 +3332,8 @@ A generative model is a map $g_\theta$ from a latent space, with a
 simple probability measure $\pi$ such as a uniform or a Gaussian one, to
 the space of data. The model \emph{is} the measure
 $P_\theta = (g_\theta)_\#\pi$. For instance, with $\pi$ uniform on
-$[0, 1]$ (Lebesgue measure on $[0, 1]$) and $g(z) = (z, z)$, the model
+$[0, 1]$ (Lebesgue measure restricted to $[0, 1]$,
+\cref{measures:lem:restriction}) and $g(z) = (z, z)$, the model
 puts its mass uniformly on the diagonal segment of the unit square:
 $P_\theta([0, \frac12]^2) = \pi(\{z : z\leq\frac12\}) = \frac12$, and
 the whole segment, a set of area zero, has the mass $1$.
@@ -3310,14 +3391,28 @@ the whole segment, a set of area zero, has the mass $1$.
   \node[above] at (3.6,0.6) {$g_\theta$};
   \begin{scope}[xshift=7.2cm, yshift=0.3cm]
     \draw[thick] (-2.4,-1.3) rectangle (2.4,1.5);
-    \draw[bookaccent, very thick] (-2.0,-0.9) .. controls (-1.0,1.6) and
+    % g maps z in [-2, 2] to the point at the fraction (z + 2)/4 of the
+    % length of the curve; the dots are the images of the 13 quantiles
+    % z_k = Phi^{-1}((k - 1/2)/13) of the standard normal distribution
+    % (computed with scipy.stats.norm.ppf), a sample typical of pi
+    \draw[bookaccent, very thick, postaction={decorate, decoration={
+        markings,
+        mark=at position 0.058 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.200 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.283 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.346 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.401 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.451 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.500 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.549 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.599 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.654 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.717 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.800 with {\fill[bookpitfall] circle (1.6pt);},
+        mark=at position 0.942 with {\fill[bookpitfall] circle (1.6pt);}}}]
+      (-2.0,-0.9) .. controls (-1.0,1.6) and
       (0.2,-1.6) .. (0.9,0.2) .. controls (1.3,1.2) and (1.8,1.0) ..
       (2.1,0.4);
-    \foreach \x/\y in {-1.065/0.100, -0.749/0.049, -0.530/-0.041, -0.346/-0.135,
-        -0.195/-0.215, -0.047/-0.286, 0.097/-0.343, 0.265/-0.378,
-        0.426/-0.366, 0.628/-0.250, 0.791/-0.034, 1.086/0.572,
-        1.409/0.875}
-      \node[circle, fill=bookpitfall, inner sep=1.1pt] at (\x,\y) {};
     \node at (0,-1.9)
       {data space, dimension $2$: all the mass on a curve};
   \end{scope}
