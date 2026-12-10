@@ -139,7 +139,8 @@ with entries $F_{ij} = \mathbb E_\theta[\partial_i\ell_y\,\partial_j\ell_y]$.
 \begin{enumerate}[nosep]
   \item $g_p$ is symmetric and positive semidefinite. It is positive
         definite if and only if no non-zero $v\in T_pM$ has
-        $\dd\ell_y(p)v = 0$ for all $y$.
+        $\dd\ell_y(p)v = 0$ for all $y$ (for almost every $y$, in the
+        case of a density).
   \item $g_p$ is defined without reference to a chart. Under a change of
         chart with Jacobian matrix $J$, the Fisher matrix becomes
         $F' = J^{-\top}FJ^{-1}$.
@@ -273,8 +274,10 @@ and Strapasson, \emph{Discrete Applied Mathematics} 197, 2015).
 \begin{tikzpicture}[>=Stealth, scale=1.0]
   \begin{scope}
     \draw[thick] (0,0) -- (5,0);
-    \foreach \p in {0.038,0.146,0.309,0.5,0.691,0.854,0.962}
-      \node[circle, fill=bookaccent, inner sep=1.4pt] at (5*\p,0) {};
+    % theta = sin^2(a) for the equally spaced angles a = k pi/16
+    \foreach \k in {1,...,7}
+      \node[circle, fill=bookaccent, inner sep=1.4pt]
+        at ({5*pow(sin(11.25*\k),2)},0) {};
     \draw (0,-0.1) -- (0,0.1);
     \draw (5,-0.1) -- (5,0.1);
     \node[below] at (0,-0.1) {$0$};
@@ -288,8 +291,8 @@ and Strapasson, \emph{Discrete Applied Mathematics} 197, 2015).
     \draw[gray, ->] (0,0) -- (3.4,0);
     \draw[gray, ->] (0,0) -- (0,3.4);
     \draw[thick] (3,0) arc (0:90:3);
-    \foreach \a in {11.25,22.5,33.75,45,56.25,67.5,78.75}
-      \node[circle, fill=bookaccent, inner sep=1.4pt] at (\a:3) {};
+    \foreach \k in {1,...,7}
+      \node[circle, fill=bookaccent, inner sep=1.4pt] at ({11.25*\k}:3) {};
     \node[gray, below] at (3.4,0) {$2\sqrt{1 - \theta}$};
     \node[gray, left] at (0,3.4) {$2\sqrt\theta$};
     \node at (1.4,-0.9) {equally spaced on a circle of radius $2$};
@@ -352,7 +355,14 @@ positive and not symmetric.
 \end{example}
 
 The divergence is not symmetric and does not satisfy the triangle
-inequality; it is not a distance. Its second-order part is symmetric.
+inequality: for Bernoulli distributions with $\theta = \frac12$,
+$\frac14$, $\frac1{10}$, $D(\frac12\,\|\,\frac14) = \frac12\ln\frac43
+\approx0.144$ and
+$D(\frac14\,\|\,\frac1{10}) = \frac14\ln\frac52 + \frac34\ln\frac56
+\approx0.092$, while
+$D(\frac12\,\|\,\frac1{10}) = \frac12\ln5 + \frac12\ln\frac59
+= \ln\frac53\approx0.511$. It is not a distance. Its second-order part is
+symmetric.
 
 \begin{theorem}[The Fisher metric is the Hessian of the divergence]
 \label{natural-gradient:thm:kl}
@@ -435,7 +445,8 @@ Riemannian gradient descent with the retraction of the chart.
 
 \begin{proposition}[Steepest descent for the divergence]
 \label{natural-gradient:prop:steepest}
-Among the displacements $h$ with $\frac12h^\top F(\theta)h\leq\epsilon$,
+Let $\epsilon > 0$ and $\dd L(\theta)\neq0$. Among the displacements $h$ with
+$\frac12h^\top F(\theta)h\leq\epsilon$,
 the linearized loss $[\dd L]h$ is smallest for
 \[
   h = -\sqrt{\frac{2\epsilon}{[\dd L]F^{-1}[\dd L]^\top}}\;
@@ -444,11 +455,16 @@ the linearized loss $[\dd L]h$ is smallest for
 \end{proposition}
 
 \begin{proof}
-The constraint says that the norm of $h$ for the Fisher metric is at most
-$\sqrt{2\epsilon}$, and
-\cref{riemannian-optimization:prop:gradient}\,(3) gives the direction;
-the squared norm of the gradient is
-$[\dd L]F^{-1}FF^{-1}[\dd L]^\top$.
+Write $\inner h k_F = h^\top Fk$ and $g = F^{-1}[\dd L]^\top$, the
+column of the natural gradient, so that $[\dd L]h = \inner gh_F$ and
+$\norm g_F^2 = [\dd L]F^{-1}FF^{-1}[\dd L]^\top
+= [\dd L]F^{-1}[\dd L]^\top > 0$, as $F^{-1}$ is positive definite and
+$\dd L\neq0$. The constraint says $\norm h_F\leq\sqrt{2\epsilon}$. By the
+Cauchy--Schwarz inequality (\cref{inner-products:thm:cs}),
+$[\dd L]h\geq-\norm g_F\norm h_F\geq-\sqrt{2\epsilon}\,\norm g_F$, with
+equality in both steps exactly when $h$ is a non-positive multiple of $g$
+with $\norm h_F = \sqrt{2\epsilon}$, that is, for
+$h = -\sqrt{2\epsilon}\,g/\norm g_F$, the stated vector.
 \end{proof}
 
 \begin{example}[One parameter]\label{natural-gradient:ex:steepest}
@@ -495,6 +511,15 @@ $-\operatorname{grad}L$ are the same in every chart.
 
 \begin{figure}[ht]
 \centering
+% L = ln(sigma) + (1 + mu^2)/(2 sigma^2) at (1, 2), eta = 0.4; the new
+% sigma of one step in the charts (mu, sigma), (mu, ln sigma),
+% (mu, sigma^2): gradient descent (g...) and natural gradient (n...)
+\pgfmathsetmacro{\ga}{2 - 0.4*0.25}
+\pgfmathsetmacro{\gb}{2*exp(-0.4*0.5)}
+\pgfmathsetmacro{\gc}{sqrt(4 - 0.4/16)}
+\pgfmathsetmacro{\na}{2 - 0.4*2*0.25}
+\pgfmathsetmacro{\nb}{2*exp(-0.4*0.25)}
+\pgfmathsetmacro{\nc}{sqrt(4 - 0.4*32/16)}
 \begin{tikzpicture}[>=Stealth, scale=11.0]
   \draw[->] (0.48,1.52) -- (1.2,1.52) node[right] {$\mu$};
   \draw[->] (0.5,1.5) -- (0.5,2.12) node[above] {$\sigma$};
@@ -506,12 +531,10 @@ $-\operatorname{grad}L$ are the same in every chart.
     \draw (0.49,\y) -- (0.51,\y);
     \node[left] at (0.49,\y) {$\y$};
   }
-  \draw[->, thick, gray] (1,2) -- (0.9,1.9);
-  \draw[->, thick, gray] (1,2) -- (0.9,1.6375);
-  \draw[->, thick, gray] (1,2) -- (0.9,1.9937);
-  \draw[->, thick, bookaccent] (1,2) -- (0.6,1.8);
-  \draw[->, thick, bookaccent] (1,2) -- (0.6,1.8097);
-  \draw[->, thick, bookaccent] (1,2) -- (0.6,1.7889);
+  \foreach \s in {\ga,\gb,\gc}
+    \draw[->, thick, gray] (1,2) -- ({1 - 0.4*0.25},\s);
+  \foreach \s in {\na,\nb,\nc}
+    \draw[->, thick, bookaccent] (1,2) -- ({1 - 0.4*4*0.25},\s);
   \node[circle, fill, inner sep=1.4pt] at (1,2) {};
   \node[right] at (1.01,2.01) {$(1, 2)$};
   \node[gray, right, align=left] at (1.02,1.8)
@@ -523,7 +546,10 @@ $-\operatorname{grad}L$ are the same in every chart.
 $\eta = 0.4$: one step from the Gaussian distribution $(1, 2)$ computed
 in the charts $(\mu, \sigma)$, $(\mu, \ln\sigma)$ and $(\mu, \sigma^2)$.
 The three gradient descent steps differ at first order. The three
-natural gradient steps end at $\sigma = 1.800$, $1.810$ and $1.789$: they
+natural gradient steps end at
+$\sigma = \pgfmathprintnumber[fixed, zerofill, precision=3]{\na}$,
+$\pgfmathprintnumber[fixed, zerofill, precision=3]{\nb}$ and
+$\pgfmathprintnumber[fixed, zerofill, precision=3]{\nc}$: they
 differ at second order only.}
 \label{natural-gradient:fig:steps}
 \end{figure}
@@ -679,15 +705,19 @@ differential, the \emph{potential}. Its \emph{Bregman divergence} is
 \[
   D_\psi(a, b) = \psi(a) - \psi(b) - \dd\psi(b)(a - b) .
 \]
-A step of \emph{mirror descent} from $a_k$
-(\cref{natural-gradient:fig:mirror}) is a minimizer of
+Let $L:U\to\R$ be differentiable and $\eta > 0$. A step of
+\emph{mirror descent} from $a_k\in U$
+(\cref{natural-gradient:fig:mirror}) is a minimizer over $U$ of
 \[
   a\mapsto\dd L(a_k)(a - a_k) + \frac1\eta D_\psi(a, a_k) .
 \]
 \end{definition}
 
 Since $\psi$ is convex (\cref{gradient-hessian:thm:convex}), the same
-theorem gives $D_\psi\geq0$.
+theorem gives $D_\psi\geq0$. A minimizer need not exist; there is at most
+one, by \cref{natural-gradient:prop:mirror} below and the injectivity of
+$\dd\psi$ on the convex set $U$ (shown in the proof of
+\cref{natural-gradient:thm:mirror}).
 
 \begin{proposition}\label{natural-gradient:prop:mirror}
 A point $a_{k+1}\in U$ is the step of mirror descent from $a_k$ if and
@@ -744,17 +774,26 @@ dashed arrow is the gradient descent step.}
   \item On the vectors with positive entries let
         $\psi(p) = \sum_ip_i\ln p_i$. Then
         $[\dd\psi] = [1 + \ln p_i]$, and the step is
-        $p_i^+ = p_i\exp(-\eta\,\partial_iL)$. If the minimization is
-        restricted to the simplex, a multiplier for the constraint
-        $\sum_ip_i = 1$ appears
-        (\cref{constrained-optimization:thm:lagrange}) and
+        $p_i^+ = p_i\exp(-\eta\,\partial_iL)$: it satisfies
+        $1 + \ln p_i^+ = 1 + \ln p_i - \eta\,\partial_iL$, the condition
+        of \cref{natural-gradient:prop:mirror}. If the minimization is
+        restricted to the open simplex, a multiplier $\lambda$ for the
+        constraint $\sum_ip_i = 1$ appears: the Lagrange condition
+        (\cref{constrained-optimization:thm:lagrange}) reads
+        $\eta\,\partial_iL + \ln p_i^+ - \ln p_i + \eta\lambda = 0$, so
+        $p_i^+$ is proportional to $p_i\exp(-\eta\,\partial_iL)$, and the
+        constraint fixes the factor:
         \[
           p_i^+ = \frac{p_i\exp(-\eta\,\partial_iL)}
                        {\sum_jp_j\exp(-\eta\,\partial_jL)} ,
         \]
         the \emph{exponentiated gradient} or multiplicative weights
-        update; on the simplex $D_\psi$ is the Kullback--Leibler
-        divergence. The entries stay positive without any projection.
+        update. This point is the minimizer: the function minimized is
+        convex and the constraint affine, so a point satisfying the
+        Lagrange condition is a global minimum
+        (\cref{constrained-optimization:thm:convex}). On the simplex
+        $D_\psi$ is the Kullback--Leibler divergence. The entries stay
+        positive without any projection.
 \end{enumerate}
 \end{example}
 
@@ -821,6 +860,43 @@ rescaling of each coordinate, by a linear map, by any diffeomorphism?
 Newton's method is the row of \cref{contractions-newton:prop:invariance}.}
 \label{natural-gradient:tab:invariance}
 \end{table}
+
+The entries are checked as follows; a failure in one column is a
+failure in the columns to its right, which contain it.
+\begin{itemize}[nosep]
+  \item \emph{$L\to cL$.} The Fisher matrix does not involve $L$, so the
+        steps of gradient descent, of the diagonal Fisher method and of
+        the natural gradient are multiplied by $c$; in the sign step and
+        in Newton's step, $c$ cancels.
+  \item \emph{Rescaling} $\theta'_i = a_i\theta_i$, $a_i\neq0$. Then
+        $\partial'_iL = \partial_iL/a_i$ and $F'_{ii} = F_{ii}/a_i^2$.
+        Read back in $\theta$ (divide the $i$-th component by $a_i$), the
+        gradient step becomes $-\eta\,\partial_iL/a_i^2$ and the sign
+        step $-\eta\,(\partial_iL/\abs{\partial_iL})/\abs{a_i}$: changed
+        unless $\abs{a_i} = 1$. The diagonal Fisher step becomes
+        $-\eta\,a_i\partial_iL/F_{ii}$ in $\theta'$, that is, the same
+        step. Rescalings are linear changes, covered next.
+  \item \emph{Linear change} $\theta' = A\theta$. Newton's method is
+        invariant by \cref{contractions-newton:prop:invariance} applied
+        to $\dd L$. For the natural gradient, $F' = A^{-\top}FA^{-1}$
+        and $[\dd L]' = [\dd L]A^{-1}$ give the step
+        $-\eta AF^{-1}[\dd L]^\top$ in $\theta'$, the image of the step
+        in $\theta$. The diagonal Fisher step is not invariant: with
+        $F = I$ at the point, $[\dd L] = [1\ \ 0]$ and
+        $A = \bigl[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr]$,
+        $F' = \bigl[\begin{smallmatrix}1&-1\\-1&2\end{smallmatrix}\bigr]$
+        and $[\dd L]' = [1\ \ {-1}]$, so the step in $\theta'$ is
+        $-\eta(1, -\frac12)$, which is $-\eta(\frac32, -\frac12)$ in
+        $\theta$ instead of $-\eta(1, 0)$.
+  \item \emph{Any chart.} The natural gradient agrees to first order in
+        $\eta$ (\cref{natural-gradient:thm:invariance}). Newton's method
+        does not, in general: in one variable with $y = \tau(x)$,
+        $L_y' = L'/\tau'$ and
+        $L_y'' = (L'' - L'\tau''/\tau')/\tau'^2$, so the Newton step in
+        $y$, read back in $x$ to first order, is
+        $-L'/(L'' - L'\tau''/\tau')$ instead of $-L'/L''$, a different
+        step whenever $L'\tau''\neq0$.
+\end{itemize}
 
 \begin{mlthread}[Machine learning: Kronecker-factored curvature]
 Consider one layer $s = Wa$ of a network, with input $a$ and output $s$.

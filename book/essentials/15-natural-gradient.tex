@@ -17,7 +17,9 @@ with, for each $p\in M$, a distribution on $\mathcal Y$ with positive mass
 function or density $\rho(y;p)$ depending smoothly on $p$. The
 log-likelihood is $\ell_y(p)=\ln\rho(y;p)$, and the score of $y$ at $p$ is
 the covector $\dd\ell_y(p)\in T_p^*M$ (\bk{natural-gradient:def:score}).
-The score has mean zero: $\mathbb E_p[\dd\ell_y(p)v]=0$
+The expectation at $p$ is
+$\mathbb E_p[h]=\sum_y\rho(y;p)h(y)$, or $\int\rho(y;p)h(y)\dd y$ for a
+density. The score has mean zero: $\mathbb E_p[\dd\ell_y(p)v]=0$
 (\bk{natural-gradient:lem:score}).
 \end{essdef}
 
@@ -30,7 +32,8 @@ its matrix is $F(\theta)=\mathbb E_\theta[[\dd\ell_y]^\top[\dd\ell_y]]$.
 \begin{essthm}[3]{Properties of the Fisher information}{natural-gradient:thm:fisher}
 In the setting of \bk{natural-gradient:def:fisher}, $g_p$ is symmetric
 positive semidefinite, and positive definite iff no $v\ne0$ has
-$\dd\ell_y(p)v=0$ for all $y$; it is defined without a chart, and under a
+$\dd\ell_y(p)v=0$ for all $y$ (almost every $y$, for a density); it is
+defined without a chart, and under a
 change of chart with Jacobian $J$, $F'=J^{-\top}FJ^{-1}$; in any chart
 $F_{ij}=-\mathbb E_\theta[\partial_i\partial_j\ell_y]$. When it is positive
 definite everywhere it is a Riemannian metric, the Fisher metric.
@@ -136,8 +139,9 @@ $[\dd A(\theta)]^\top=\mu$ and $F(\theta)=[D^2A(\theta)]=
 $D(\theta\,\|\,\theta')=A(\theta')-A(\theta)-\dd A(\theta)(\theta'-\theta)$;
 and if $F$ is positive definite, $\theta\mapsto\mu$ is a chart (mean
 parameters) with Jacobian $F$, in which the Fisher matrix is $F^{-1}$, and
-$F^{-1}[\dd_\theta L]^\top=[\dd_\mu L]^\top$: the natural gradient in the
-natural chart is the ordinary gradient in the mean chart.
+$F^{-1}[\dd_\theta L]^\top=[\dd_\mu L]^\top$: the components of the natural
+gradient in the natural chart are the partial derivatives of $L$ in the
+mean chart.
 \end{essthm}
 
 \begin{essthm}[2]{Fisher matrix and Gauss--Newton}{natural-gradient:prop:ggn}
@@ -152,9 +156,10 @@ a term weighted by the residuals $T_k(y_n)-\partial_kA(z_n)$.
 
 \begin{essdef}[2]{Mirror descent}{natural-gradient:def:mirror}
 Let $\psi$ be smooth on an open convex $U$ of a vector space, with positive
-definite second differential, and
-$D_\psi(a,b)=\psi(a)-\psi(b)-\dd\psi(b)(a-b)$. A mirror descent step minimizes
-$\dd L(a_k)(a-a_k)+\frac1\eta D_\psi(a,a_k)$; equivalently
+definite second differential, $L$ differentiable on $U$, $\eta>0$, and
+$D_\psi(a,b)=\psi(a)-\psi(b)-\dd\psi(b)(a-b)$. A mirror descent step from
+$a_k$ is the minimizer over $U$, when it exists (it is then unique), of
+$a\mapsto\dd L(a_k)(a-a_k)+\frac1\eta D_\psi(a,a_k)$; equivalently
 $\dd\psi(a_{k+1})=\dd\psi(a_k)-\eta\dd L(a_k)$
 (\bk{natural-gradient:prop:mirror}). For $\psi=\sum_ip_i\ln p_i$ it is the
 exponentiated gradient $p_i^+\propto p_i\exp(-\eta\partial_iL)$ on the simplex
@@ -163,7 +168,8 @@ exponentiated gradient $p_i^+\propto p_i\exp(-\eta\partial_iL)$ on the simplex
 
 \begin{essthm}[2]{Mirror descent is a Riemannian gradient step}{natural-gradient:thm:mirror}
 In the setting of \bk{natural-gradient:def:mirror}, $D^2\psi$ is a
-Riemannian metric on $U$, and $m=[\dd\psi(a)]^\top$ is a chart in which
+Riemannian metric on $U$, with Gram matrix $G=[D^2\psi]$ in linear
+coordinates $a$, and $m=[\dd\psi(a)]^\top$ is a chart in which
 mirror descent reads $m_{k+1}=m_k-\eta G'(m_k)^{-1}[\dd_mL]^\top$, with
 $G'=G^{-1}$ the Gram matrix of that metric in the chart $m$: Riemannian
 gradient descent with the retraction of the mirror chart.
