@@ -34,8 +34,9 @@ it. You will learn
 \cref{ch:inverse-implicit} and the first section of
 \cref{ch:constrained-optimization}. All spaces are finite-dimensional.
 Maps are of class $C^1$; every statement holds with ``$k$ times
-continuously differentiable'' throughout, by
-\cref{inverse-implicit:rem:remarks}.}
+continuously differentiable'' throughout, because the inverse and
+implicit functions are then of class $C^k$ too
+(\cref{inverse-implicit:prop:ck}).}
 \end{chapterintro}
 
 \section{Four descriptions of one object}\label{submanifolds:sec:definition}
@@ -937,11 +938,15 @@ $w = \pi(v)$,
   = \frac1{\norm v}\bigl(h - \inner whw\bigr)
   = \frac1{\norm v}\,\Pi_wh ,
 \]
-where $\Pi_wh = h - \inner whw$ is the orthogonal projection onto
-$w^\perp = T_wS$ (\cref{submanifolds:exr:8}). The kernel of $D\pi(v)$ is the
-line $\R v$
+where $\Pi_wh = h - \inner whw$. Here $S = g^{-1}(0)$ with
+$g(v) = \inner vv - 1$, $Dg(w)h = 2\inner wh$, so
+$T_wS = \ker Dg(w) = w^\perp$ (\cref{submanifolds:thm:tangent}). Since
+$\norm w = 1$, $\inner w{\Pi_wh} = \inner wh - \inner wh = 0$ and
+$h - \Pi_wh\in\R w$, so $\Pi_w$ is the orthogonal projection onto
+$w^\perp = T_wS$. Hence the kernel of $D\pi(v)$ is the line $\R w = \R v$
 and its image is $T_wS$: as a map into the sphere, $\pi$ has a surjective
-differential at every point.
+differential at every point (\cref{submanifolds:exr:8} works through the
+same computation).
 \end{example}
 
 \section{Constraints in machine learning}\label{submanifolds:sec:ml}
@@ -951,7 +956,9 @@ differential at every point.
   \item \emph{Weight normalization} writes a weight vector as
         $w = \gamma\,v/\norm v$ and trains $\gamma$ and $v$. By
         \cref{submanifolds:ex:normalization} and the chain rule,
-        $\nabla_vL = \frac\gamma{\norm v}\Pi_w\nabla_wL$: the gradient
+        $\nabla_vL = \frac\gamma{\norm v}\Pi_u\nabla_wL$ with
+        $u = v/\norm v$ (here $w = \gamma u$ need not be a unit vector,
+        so the projection is $\Pi_u$, not $\Pi_w$): the gradient
         with respect to $v$ is tangent to the sphere through $v$. The
         same holds for any loss that depends on $v$ only through
         $v/\norm v$, as happens for the weights feeding a normalization
@@ -966,16 +973,37 @@ differential at every point.
         $Q = (I - \Omega)(I + \Omega)^{-1}$ is orthogonal, and
         $\Omega\mapsto Q$ is a bijection onto the orthogonal matrices
         without the eigenvalue $-1$, with the smooth inverse
-        $\Omega = (I - Q)(I + Q)^{-1}$. (Here $I + \Omega$ is invertible,
-        since $x^\top(I + \Omega)x = \norm x^2$; the factors $I\pm\Omega$
-        commute and $(I + \Omega)^\top = I - \Omega$, which gives
-        $Q^\top Q = I$; solving $Q(I + \Omega) = I - \Omega$ for $\Omega$
-        gives the inverse formula, defined exactly when $I + Q$ is
-        invertible, and it returns an antisymmetric matrix when $Q$ is
-        orthogonal.) being smooth with a smooth
-        inverse, it is a parametrization in the sense of
-        \cref{submanifolds:thm:four}(d). Such a $Q$ has determinant
-        $1$, since $\det Q = -1$ forces the eigenvalue $-1$.
+        $\Omega = (I - Q)(I + Q)^{-1}$. The checks, step by step:
+        \begin{itemize}[nosep]
+          \item $I\pm\Omega$ is invertible, since
+                $x^\top(I\pm\Omega)x = \norm x^2$ ($x^\top\Omega x = 0$
+                for antisymmetric $\Omega$), so $(I\pm\Omega)x = 0$
+                forces $x = 0$.
+          \item $Q$ is orthogonal: the factors $I\pm\Omega$ commute and
+                $(I + \Omega)^\top = I - \Omega$, so
+                $Q^\top Q = (I - \Omega)^{-1}(I + \Omega)(I - \Omega)
+                (I + \Omega)^{-1} = I$.
+          \item $Q$ has no eigenvalue $-1$: if $Qx = -x$, put
+                $y = (I + \Omega)^{-1}x$; then $(I - \Omega)y =
+                -(I + \Omega)y$, so $2y = 0$ and $x = 0$.
+          \item Inverse: $Q(I + \Omega) = I - \Omega$ gives
+                $(I + Q)\Omega = I - Q$, so
+                $\Omega = (I + Q)^{-1}(I - Q) = (I - Q)(I + Q)^{-1}$
+                (the factors commute), defined exactly when $-1$ is not
+                an eigenvalue of $Q$.
+          \item For orthogonal $Q$ without the eigenvalue $-1$ this
+                $\Omega$ is antisymmetric: with $Q^\top = Q^{-1}$,
+                $(I + Q^\top)^{-1} = (I + Q)^{-1}Q$ and
+                $I - Q^\top = Q^{-1}(Q - I)$, so
+                $\Omega^\top = (I + Q)^{-1}QQ^{-1}(Q - I) = -\Omega$.
+        \end{itemize}
+        Both maps are given by rational expressions in the entries,
+        hence smooth, so $\Omega\mapsto Q$ is a parametrization in the
+        sense of \cref{submanifolds:thm:four}(d). Such a $Q$ has
+        determinant $1$: for orthogonal $Q$,
+        $\det(I + Q) = \det\bigl(Q(Q^\top + I)\bigr)
+        = \det Q\,\det(I + Q)$, so $\det Q = -1$ forces
+        $\det(I + Q) = 0$, that is, the eigenvalue $-1$.
   \item \emph{Leaving the set.} After a step $W - \eta\nabla L$ the
         constraint no longer holds, whatever the direction of the step:
         $\theta + v$ leaves a curved set. The two remedies are to move
