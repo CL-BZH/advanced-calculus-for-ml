@@ -298,7 +298,8 @@ Let $a_1,\dots,a_k\in\Aff$, $\lambda_1,\dots,\lambda_k\in\R$ and $o\in\Aff$.
 \end{proposition}
 
 \begin{proof}
-Replace $o$ by $o' = o + w$. By \cref{affine-spaces:prop:origin-change},
+Replace $o$ by $o' = o + w$. By rule~(4) of \cref{affine-spaces:prop:rules}
+(as in the proof of \cref{affine-spaces:prop:origin-change}),
 $a_i - o' = (a_i - o) - w$, so
 \[
   \sum_i\lambda_i(a_i - o') = \sum_i\lambda_i(a_i - o)
@@ -985,14 +986,16 @@ To see the effect on the result, take $g(a) = c - a$, a field that pulls
 every point towards a point $c$ (it is $-\nabla L$ for
 $L(a) = \frac12\norm{a - c}^2$ with the dot product). Then
 $a_{k+1} = a_k + \eta\bigl((c - a_k) + \lambda(o - a_k)\bigr)$ is an affine
-map with linear part $(1 - \eta(1 + \lambda))\id_V$. For
-$0 < \eta < 2/(1 + \lambda)$ it converges, by
-\cref{affine-spaces:prop:fixed-point}, to its fixed point
+map with linear part $\rho\id_V$, $\rho = 1 - \eta(1 + \lambda)$, and
+fixed point
 \[
   a^* = \frac1{1 + \lambda}\,c + \frac\lambda{1 + \lambda}\,o ,
 \]
 the solution of $(c - a) + \lambda(o - a) = 0$, a barycentre of $c$ and
-$o$. With $\lambda = 1$ and $c$ of coordinates
+$o$. By \cref{affine-spaces:prop:fixed-point},
+$a_k - a^* = \rho^k(a_0 - a^*)$; for $0 < \eta < 2/(1 + \lambda)$,
+$\abs\rho < 1$, so the coordinates of $a_k - a^*$ tend to $0$: the
+iterates converge to $a^*$. With $\lambda = 1$ and $c$ of coordinates
 $(3, 1)$: if $o$ is the point $(0, 0)$, training ends at $(1.5, 0.5)$; if
 the decay is centred at the point $(2, 2)$ instead, it ends at
 $(2.5, 1.5)$ (\cref{affine-spaces:fig:decay}).
@@ -1006,13 +1009,14 @@ $(2.5, 1.5)$ (\cref{affine-spaces:fig:decay}).
   \fill[bookaccent] (0,0) circle (1.6pt) node[below left] {$o$};
   \fill[bookpitfall] (2,2) circle (1.6pt) node[above right] {$o'$};
   \fill (0.5,2.5) circle (1.6pt) node[above left] {$a_0$};
-  \draw[bookaccent, thick, mark=*, mark size=1.2pt] plot coordinates
-    {(0.5,2.5) (1.0,1.5) (1.25,1.0) (1.375,0.75) (1.4375,0.625)
-     (1.46875,0.5625) (1.484375,0.53125)};
+  % iterates a* + 2^{-k}(a_0 - a*), k = 0..6 (rho = 1 - 0.25*2 = 0.5)
+  \draw[bookaccent, thick, mark=*, mark size=1.2pt] plot[domain=0:6,
+    samples=7] ({1.5 + (0.5 - 1.5)*pow(0.5,\x)},
+    {0.5 + (2.5 - 0.5)*pow(0.5,\x)});
   \draw[bookaccent, thick] (1.5,0.5) circle (2.2pt);
-  \draw[bookpitfall, thick, mark=*, mark size=1.2pt] plot coordinates
-    {(0.5,2.5) (1.5,2.0) (2.0,1.75) (2.25,1.625) (2.375,1.5625)
-     (2.4375,1.53125) (2.46875,1.515625)};
+  \draw[bookpitfall, thick, mark=*, mark size=1.2pt] plot[domain=0:6,
+    samples=7] ({2.5 + (0.5 - 2.5)*pow(0.5,\x)},
+    {1.5 + (2.5 - 1.5)*pow(0.5,\x)});
   \draw[bookpitfall, thick] (2.5,1.5) circle (2.2pt);
   \node[bookaccent, anchor=north west] at (1.5,0.45) {$a^*$ (decay to $o$)};
   \node[bookpitfall, anchor=west] at (2.56,1.55) {$a^*$ (decay to $o'$)};

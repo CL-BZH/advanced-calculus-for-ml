@@ -75,8 +75,9 @@ column holds the components of $e'_j$ in the basis $e$:
 
 $P$ is invertible: if $P'$ is the change of basis matrix from $e'$ to $e$,
 substituting $e_k = \sum_jP'_{jk}e'_j$ into $e'_j = \sum_iP_{ij}e_i$ and
-using the uniqueness of components gives $PP' = I$, and likewise
-$P'P = I$.
+using the uniqueness of components gives
+$e'_j=\sum_l\bigl(\sum_iP'_{li}P_{ij}\bigr)e'_l$, that is, $P'P = I$; the
+substitution the other way round gives $PP' = I$.
 
 \begin{proposition}[Vectors and maps under a change of basis]
 \label{duality:prop:vector-change}
@@ -179,7 +180,9 @@ $V^*$ is a vector space.
 \paragraph{How to picture a covector.} A vector is pictured as an arrow.
 A covector is pictured by its level sets. By
 \cref{affine-spaces:prop:fibre}, the sets $\{\phi = c\}$ of a non-zero
-form are parallel affine hyperplanes with direction $\ker\phi$, and by
+form are parallel affine hyperplanes with direction $\ker\phi$ (they are
+non-empty and of dimension $n-1$ by \cref{duality:prop:kernel} below), and
+by
 linearity they are evenly spaced: the levels $0, 1, 2,\dots$ are met at
 equal intervals along any line that crosses them. The number $\phi(v)$ is
 the number of unit levels that the arrow $v$ crosses, counted with a sign
@@ -253,18 +256,20 @@ which to write covectors.
 
 \begin{definition}[Dual basis]\label{duality:def:dual-basis}
 Let $e = (e_1,\dots,e_n)$ be a basis of $V$. For $i = 1,\dots,n$, let
-$e_i^*\in V^*$ be the form that sends a vector to its $i$th component in
+$e_i^*:V\to\R$ be the map that sends a vector to its $i$th component in
 the basis $e$:
 \[
   e_i^*\Bigl(\sum_jx_je_j\Bigr) = x_i ,
-  \qquad\text{that is,}\qquad
+  \qquad\text{in particular}\qquad
   e_i^*(e_j) = \delta_{ij} =
   \begin{cases}1 & \text{if } i = j,\\ 0 & \text{if } i\neq j.\end{cases}
 \]
 The family $e^* = (e_1^*,\dots,e_n^*)$ is the \emph{dual basis} of $e$.
-Each $e_i^*$ is linear: by uniqueness of the components, those of $u + v$
-and of $cu$ are the sums and the multiples of those of $u$ and $v$.
 \end{definition}
+
+Each $e_i^*$ is linear, so $e_i^*\in V^*$: by uniqueness of the
+components, those of $u + v$ and of $cu$ are the sums and the multiples of
+those of $u$ and $v$.
 
 \begin{theorem}[The dual basis is a basis]\label{duality:thm:dual-basis}
 The family $e^*$ is a basis of $V^*$, so $\dim V^* = \dim V$. For every
@@ -571,7 +576,8 @@ Hubbard and Hubbard, \emph{Vector Calculus, \dots} & not used
 Gallier and Quaintance, \emph{Algebra, Topology, \dots} & $E^*$
   & $f^\top$, ``transpose'' (\S11.6) & $f^*$ (\S12.3) \\
 \emph{Linear and Multilinear Algebra} (this series) & $V^*$
-  & $T^{\mathsf T}$, ``dual map'' (Def.~4.19) & $T^*$ (Def.~10.1) \\
+  & $T^{\mathsf T}$, ``transpose'' or ``dual map'' (Def.~4.21)
+  & $T^*$ (Def.~10.1) \\
 Axler, \emph{Linear Algebra Done Right} & $V'$ (3.110)
   & $T'$, ``dual map'' (3.118) & $T^*$ (7.1) \\
 Kreyszig, \emph{Introductory Functional Analysis} & $X'$
@@ -727,6 +733,8 @@ a map $\Psi:V^*\to V$ & $P^{-1}BP^{-\top}$ & symmetry, rank, signs \\
 \bottomrule
 \end{tabular}
 \end{center}
+Here ``signs'' means, for a symmetric array, the numbers of its positive
+and of its negative eigenvalues.
 \end{proposition}
 
 \begin{proof}
@@ -750,16 +758,21 @@ a map $\Psi:V^*\to V$ & $P^{-1}BP^{-\top}$ & symmetry, rank, signs \\
         \det\bigl(P^{-1}(A - tI)P\bigr)
 = \det(A - tI)$, by the multiplicativity of the determinant, so the
 characteristic polynomial is unchanged, and with it the eigenvalues (its
-roots), the trace (up to sign, the coefficient of $t^{n-1}$) and the
-determinant (its constant term).
+roots) and the determinant (its value at $t=0$). The trace is unchanged
+because $\tr(XY)=\sum_{i,j}X_{ij}Y_{ji}=\tr(YX)$, so
+$\tr(P^{-1}AP)=\tr(APP^{-1})=\tr A$.
   \item \emph{Invariants of the other two kinds.} The third rule is the
         second one with $P^{-\top}$ in place of $P$, since
         $P^{-1}BP^{-\top} = (P^{-\top})^\top BP^{-\top}$; so it suffices
         to treat the second. $P^\top GP$ is symmetric if and only if $G$
-        is, and has the rank of $G$ because $P$ is invertible; the
-        invariance of the numbers of positive and negative eigenvalues of
-        a symmetric $G$ is Sylvester's law of inertia, proved in
-        \cref{ch:spectral-svd}. \qedhere
+        is, and has the rank of $G$ because $P$ is invertible. For
+        symmetric $G$, the numbers of positive and negative eigenvalues of
+        the Gram matrix of $b$ in a basis are the signature $(p,m)$ of $b$
+        (\cref{spectral-svd:cor:matrix}(3) with $M=I$), which does not
+        depend on the basis by Sylvester's law of inertia
+        (\cref{spectral-svd:thm:sylvester}). (These results of
+        \cref{ch:spectral-svd} use only the first two rules of this
+        proposition.) \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1011,7 +1024,8 @@ $\gamma$ one coordinate at a time. The simplest is \emph{sign descent},
   x_+ = x - \eta\,\mathrm{sign}(\gamma)
   \qquad\text{(coordinatewise, with } \mathrm{sign}(0) = 0\text{)},
 \end{equation}
-which is also the first step of Adam when its $\varepsilon$ is zero. In
+which is also the first step of Adam when its $\varepsilon$ is zero and no
+$\gamma_i$ vanishes. In
 the basis $e'$ the same recipe gives, back in the coordinates of $e$,
 \[
   x_+ = x - \eta\,P\,\mathrm{sign}(P^\top\gamma) .
@@ -1054,7 +1068,7 @@ change of unit (\cref{duality:fig:basis-test}).
     \fill (0,0) circle (1.5pt) node[above right] {$x$};
     \draw[->, very thick, bookaccent] (0,0) -- (-0.5,-0.5);
     \node[bookaccent, anchor=north, font=\small] at (-0.35,-0.52) {$e$};
-    \draw[->, very thick, bookdef] (0,0) -- (-0.707,0);
+    \draw[->, very thick, bookdef] (0,0) -- ({-0.5*sqrt(2)},0);
     \node[bookdef, anchor=south, font=\small] at (-0.75,0.03)
       {$e$ rotated};
     \draw[->, very thick, bookpitfall] (0,0) -- (-1,-0.5);

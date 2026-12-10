@@ -65,7 +65,8 @@ $x^\top Mx > 0$ for every non-zero column $x$: $x^\top Mx = \inner vv$ for
 the vector $v$ with $[v] = x$. Conversely every symmetric positive
 definite matrix defines an inner product by this formula: the formula is
 bilinear, symmetric because $M$ is, and $\inner vv = [v]^\top M[v] > 0$
-for $v\neq0$. Under
+for $v\neq0$. A positive definite $M$ is invertible: if $Mx = 0$ then
+$x^\top Mx = 0$, so $x = 0$. Under
 a change of basis, $M$ becomes $P^\top MP$ (\cref{duality:prop:three}).
 
 \begin{example}[Inner products in practice]\label{inner-products:ex:examples}
@@ -78,8 +79,11 @@ a change of basis, $M$ becomes $P^\top MP$ (\cref{duality:prop:three}).
         of a covariance matrix, the norm of $x - \mu$ is the
         \emph{Mahalanobis distance} of $x$ to $\mu$.
   \item \emph{Functions.} On polynomials of degree at most $d$,
-        $\inner pq = \int_{-1}^1p(t)q(t)\,dt$. It is positive definite
-        because a polynomial whose square has integral zero is zero.
+        $\inner pq = \int_{-1}^1p(t)q(t)\,dt$. It is positive definite:
+        if $\int_{-1}^1p^2 = 0$, the continuous function $p^2\geq0$
+        vanishes on $[-1, 1]$ (if $p(t_0)^2 = c > 0$, then $p^2 > c/2$
+        on an interval around $t_0$, and the integral would be positive),
+        so $p$ has infinitely many roots and is zero.
   \item \emph{Matrices.} On $\R^{m\times n}$,
         $\inner AB = \tr(A^\top B) = \sum_{i,j}A_{ij}B_{ij}$, the Frobenius
         inner product.
@@ -366,12 +370,22 @@ Let $\phi\in V^*$ be non-zero and $u = R_V^{-1}\phi$.
 \end{proposition}
 
 \begin{proof}
-(1) If $\phi(v) = 0$ then $\inner uv = 0$. (2) For $\norm v\leq1$,
-$\phi(v) = \inner uv\leq\norm u\norm v\leq\norm u$ by
-\cref{inner-products:thm:cs}, with equality if and only if $v$ is a
-positive multiple of $u$ of norm $1$. (3) If $\phi(v) = 1$ then
+(1) If $\phi(v) = 0$ then $\inner uv = 0$.
+
+For (2) and (3) we use the equality case of $\inner uv\leq\norm u\norm v$:
+it holds iff $v = su$ with $s\geq0$. Indeed, equality forces
+$\abs{\inner uv} = \norm u\norm v$, so $v = su$ for some $s\in\R$ by
+\cref{inner-products:thm:cs} ($u\neq0$); then $\inner uv = s\norm u^2$ and
+$\norm u\norm v = \abs s\norm u^2$, so $s\geq0$. Conversely $v = su$ with
+$s\geq0$ gives equality.
+
+(2) For $\norm v\leq1$,
+$\phi(v) = \inner uv\leq\norm u\norm v\leq\norm u$, with equality in the
+first inequality iff $v = su$, $s\geq0$, and in the second iff
+$\norm v = 1$; so the maximum $\norm u$ is attained exactly at
+$v = u/\norm u$. (3) If $\phi(v) = 1$ then
 $1 = \inner uv\leq\norm u\norm v$, so $\norm v\geq1/\norm u$, with equality
-if and only if $v$ is a positive multiple of $u$, that is,
+iff $v = su$ with $s\geq0$ and $\inner uv = 1$, that is,
 $v = u/\norm u^2$.
 \end{proof}
 
@@ -383,21 +397,37 @@ $\frac15(3, 4)$; and the line $3x + 4y = 1$ passes at distance
 $\frac15$ from the origin, closest at $\frac1{25}(3, 4)$.
 \end{example}
 
+\begin{proposition}[Dual norm of an inner product]
+\label{inner-products:prop:dual-norm}
+Let $\phi\in V^*$.
+\begin{enumerate}[nosep]
+  \item The supremum of $\phi$ on the unit ball $\{\norm v\leq1\}$ is a
+        maximum, equal to $\norm{R_V^{-1}\phi}$.
+  \item $\phi\mapsto\norm{R_V^{-1}\phi}$ is a norm on $V^*$.
+  \item In a basis with Gram matrix $M$,
+        $\norm{R_V^{-1}\phi}^2 = [\phi]M^{-1}[\phi]^\top$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For $\phi\neq0$ this is \cref{inner-products:prop:riesz-geometry}~(2);
+for $\phi = 0$ both sides are $0$, attained at $v = 0$. (2) Since
+$R_V^{-1}$ is a linear bijection (\cref{inner-products:thm:riesz}),
+$\phi\mapsto\norm{R_V^{-1}\phi}$ inherits the three properties of the
+norm of $V$: it vanishes only at $\phi = 0$, is homogeneous, and satisfies
+the triangle inequality. (3) With $u = R_V^{-1}\phi$,
+$\norm u^2 = \inner uu = \phi(u) = [\phi][u]$ and $[u] = M^{-1}[\phi]^\top$
+(\cref{inner-products:thm:riesz}).
+\end{proof}
+
 \begin{definition}[Dual norm]\label{inner-products:def:dual-norm}
 The \emph{dual norm} of $\phi\in V^*$ is
-$\norm\phi_* = \sup_{\norm v\leq1}\phi(v)$.
+$\norm\phi_* = \max_{\norm v\leq1}\phi(v)$, which exists and is a norm on
+$V^*$ by \cref{inner-products:prop:dual-norm}.
 \end{definition}
 
-The supremum is a maximum, equal to $\norm{R_V^{-1}\phi}$: for
-$\phi\neq0$ by \cref{inner-products:prop:riesz-geometry}~(2), and for
-$\phi = 0$ both are $0$. Since $R_V^{-1}$ is a linear bijection
-(\cref{inner-products:thm:riesz}), $\phi\mapsto\norm{R_V^{-1}\phi}$
-inherits the three properties of the norm of $V$: $\norm\cdot_*$ is a
-norm on $V^*$. In a basis, with $u = R_V^{-1}\phi$,
-$\norm\phi_*^2 = \inner uu = \phi(u) = [\phi][u]$ and
-$[u] = M^{-1}[\phi]^\top$, so
-$\norm\phi_*^2 = [\phi]M^{-1}[\phi]^\top$. This matches the picture of
-\cref{ch:duality}: a
+So $\norm\phi_* = \norm{R_V^{-1}\phi} = ([\phi]M^{-1}[\phi]^\top)^{1/2}$.
+This matches the picture of \cref{ch:duality}: a
 covector with tight level sets is a large covector, and the distance
 between consecutive unit levels is $1/\norm\phi_*$.
 
@@ -421,14 +451,15 @@ orthonormal for $M$.
   \draw[bookaccent, thick] (0,0) circle (1);
   \draw[bookpitfall, thick] (0,0) ellipse (2 and 1);
   % level sets of phi = 2x + y tangent to each ball
-  \draw[bookaccent, thin] (1.868,-1.5) -- (0.368,1.5)
+  \draw[bookaccent, thin] ({(sqrt(5)+1.5)/2},-1.5) -- ({(sqrt(5)-1.5)/2},1.5)
     node[above, font=\small] {$\phi = \sqrt5$};
-  \draw[bookpitfall, thin] (2.812,-1.5) -- (1.312,1.5)
+  \draw[bookpitfall, thin] ({(sqrt(17)+1.5)/2},-1.5)
+    -- ({(sqrt(17)-1.5)/2},1.5)
     node[above right, font=\small] {$\phi = \sqrt{17}$};
   \draw[gray, thin] (0.75,-1.5) -- (-0.75,1.5)
     node[above, font=\small] {$\phi = 0$};
-  \draw[->, very thick, bookaccent] (0,0) -- (0.894,0.447);
-  \draw[->, very thick, bookpitfall] (0,0) -- (1.940,0.2425);
+  \draw[->, very thick, bookaccent] (0,0) -- ({2/sqrt(5)},{1/sqrt(5)});
+  \draw[->, very thick, bookpitfall] (0,0) -- ({8/sqrt(17)},{1/sqrt(17)});
   \fill (0,0) circle (1.2pt);
 \end{tikzpicture}
 \caption{The covector $\phi = [2\ \ 1]$ and its unit representatives
@@ -787,7 +818,14 @@ An operator $A:V\to V$ is \emph{self-adjoint} if $\adj A = A$. By
 \cref{inner-products:thm:matrix} this means $M[A] = [A]^\top M$: the array
 $M[A]$ is symmetric. It reduces to $[A] = [A]^\top$ only in an orthonormal
 basis. The same operator can be self-adjoint for one inner product and not
-for another (\cref{inner-products:exr:4}). Self-adjoint operators are the
+for another: the operator of $\R^2$ with matrix
+$A = \begin{bsmallmatrix}1&1\\0&2\end{bsmallmatrix}$ in the standard basis
+is not self-adjoint for the dot product ($A$ is not symmetric), but it is
+for the inner product with Gram matrix
+$M = \begin{bsmallmatrix}1&-1\\-1&2\end{bsmallmatrix}$, positive definite
+since $x^\top Mx = (x_1 - x_2)^2 + x_2^2$, because
+$MA = \begin{bsmallmatrix}1&-1\\-1&3\end{bsmallmatrix}$ is symmetric
+(\cref{inner-products:exr:4}). Self-adjoint operators are the
 subject of \cref{ch:spectral-svd}.
 \end{pitfall}
 
@@ -1004,8 +1042,11 @@ $a - \dfrac{\ell(a) - c}{\norm\phi_*^2}\,R_V^{-1}\phi$.
 \begin{proof}
 The points of $H$ are the $a + v$ with $\phi(v) = c - \ell(a) = t$. Let
 $u = R_V^{-1}\phi$. Then $\abs t = \abs{\inner uv}\leq\norm u\norm v$, so
-$\norm v\geq\abs t/\norm u = \abs t/\norm\phi_*$, with equality if and only
-if $v$ is the multiple $tu/\norm u^2$ of $u$.
+$\norm v\geq\abs t/\norm u = \abs t/\norm\phi_*$. Equality forces
+$\abs{\inner uv} = \norm u\norm v$, so $v = su$
+(\cref{inner-products:thm:cs}), and then $\inner uv = s\norm u^2 = t$
+gives $s = t/\norm u^2$; conversely $v = tu/\norm u^2$ lies in $H$ and has
+norm $\abs t/\norm u$.
 \end{proof}
 
 \begin{mlthread}[Machine learning: margins, Mahalanobis distance,
