@@ -117,18 +117,22 @@ product. They point in different directions
   }
   \begin{scope}
     \draw[bookaccent, thick] (0,0) circle (1);
-    \draw[bookpitfall, thick] (-1.7,1.968) -- (2.3,-0.032);
+    % df(a) = [1 2]; the line x + 2y = sqrt5 touches the unit disc
+    \draw[bookpitfall, thick] (-1.7,{(sqrt(5) + 1.7)/2})
+      -- (2.3,{(sqrt(5) - 2.3)/2});
     \draw[->, very thick, bookdef] (0,0) -- (1,2);
-    \fill[bookdef] (0.447,0.894) circle (1.4pt);
+    \fill[bookdef] ({1/sqrt(5)},{2/sqrt(5)}) circle (1.4pt);
     \fill (0,0) circle (1.2pt) node[below left] {$a$};
     \node[bookdef, right] at (1,2) {$\nabla f(a)$};
     \node[anchor=north] at (0.3,-1.3) {dot product};
   \end{scope}
   \begin{scope}[xshift=5.6cm]
     \draw[bookaccent, thick] (0,0) ellipse (1 and 0.5);
-    \draw[bookpitfall, thick] (-1.7,1.557) -- (2.3,-0.443);
+    % gradient M^{-1}(1, 2) = (1, 0.5), of M-norm sqrt2; x + 2y = sqrt2
+    \draw[bookpitfall, thick] (-1.7,{(sqrt(2) + 1.7)/2})
+      -- (2.3,{(sqrt(2) - 2.3)/2});
     \draw[->, very thick, bookdef] (0,0) -- (1,0.5);
-    \fill[bookdef] (0.707,0.354) circle (1.4pt);
+    \fill[bookdef] ({1/sqrt(2)},{0.5/sqrt(2)}) circle (1.4pt);
     \fill (0,0) circle (1.2pt) node[below left] {$a$};
     \node[bookdef, right] at (1,0.5) {$\nabla f(a)$};
     \node[anchor=north] at (0.3,-1.3) {$M = \diag(1, 4)$};
@@ -232,21 +236,60 @@ $\partial_jf$ is of class $C^1$, hence continuous, so $f$ is of class $C^1$
 and $\dd f$ is defined.
 \end{proof}
 
-The same idea defines every order of regularity. A map $f$ from an open
-set of $\Aff$ to an affine space $\Bff$ is \emph{of class $C^k$}, for an
-integer $k\geq1$, if in frames of $\Aff$ and $\Bff$ the components of $f$
-have partial derivatives up to order $k$ that exist and are continuous;
-it is \emph{of class $C^\infty$}, or \emph{smooth}, if it is of class
-$C^k$ for every $k$. This does not depend on the frames, since a change of
-frame replaces the partial derivatives of order $j$ by fixed linear
-combinations of those of order $j$ (\cref{gradient-hessian:prop:affine},
-applied repeatedly), and for $k = 1, 2$ it agrees with
-\cref{differential:cor:c1} and the proposition above. Sums and products
-of functions of class $C^k$, and compositions of maps of class $C^k$, are
-of class $C^k$. By induction on $k$: the product rule and the chain rule,
-$\partial_j(F\circ G) = \sum_i(\partial_iF\circ G)\,\partial_jG_i$, express
-the first partial derivatives of the result by sums, products and
-compositions of maps of class $C^{k-1}$.
+The same idea defines every order of regularity.
+
+\begin{definition}[Class $C^k$]\label{gradient-hessian:def:ck}
+A map $f$ from an open set of $\Aff$ to an affine space $\Bff$ is \emph{of
+class $C^k$}, for an integer $k\geq1$, if in frames of $\Aff$ and $\Bff$
+the components of $f$ have partial derivatives up to order $k$ that exist
+and are continuous; this does not depend on the frames
+(\cref{gradient-hessian:prop:ck}). It is \emph{of class $C^\infty$}, or
+\emph{smooth}, if it is of class $C^k$ for every $k$.
+\end{definition}
+
+\begin{proposition}[Maps of class $C^k$]\label{gradient-hessian:prop:ck}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item Whether $f$ is of class $C^k$ does not depend on the frames; for
+        $k = 1$ and $k = 2$ (and $\Bff = \R$) it is the class $C^1$ of
+        \cref{differential:cor:c1} and the class $C^2$ of
+        \cref{gradient-hessian:def:second}.
+  \item Sums and products of real functions of class $C^k$, and
+        compositions of maps of class $C^k$, are of class $C^k$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) A change of frame of $\Bff$ replaces the components of $f$ by fixed
+affine combinations of them, which have the same partial derivatives up
+to constant linear combinations. A change of frame of $\Aff$ replaces $f$
+by $f\circ\varphi$ with $\varphi$ affine, $\varphi(x') = Px' + c$ in
+coordinates. If $F$ has continuous first partial derivatives,
+$\partial'_j(F\circ\varphi) = \sum_iP_{ij}(\partial_iF)\circ\varphi$ by
+the chain rule (\cref{chain-rule-autodiff:thm:chain,differential:thm:jacobian});
+by induction on the order, each partial derivative of order $j\leq k$ of
+$F\circ\varphi$ is a fixed linear combination of the $(\partial^\alpha
+F)\circ\varphi$ with $\abs\alpha = j$, hence exists and is continuous.
+The same argument with $\varphi^{-1}$ gives the converse. For $k = 1$ this
+is \cref{differential:cor:c1}, and for $k = 2$
+\cref{gradient-hessian:prop:matrix}.
+
+(2) In coordinates, $f$ is of class $C^k$ ($k\geq2$) iff it is of class
+$C^1$ and its first partial derivatives are of class $C^{k-1}$. We prove
+both statements together by induction on $k$. For $k = 1$, the partial
+derivatives $\partial_j(f + g) = \partial_jf + \partial_jg$ and
+$\partial_j(fg) = (\partial_jf)g + f\partial_jg$ are continuous, and
+compositions are \cref{chain-rule-autodiff:cor:consequences}~(1). Let
+$k\geq2$ and assume the statements for $k - 1$. For $f$, $g$ of class
+$C^k$, the same formulas express $\partial_j(f + g)$ and $\partial_j(fg)$
+by sums and products of functions of class $C^{k-1}$, which are of class
+$C^{k-1}$. For maps $F$ and $G$ of class $C^k$, $F\circ G$ is of class
+$C^1$, and the chain rule gives
+$\partial_j(F\circ G)_l = \sum_i(\partial_iF_l\circ G)\,\partial_jG_i$:
+$\partial_iF_l\circ G$ is a composition of maps of class $C^{k-1}$, and
+$\partial_jG_i$ is of class $C^{k-1}$, so by the induction hypothesis the
+right-hand side is of class $C^{k-1}$.
+\end{proof}
 
 \begin{example}[A Hessian matrix]\label{gradient-hessian:ex:matrix}
 For $f(x, y) = x^3 + xy^2$, $\partial_xf = 3x^2 + y^2$ and $\partial_yf =
@@ -315,8 +358,10 @@ the origin, and the theorem does not apply there.
 
 \begin{proposition}[Affine changes of variable]
 \label{gradient-hessian:prop:affine}
-Let $\varphi:\Aff'\to\Aff$ be an affine map with linear part $A$, and
-$g = f\circ\varphi$. Then
+Let $\varphi:\Aff'\to\Aff$ be an affine map with linear part $A$, $f$
+differentiable on $U$, and $g = f\circ\varphi$ on the open set
+$\varphi^{-1}(U)$. Then the first formula holds at every point, and the
+second at every $x$ where $f$ is twice differentiable at $\varphi(x)$:
 \[
   \dd g(x) = \dual A\,\dd f(\varphi(x)), \qquad
   D^2g(x)(h, k) = D^2f(\varphi(x))(Ah, Ak) .
@@ -335,7 +380,10 @@ $D^2f(\varphi(x))(Ah, Ak)$.
 
 For a map $\varphi$ with values in an affine space, of class $C^2$, write
 $D^2\varphi(x)(h, k)$ for the derivative along $h$ of
-$x\mapsto D\varphi(x)k$, a vector.
+$x\mapsto D\varphi(x)k$, a vector. It exists: in frames, the components of
+$D\varphi(x)k$ are $\sum_j\partial_j\varphi_i(x)k_j$, of class $C^1$
+(\cref{gradient-hessian:prop:ck}), so differentiable
+(\cref{differential:cor:c1}).
 
 \begin{proposition}[Second differential of a composition]
 \label{gradient-hessian:prop:composition}
@@ -351,7 +399,8 @@ space, $f$ of class $C^2$ on $U$, and $g = f\circ\varphi$. Then
 By the chain rule, $\dd g(x)(k) = \dd f(\varphi(x))\bigl(D\varphi(x)k\bigr)$
 for every $k$. This is the evaluation, a bilinear map, of the covector
 $\alpha(x) = \dd f(\varphi(x))$ at the vector $v(x) = D\varphi(x)k$. By the
-product rule (\cref{differential:prop:bilinear}) its derivative along $h$
+product rule (\cref{chain-rule-autodiff:cor:consequences}~(2)) its
+derivative along $h$
 is $\bigl(D\alpha(x)h\bigr)(v(x)) + \alpha(x)\bigl(Dv(x)h\bigr)$. By the
 chain rule $D\alpha(x)h = D(\dd f)(\varphi(x))\bigl(D\varphi(x)h\bigr)$,
 so the first term is $D^2f(\varphi(x))(D\varphi(x)h, D\varphi(x)k)$;
@@ -415,8 +464,9 @@ product, and it is the object studied in \cref{ch:spectral-svd}.
 
 Higher differentials are defined in the same way, by induction:
 $D^kf(a)(h_1,\dots,h_k)$ is the derivative along $h_1$ of
-$x\mapsto D^{k-1}f(x)(h_2,\dots,h_k)$, and $f$ is of class $C^k$ when these
-exist and depend continuously on the point. For $f$ of class $C^k$,
+$x\mapsto D^{k-1}f(x)(h_2,\dots,h_k)$; for $f$ of class $C^k$
+(\cref{gradient-hessian:def:ck}) they exist and depend continuously on
+the point. For $f$ of class $C^k$,
 $D^kf(a)$ is a symmetric $k$-linear form, and
 $f(a + h) = \sum_{j\leq k}\frac1{j!}D^jf(a)(h,\dots,h) + r(h)$ with
 $r(h)/\norm h^k\to0$. We quote these two facts (Loomis and Sternberg,
@@ -434,6 +484,9 @@ Let $f$ be of class $C^2$ on the open set $U$ and $a\in U$.
   \item If $\dd f(a) = 0$ and $D^2f(a)$ is indefinite, then $a$ is neither
         a local minimum nor a local maximum: it is a \emph{saddle point}.
 \end{enumerate}
+The same statements hold for maxima, with ``negative'' in place of
+``positive'' in (1) and (2): apply them to $-f$, whose second
+differential is $-D^2f(a)$.
 \end{theorem}
 
 \begin{proof}
@@ -453,8 +506,9 @@ local minimum at $0$ and $t\mapsto f(a + th')$ a strict local maximum, by
 \end{proof}
 
 The three cases are read off the signature $(p, m)$ of $D^2f(a)$
-(\cref{spectral-svd:def:signature}): $p = n$ in (2), $p > 0$ and $m > 0$
-in (3). When the form is degenerate and semidefinite, the second
+(\cref{spectral-svd:def:signature}): $p = n$ in (2) (a strict local
+minimum), $m = n$ in its version for maxima, $p > 0$ and $m > 0$ in (3). When
+the form is degenerate and semidefinite, the second
 differential does not decide. When it is non-degenerate it decides
 everything: by Morse's lemma (\cref{inverse-implicit:thm:morse}) the
 function is, in suitable curvilinear coordinates near $a$, the
@@ -638,17 +692,29 @@ If $\dd f(a) = 0$, (2) reads $f(b)\geq f(a)$ for all $b$.
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.15]
+  % left: f(x) = 0.5 + 0.22(x - 1.6)^2, tangent at a = 2.7, chord on
+  % [0.7, 4]; right: f(x) = 2 ln cosh x, L = 2, a = 1.5
+  \pgfmathsetmacro{\fa}{0.5 + 0.22*(2.7 - 1.6)^2}
+  \pgfmathsetmacro{\fp}{0.44*(2.7 - 1.6)}
+  \pgfmathsetmacro{\fc}{0.5 + 0.22*(0.7 - 1.6)^2}
+  \pgfmathsetmacro{\fd}{0.5 + 0.22*(4.0 - 1.6)^2}
+  \pgfmathsetmacro{\ga}{2*ln(cosh(1.5))}
+  \pgfmathsetmacro{\gp}{2*tanh(1.5)}
+  \pgfmathsetmacro{\gb}{1.5 - \gp/2}
+  \pgfmathsetmacro{\gq}{\ga - \gp^2/4}
+  \pgfmathsetmacro{\gf}{2*ln(cosh(\gb))}
   \begin{scope}
     \draw[->, gray] (-0.3,0) -- (4.6,0);
     \draw[bookaccent, very thick, domain=0.2:4.3, samples=50]
       plot (\x, {0.5 + 0.22*(\x-1.6)*(\x-1.6)});
-    \draw[bookdef, thick] (1.3,0.0886) -- (4.3,1.5406);
-    \draw[bookpitfall, thick, dashed] (0.7,0.6782) -- (4.0,1.7672);
-    \fill (2.7,0.7662) circle (1.4pt);
-    \fill (0.7,0.6782) circle (1.4pt);
-    \fill (4.0,1.7672) circle (1.4pt);
+    \draw[bookdef, thick] (1.3,{\fa + \fp*(1.3 - 2.7)})
+      -- (4.3,{\fa + \fp*(4.3 - 2.7)});
+    \draw[bookpitfall, thick, dashed] (0.7,\fc) -- (4.0,\fd);
+    \fill (2.7,\fa) circle (1.4pt);
+    \fill (0.7,\fc) circle (1.4pt);
+    \fill (4.0,\fd) circle (1.4pt);
     \node[below] at (2.7,0) {$a$};
-    \draw[densely dotted] (2.7,0) -- (2.7,0.7662);
+    \draw[densely dotted] (2.7,0) -- (2.7,\fa);
     \node[bookdef, anchor=north west, font=\small] at (3.3,0.95)
       {tangent};
     \node[bookpitfall, anchor=south east, font=\small] at (2.3,1.25)
@@ -660,12 +726,12 @@ If $\dd f(a) = 0$, (2) reads $f(b)\geq f(a)$ for all $b$.
     \draw[bookaccent, very thick, domain=-0.9:2.1, samples=60]
       plot (\x, {2*ln(cosh(\x))});
     \draw[bookpitfall, thick, dashed, domain=-0.5:1.95, samples=40]
-      plot (\x, {1.711 + 1.810*(\x-1.5) + (\x-1.5)*(\x-1.5)});
-    \fill (1.5,1.711) circle (1.4pt);
-    \fill[bookpitfall] (0.595,0.892) circle (1.4pt);
-    \fill[bookaccent] (0.595,0.335) circle (1.4pt);
-    \draw[densely dotted] (1.5,0) -- (1.5,1.711);
-    \draw[densely dotted] (0.595,0) -- (0.595,0.892);
+      plot (\x, {\ga + \gp*(\x-1.5) + (\x-1.5)*(\x-1.5)});
+    \fill (1.5,\ga) circle (1.4pt);
+    \fill[bookpitfall] (\gb,\gq) circle (1.4pt);
+    \fill[bookaccent] (\gb,\gf) circle (1.4pt);
+    \draw[densely dotted] (1.5,0) -- (1.5,\ga);
+    \draw[densely dotted] (\gb,0) -- (\gb,\gq);
     \node[below] at (1.5,0) {$a$};
     \node[below] at (0.45,0) {$a - \frac1L\nabla f$};
     \node[anchor=north] at (0.9,-0.62) {descent lemma};
@@ -840,7 +906,8 @@ When it is invertible, its inverse turns covectors into vectors, which is
 what an optimizer needs, and no inner product has been chosen.
 
 \begin{definition}[Newton step]\label{gradient-hessian:def:newton}
-Let $f$ be of class $C^2$ and suppose that $D^2f(a)$ is non-degenerate.
+Let $f$ be of class $C^2$ and suppose that $D^2f(a)$ is non-degenerate, so
+that $\Phi_a$ and $H$ are invertible (\cref{spectral-svd:prop:nondegenerate}).
 The \emph{Newton step} at $a$ is the vector
 \[
   n(a) = -\Phi_a^{-1}\bigl(\dd f(a)\bigr) ,

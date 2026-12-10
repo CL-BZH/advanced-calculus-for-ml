@@ -90,6 +90,10 @@ By induction on $n = \dim V$; the case $n = 0$ is empty.
 \end{enumerate}
 \end{proof}
 
+A quadratic form $q$ is \emph{positive definite on a subspace} $W$ if
+$q(v) > 0$ for every non-zero $v\in W$, and \emph{negative definite on}
+$W$ if $q(v) < 0$ for every non-zero $v\in W$.
+
 \begin{theorem}[Sylvester's law of inertia]\label{spectral-svd:thm:sylvester}
 The numbers $p$, $m$ and $z$ of \cref{spectral-svd:thm:diagonal} do not
 depend on the basis: $p$ is the largest dimension of a subspace on which
@@ -128,8 +132,9 @@ definite on no plane.
 \begin{definition}[Signature]\label{spectral-svd:def:signature}
 The pair $(p, m)$ is the \emph{signature} of $q$, and $p + m$ its
 \emph{rank}. The form is \emph{positive definite} if $p = n$,
-\emph{positive semidefinite} if $m = 0$, \emph{indefinite} if $p > 0$ and
-$m > 0$, and \emph{non-degenerate} if $z = 0$.
+\emph{positive semidefinite} if $m = 0$, \emph{negative definite} if
+$m = n$, \emph{indefinite} if $p > 0$ and $m > 0$, and
+\emph{non-degenerate} if $z = 0$.
 \end{definition}
 
 So $q$ is positive definite if and only if $q(v) > 0$ for every $v\neq0$,
@@ -138,7 +143,25 @@ the coordinates of \cref{spectral-svd:thm:diagonal},
 $q = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots - x_{p+m}^2$: if $p = n$
 this is $> 0$ off $0$, and if $m = 0$ it is $\geq0$. Conversely, if
 $p < n$ the last basis vector $v_n$ has $q(v_n)\in\{-1, 0\}$, and if
-$m > 0$ the vector $v_{p+1}$ has $q(v_{p+1}) = -1$.
+$m > 0$ the vector $v_{p+1}$ has $q(v_{p+1}) = -1$. Applied to $-q$, this
+shows that $q$ is negative definite iff $q(v) < 0$ for every $v\neq0$.
+
+\begin{proposition}[Non-degenerate forms]\label{spectral-svd:prop:nondegenerate}
+A symmetric bilinear form $b$ on $V$ is non-degenerate if and only if the
+map $\Phi\colon V\to V^*$, $\Phi(v) = b(v,\cdot)$, is an isomorphism, if and
+only if its Gram matrix in one (or every) basis is invertible.
+\end{proposition}
+
+\begin{proof}
+In the basis of \cref{spectral-svd:thm:diagonal} the Gram matrix is
+$\diag(I_p, -I_m, 0)$, invertible exactly when $z = 0$. A Gram matrix $G$
+becomes $P^\top GP$ with $P$ invertible under a change of basis
+(\cref{duality:prop:three}), which preserves invertibility. And the row of
+$\Phi(v)$ is $[v]^\top G$ (the remark after \cref{duality:def:bilinear}), so
+$\Phi$ has the matrix
+$G^\top = G$ in the basis $e$ and its dual basis, and is an isomorphism iff
+$G$ is invertible.
+\end{proof}
 
 In terms of arrays, the two theorems say that every symmetric matrix $G$
 can be brought to the form $P^\top GP = \diag(I_p, -I_m, 0)$ by an
@@ -270,7 +293,8 @@ $\lambda_1\geq\dots\geq\lambda_n$ real.
 \end{theorem}
 
 \begin{proof}
-By induction on $n$. The unit sphere $\{v : \norm v = 1\}$ is compact
+By induction on $n$; the case $n = 0$ is empty, so let $n\geq1$. The unit
+sphere $\{v : \norm v = 1\}$ is non-empty and compact
 (\cref{norms-banach:cor:finite}) and $v\mapsto\inner v{Sv}$ is continuous
 (in coordinates it is a polynomial: the coordinates are continuous by
 \cref{norms-banach:cor:finite}~(2), and sums and products of continuous
@@ -302,6 +326,15 @@ self-adjoint. By the induction hypothesis $U$ has an orthonormal basis
 $(e_2,\dots,e_n)$ of eigenvectors, with eigenvalues that are values of
 $\inner v{Sv}$ on unit vectors, hence at most $\lambda_1$.
 \end{proof}
+
+The list $\lambda_1\geq\dots\geq\lambda_n$ depends only on $S$, not on the
+orthonormal eigenbasis: for any such basis $(e_i)$ and any $\lambda\in\R$,
+the number of indices with $\lambda_i = \lambda$ is $\dim\ker(S -
+\lambda\id)$, since $S\sum_ic_ie_i = \lambda\sum_ic_ie_i$ iff
+$c_i(\lambda_i - \lambda) = 0$ for all $i$, that is, iff $c_i = 0$
+whenever $\lambda_i\neq\lambda$. In particular every eigenvalue of $S$
+occurs in the list. These are the \emph{eigenvalues of $S$, counted with
+multiplicity}.
 
 \begin{example}[A symmetric $2\times2$ matrix]\label{spectral-svd:ex:spectral}
 For $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ on $\R^2$
@@ -364,8 +397,11 @@ all $v$.
 \end{theorem}
 
 \begin{proof}
-Let $(e_i)$ be an orthonormal basis of eigenvectors. For
-$v = \sum_ic_ie_i$ of norm $1$, $\inner v{Sv} = \sum_i\lambda_ic_i^2$ with
+The minima and maxima exist: $v\mapsto\inner v{Sv}$ is continuous and the
+unit sphere of a subspace $U\neq\{0\}$ is non-empty and compact, as in the
+proof of \cref{spectral-svd:thm:spectral}. Let $(e_i)$ be an orthonormal
+basis of eigenvectors. For $v = \sum_ic_ie_i$ of norm $1$, $\inner v{Sv} =
+\sum_i\lambda_ic_i^2$ with
 $\sum_ic_i^2 = 1$.
 \begin{enumerate}[nosep]
   \item \emph{One subspace where the minimum is $\lambda_k$.} On $U_k =
@@ -476,10 +512,16 @@ components tend to $0$ for every $\epsilon_0$ if and only if
 $\abs{1 - \eta\lambda_i} < 1$ for all $i$, that is,
 $0 < \eta\lambda_i < 2$ for all $i$, that is, $0 < \eta < 2/\lambda_1$.
 
-\emph{Step 3: the best step size, (2).} For $\eta > 0$,
-$r(\eta) = \max(1 - \eta\lambda_n, \eta\lambda_1 - 1)$,
-the maximum of a decreasing and an increasing function of $\eta$; it is
-smallest where they are equal, at $\eta = 2/(\lambda_1 + \lambda_n)$,
+\emph{Step 3: the best step size, (2).} For $\eta\leq0$,
+$r(\eta)\geq1 - \eta\lambda_n\geq1 > (\kappa - 1)/(\kappa + 1)$. For
+$\eta > 0$, write $\abs x = \max(x, -x)$: of the four numbers
+$\pm(1 - \eta\lambda_1)$, $\pm(1 - \eta\lambda_n)$, the largest is
+$1 - \eta\lambda_n$ or $\eta\lambda_1 - 1$, since
+$1 - \eta\lambda_n\geq1 - \eta\lambda_1$ and $\eta\lambda_1 - 1\geq
+\eta\lambda_n - 1$. So $r(\eta) = \max(1 - \eta\lambda_n,
+\eta\lambda_1 - 1)$, the maximum of a decreasing and an increasing
+function of $\eta$; it is smallest where they are equal, at $\eta = 2/(\lambda_1
++ \lambda_n)$,
 where both equal $(\lambda_1 - \lambda_n)/(\lambda_1 + \lambda_n)$.
 \end{proof}
 
@@ -502,9 +544,9 @@ Newton's method (\cref{ch:gradient-hessian}).
   \foreach \c in {0.5,1.5,3.5,6.5}
     \draw[bookaccent!45, thin] (0,0) ellipse ({sqrt(\c)} and {sqrt(\c)/2});
   \draw[bookaccent, thick] (0,0) ellipse ({sqrt(10.25)} and {sqrt(10.25)/2});
-  \draw[bookpitfall, thick, mark=*, mark size=1pt] plot coordinates
-    {(2.5,1) (1.5,-0.6) (0.9,0.36) (0.54,-0.216) (0.324,0.1296)
-     (0.1944,-0.0778) (0.1166,0.0467)};
+  % iterates x_k = (2.5*0.6^k, (-0.6)^k), k = 0..6
+  \draw[bookpitfall, thick, mark=*, mark size=1pt] plot[domain=0:6,
+    samples=7] ({2.5*pow(0.6,\x)}, {cos(180*\x)*pow(0.6,\x)});
   \draw[->, very thick, bookdef] (2.5,1) -- (0.04,0.016);
   \fill (2.5,1) circle (1.2pt) node[above right] {$x_0$};
   \fill (0,0) circle (1.2pt);
@@ -620,19 +662,22 @@ ellipsoid with semi-axes $\sigma_iw_i$
 \begin{tikzpicture}[>=Stealth, scale=0.5]
   \begin{scope}
     \draw[bookaccent, thick] (0,0) circle (1);
-    \draw[->, very thick, bookdef] (0,0) -- (0.707,0.707)
+    % v_1 = (1,1)/sqrt2, v_2 = (1,-1)/sqrt2; A v_1 = (3,9)/sqrt2,
+    % A v_2 = (3,-1)/sqrt2; sigma_1 = 3 sqrt5, sigma_2 = sqrt5
+    \draw[->, very thick, bookdef] (0,0) -- ({1/sqrt(2)},{1/sqrt(2)})
       node[above right] {$v_1$};
-    \draw[->, very thick, bookpitfall] (0,0) -- (0.707,-0.707)
+    \draw[->, very thick, bookpitfall] (0,0) -- ({1/sqrt(2)},{-1/sqrt(2)})
       node[below right] {$v_2$};
     \fill (0,0) circle (2pt);
   \end{scope}
   \draw[->, thick, gray] (2.8,0) -- (5.8,0) node[midway, above] {$A$};
   \begin{scope}[shift={(10,0)}]
     \draw[gray, dashed] (0,0) circle (1);
-    \draw[bookaccent, thick, rotate=71.565] (0,0) ellipse (6.708 and 2.236);
-    \draw[->, very thick, bookdef] (0,0) -- (2.121,6.364)
+    \draw[bookaccent, thick, rotate={atan(3)}] (0,0)
+      ellipse ({3*sqrt(5)} and {sqrt(5)});
+    \draw[->, very thick, bookdef] (0,0) -- ({3/sqrt(2)},{9/sqrt(2)})
       node[right] {$\sigma_1w_1$};
-    \draw[->, very thick, bookpitfall] (0,0) -- (2.121,-0.707)
+    \draw[->, very thick, bookpitfall] (0,0) -- ({3/sqrt(2)},{-1/sqrt(2)})
       node[right] {$\sigma_2w_2$};
     \fill (0,0) circle (2pt);
   \end{scope}
@@ -746,13 +791,17 @@ the directions it does not kill, and ignore the others.
 
 \begin{definition}[Pseudo-inverse]\label{spectral-svd:def:pinv}
 The \emph{pseudo-inverse} of $A:V\to W$ is the linear map $A^+:W\to V$
-with $A^+w_i = v_i/\sigma_i$ for $i\leq r$ and $A^+w_i = 0$ for $i > r$.
+with $A^+w_i = v_i/\sigma_i$ for $i\leq r$ and $A^+w_i = 0$ for $i > r$,
+for bases as in \cref{spectral-svd:thm:svd}; it does not depend on their
+choice (\cref{spectral-svd:prop:pinv}).
 \end{definition}
 
 \begin{proposition}[What the pseudo-inverse computes]
 \label{spectral-svd:prop:pinv}
 For every $b\in W$, $A^+b$ is the least-squares solution of $Ax = b$ of
-smallest norm. If $A$ is injective, $A^+ = (\adj AA)^{-1}\adj A$.
+smallest norm. In particular $A^+$ does not depend on the bases chosen in
+\cref{spectral-svd:thm:svd}. If $A$ is injective,
+$A^+ = (\adj AA)^{-1}\adj A$.
 \end{proposition}
 
 \begin{proof}
@@ -762,15 +811,13 @@ on $\im A$ (\cref{inner-products:thm:projection}), so $x$ is a
 least-squares solution (\cref{inner-products:thm:ls}). It belongs to
 $\Span(v_1,\dots,v_r) = \im\adj A$, so by
 \cref{inner-products:thm:min-norm} with $x_0 = 0$ it is the solution
-closest to $0$. If $A$ is injective, $r = n$ and
+closest to $0$. Since the least-squares solution of smallest norm is a
+single point (\cref{inner-products:thm:min-norm}), $A^+b$ is determined by
+$A$, $b$ and the two inner products, whatever the bases. If $A$ is
+injective, $r = n$ and
 $(\adj AA)^{-1}\adj Aw_i = \sigma_i(\adj AA)^{-1}v_i = v_i/\sigma_i$ for
 $i\leq n$, and $0$ for $i > n$.
 \end{proof}
-
-Since the least-squares solution of smallest norm is a single point
-(\cref{inner-products:thm:min-norm}), $A^+b$ does not depend on the
-bases chosen in \cref{spectral-svd:thm:svd}: the pseudo-inverse is
-determined by $A$ and the two inner products.
 
 \begin{example}[A rank-one matrix]\label{spectral-svd:ex:pinv}
 For $A = \begin{bsmallmatrix}1 & 1\\ 1 & 1\end{bsmallmatrix}$, $\sigma_1 =
@@ -787,7 +834,8 @@ depends on the origin as well (\cref{ch:affine-spaces}).
 
 \begin{proposition}[Gradient descent for least squares]
 \label{spectral-svd:prop:ls-gd}
-The iteration $x_{k+1} = x_k - \eta\,\adj A(Ax_k - b)$ converges to a
+Let $A\neq0$. The iteration $x_{k+1} = x_k - \eta\,\adj A(Ax_k - b)$
+converges to a
 least-squares solution for every
 $x_0$ if and only if $0 < \eta < 2/\sigma_1^2$. Its limit is the
 least-squares solution $x^\infty$ closest to $x_0$, and
@@ -804,9 +852,19 @@ Let $x^\infty$ be the solution closest to $x_0$
 $\adj A(Ax^\infty - b) = 0$, the iteration gives
 $e_{k+1} = (\id - \eta\adj AA)e_k$. All iterates and $x^\infty$ lie in
 $x_0 + \im\adj A$, so $e_k\in\im\adj A = \Span(v_1,\dots,v_r)$, where
-$\adj AA$ has the eigenvalues $\sigma_1^2\geq\dots\geq\sigma_r^2 > 0$. The
-statement is \cref{spectral-svd:thm:gd} for the restriction of $\adj AA$
-to that subspace.
+$\adj AA$ has the eigenvalues $\sigma_1^2\geq\dots\geq\sigma_r^2 > 0$
+($r\geq1$ since $A\neq0$). By \cref{spectral-svd:thm:gd}, applied to the
+restriction of $\adj AA$ to that subspace, $e_k\to0$ for every
+$e_0\in\im\adj A$ iff $0 < \eta < 2/\sigma_1^2$, with the stated bound.
+Every $e\in\im\adj A$ occurs as $e_0$: for $x_0 = A^+b + e$ the closest
+solution is $A^+b$, since $A^+b\in\im\adj A$ is the solution closest to
+$0$ and $x_0 - A^+b\in\im\adj A$ (\cref{inner-products:thm:min-norm}).
+Finally, if $x_k$ converges to some $x$, then $x$ lies in the closed set
+$x_0 + \im\adj A$ (\cref{norms-banach:cor:subspace-closed}) and, by
+continuity, $\adj A(Ax - b) = 0$; so $x$ is a least-squares solution in
+$x_0 + \im\adj A$, that is, $x = x^\infty$
+(\cref{inner-products:thm:min-norm}). So convergence to a least-squares
+solution means $e_k\to0$.
 \end{proof}
 
 This settles the question left open in \cref{ch:inner-products}: with a
@@ -823,27 +881,45 @@ To say ``closest'' one needs a distance between matrices; the operator
 norm is one, and the next one, an inner product norm on matrices, is
 the one for which the answer is the simplest.
 
+\begin{proposition}[Hilbert--Schmidt norm]\label{spectral-svd:prop:hs}
+Let $V$, $W$ be finite-dimensional inner product spaces.
+\begin{enumerate}[nosep]
+  \item For $A:V\to W$, $\sum_i\norm{Ae_i}^2$ is the same for every
+        orthonormal basis $(e_i)$ of $V$; it equals $\sum_i\sigma_i^2$,
+        and the sum of the squares of the entries of the matrix of $A$ in
+        orthonormal bases.
+  \item $\inner AB = \sum_i\inner{Ae_i}{Be_i}$ is an inner product on the
+        space of linear maps $V\to W$, independent of the orthonormal
+        basis $(e_i)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $(f_j)$ is an orthonormal basis of $W$, then
+\[
+  \sum_i\norm{Ae_i}^2 = \sum_{i,j}\inner{f_j}{Ae_i}^2
+  = \sum_{i,j}\inner{\adj Af_j}{e_i}^2 = \sum_j\norm{\adj Af_j}^2 ,
+\]
+and the last expression does not involve $(e_i)$. With the bases of
+\cref{spectral-svd:thm:svd},
+$\norm A_{\mathrm{HS}}^2 = \sum_i\sigma_i^2$. In orthonormal bases it is
+the sum of the squares of the entries $\inner{f_j}{Ae_i}$ of the matrix.
+(2) The form is bilinear and symmetric, $\inner AA = 0$ forces $Ae_i = 0$
+for all $i$, hence $A = 0$, and it does not depend on the basis, since
+$\inner AB = \frac12\bigl(\sum_i\norm{(A + B)e_i}^2 - \sum_i\norm{Ae_i}^2
+- \sum_i\norm{Be_i}^2\bigr)$ and each sum is independent of the basis
+by~(1).
+\end{proof}
+
 \begin{definition}[Hilbert--Schmidt norm]\label{spectral-svd:def:hs}
 For $A:V\to W$ and an orthonormal basis $(e_i)$ of $V$,
 \[
-  \norm A_{\mathrm{HS}}^2 = \sum_i\norm{Ae_i}^2 .
+  \norm A_{\mathrm{HS}}^2 = \sum_i\norm{Ae_i}^2 ,
 \]
+which does not depend on the basis (\cref{spectral-svd:prop:hs}); in
+orthonormal bases it is the \emph{Frobenius norm} of the matrix. It is
+the norm of the inner product of \cref{spectral-svd:prop:hs}~(2).
 \end{definition}
-
-The value does not depend on the basis: if $(f_j)$ is an orthonormal basis
-of $W$, then
-$\sum_i\norm{Ae_i}^2 = \sum_{i,j}\inner{f_j}{Ae_i}^2
-= \sum_{i,j}\inner{\adj Af_j}{e_i}^2 = \sum_j\norm{\adj Af_j}^2$, and the
-last expression does not involve $(e_i)$. With the bases of
-\cref{spectral-svd:thm:svd},
-$\norm A_{\mathrm{HS}}^2 = \sum_i\sigma_i^2$. In orthonormal bases it is
-the sum of the squares of the entries $\inner{f_j}{Ae_i}$ of the matrix,
-the \emph{Frobenius norm}. It is the norm of the inner product
-$\inner AB = \sum_i\inner{Ae_i}{Be_i}$ on the space of linear maps: this
-is bilinear and symmetric, $\inner AA = 0$ forces $Ae_i = 0$ for all $i$,
-hence $A = 0$, and it does not depend on the basis either, since
-$\inner AB = \frac12(\norm{A + B}_{\mathrm{HS}}^2 - \norm A_{\mathrm{HS}}^2
-- \norm B_{\mathrm{HS}}^2)$.
 
 \begin{theorem}[Eckart--Young--Mirsky]\label{spectral-svd:thm:eckart-young}
 Let $A:V\to W$ have the singular value decomposition of
@@ -897,14 +973,27 @@ value is the sum of the other eigenvalues.
 Let $D:\R^N\to V$ be the linear map with $De_j = u_j/\sqrt N$, where
 $\R^N$ has the dot product. Then $\adj Dv$ has components
 $\inner{u_j}v/\sqrt N$ and $D\adj D = C$, which is therefore self-adjoint
-and positive semidefinite; the singular values of $D$ are the square roots
-of the non-zero eigenvalues of $C$, and its vectors $w_i$ are eigenvectors
-of $C$. For a subspace $U$ of dimension $k$, $\Pi_UD$ has rank at most
-$k$, and
-$\norm{D - \Pi_UD}_{\mathrm{HS}}^2 = \frac1N\sum_j\norm{u_j - \Pi_Uu_j}^2$.
-By \cref{spectral-svd:thm:eckart-young} this is at least
-$\sum_{i > k}\sigma_i^2$, with equality when $\Pi_UD = D_k$, that is, for
-$U = \Span(w_1,\dots,w_k)$.
+and positive semidefinite. With the singular value decomposition of $D$,
+$Cw_i = D\adj Dw_i = \sigma_i^2w_i$ for $i\leq r$ and $Cw_i = 0$ for
+$i > r$: the orthonormal basis $(w_i)$ diagonalizes $C$, whose eigenvalues
+are $\sigma_1^2\geq\dots\geq\sigma_r^2$ followed by zeros. For a subspace
+$U$ of dimension $k$, $\Pi_UD$ has rank at most $k$, and
+$\norm{D - \Pi_UD}_{\mathrm{HS}}^2 = \frac1N\sum_j\norm{u_j - \Pi_Uu_j}^2$
+(\cref{spectral-svd:prop:hs}, with the standard basis of $\R^N$).
+
+If $k\geq r$ and $U = \Span(w_1,\dots,w_k)$, then $U\supseteq\im D$
+(\cref{spectral-svd:cor:svd}), so $\Pi_UD = D$ and the distance is $0$,
+the sum of the remaining (zero) eigenvalues. Let $k < r$. By
+\cref{spectral-svd:thm:eckart-young} the distance is at least
+$\sum_{i > k}\sigma_i^2$, the sum of the eigenvalues of $C$ other than the
+$k$ largest. For $U = \Span(w_1,\dots,w_k)$,
+\[
+  \Pi_UDe_j = \sum_{i\leq k}\inner{w_i}{De_j}w_i
+  = \sum_{i\leq k}\inner{\adj Dw_i}{e_j}w_i
+  = \sum_{i\leq k}\sigma_i\inner{v_i}{e_j}w_i = D_ke_j
+\]
+(\cref{inner-products:thm:projection}), so $\Pi_UD = D_k$ and the bound
+is attained.
 \end{proof}
 
 \begin{mlthread}[Machine learning: principal components and low-rank
@@ -1065,8 +1154,9 @@ $\bar z$, $\sum_i\norm{z_i + t}^2 = \sum_i\norm{z_i - \bar z}^2
 + N\norm{\bar z + t}^2$, smallest for $t = -\bar z$. When $Q$ must be a rotation
 and
 $\det(WV^\top) = -1$, one changes the sign of the last column of $W$;
-that this is optimal among rotations needs a further argument, omitted
-here.
+that this is optimal among rotations is quoted without proof from
+W.~Kabsch, \emph{Acta Crystallographica} A32 (1976), 922--923, and A34
+(1978), 827--828.
 
 \begin{mlthread}[Machine learning: embeddings and alignment]
 \begin{itemize}[nosep]

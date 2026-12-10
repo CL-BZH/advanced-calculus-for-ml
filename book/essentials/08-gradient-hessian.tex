@@ -7,7 +7,8 @@ symmetric bilinear form that needs no inner product; with one it becomes
 the Hessian operator. Taylor's formula gives the second-order conditions,
 convexity is read on the second differential, and smoothness and strong
 convexity give the rates of gradient descent. Newton's method uses the
-second differential itself as inner product and depends on no choice.}
+second differential itself as the map from covectors to vectors (an inner
+product where it is positive definite) and depends on no choice.}
 
 \esssection{Gradient}
 
@@ -48,6 +49,15 @@ $H_{ij}=\partial_i\partial_jf(a)$, and $f$ is $C^2$ iff the second partial
 derivatives exist and are continuous (\bk{gradient-hessian:prop:matrix}).
 \end{essdef}
 
+\begin{essdef}[2]{Class $C^k$}{gradient-hessian:def:ck}
+A map between open subsets of finite-dimensional affine spaces is of class
+$C^k$ if its components in frames have continuous partial derivatives up
+to order $k$; this does not depend on the frames, agrees with $C^1$ and
+$C^2$ as defined earlier, and sums, products and compositions of maps of
+class $C^k$ are of class $C^k$ (\bk{gradient-hessian:prop:ck}). Smooth
+means $C^k$ for every $k$.
+\end{essdef}
+
 \begin{essthm}[3]{Symmetry of the second differential}{gradient-hessian:thm:schwarz}
 If $f$ is a real function of class $C^2$ on an open subset of a
 finite-dimensional affine space, then for every $a$, $D^2f(a)$ is symmetric:
@@ -71,7 +81,9 @@ $D^2f$.
 Let $\varphi$ be $C^2$ on an open subset of an affine space with values in
 the domain $U$ of a $C^2$ function $f$, and $g=f\circ\varphi$. Then
 $D^2g(x)(h,k)=D^2f(\varphi(x))(D\varphi(x)h,D\varphi(x)k)+\dd f(\varphi(x))
-(D^2\varphi(x)(h,k))$. For affine $\varphi$ with linear part $A$ the second
+(D^2\varphi(x)(h,k))$, where $D^2\varphi(x)(h,k)$ is the derivative along
+$h$ of $x\mapsto D\varphi(x)k$. For affine $\varphi$ with linear part $A$ the
+second
 term vanishes, and under a change of basis $P$ the Hessian matrix becomes
 $P^\top HP$ (\bk{gradient-hessian:prop:affine}). Where $\varphi(x)$ is a
 critical point of $f$, the second term vanishes for every $\varphi$
@@ -79,18 +91,22 @@ critical point of $f$, the second term vanishes for every $\varphi$
 \end{essthm}
 
 \begin{essthm}[3]{Taylor's formula of order two}{gradient-hessian:thm:taylor}
-Let $f$ be $C^2$ on an open set $U$ containing the segment $[a,a+h]$. Then
+Let $f$ be a real function of class $C^2$ on an open subset $U$ of a
+finite-dimensional normed affine space, containing the segment $[a,a+h]$.
+Then
 $f(a+h)=f(a)+\dd f(a)(h)+\frac12D^2f(a+\theta h)(h,h)$ for some
 $\theta\in(0,1)$, hence $f(a+h)=f(a)+\dd f(a)(h)+\frac12D^2f(a)(h,h)+r(h)$
 with $r(h)/\norm h^2\to0$.
 \end{essthm}
 
 \begin{essthm}[3]{Second-order conditions}{gradient-hessian:thm:second-order}
-Let $f$ be $C^2$ on an open set $U$ and $a\in U$. A local minimum has
+Let $f$ be a real function of class $C^2$ on an open subset $U$ of a
+finite-dimensional affine space, and $a\in U$. A local minimum has
 $\dd f(a)=0$ and $D^2f(a)$ positive semidefinite. If $\dd f(a)=0$ and
 $D^2f(a)$ is positive definite, $a$ is a strict local minimum; if it is
 indefinite, $a$ is a saddle point (neither a local minimum nor a local
-maximum).
+maximum). The same holds for maxima with ``negative'' in place of
+``positive'' (apply it to $-f$).
 \end{essthm}
 
 \begin{essex}[2]{Classifying critical points}{gradient-hessian:ex:critical}
@@ -130,7 +146,8 @@ signature of $D^2f(a)$ (\bk{gradient-hessian:prop:hessian}).
 \esssection{Convexity and gradient descent}
 
 \begin{essthm}[3]{Characterizations of convexity}{gradient-hessian:thm:convex}
-Let $f$ be differentiable on a convex open set $U$. Then $f$ is convex iff
+Let $f$ be a real function, differentiable on a convex open subset $U$ of a
+finite-dimensional affine space. Then $f$ is convex iff
 $f(b)\ge f(a)+\dd f(a)(b-a)$ for all $a,b\in U$; if $f$ is $C^2$, iff
 $D^2f(a)$ is positive semidefinite at every $a$. A critical point of a
 differentiable convex function is a global minimum
@@ -152,9 +169,10 @@ and $h$.
 \end{essdef}
 
 \begin{essthm}[3]{Quadratic bounds}{gradient-hessian:prop:bounds}
-In the setting of \bk{gradient-hessian:def:smooth}: if $f$ is $L$-smooth,
-$f(b)\le f(a)+\dd f(a)(b-a)+\frac L2\norm{b-a}^2$ (descent lemma); if $f$ is
-$\mu$-strongly convex, $f(b)\ge f(a)+\dd f(a)(b-a)+\frac\mu2\norm{b-a}^2$.
+In the setting of \bk{gradient-hessian:def:smooth}, for all $a,b\in U$: if
+$f$ is $L$-smooth, $f(b)\le f(a)+\dd f(a)(b-a)+\frac L2\norm{b-a}^2$
+(descent lemma); if $f$ is $\mu$-strongly convex, $f(b)\ge f(a)+\dd
+f(a)(b-a)+\frac\mu2\norm{b-a}^2$.
 Hence one step $a_+=a-\eta\nabla f(a)\in U$ of an $L$-smooth $f$ gives
 $f(a_+)\le f(a)-\eta(1-\frac{L\eta}2)\norm{\nabla f(a)}^2$, a decrease for
 $0<\eta<2/L$, largest for $\eta=1/L$ (\bk{gradient-hessian:cor:step}).
