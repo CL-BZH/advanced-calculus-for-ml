@@ -105,7 +105,11 @@ associative, bilinear, also with respect to multiplication by functions,
 and $\eta\wedge\omega = (-1)^{kl}\,\omega\wedge\eta$. For a function $f$,
 $f\wedge\omega = f\omega$. Finally, a $k$-form applied to $k$ vector
 fields gives a smooth function,
-$p\mapsto\omega(p)\bigl(X_1(p),\dots,X_k(p)\bigr)$.
+$p\mapsto\omega(p)\bigl(X_1(p),\dots,X_k(p)\bigr)$: in a chart, with
+$\omega = \sum_I\omega_I\,\dd x_I$ and $X_j = \sum_iX_j^i\partial_i$, it
+is $\sum_I\omega_I\det\bigl[X_j^{i_a}\bigr]_{a,j}$
+(\cref{multilinear-algebra:thm:wedge}~(4)), a sum of products of smooth
+functions.
 
 \begin{table}[ht]
 \centering
@@ -175,7 +179,8 @@ Let $F:M\to N$ and $G:N\to P$ be smooth.
         $F^*(f\omega) = (f\circ F)\,F^*\omega$ for a function $f$.
   \item $(G\circ F)^* = F^*\circ G^*$.
   \item $F^*(\dd g) = \dd(g\circ F)$ for every function $g$ on $N$.
-  \item If $y$ is a chart of $N$ and $F_i = y_i\circ F$, then
+  \item If $y$ is a chart of $N$ with domain $U'$ and
+        $F_i = y_i\circ F$, then on the open set $F^{-1}(U')$
         \[
           F^*\Bigl(\sum_I\omega_I\,\dd y_I\Bigr)
           = \sum_I(\omega_I\circ F)\;
@@ -241,8 +246,9 @@ the wedge product alone.
 \end{example}
 
 \begin{theorem}[Pull-back in top degree]\label{differential-forms:thm:top}
-Let $M$ and $N$ have the same dimension $n$, with charts $x$ and $y$,
-and let $F:M\to N$ be smooth, with $F_i = y_i\circ F$. Then
+Let $M$ and $N$ have the same dimension $n$, with charts $x$ and $y$ of
+domains $U$ and $U'$, and let $F:M\to N$ be smooth, with
+$F_i = y_i\circ F$. Then on $U\cap F^{-1}(U')$
 \[
   F^*\bigl(g\,\dd y_1\wedge\dots\wedge\dd y_n\bigr)
   = (g\circ F)\,\det\Bigl[\frac{\partial F_i}{\partial x_j}\Bigr]\,
@@ -464,7 +470,10 @@ For every smooth map $F:M\to N$ and every form $\omega$ on $N$,
 \begin{proof}
 Let $(U', y)$ be a chart of $N$ and $W = F^{-1}(U')$, an open subset of
 $M$. It is enough to prove the equality on $W$, since these sets cover
-$M$. On $U'$ write $\omega = \sum_I\omega_I\,\dd y_I$; on $W$,
+$M$; and on $W$ both sides may be computed from the restrictions to $W$
+and $U'$, since $\dd$ is local (\cref{differential-forms:thm:d}~(d)) and
+$(F^*\omega)|_W = (F|_W)^*(\omega|_{U'})$, pull-backs being computed
+pointwise. On $U'$ write $\omega = \sum_I\omega_I\,\dd y_I$; on $W$,
 $F^*\omega = \sum_I(\omega_I\circ F)\,\dd F_{i_1}\wedge\dots\wedge
 \dd F_{i_k}$ by \cref{differential-forms:prop:pullback}. As in the proof
 of \cref{differential-forms:lem:chart}, rules (b) and (c) give
@@ -632,7 +641,10 @@ of a $1$-form along the segment from $a$ to $a + w$ by
   \int_{[a,\,a+w]}\omega = \int_0^1\omega(a + tw)(w)\,\dd t ,
 \]
 the sum of the values of $\omega$ on the small displacements that make
-up the segment. Traversing the segment backwards changes the sign.
+up the segment. Traversing the segment backwards changes the sign: the
+substitution $t\mapsto1 - t$ gives
+$\int_0^1\omega(a + w - tw)(-w)\,\dd t
+= -\int_0^1\omega(a + sw)(w)\,\dd s$.
 
 \begin{proposition}[Circulation around a small parallelogram]
 \label{differential-forms:prop:circulation}
@@ -650,7 +662,8 @@ traversed in this order. Then
 \end{proposition}
 
 \begin{proof}
-\emph{Step 1: the circulation as two brackets.} Write
+\emph{Step 1: the circulation as two brackets.} Since $U$ is open, the
+parallelogram lies in $U$ for $h$ small enough, which we assume. Write
 $I(a, w) = \int_0^1\omega(a + tw)(w)\,\dd t$. The third and fourth
 sides are traversed backwards, so
 \[
@@ -658,8 +671,11 @@ sides are traversed backwards, so
        - \bigl[I(p + hv, hu) - I(p, hu)\bigr] .
 \]
 \emph{Step 2: each bracket to second order.} In the first bracket,
-$\omega(q + hu) - \omega(q) = h\int_0^1D\omega(q + shu)u\,\dd s$ for
-$q = p + thv$, so the bracket equals
+$\omega(q + hu)(v) - \omega(q)(v) = h\int_0^1\bigl(D\omega(q + shu)u
+\bigr)(v)\,\dd s$ for $q = p + thv$, by the fundamental theorem of
+calculus applied to the real function $s\mapsto\omega(q + shu)(v)$,
+whose derivative is $h\bigl(D\omega(q + shu)u\bigr)(v)$; so the bracket
+equals
 \[
   h^2\int_0^1\!\!\int_0^1
   \bigl(D\omega(p + shu + thv)u\bigr)(v)\,\dd s\,\dd t
@@ -775,15 +791,39 @@ On the punctured plane $M = \R^2\setminus\{0\}$, let
   \omega = \frac{x\,\dd y - y\,\dd x}{x^2 + y^2} .
 \]
 It is closed: with $r^2 = x^2 + y^2$,
-$\partial_x(x/r^2) = (y^2 - x^2)/r^4 = \partial_y(-y/r^2)$. By
-\cref{differential-forms:ex:polar}, its pull-back by the polar map is
-$\dd\theta$: on any open half-plane bounded by a line through $0$, or on
-the plane without a closed half-line, $\omega$ is the differential of a
-polar angle. But it is not exact on $M$. If $\omega = \dd f$ with $f$
+$\partial_x(x/r^2) = (y^2 - x^2)/r^4 = \partial_y(-y/r^2)$. It is
+locally exact, in three steps.
+\begin{enumerate}[nosep]
+  \item By \cref{differential-forms:ex:polar}, its pull-back by the
+        polar map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is
+        $\dd\theta$.
+  \item $P$ is a diffeomorphism from $(0, \infty)\times(-\pi, \pi)$
+        onto the plane without the closed half-line
+        $\{(x, 0) : x\leq0\}$ (\cref{change-of-variables:sec:polar}).
+        With $\theta = \Theta\circ P$, $\Theta$ the second component of
+        $P^{-1}$, $(P^{-1})^*\dd\theta = \dd\Theta$
+        (\cref{differential-forms:prop:pullback}~(3)), and
+        $\omega = (P^{-1})^*P^*\omega = \dd\Theta$ by
+        \cref{differential-forms:prop:pullback}~(2): on this set
+        $\omega$ is the differential of a polar angle.
+  \item $\omega$ is invariant under the rotations $\rho$ about $0$:
+        for the angle $\alpha$, with $c = \cos\alpha$, $s = \sin\alpha$,
+        $\rho^*x = cx - sy$ and $\rho^*y = sx + cy$, so
+        $\rho^*(x^2 + y^2) = x^2 + y^2$ and, expanding,
+        $\rho^*(x\,\dd y - y\,\dd x)
+        = (cx - sy)(s\,\dd x + c\,\dd y) - (sx + cy)(c\,\dd x - s\,\dd y)
+        = (c^2 + s^2)(x\,\dd y - y\,\dd x)$. So on the plane without any closed
+        half-line from
+        $0$, and on any open half-plane bounded by a line through $0$
+        (which lies in such a set), $\omega = \dd(\Theta\circ\rho^{-1})$
+        for a suitable rotation $\rho$.
+\end{enumerate}
+But it is not exact on $M$. If $\omega = \dd f$ with $f$
 smooth on $M$, pull back by $c(t) = (\cos t, \sin t)$: by
 \cref{differential-forms:prop:pullback},
 $c^*\omega = \dd(f\circ c) = (f\circ c)'(t)\,\dd t$, whereas the
-substitution gives $c^*\omega = \dd t$. So $(f\circ c)' = 1$ and
+substitution $x = \cos t$, $y = \sin t$ gives
+$c^*\omega = (\cos^2t + \sin^2t)\,\dd t = \dd t$. So $(f\circ c)' = 1$ and
 $f(c(2\pi)) - f(c(0)) = 2\pi$, although $c(2\pi) = c(0)$.
 \end{example}
 
@@ -868,6 +908,11 @@ For $v\in V$ and $\omega\in\Lambda^kV^*$ with $k\geq1$, the
 and $i_vc = 0$ for a number $c$. For a vector field $X$ and a form
 $\omega$ on a manifold, $(i_X\omega)(p) = i_{X(p)}\,\omega(p)$.
 \end{definition}
+
+On a manifold, $i_X\omega$ is a smooth $(k - 1)$-form: in a chart its
+components $(i_X\omega)(\partial_{j_2},\dots,\partial_{j_k})
+= \omega(X, \partial_{j_2},\dots,\partial_{j_k})$ are values of $\omega$
+on smooth vector fields, hence smooth functions.
 
 \begin{proposition}[Rules for the interior product]
 \label{differential-forms:prop:interior}
@@ -1208,15 +1253,22 @@ moving $y$. Simultaneous gradient descent follows the covector field
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.92]
   \begin{scope}
+    % no arrow at the origin, where the field vanishes
     \foreach \x in {-2,-1,...,2}
-      \foreach \y in {-2,-1,...,2}
-        \draw[->, bookdef!70, line width=0.5pt]
-          (\x,\y) -- ++({-0.22*\x},{-0.22*\y});
+      \foreach \y in {-2,-1,...,2} {
+        \pgfmathtruncatemacro{\z}{abs(\x) + abs(\y)}
+        \ifnum\z>0
+          \draw[->, bookdef!70, line width=0.5pt]
+            (\x,\y) -- ++({-0.22*\x},{-0.22*\y});
+        \fi
+      }
+    % iterates p_{k+1} = (1 - eta) p_k with eta = 0.3
     \draw[bookaccent, thick] (2.2,1.6)
       \foreach \k in {1,...,9}
-        { -- ({2.2*0.7^\k},{1.6*0.7^\k}) };
+        { -- ({2.2*(1 - 0.3)^\k},{1.6*(1 - 0.3)^\k}) };
     \foreach \k in {0,...,9}
-      \fill[bookaccent] ({2.2*0.7^\k},{1.6*0.7^\k}) circle (1.3pt);
+      \fill[bookaccent] ({2.2*(1 - 0.3)^\k},{1.6*(1 - 0.3)^\k})
+        circle (1.3pt);
     \fill (0,0) circle (1.6pt);
     \node at (0,-2.9) {$\xi = x\,\dd x + y\,\dd y
       = \dd\bigl(\tfrac12(x^2 + y^2)\bigr)$};
@@ -1224,14 +1276,21 @@ moving $y$. Simultaneous gradient descent follows the covector field
   \end{scope}
   \begin{scope}[shift={(7.4,0)}]
     \foreach \x in {-2,-1,...,2}
-      \foreach \y in {-2,-1,...,2}
-        \draw[->, bookdef!70, line width=0.5pt]
-          (\x,\y) -- ++({-0.22*\y},{0.22*\x});
+      \foreach \y in {-2,-1,...,2} {
+        \pgfmathtruncatemacro{\z}{abs(\x) + abs(\y)}
+        \ifnum\z>0
+          \draw[->, bookdef!70, line width=0.5pt]
+            (\x,\y) -- ++({-0.22*\y},{0.22*\x});
+        \fi
+      }
+    % each step with eta = 0.4 turns by atan(0.4) and multiplies the
+    % distance by sqrt(1 + 0.4^2) = sqrt(1.16)
     \draw[bookpitfall, thick] (0:0.6)
       \foreach \k in {1,...,20}
-        { -- ({\k*21.8}:{0.6*1.077^\k}) };
+        { -- ({\k*atan(0.4)}:{0.6*sqrt(1.16)^\k}) };
     \foreach \k in {0,...,20}
-      \fill[bookpitfall] ({\k*21.8}:{0.6*1.077^\k}) circle (1.3pt);
+      \fill[bookpitfall] ({\k*atan(0.4)}:{0.6*sqrt(1.16)^\k})
+        circle (1.3pt);
     \fill (0,0) circle (1.6pt);
     \node at (0,-2.9) {$\xi = y\,\dd x - x\,\dd y$};
     \node at (0,-3.5) {$\dd\xi = -2\,\dd x\wedge\dd y$};
