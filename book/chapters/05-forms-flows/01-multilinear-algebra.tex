@@ -91,7 +91,13 @@ Its \emph{components} in the basis $e$ are the $n^{p+q}$ numbers
 The \emph{tensor product} of a tensor $S$ of type $(p, q)$ and a tensor
 $T$ of type $(p', q')$ is the tensor of type $(p + p', q + q')$
 obtained by multiplying their values, each on its own arguments:
-$(S\otimes T)(\dots) = S(\dots)\,T(\dots)$.
+\[
+\begin{aligned}
+  &(S\otimes T)(\phi_1,\dots,\phi_{p+p'}, v_1,\dots,v_{q+q'})\\
+  &\qquad= S(\phi_1,\dots,\phi_p, v_1,\dots,v_q)\,
+    T(\phi_{p+1},\dots,\phi_{p+p'}, v_{q+1},\dots,v_{q+q'}) .
+\end{aligned}
+\]
 \end{definition}
 
 A tensor of type $(0, 1)$ is a covector. A tensor of type $(1, 0)$ is a
@@ -255,8 +261,8 @@ $v\otimes\phi$, $A\otimes v$ and $A\otimes B$.
 
 Two slots of the same kind cannot be contracted without more structure:
 $\sum_iG_{ii}$ is not invariant under $G\mapsto P^\top GP$. An inner
-product repairs this by converting one slot
-(\cref{multilinear-algebra:sec:metric}).
+product repairs this by converting one slot: the trace of $G^{-1}[T]$ is
+invariant (\cref{multilinear-algebra:prop:sharp}).
 
 \begin{mlthread}[Machine learning: a tensor is more than an array]
 \begin{itemize}[nosep]
@@ -296,7 +302,13 @@ From now on we consider tensors of type $(0, k)$: $k$-linear forms on
 $V$. A permutation $\sigma$ of $\{1,\dots,k\}$ acts on them by permuting
 the arguments:
 $(\sigma T)(v_1,\dots,v_k) = T(v_{\sigma(1)},\dots,v_{\sigma(k)})$, and
-$\tau(\sigma T) = (\tau\sigma)T$.
+$\tau(\sigma T) = (\tau\sigma)T$: with $w_i = v_{\tau(i)}$,
+\[
+  \bigl(\tau(\sigma T)\bigr)(v_1,\dots,v_k)
+  = (\sigma T)(w_1,\dots,w_k)
+  = T(w_{\sigma(1)},\dots,w_{\sigma(k)})
+  = T(v_{\tau\sigma(1)},\dots,v_{\tau\sigma(k)}) .
+\]
 
 \begin{lemma}[Sign of a permutation]\label{multilinear-algebra:lem:sign}
 Let $\operatorname{sgn}(\sigma) = (-1)^N$, where $N$ is the number of
@@ -379,10 +391,18 @@ In particular $\Lambda^kV^* = \{0\}$ for $k > n$.
         (\cref{multilinear-algebra:lem:sign}), so $\sigma\omega =
         -\omega$.
   \item \emph{(2)$\Rightarrow$(1).} Every permutation is a product of
-        exchanges (sort the list $\sigma(1), \dots, \sigma(k)$ by
-        exchanging neighbours). If $\sigma = \tau_1\cdots\tau_r$, then
-        $\sigma\omega = (-1)^r\omega$, and $(-1)^r = \operatorname{sgn}
-        (\sigma)$ by the product rule.
+        exchanges. Let $s_i$ be the exchange of $i$ and $i + 1$. If
+        $\sigma$ has $N > 0$ inversions, some $i$ has
+        $\sigma(i) > \sigma(i + 1)$, and $\sigma s_i$, which lists
+        $\sigma(1),\dots,\sigma(k)$ with the entries $i$ and $i + 1$
+        swapped, has $N - 1$ inversions: only the pair $(i, i + 1)$
+        changes. By induction on $N$,
+        $\sigma s_{i_1}\cdots s_{i_N} = \mathrm{id}$, so
+        $\sigma = s_{i_N}\cdots s_{i_1}$, each $s_i$ being its own
+        inverse. If $\sigma = \tau_1\cdots\tau_r$ with exchanges
+        $\tau_j$, then $\sigma\omega = \tau_1(\cdots(\tau_r\omega))
+        = (-1)^r\omega$ by (2) and $\tau(\sigma T) = (\tau\sigma)T$, and
+        $(-1)^r = \operatorname{sgn}(\sigma)$ by the product rule.
   \item \emph{(2)$\Rightarrow$(3).} If $v_i = v_j$ with $i\neq j$,
         exchanging them changes nothing in the arguments, and changes the
         sign of the value: $\omega(\dots) = -\omega(\dots)$, so it is $0$.
@@ -505,7 +525,19 @@ matrix, by Leibniz's formula, which we take as its definition.
           = \frac1{k!\,l!\,m!}\mathcal A(\omega\otimes\eta\otimes\theta) ,
         \]
         and $\omega\wedge(\eta\wedge\theta)$ gives the same expression.
-        The formula for $r$ factors follows by induction on $r$.
+        For $r$ factors, induct on $r$: if
+        $\Omega = \omega_1\wedge\dots\wedge\omega_{r-1}
+        = \mathcal A(U)/(k_1!\cdots k_{r-1}!)$ with
+        $U = \omega_1\otimes\dots\otimes\omega_{r-1}$, of degree
+        $K = k_1 + \dots + k_{r-1}$, then by the definition and step~2,
+        \[
+          \Omega\wedge\omega_r
+          = \frac1{K!\,k_r!}\,\frac{\mathcal A\bigl(\mathcal A(U)\otimes
+            \omega_r\bigr)}{k_1!\cdots k_{r-1}!}
+          = \frac{K!}{K!\,k_r!\,k_1!\cdots k_{r-1}!}\,
+            \mathcal A(U\otimes\omega_r) ,
+        \]
+        which is the formula for $r$ factors.
   \item \emph{Graded commutativity (3).} $\eta\otimes\omega =
         \rho(\omega\otimes\eta)$, where $\rho$ moves the last $l$
         arguments in front of the first $k$. Moving each of the $l$
@@ -739,11 +771,23 @@ since $e_1^*\wedge e_1^* = 0$: the shadow on the $(x_1, x_3)$ plane of
 the image of the unit square has signed area $1$.
 \end{example}
 
+\begin{lemma}\label{multilinear-algebra:lem:line}
+Let $A:V\to V$ be linear, $n = \dim V\geq1$. There is a unique number
+$c$ with $A^*\omega = c\,\omega$ for every $\omega\in\Lambda^nV^*$.
+\end{lemma}
+
+\begin{proof}
+$\Lambda^nV^*$ is a line, spanned by some $\omega_0\neq0$
+(\cref{multilinear-algebra:thm:basis}), and $A^*\omega_0$, an
+alternating $n$-form on $V$, lies on it: $A^*\omega_0 = c\,\omega_0$ for
+a unique $c$. For $\omega = t\omega_0$, linearity of $A^*$ gives
+$A^*\omega = tc\,\omega_0 = c\,\omega$.
+\end{proof}
+
 \begin{definition}[Determinant of an operator]
 \label{multilinear-algebra:def:det}
-Let $A:V\to V$ be linear. Since $\Lambda^nV^*$ is a line, the linear map
-$A^*$ on it is the multiplication by a number, the
-\emph{determinant} of $A$:
+The \emph{determinant} $\det A$ of a linear $A:V\to V$ is the number $c$
+of \cref{multilinear-algebra:lem:line}:
 \[
   A^*\omega = (\det A)\,\omega\qquad\text{for all }\omega\in\Lambda^nV^* .
 \]
@@ -929,8 +973,11 @@ the forms of that half are positive.
 The relation is an equivalence: $\det I = 1 > 0$; if $e' = eP$ then
 $e = e'P^{-1}$ with $\det P^{-1} = 1/\det P$, of the same sign; and if
 $e'' = e'Q$ then $e'' = e(PQ)$ with $\det(PQ) = \det P\det Q$. There
-are two classes: every basis $e'$ has the orientation of $e$ or of
-$(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$. The two
+are exactly two classes: every basis $e'$ has the orientation of $e$ or
+of $(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$ (if
+$\det P < 0$, then $e' = (-e_1, e_2,\dots)DP$ with
+$D = \diag(-1, 1,\dots, 1)$ and $\det(DP) > 0$); and these two differ,
+since $(-e_1, e_2,\dots, e_n) = eD$ with $\det D = -1 < 0$. The two
 descriptions agree by (4) of \cref{multilinear-algebra:thm:det}: a
 non-zero $n$-form has the same sign on $e$ and $e'$ exactly when
 $\det P > 0$, and two non-zero $n$-forms are proportional
@@ -941,6 +988,8 @@ when they lie in the same half.
 An invertible operator of $V$ maps
 positive bases to positive bases if $\det A > 0$, and to negative ones
 if $\det A < 0$: it \emph{preserves} or \emph{reverses} the orientation.
+Indeed, for a basis $e$, $(Ae_1,\dots,Ae_n) = eM$ with $M$ the matrix of
+$A$ in $e$, and $\det M = \det A$ (\cref{multilinear-algebra:thm:det}~(3)).
 On $\R^n$ the standard orientation is that of the standard basis. A
 vector space has no preferred orientation; exchanging two basis
 vectors, or changing the sign of one, reverses it
@@ -1002,7 +1051,28 @@ with an inner product, tensors of types $(p, q)$ and $(p', q')$ with
 $p + q = p' + q'$ can be identified, and the identification changes the
 components by factors $G$ or $G^{-1}$. This is the only place where
 ``vector'' and ``covector'' may be confused, and it is the choice of an
-inner product that allows it.
+inner product that allows it. The case used most is a bilinear form.
+
+\begin{proposition}[Converting a slot]\label{multilinear-algebra:prop:sharp}
+Let $T$ be a bilinear form on $V$. There is exactly one operator
+$T^\sharp:V\to V$ with $T(u, v) = \inner u{T^\sharp v}$ for all $u, v$.
+In a basis with Gram matrix $G$, its matrix is $G^{-1}[T]$, with
+$[T] = [T(e_i, e_j)]$, and its trace $\tr(G^{-1}[T])$ does not depend on
+the basis.
+\end{proposition}
+
+\begin{proof}
+For fixed $v$, $u\mapsto T(u, v)$ is a covector, so there is exactly one
+$w$ with $T(u, v) = \inner uw$ for all $u$
+(\cref{inner-products:thm:riesz}); put $T^\sharp v = w$. By uniqueness,
+$T^\sharp(av + bv') = aT^\sharp v + bT^\sharp v'$, since the right side
+satisfies the defining identity for $av + bv'$. In components,
+$\inner u{T^\sharp v} = [u]^\top G\,[T^\sharp][v]$ and
+$T(u, v) = [u]^\top[T][v]$ for all $[u]$, $[v]$, so
+$G[T^\sharp] = [T]$. The trace of an operator is the trace of its matrix
+in any basis, unchanged by $A\mapsto P^{-1}AP$ (the invariants of an
+operator in \cref{ch:duality}, via $\tr(XY) = \tr(YX)$).
+\end{proof}
 
 \begin{theorem}[Volume form]\label{multilinear-algebra:thm:volume}
 On an oriented inner product space there is exactly one $n$-form
@@ -1064,13 +1134,15 @@ orthonormal in $V^*$.
 
 \begin{proposition}[Inner product on $\Lambda^kV^*$]
 \label{multilinear-algebra:prop:inner}
-There is exactly one inner product on $\Lambda^kV^*$ with
+Let $k\geq1$. There is exactly one inner product on $\Lambda^kV^*$ with
 \[
   \inner{\phi_1\wedge\dots\wedge\phi_k}{\psi_1\wedge\dots\wedge\psi_k}
   = \det\bigl[\inner{\phi_i}{\psi_j}\bigr]
 \]
 for all covectors. For every orthonormal basis $o$ of $V$, the $o_I^*$,
-$I$ increasing, are an orthonormal basis of it.
+$I$ increasing, are an orthonormal basis of it. On
+$\Lambda^0V^* = \R$ one takes $\inner ab = ab$, the formula for empty
+families of covectors (the determinant of the empty matrix is $1$).
 \end{proposition}
 
 \begin{proof}
