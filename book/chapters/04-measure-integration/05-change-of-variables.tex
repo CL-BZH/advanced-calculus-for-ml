@@ -204,8 +204,12 @@ Let $\epsilon > 0$.
         $Q_i$.
   \item \emph{Adding up.} $g(Q) = \bigcup_ig(Q_i)$, so $\lambda(g(Q))\leq
         \sum_i\lambda(g(Q_i))$. The $Q_i$ overlap only along faces, which
-        are null sets (pieces of hyperplanes,
-        \cref{measures:prop:lebesgue}), so $\sum_i\int_{Q_i}\abs{\det Dg}
+        are null sets: a face lies in a hyperplane $\{x_i = c\}$, the
+        image of $\{x_n = 0\}$, a null set
+        (\cref{measures:prop:lebesgue}~(4)), by a permutation of the
+        coordinates, of determinant $\pm1$, followed by a translation
+        (\cref{measures:thm:linear,measures:thm:translation}), so
+        $\sum_i\int_{Q_i}\abs{\det Dg}
         = \int_Q\abs{\det Dg}$. Hence $\lambda(g(Q))\leq(1 + \epsilon)^n
         \int_Q\abs{\det Dg}\,\dd\lambda$, for every $\epsilon > 0$; let
         $\epsilon\to0$. \qedhere
@@ -470,9 +474,12 @@ The point where a density is largest is not carried along by a change
 of variables (\cref{change-of-variables:fig:density}). So ``the most
 probable value'' of a continuous quantity, such as a maximum a
 posteriori estimate of a parameter, depends on how the quantity is
-parametrized. Statements about probabilities of sets, expectations,
-medians of real variables and maxima of likelihoods (which are
-functions of the parameter, not densities in it) do not.
+parametrized. Statements about probabilities of sets, expectations
+$\E[h(X)]$ of functions of the quantity (if $Y = \phi(X)$, then
+$\E[h(X)] = \E[h(\phi^{-1}(Y))]$ by the transfer theorem), medians of
+real variables under an increasing change of variables, and maxima of
+likelihoods (which are functions of the parameter, not densities in it)
+do not.
 \end{pitfall}
 
 \begin{example}[Gaussian measures]\label{change-of-variables:ex:gauss}
@@ -493,8 +500,8 @@ The normalizing constant of a Gaussian is a Jacobian determinant.
 
 \section{Polar coordinates}\label{change-of-variables:sec:polar}
 
-The map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is injective on
-$(0, \infty)\times(-\pi, \pi)$, of class $C^1$, with
+The map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is of class $C^1$
+on $(0, \infty)\times(-\pi, \pi)$, with
 \[
   \det DP(r, \theta)
   = \det\begin{bmatrix}\cos\theta & -r\sin\theta\\
@@ -623,28 +630,86 @@ $\sqrt{\det G}\,\dd u_1\,\dd u_2$.}
 \label{change-of-variables:fig:surface}
 \end{figure}
 
-A submanifold of $\R^n$ is covered by countably many images of
-parametrizations $\psi_j$, because the open sets of $\R^n$ have a
-countable base. The images are of the form $M\cap U_j$ with $U_j$ open,
-hence Borel, so $B_1 = \psi_1(\Omega_1)$ and
-$B_j = \psi_j(\Omega_j)\setminus(B_1\cup\dots\cup B_{j-1})$ cut $M$ into
-disjoint Borel pieces, each inside one image. Put
-$\operatorname{vol}_M(A) = \sum_j\operatorname{vol}_M(A\cap B_j)$, each
-term computed with $\psi_j$. Each term is a measure in $A$: it is the
-measure with density $\sqrt{\det G_j}$ of \cref{lebesgue-integral:cor:additive}
-evaluated at $\psi_j^{-1}(A\cap B_j)$, and $\psi_j^{-1}$ preserves
-disjoint unions; so $\operatorname{vol}_M$ is a measure on the Borel sets
-of $M$. It does not depend on the pieces: for a second cut $(B'_k)$,
-both sums equal $\sum_{j,k}\operatorname{vol}_M(A\cap B_j\cap B'_k)$, by
-additivity within one parametrization and
-\cref{change-of-variables:thm:independent} for the sets
-$A\cap B_j\cap B'_k$, which lie in two images. By \cref{fubini:lem:density} and
-the transfer
-theorem, for measurable $f\geq0$,
+To measure sets that do not lie in one image, cut $M$ into pieces that
+do. For a parametrization $\psi$, write $\nu_\psi(E) =
+\int_{\psi^{-1}(E)}\sqrt{\det G}\,\dd\lambda$ for Borel $E\subset
+\psi(\Omega)$; it is a measure in $E$, the measure with density
+$\sqrt{\det G}$ of \cref{lebesgue-integral:cor:additive}~(3) evaluated at
+$\psi^{-1}(E)$, since $\psi^{-1}$ preserves disjoint unions.
+
+\begin{definition}[Volume measure]\label{change-of-variables:def:volM}
+Let $\psi_j:\Omega_j\to M$, $j\geq1$, be countably many
+parametrizations whose images cover $M$, and put
+$B_1 = \psi_1(\Omega_1)$ and
+$B_j = \psi_j(\Omega_j)\setminus(B_1\cup\dots\cup B_{j-1})$. For a Borel
+set $A\subset M$,
 \[
-  \int_{\psi(\Omega)}f\,\dd\!\operatorname{vol}_M
-  = \int_\Omega f\bigl(\psi(u)\bigr)\sqrt{\det G(u)}\,\dd u .
+  \operatorname{vol}_M(A) = \sum_j\nu_{\psi_j}(A\cap B_j) .
 \]
+\end{definition}
+
+\begin{proposition}\label{change-of-variables:prop:volM}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item Families as in \cref{change-of-variables:def:volM} exist, and
+        $M$ and the $B_j$ are Borel sets of $\R^n$.
+  \item $\operatorname{vol}_M$ is a measure on the Borel sets of $M$.
+  \item It does not depend on the family of parametrizations.
+  \item For a parametrization $\psi$ and a Borel set
+        $A\subset\psi(\Omega)$, $\operatorname{vol}_M(A) = \nu_\psi(A)$,
+        the number of \cref{change-of-variables:def:volume}. Hence, for
+        measurable $f\geq0$,
+        \[
+          \int_{\psi(\Omega)}f\,\dd\!\operatorname{vol}_M
+          = \int_\Omega f\bigl(\psi(u)\bigr)\sqrt{\det G(u)}\,\dd u .
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Existence.} Every $p\in M$ has an open neighbourhood
+        $U$ with $M\cap U = \psi(\Omega)$ for a parametrization $\psi$,
+        and an open neighbourhood $U'$ with $M\cap U' = g^{-1}(0)$ for a
+        continuous $g:U'\to\R^{n-k}$ (\cref{submanifolds:thm:four}, (d)
+        and (b)). Choose an open ball $Q$ with rational centre and
+        rational radius such that $p\in Q\subset U\cap U'$. Then
+        $M\cap Q = \psi(\psi^{-1}(Q))$, the restriction of $\psi$ to the
+        open set $\psi^{-1}(Q)$ is a parametrization, and
+        $M\cap Q = g^{-1}(0)\cap Q$ is the intersection of a closed
+        subset of $U'$ with the open set $Q$, a Borel set of $\R^n$.
+        There are countably many such balls, so countably many
+        parametrizations, with Borel images, cover $M$. Then $M$, a
+        countable union of these images, and the $B_j$ are Borel.
+  \item \emph{A measure.} The Borel sets of $M$ are the Borel sets of
+        $\R^n$ contained in $M$ (\cref{measures:lem:restriction}). The
+        $B_j$ are disjoint and cover $M$, each $A\cap B_j$ is a Borel set
+        of $\psi_j(\Omega_j)$, and each term $A\mapsto\nu_{\psi_j}(A\cap
+        B_j)$ is a measure. A countable sum of measures is a measure: for
+        disjoint $A_m$, exchange the two sums of non-negative terms
+        (\cref{fubini:ex:series}).
+  \item \emph{Independence.} For a second family with pieces $B'_k$,
+        $\nu_{\psi_j}(A\cap B_j) = \sum_k\nu_{\psi_j}(A\cap B_j\cap
+        B'_k)$, and $\nu_{\psi_j}(A\cap B_j\cap B'_k) =
+        \nu_{\psi'_k}(A\cap B_j\cap B'_k)$ by
+        \cref{change-of-variables:thm:independent}, the set lying in the
+        two images. So both definitions equal
+        $\sum_{j,k}\nu_{\psi_j}(A\cap B_j\cap B'_k)$, the order of
+        summation being free for non-negative terms.
+  \item \emph{Consistency.} For $A\subset\psi(\Omega)$, each $A\cap B_j$
+        lies in the images of $\psi_j$ and of $\psi$, so
+        $\nu_{\psi_j}(A\cap B_j) = \nu_\psi(A\cap B_j)$
+        (\cref{change-of-variables:thm:independent}); summing over $j$,
+        and using that $\nu_\psi$ is a measure, gives
+        $\operatorname{vol}_M(A) = \nu_\psi(A)$. So on the Borel sets of
+        $\psi(\Omega)$, $\operatorname{vol}_M$ is the push-forward by
+        $\psi$ of the measure with density $\sqrt{\det G}$ on $\Omega$,
+        and the formula follows from the transfer theorem
+        (\cref{lebesgue-integral:thm:transfer}) and
+        \cref{fubini:lem:density}. \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{example}\label{change-of-variables:ex:volumes}
 \begin{enumerate}[nosep]
@@ -686,16 +751,32 @@ $\sqrt{\det G(u)}\,\dd u$ defines the same measure in every chart: the
 \begin{proposition}[Push-forward by a parametrization]
 \label{change-of-variables:prop:injective}
 Let $\mu$ be a measure on $\Omega$ with density $p$ with respect to
-Lebesgue measure. Then $\psi_\#\mu$ is carried by $M$ and has the
-density $p/\sqrt{\det G}$, evaluated at $\psi^{-1}$, with respect to
-$\operatorname{vol}_M$.
+Lebesgue measure. Then $\psi_\#\mu$ is carried by $M$, that is,
+$\psi_\#\mu(\R^n\setminus M) = 0$, and it has, with respect to
+$\operatorname{vol}_M$, the density $q$ equal to
+$(p/\sqrt{\det G})\circ\psi^{-1}$ on $\psi(\Omega)$ and to $0$ on
+$M\setminus\psi(\Omega)$.
 \end{proposition}
 
 \begin{proof}
-$\psi_\#\mu(A) = \int_{\psi^{-1}(A)}p\,\dd\lambda
-= \int_{\psi^{-1}(A)}\frac p{\sqrt{\det G}}\sqrt{\det G}\,\dd\lambda$,
-which is the integral of $(p/\sqrt{\det G})\circ\psi^{-1}$ over $A$ for
-$\operatorname{vol}_M$.
+$\det G > 0$, since the columns of $D\psi$ are linearly independent
+($D\psi(u)$ is injective) and $G$ is their Gram matrix
+(\cref{inner-products:def:inner} and after), so the quotient is defined.
+For a Borel set $A\subset\R^n$,
+$\psi^{-1}(A) = \psi^{-1}(A\cap\psi(\Omega))$, and in particular
+$\psi_\#\mu(\R^n\setminus M) = \mu(\emptyset) = 0$. With
+\cref{fubini:lem:density} and
+\cref{change-of-variables:prop:volM}~(4),
+\[
+\begin{aligned}
+  \psi_\#\mu(A) &= \int_{\psi^{-1}(A\cap\psi(\Omega))}p\,\dd\lambda
+  = \int_{\psi^{-1}(A\cap\psi(\Omega))}\frac p{\sqrt{\det G}}
+    \sqrt{\det G}\,\dd\lambda\\
+  &= \int_{A\cap\psi(\Omega)}q\,\dd\!\operatorname{vol}_M
+  = \int_{A\cap M}q\,\dd\!\operatorname{vol}_M ,
+\end{aligned}
+\]
+the last step because $q = 0$ on $M\setminus\psi(\Omega)$.
 \end{proof}
 
 So the generative model of \cref{measures:fig:generative}, which has no
@@ -739,7 +820,10 @@ For every measurable $f:\R^n\to[0, \infty]$,
         matrix.
   \item \emph{Polar coordinates.} $\Phi(r, u) = r\psi(u)$ is a bijection
         of $(0, \infty)\times\R^{n-1}$ onto $\R^n$ minus the half-line
-        $\{te_n : t\geq0\}$, a null set: a point $x\neq0$ off this
+        $\{te_n : t\geq0\}$, a null set (it lies in the hyperplane
+        $\{x_1 = 0\}$, the image of $\{x_n = 0\}$ by a permutation of the
+        coordinates, \cref{measures:prop:lebesgue}~(4) and
+        \cref{measures:thm:linear}): a point $x\neq0$ off this
         half-line is $r\omega$ with $r = \norm x$ and $\omega = x/r$ in
         the sphere minus $e_n$.
   \item \emph{Its Jacobian.} $D\Phi = \begin{bsmallmatrix}\psi & rD\psi
@@ -768,10 +852,20 @@ For every measurable $f:\R^n\to[0, \infty]$,
 \end{enumerate}
 \end{proof}
 
-Let $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,\dd t$ for $s > 0$. An
-integration by parts on $[\epsilon, R]$, then $\epsilon\to0$ and
-$R\to\infty$ (\cref{lebesgue-integral:thm:riemann}), gives
-$\Gamma(s + 1) = s\Gamma(s)$; with $\Gamma(1) = 1$, $\Gamma(n + 1) = n!$.
+Let $\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,\dd t$ for $s > 0$. It is
+finite: $t^{s-1}e^{-t}\leq t^{s-1}$ on $(0, 1]$, of integral $1/s$, and
+$t^{s-1}e^{-t}\leq Ce^{-t/2}$ on $[1, \infty)$, with $C$ the maximum of
+$t^{s-1}e^{-t/2}$ there. The integrand being non-negative, $\Gamma(s)$ is
+the limit of the Riemann integrals over $[\epsilon, R]$ as $\epsilon\to0$
+and $R\to\infty$, by monotone convergence
+(\cref{lebesgue-integral:thm:riemann}). An integration by parts gives
+\[
+  \int_\epsilon^Rt^se^{-t}\,\dd t
+  = \epsilon^se^{-\epsilon} - R^se^{-R}
+  + s\int_\epsilon^Rt^{s-1}e^{-t}\,\dd t ,
+\]
+and the boundary terms tend to $0$; so $\Gamma(s + 1) = s\Gamma(s)$; with
+$\Gamma(1) = 1$, $\Gamma(n + 1) = n!$.
 The substitution $t = x^2$ gives $\Gamma(\frac12)
 = 2\int_0^\infty e^{-x^2}\,\dd x = \sqrt\pi$ by \cref{fubini:ex:gauss}.
 
@@ -1144,7 +1238,9 @@ evaluated. These functions are not test functions, since they need not
 vanish outside a bounded set, but a difference of $0$ still forces
 $\mu_\theta = \nu$: the functions $\varphi_k$ in the proof of
 \cref{change-of-variables:prop:testfunctions} are Lipschitz, with
-constant $k$, so the proof goes through with them.
+constant $k$, so $\varphi_k/k\in\mathcal F$; a difference of $0$ gives
+$\int\varphi_k/k\,\dd\mu_\theta = \int\varphi_k/k\,\dd\nu$, hence the same
+with $\varphi_k$ after multiplying by $k$, and the proof goes through.
 \end{mlthread}
 
 \section{Where the chapter leads}\label{change-of-variables:sec:outlook}

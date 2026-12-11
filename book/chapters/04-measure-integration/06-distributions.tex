@@ -159,9 +159,10 @@ $0$. Everything else is built from it.
         on the open unit ball and $0$ outside it.
   \item \emph{Plateau functions.} There is a test function $\chi$ on
         $\R$ with $0\leq\chi\leq1$, $\chi = 1$ on $[-1, 1]$ and
-        $\chi = 0$ outside $(-2, 2)$; and on $\R^n$, for every $R > 0$,
-        one equal to $1$ on the ball of radius $R$ and to $0$ outside the
-        ball of radius $2R$.
+        $\chi = 0$ outside $(-2, 2)$; and on $\R^n$, for every
+        $a\in\R^n$ and $R > 0$, one with values in $[0, 1]$, equal to $1$
+        on the closed ball of centre $a$ and radius $R$ and to $0$
+        outside the ball of centre $a$ and radius $2R$.
 \end{enumerate}
 \end{proposition}
 
@@ -193,9 +194,10 @@ $C^\infty$, and checks where the result vanishes.
         $\chi(x) = S(2 - \abs x)$ equals $1$ for $\abs x\leq1$ and $0$
         for $\abs x\geq2$. It is $C^\infty$: away from $0$, $\abs x$ is
         $C^\infty$; near $0$, $\chi$ is the constant $1$. On $\R^n$, the
-        same argument applies to $x\mapsto S(2 - \norm x/R)$: it is $1$
-        for $\norm x\leq R$, in particular near $0$, where $\norm x$ is
-        not smooth, and $0$ for $\norm x\geq2R$. \qedhere
+        same argument applies to $x\mapsto S(2 - \norm{x - a}/R)$, with
+        values in $[0, 1]$: it is $1$ for $\norm{x - a}\leq R$, in
+        particular near $a$, where $\norm{x - a}$ is not smooth, and $0$
+        for $\norm{x - a}\geq2R$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -353,7 +355,7 @@ continuous.
         measure of a sample, and every probability measure.
   \item \emph{Derivatives at a point.} For $a\in\R^n$ and a
         multi-index $\alpha$, $\varphi\mapsto\partial^\alpha\varphi(a)$
-        is a distribution of order $\abs\alpha$: it is bounded by
+        is a distribution of order at most $\abs\alpha$: it is bounded by
         $\sup\abs{\partial^\alpha\varphi}$. On $\R$ the case
         $\varphi\mapsto-\varphi'(a)$ is $\delta_a'$, which is not a
         measure (\cref{change-of-variables:exr:10}).
@@ -365,7 +367,14 @@ continuous.
             \frac{\varphi(x)}x\,\dd x
           = \int_0^\infty\frac{\varphi(x) - \varphi(-x)}x\,\dd x .
         \]
-        The second form pairs $x$ with $-x$. By the mean value theorem,
+        The second form pairs $x$ with $-x$: the substitution
+        $x\mapsto-x$ turns $\int_{x\leq-\epsilon}\varphi(x)/x\,\dd x$ into
+        $-\int_{x\geq\epsilon}\varphi(-x)/x\,\dd x$, so the integral over
+        $\abs x\geq\epsilon$ is
+        $\int_\epsilon^\infty(\varphi(x) - \varphi(-x))/x\,\dd x$, which
+        tends to the integral over $(0, \infty)$ as $\epsilon\to0$ by
+        dominated convergence, the integrand being bounded and vanishing
+        outside a bounded set, as follows. By the mean value theorem,
         $\abs{\varphi(x) - \varphi(-x)}\leq2x\sup\abs{\varphi'}$, so the
         integrand is bounded by $2\sup\abs{\varphi'}$; if $\varphi$
         vanishes outside $[-R, R]$, the integral is over $(0, R]$ and
@@ -376,8 +385,8 @@ continuous.
 \end{enumerate}
 One often writes $f$ for $T_f$ and $\mu$ for $T_\mu$, as in
 $\langle f, \varphi\rangle$ or $H' = \delta_0$. Nothing is lost:
-\cref{distributions:prop:identify} below shows that $T_f$ determines $f$
-up to a null set, and $T_\mu$ determines $\mu$.
+\cref{distributions:prop:identify} below shows that $T_\mu$ determines
+$\mu$ (item~(1)) and $T_f$ determines $f$ up to a null set (item~(2)).
 \end{example}
 
 \begin{pitfall}[The notation $\delta(x)$]
@@ -432,15 +441,39 @@ theorem quoted in \cref{change-of-variables:sec:functionals} then
 produces the measure. In the other direction, $\delta_0'$ is not
 positive: it changes sign with the slope of $\varphi$ at $0$, and no
 bound by $\sup\abs\varphi$ holds for it. With $\chi$ a plateau function
-equal to $1$ near $0$ and vanishing outside $[-1, 1]$, the test functions
+with values in $[0, 1]$, equal to $1$ near $0$ and vanishing outside
+$[-1, 1]$ (\cref{distributions:prop:building}~(4) with $a = 0$ and
+$R = \frac12$), the test functions
 $\varphi_k(x) = \chi(x)\sin(kx)/k$ vanish outside $[-1, 1]$, have
 $\sup\abs{\varphi_k}\leq\sup\abs\chi/k\to0$, and
-$\abs{\langle\delta_0', \varphi_k\rangle} = \abs{\varphi_k'(0)} = 1$.
+$\abs{\langle\delta_0', \varphi_k\rangle} = \abs{\varphi_k'(0)} = 1$
+(since $\chi = 1$ near $0$, $\varphi_k'(0) = \cos0 = 1$). So $\delta_0'$
+is given by no measure $\mu$: a measure finite on bounded sets would give
+$\abs{\langle\delta_0', \varphi_k\rangle}\leq\mu([-1, 1])
+\sup\abs{\varphi_k}\to0$ (\cref{change-of-variables:exr:10}~(1)), which
+is the claim of \cref{change-of-variables:ex:distributions}~(4).
 
 \section{Derivatives}\label{distributions:sec:derivatives}
 
 Integration by parts \eqref{distributions:eq:ibp} for a $C^1$ function
 leads to the definition, in $\R^n$ one coordinate at a time.
+
+\begin{lemma}\label{distributions:lem:derivative}
+Let $T$ be a distribution on $\R^n$ and $1\leq i\leq n$. The map
+$\varphi\mapsto-\langle T, \partial_i\varphi\rangle$ is a distribution;
+if $T$ satisfies the bound \eqref{distributions:eq:bound} on $K$ with
+constants $C$ and $m$, this map satisfies it with $C$ and $m + 1$.
+\end{lemma}
+
+\begin{proof}
+It is linear in $\varphi$, since $\partial_i$ and $T$ are. If $\varphi$
+vanishes outside $K$, so does $\partial_i\varphi$, a test function by
+\cref{distributions:prop:building}~(1); and the derivatives
+$\partial^\alpha\partial_i\varphi$, $\abs\alpha\leq m$, are among the
+$\partial^\beta\varphi$ with $\abs\beta\leq m + 1$, so
+$\abs{\langle T, \partial_i\varphi\rangle}\leq
+C\sum_{\abs\beta\leq m+1}\sup\abs{\partial^\beta\varphi}$.
+\end{proof}
 
 \begin{definition}[Derivative of a distribution]
 \label{distributions:def:derivative}
@@ -454,10 +487,8 @@ repeating, so that $\langle\partial^\alpha T, \varphi\rangle =
 (-1)^{\abs\alpha}\langle T, \partial^\alpha\varphi\rangle$.
 \end{definition}
 
-The formula defines a distribution. It is linear in $\varphi$; and if
-$\varphi$ vanishes outside $K$, so does $\partial_i\varphi$, so the
-bound \eqref{distributions:eq:bound} for $T$ with constants $C$ and $m$
-gives one for $\partial_iT$ with $C$ and $m + 1$. So \emph{every
+By \cref{distributions:lem:derivative}, $\partial_iT$ is a distribution,
+of order at most one more than $T$. So \emph{every
 distribution has partial derivatives of every order}: every locally
 integrable function, every measure, $\delta$ and its derivatives. The
 mixed derivatives of a distribution are always equal,
@@ -508,7 +539,10 @@ mass at the jump.
 \end{proposition}
 
 \begin{proof}
-Let $\varphi$ vanish outside $[-R, R]$, with $-R < a < R$.
+First, $\{f'\}$ is locally integrable: on each side of $a$ it is
+continuous with a finite limit at $a$, so it is bounded on every bounded
+interval, and it is measurable (continuous off the point $a$). Let
+$\varphi$ vanish outside $[-R, R]$, with $-R < a < R$.
 \begin{enumerate}[nosep]
   \item Split $\langle T_f', \varphi\rangle = -\int f\varphi' =
         -\int_{-R}^af\varphi' - \int_a^Rf\varphi'$.
@@ -529,11 +563,18 @@ Let $\varphi$ vanish outside $[-R, R]$, with $-R < a < R$.
 \end{proof}
 
 With finitely many jump points $a_1 < \dots < a_m$, $f$ being of class
-$C^1$ on each open interval between them with one-sided limits of $f$
-and $f'$ at each $a_j$, each jump contributes its own point mass, by the
-same proof with the integral cut at each of them. Applied twice, the
-proposition gives second derivatives: a jump of $f'$ at $a$ gives the
-point mass $\bigl(f'(a^+) - f'(a^-)\bigr)\delta_a$ in $f''$.
+$C^1$ on each open interval between them (and on the two outer
+half-lines) with one-sided limits of $f$ and $f'$ at each $a_j$, the
+same proof, with the integral cut at each $a_j$, gives
+\[
+  T_f' = T_{\{f'\}} + \sum_{j=1}^m\bigl(f(a_j^+) - f(a_j^-)\bigr)\,
+  \delta_{a_j} :
+\]
+each jump contributes its own point mass. Applied twice, the
+proposition gives second derivatives: if moreover $f$ is of class $C^2$
+on each side of $a$ with one-sided limits of $f''$, then $\{f'\}$
+satisfies the hypotheses, and a jump of $f'$ at $a$ gives the point mass
+$\bigl(f'(a^+) - f'(a^-)\bigr)\delta_a$ in $T_f''$.
 
 \begin{example}[Derivatives of functions with kinks and jumps]
 \label{distributions:ex:derivatives}
@@ -936,8 +977,16 @@ $H' = \delta_0$. Smoothing and differentiation commute.}
 \begin{pitfall}[Distributions cannot be multiplied]
 Distributions can be added, differentiated, and multiplied by a
 $C^\infty$ function $g$, by $\langle gT, \varphi\rangle =
-\langle T, g\varphi\rangle$, which is a distribution since $g\varphi$ is a
-test function. For instance $g\delta_0 = g(0)\delta_0$, and
+\langle T, g\varphi\rangle$. This is a distribution: $g\varphi$ is a test
+function (\cref{distributions:prop:building}~(1)) vanishing outside $K$
+when $\varphi$ does, and by the Leibniz rule each
+$\partial^\alpha(g\varphi)$, $\abs\alpha\leq m$, is a sum of products
+$c\,\partial^{\beta}g\,\partial^{\alpha-\beta}\varphi$ with fixed integer
+coefficients $c$, so
+$\sum_{\abs\alpha\leq m}\sup\abs{\partial^\alpha(g\varphi)}\leq
+C'\sum_{\abs\beta\leq m}\sup\abs{\partial^\beta\varphi}$, with $C'$
+depending on the derivatives of order at most $m$ of $g$ on $K$. For instance
+$g\delta_0 = g(0)\delta_0$, and
 $x\delta_0 = 0$. But there is no product of two distributions that
 extends the product of functions: $\delta_0^2$ would be the limit of
 $\rho_\epsilon^2$, whose integral against a test function grows like
@@ -952,7 +1001,14 @@ $\delta$ with a discontinuous function, need a separate justification.
 \begin{mlthread}[Machine learning: what automatic differentiation sees
 in a ReLU network]
 A network built from affine maps and ReLU activations is a continuous
-function that is affine on each of finitely many polyhedral regions.
+function, as a composition of continuous maps, and it is affine on each
+of finitely many polyhedral regions: fix which units are active (their
+input is $> 0$) and which are not; by induction on the layers, on the
+set of inputs with this pattern every unit's input is an affine function
+of the network's input, so the set is defined by finitely many affine
+inequalities, a polyhedral region, and the network is affine on it.
+There are at most $2^N$ patterns for $N$ units, and their regions cover
+the input space.
 \begin{itemize}[nosep]
   \item \emph{First derivatives.} On each region the gradient is
         constant, and across a region boundary it jumps. Automatic
@@ -1019,7 +1075,9 @@ the symmetry of $g_\sigma$.
         and $F_\sigma'(x) = g_\sigma(x)$. This is what $H'*g_\sigma$ should
         be: with $H' = \delta_0$, the formula
         $(T*g)(x) = \langle T, g(x - \cdot)\rangle$, which for $T = T_f$ is
-        $f*g$, gives $\langle\delta_0, g_\sigma(x - \cdot)\rangle =
+        $f*g$ (defined here for test functions $g$, and for the measure
+        $T = \delta_0$ read as $\int g(x - y)\,\dd\delta_0(y)$ for any
+        continuous $g$), gives $\langle\delta_0, g_\sigma(x - \cdot)\rangle =
         g_\sigma(x)$. Smoothing commutes with the distributional
         derivative. As $\sigma\to0$, $F_\sigma'\to
         \delta_0$.
