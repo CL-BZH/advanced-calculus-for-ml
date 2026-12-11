@@ -79,7 +79,8 @@ Let $X:I_0\times B\to V$ be continuous, with
   \norm{X(t, x) - X(t, y)}\leq L\norm{x - y}
   \qquad\text{for all }t\in I_0,\ x, y\in B .
 \]
-If $B$ is a ball, assume also $\norm X\leq K$ and let
+If $B$ is a ball, assume also $\norm X\leq K$ on $I_0\times B$, with
+$K > 0$, and let
 $I = I_0\cap[t_0 - r/K, t_0 + r/K]$; if $B = \Aff$, let $I = I_0$. Then
 there is exactly one solution $x:I\to B$ with $x(t_0) = a$. It is the uniform
 limit of the \emph{Picard iterates}
@@ -224,13 +225,18 @@ $J$ open.
 (1) Let $x$ and $y$ agree at $t_0$ and suppose they differ at some
 $t_1 > t_0$. Let $t^*$ be the supremum of the $t\in[t_0, t_1]$ such
 that $x = y$ on $[t_0, t]$; then $t^* < t_1$, and by continuity $x(t^*)
-= y(t^*) = p$. Apply \cref{odes-flows:thm:picard} at $(t^*, p)$, with a
-closed ball $B$ around $p$ and a compact interval $I_0 = [t^*, t^* +
-\delta_0]\subset[t_0, t_1]$. Both curves are continuous, so on a smaller
-interval $I' = [t^*, t^* + \delta]$ they take values in $B$; restricted
-to $I'$, they are solutions with values in $B$ and the same value $p$ at
-$t^*$, and the theorem (applied with $I'$ as $I_0$) says there is only
-one. So $x = y$ on $[t_0, t^* + \delta]$
+= y(t^*) = p$. Since $X$ is continuous and locally Lipschitz in $x$,
+there are a closed ball $B$ of centre $p$ and radius $r > 0$ and
+$\delta_0 > 0$ with $[t^*, t^* + \delta_0]\subset[t_0, t_1]$, such that
+on $[t^*, t^* + \delta_0]\times B$, $X$ is $L$-Lipschitz in $x$ and
+bounded by some $K > 0$. Both curves are continuous, so there is
+$\delta$ with $0 < \delta\leq\min(\delta_0, r/K)$ such that on
+$I' = [t^*, t^* + \delta]$ they take values in $B$. Apply
+\cref{odes-flows:thm:picard} at $(t^*, p)$ with $I_0 = I'$: since
+$\delta\leq r/K$, its interval $I$ is $I'$ itself, and it says that
+there is only one solution on $I'$ with values in $B$ and value $p$ at
+$t^*$; the restrictions of $x$ and $y$ are two such. So $x = y$ on $[t_0, t^* +
+\delta]$
 for some $\delta > 0$, which contradicts the definition of $t^*$. The
 case $t_1 < t_0$ is the same, with the infimum.
 
@@ -348,7 +354,9 @@ Let $V$ have an inner product and let $A$ be antisymmetric,
 $\adj A = -A$. Then
 $\frac{\dd}{\dd t}\inner{e^{tA}x}{e^{tA}y}
 = \inner{Ae^{tA}x}{e^{tA}y} + \inner{e^{tA}x}{Ae^{tA}y} = 0$: each
-$e^{tA}$ is an isometry, of determinant $e^{t\tr A} = 1$. The flow of
+$e^{tA}$ is an isometry, of determinant $e^{t\tr A} = 1$, since
+$\tr A = \tr\adj A = -\tr A$ (in an orthonormal basis the matrix of
+$\adj A$ is the transpose of that of $A$), so $\tr A = 0$. The flow of
 an antisymmetric operator is a family of rotations, and $A$ is their
 common velocity at $t = 0$: the tangent space of the orthogonal group
 at the identity is the space of antisymmetric operators
@@ -483,13 +491,22 @@ $\Phi(t)$.
 \emph{(3), third step: continuity of the differential.} Let $\Phi_a$
 and $\Phi_b$ be these solutions for two points. The coefficients
 $DX(\varphi_t(a))$ and $DX(\varphi_t(b))$
-differ by at most $L'e^{L\abs t}\norm{a - b}$, and
+differ by at most $L'\norm{\varphi_t(a) - \varphi_t(b)}
+\leq L'e^{L\abs t}\norm{a - b}$, by (2), and
 $\norm{\Phi_b(t)}\leq e^{L\abs t}$ by \cref{odes-flows:lem:gronwall}.
-Subtracting the two equations and applying the lemma once more,
-$\norm{\Phi_a(t) - \Phi_b(t)}\leq C_T\norm{a - b}$ for
-$\abs t\leq T$: the differential is continuous in $a$. The inverse
-$\varphi_{-t}$ is of class $C^1$ for the same reason, so $\varphi_t$ is
-a diffeomorphism.
+The difference $\Delta = \Phi_a - \Phi_b$ has $\Delta(0) = 0$ and
+\[
+  \Delta' = DX(\varphi_t(a))\,\Delta
+  + \bigl(DX(\varphi_t(a)) - DX(\varphi_t(b))\bigr)\Phi_b ,
+\]
+so for $0\leq t\leq T$,
+$\norm{\Delta(t)}\leq L'Te^{2LT}\norm{a - b} + L\int_0^t\norm\Delta$,
+and the lemma gives $\norm{\Delta(t)}\leq C_T\norm{a - b}$ with
+$C_T = L'Te^{3LT}$; the same holds for negative times. So the
+differential is continuous in $a$. The inverse $\varphi_{-t}$ is the
+flow at time $t$ of $-X$, which satisfies the same hypotheses with the
+same constants, so it is of class $C^1$ too, and $\varphi_t$ is a
+diffeomorphism.
 \end{proof}
 
 \begin{example}[A linear flow]\label{odes-flows:ex:flow}
@@ -557,9 +574,11 @@ of the operator $DX(x)$,
           = \operatorname{div}X(\varphi_t(a))\,w ,
           \qquad w(0) = 1 ,
         \]
-        since the trace is invariant under conjugation. This scalar
-        linear equation has the solution $\exp\int_0^t\operatorname{div}
-        X(\varphi_s(a))\,\dd s$, which is positive.
+        since the trace is invariant under conjugation. With
+        $g(t) = \int_0^t\operatorname{div}X(\varphi_s(a))\,\dd s$, the
+        function $w\,e^{-g}$ has derivative $(w' - g'w)e^{-g} = 0$, so it
+        is constant, equal to $w(0) = 1$: the only solution is
+        $w = e^{g}$, which is positive.
   \item \emph{(2), the volume as an integral.} By
         \cref{change-of-variables:cor:sets} and step~2,
         $\lambda(\varphi_t(B)) = \int_B\det D\varphi_t(a)\,\dd a$.
@@ -720,6 +739,14 @@ parallelepiped along, its measure changes, both because the form is
 evaluated at a new point and because the parallelepiped is deformed by
 $D\varphi_t$. The rate of change at $t = 0$ is a new form.
 
+In this section $X$ is only of class $C^1$, under
+\eqref{odes-flows:eq:standing}, and the forms are of class $C^1$ on
+$\Aff$, not smooth. For such a form $\omega$ the exterior derivative is
+defined by the formula of \cref{differential-forms:thm:affine}, which
+only uses $D\omega$ and agrees with \cref{differential-forms:thm:d} for
+smooth forms; and $i_X\omega$ is of class $C^1$, its values being
+multilinear in those of $X$ and $\omega$.
+
 \begin{definition}[Lie derivative]\label{odes-flows:def:lie}
 The \emph{Lie derivative} of a differential form $\omega$ on $\Aff$
 along $X$ is
@@ -822,12 +849,23 @@ $-\dd y$ at $t = 0$.
         $\mathcal L_X\dd\omega = \dd(i_X\dd\omega) + i_X\dd\dd\omega$
         and $\dd\mathcal L_X\omega = \dd\dd(i_X\omega) + \dd(i_X
         \dd\omega)$ equal $\dd(i_X\dd\omega)$.
-  \item \emph{(3), pulling back to a fixed domain.} Since $\varphi_t$
+  \item \emph{(3), smoothness of the flow.} The flow of a smooth field
+        is smooth: \cref{odes-flows:thm:flow} proves one derivative
+        only, and we admit the others (Teschl, \emph{Ordinary
+        Differential Equations and Dynamical Systems}, Theorem~2.10).
+        So $\varphi_t$ is a diffeomorphism, $\varphi_t(D)$ is a compact
+        domain with smooth boundary $\varphi_t(\partial D)$ (adapted
+        charts are carried by $\varphi_t$), and its boundary is a null
+        set: a submanifold of dimension $n - 1$ is covered by countably
+        many images of parametrizations
+        (\cref{change-of-variables:prop:volM}~(1)), each null by
+        \cref{change-of-variables:cor:lowdim}.
+  \item \emph{Pulling back to a fixed domain.} Since $\varphi_t$
         preserves orientation, $\int_{\varphi_t(D)}\omega =
         \int_D\varphi_t^*\omega$ (\cref{stokes:prop:computing}, applied
         to the manifolds $\operatorname{int}D$ and
-        $\varphi_t(\operatorname{int}D)$, the boundaries being null
-        sets).
+        $\varphi_t(\operatorname{int}D)$, the boundaries $\partial D$
+        and $\varphi_t(\partial D)$ being null sets).
   \item \emph{Differentiating.} The integrand
         $\varphi_t^*(\mathcal L_X\omega)$ is continuous in $(t, a)$, hence
         bounded on $[-T, T]\times D$. Differentiating under the integral
@@ -836,12 +874,8 @@ $-\dd y$ at $t = 0$.
         \mathcal L_X\omega$.
   \item \emph{Stokes.} As $\dd\omega = 0$ (degree $n + 1$),
         $\mathcal L_X\omega = \dd(i_X\omega)$, and Stokes' theorem
-        (\cref{stokes:thm:stokes}) on the domain $\varphi_t(D)$
-        concludes. This last step uses that the flow of a smooth field
-        is smooth, so that $\varphi_t(D)$ is again a domain with smooth
-        boundary; \cref{odes-flows:thm:flow} proves one derivative only,
-        and we admit the others (Teschl, \emph{Ordinary Differential
-        Equations and Dynamical Systems}, Theorem~2.10). \qedhere
+        (\cref{stokes:thm:stokes}) on the compact domain
+        $\varphi_t(D)$ of the third step concludes. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -925,8 +959,11 @@ For $L = 0$ the right-hand side is read as its limit $Mk\eta^2/2$.
 \leavevmode
 \begin{enumerate}[nosep]
   \item \emph{The error of one step on the true solution.} The velocity
-        $x' = X(x)$ has the derivative $DX(x)X(x)$, of norm at most $M$,
-        so by \cref{contractions-newton:cor:mvi}
+        $x' = X(x)$ has the derivative $DX(x)X(x)$, of norm at most $M$
+        on $[0, T]$, so $x'$ is $M$-Lipschitz there
+        (\cref{contractions-newton:cor:mvi}, (1) with (5)), and (4) with
+        (5), applied to the curve $x$ on $C = [t, t + \eta]\subset
+        [0, T]$, gives
         \[
           \norm{x(t + \eta) - x(t) - \eta X(x(t))}\leq\tfrac M2\eta^2 .
         \]
@@ -961,15 +998,21 @@ $0.05(e - 1)\approx0.086$.
     \draw[black!25] (0,0) ellipse ({0.9*sqrt(2.6/0.45)*\r} and {0.9*\r});
   \draw[bookaccent, very thick, domain=0:4, samples=60, smooth,
     variable=\t] plot ({3.9*exp(-0.45*\t)},{1.35*exp(-2.6*\t)});
-  \draw[bookpitfall, thick] (3.9,1.35) -- (3.37,0.30) -- (2.92,0.07)
-    -- (2.52,0.015) -- (2.18,0.003) -- (1.89,0.001);
-  \foreach \p in {(3.9,1.35),(3.37,0.30),(2.92,0.07),(2.52,0.015),
-      (2.18,0.003),(1.89,0.001)}
-    \fill[bookpitfall] \p circle (1.5pt);
-  \draw[bookdef, thick, dashed] (3.9,-1.35) -- (2.54,1.37)
-    -- (1.65,-1.39) -- (1.08,1.41);
-  \foreach \p in {(3.9,-1.35),(2.54,1.37),(1.65,-1.39),(1.08,1.41)}
-    \fill[bookdef] \p circle (1.5pt);
+  % Euler: each coordinate is multiplied by 1 - eta lambda_i, with
+  % lambda_1 = 0.45, lambda_2 = 2.6; eta = 0.3 (eta lambda_2 = 0.78) and
+  % eta = 0.775 (eta lambda_2 = 2.015), the second mirrored below
+  \draw[bookpitfall, thick] (3.9,1.35)
+    \foreach \k in {1,...,5}
+      { -- ({3.9*(1 - 0.3*0.45)^\k},{1.35*(1 - 0.3*2.6)^\k}) };
+  \foreach \k in {0,...,5}
+    \fill[bookpitfall] ({3.9*(1 - 0.3*0.45)^\k},{1.35*(1 - 0.3*2.6)^\k})
+      circle (1.5pt);
+  \draw[bookdef, thick, dashed] (3.9,-1.35)
+    \foreach \k in {1,...,3}
+      { -- ({3.9*(1 - 0.775*0.45)^\k},{-1.35*(1 - 0.775*2.6)^\k}) };
+  \foreach \k in {0,...,3}
+    \fill[bookdef] ({3.9*(1 - 0.775*0.45)^\k},{-1.35*(1 - 0.775*2.6)^\k})
+      circle (1.5pt);
   \fill (0,0) circle (1.5pt);
   \node[bookaccent] at (3.2,2.0) {gradient flow};
   \node[bookpitfall] at (5.3,0.55) {Euler, $\eta\lambda_2 = 0.78$};
@@ -1022,7 +1065,8 @@ For $0\leq t\leq T$ let
 \[
   \alpha(t) = \dd(\ell\circ\varphi_{T-t})\bigl(x(t)\bigr)\in V^* ,
 \]
-the differential of the loss with respect to the state at time $t$.
+the differential at $x(t)$ of $\ell\circ\varphi_{T-t}$, the loss at time
+$T$ seen as a function of the state at time $t$.
 \begin{enumerate}[nosep]
   \item $\alpha$ is the solution of
         \[
