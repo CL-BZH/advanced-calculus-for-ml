@@ -241,7 +241,8 @@ each point, and it is measurable (\cref{measures:thm:limits}).
         $\ell\geq\int s$ for each such $s$. Fix $s = \sum_ia_i1_{A_i}$,
         and a number $c$ with $0 < c < 1$; the factor $c$ leaves room,
         because $f_n$ may never reach $s$ but will exceed $cs$.
-  \item \emph{The sets where $f_n$ is above $cs$.} Let
+  \item \emph{The sets where $f_n$ is above $cs$}
+        (\cref{lebesgue-integral:fig:mct}). Let
         $E_n = \{f_n\geq cs\}$. It is measurable: the $A_i$ form a
         partition of $X$, so
         $E_n = \bigcup_i\bigl(A_i\cap\{f_n\geq ca_i\}\bigr)$. The sets increase,
@@ -268,6 +269,67 @@ each point, and it is measurable (\cref{measures:thm:limits}).
         $\ell = \int f\,\dd\mu$. \qedhere
 \end{enumerate}
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.7, yscale=1.5]
+  % f = 2 - 0.2 (x - 2.5)^2, f_n = f - 0.7, s = 0.6 / 1.5 / 0.6 on
+  % [0, 1.2), [1.2, 3.8), [3.8, 5], c = 0.8; f_n >= c s on
+  % [0.475, 1.2), [1.793, 3.207], [3.8, 4.525]
+  \fill[bookdef!18] (0.475,0) rectangle (1.2,0.48);
+  \fill[bookdef!18] (1.793,0) rectangle (3.207,1.2);
+  \fill[bookdef!18] (3.8,0) rectangle (4.525,0.48);
+  \draw[->] (-0.2,0) -- (5.25,0);
+  \draw[->] (0,-0.1) -- (0,2.4);
+  \draw[gray, thick] (0,0.6) -- (1.2,0.6) (1.2,1.5) -- (3.8,1.5)
+    (3.8,0.6) -- (5,0.6);
+  \draw[bookpitfall, thick, dashed] (0,0.48) -- (1.2,0.48)
+    (1.2,1.2) -- (3.8,1.2) (3.8,0.48) -- (5,0.48);
+  \draw[bookaccent, very thick, domain=0:5, samples=60, smooth]
+    plot ({\x}, {2 - 0.2*(\x - 2.5)^2});
+  \draw[bookdef, very thick, domain=0:5, samples=60, smooth]
+    plot ({\x}, {1.3 - 0.2*(\x - 2.5)^2});
+  \foreach \a/\b in {0.475/1.2, 1.793/3.207, 3.8/4.525}
+    \draw[bookdef, line width=2.4pt] (\a,0) -- (\b,0);
+  \node[bookaccent] at (2.5,2.2) {$f$};
+  \draw[gray, thin] (5.03,0.6) -- (5.45,1.0);
+  \draw[gray, thin] (5.03,0.48) -- (5.45,0.55);
+  \draw[gray, thin] (5.03,0.06) -- (5.45,0.2);
+  \node[gray, right] at (5.45,1.0) {$s$};
+  \node[bookpitfall, right] at (5.45,0.55) {$cs$};
+  \node[bookdef, right] at (5.45,0.2) {$f_n$};
+  \node[bookdef, below] at (2.5,-0.05) {$E_n = \{f_n\geq cs\}$};
+\end{tikzpicture}
+\caption{Steps~3 and~4 of the proof of \cref{lebesgue-integral:thm:mct}.
+A simple function $s\leq f$ with two values (grey steps), the function
+$cs$ just below it (dashed), and one function $f_n$ of the sequence
+(lower curve), which is below $f$ (upper curve). The set $E_n$ where
+$f_n\geq cs$ is drawn thick on the axis: here three intervals. On $E_n$
+the shaded rectangles, of total area $\int cs1_{E_n}\,\dd\mu$, lie under
+the graph of $f_n$. As $n$ grows, $f_n$ rises towards $f$, which is
+above $cs$ wherever $s > 0$, and $E_n$ grows until it contains any
+given point.}
+\label{lebesgue-integral:fig:mct}
+\end{figure}
+
+\begin{pitfall}[Increasing is not decreasing]
+The theorem asks for no bound and no finiteness: both sides may be
+$\infty$, as for $f_n = 1_{[0, n]}$ on $\R$, which increases to
+$1_{[0, \infty)}$, with $\int f_n\,\dd\lambda = n\to\infty
+= \int1_{[0, \infty)}\,\dd\lambda$. But the direction matters. The
+functions $f_n = 1_{[n, \infty)}$ \emph{decrease} to $0$ at every
+point, since a real $x$ satisfies $x < n$ for $n$ large, while
+\[
+  \int f_n\,\dd\lambda = \lambda\bigl([n, \infty)\bigr) = \infty
+  \quad\text{for every } n,\qquad
+  \int\lim_nf_n\,\dd\lambda = \int0\,\dd\lambda = 0 .
+\]
+This is the pitfall of \cref{measures:thm:continuity} again: continuity
+of a measure from above needs a set of finite measure. For a decreasing
+sequence the limit passes under the integral when
+$\int f_1\,\dd\mu < \infty$, by the dominated convergence theorem
+(\cref{lebesgue-integral:thm:dct}, with $g = f_1$).
+\end{pitfall}
 
 \begin{example}[Computing with monotone convergence]
 \label{lebesgue-integral:ex:mct}
@@ -360,10 +422,21 @@ function.
   \item \emph{Passing to the limit.} By monotone convergence,
         $\int s_n\,\dd\nu\to\int f\,\dd\nu$ and
         $b_{n,k} = c_k\int s_n\,\dd\mu_k$ increases to
-        $b_k = c_k\int f\,\dd\mu_k$ for each $k$. Then
-        $\sum_kb_{n,k}\to\sum_kb_k$: the left side is at most the
-        right one, and for each $K$ its limit is at least
-        $\sum_{k\leq K}b_k$; let $K\to\infty$. This proves~(1).
+        $b_k = c_k\int f\,\dd\mu_k$ for each $k$. It remains to see
+        that $\sum_kb_{n,k}\to\sum_kb_k$ as $n\to\infty$. The sums
+        $\sum_kb_{n,k}$ increase with $n$, so they have a limit
+        $L\in[0, \infty]$. On the one hand $b_{n,k}\leq b_k$, so
+        $\sum_kb_{n,k}\leq\sum_kb_k$ for every $n$, and
+        $L\leq\sum_kb_k$. On the other hand, for each fixed $K$,
+        \[
+          \sum_kb_{n,k}\geq\sum_{k\leq K}b_{n,k}
+          \xrightarrow[n\to\infty]{}\sum_{k\leq K}b_k ,
+        \]
+        a finite sum of limits, so $L\geq\sum_{k\leq K}b_k$ for every
+        $K$; letting $K\to\infty$, $L\geq\sum_kb_k$. Hence
+        $L = \sum_kb_k$, and by step~1 applied to each $s_n$,
+        $\int f\,\dd\nu = \lim_n\int s_n\,\dd\nu = \lim_n\sum_kb_{n,k}
+        = \sum_kc_k\int f\,\dd\mu_k$. This proves~(1).
   \item \emph{Comparison.} $\int s\,\dd\nu = \sum_ia_i\nu(A_i)\leq
         \sum_ia_i\rho(A_i) = \int s\,\dd\rho$. Taking the supremum over
         simple $s\leq f$ (\cref{lebesgue-integral:def:positive}) gives~(2).
@@ -411,7 +484,32 @@ function.
 A non-negative function with a finite integral cannot be large on a big
 set: the area under its graph would exceed the integral. Markov's
 inequality makes this precise, and it is the tool that turns ``the
-integral is zero'' into ``the function is zero almost everywhere''.
+integral is zero'' into ``the function is zero almost everywhere''
+(\cref{lebesgue-integral:fig:markov}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.6, yscale=1.5]
+  % f = 0.3 + 1.5 exp(-(x - 2)^2/0.8) crosses c = 1 at 2 -+ 0.7808
+  \pgfmathsetmacro{\h}{sqrt(-0.8*ln(0.7/1.5))}
+  \fill[bookpitfall!18] ({2 - \h},0) rectangle ({2 + \h},1);
+  \draw[->] (-0.2,0) -- (4.6,0);
+  \draw[->] (0,-0.1) -- (0,2.2);
+  \draw[bookpitfall, dashed] (0,1) -- (4.3,1);
+  \draw[bookpitfall] ({2 - \h},0) rectangle ({2 + \h},1);
+  \draw[bookaccent, very thick, domain=0:4.3, samples=80, smooth]
+    plot ({\x}, {0.3 + 1.5*exp(-(\x - 2)^2/0.8)});
+  \draw[bookpitfall, line width=2.4pt] ({2 - \h},0) -- ({2 + \h},0);
+  \node[left, bookpitfall] at (0,1) {$c$};
+  \node[bookaccent] at (2.9,1.75) {$f$};
+  \node[bookpitfall] at (2,0.5) {area $c\,\mu(E)$};
+  \node[bookpitfall, below] at (2,-0.05) {$E = \{f\geq c\}$};
+\end{tikzpicture}
+\caption{Markov's inequality. The rectangle of height $c$ over the set
+$E = \{f\geq c\}$ (thick segment) is the function $c1_E$; it lies under
+the graph of $f$, so its area $c\,\mu(E)$ is at most $\int f\,\dd\mu$.}
+\label{lebesgue-integral:fig:markov}
+\end{figure}
 
 \begin{proposition}[Markov's inequality]\label{lebesgue-integral:prop:markov}
 Let $f:X\to[0, \infty]$ be measurable and $c > 0$. Then
@@ -479,7 +577,10 @@ variable $Z$ is its \emph{expectation} $\E[Z] = \int Z\,\dd P$.
 
 Both terms are finite: $f = f^+ - f^-$ and $\abs f = f^+ + f^-$, so
 $\int f^\pm\leq\int\abs f < \infty$ by
-\cref{lebesgue-integral:cor:additive}.
+\cref{lebesgue-integral:cor:additive}. For a measurable set $A$, the
+function $f1_A$ is integrable too, since $\abs{f1_A}\leq\abs f$, and, as
+for non-negative functions, one writes
+$\int_Af\,\dd\mu = \int f1_A\,\dd\mu$.
 
 For a combination $\nu = \sum_kc_k\mu_k$ of measures as in
 \cref{lebesgue-integral:lem:measures}~(1), a $\nu$-integrable $f$ is
@@ -674,6 +775,13 @@ For measurable $f_n:X\to[0, \infty]$,
 \end{enumerate}
 \end{proof}
 
+The hypothesis $f_n\geq0$ cannot be dropped. On $\R$ with Lebesgue
+measure, the integrable functions $f_n = -1_{[n, n+1)}$ tend to $0$ at
+every point, so $\int\liminf_nf_n\,\dd\lambda = 0$, while
+$\int f_n\,\dd\lambda = -1$ for every $n$: the inequality would read
+$0\leq-1$. Fatou's lemma says that mass can be lost in a limit but not
+gained; for functions of both signs, a loss of negative mass is a gain.
+
 \begin{theorem}[Dominated convergence]\label{lebesgue-integral:thm:dct}
 Let $f_n$ be measurable functions converging almost everywhere to a
 measurable function $f$. If there is an integrable function $g$ with
@@ -690,18 +798,30 @@ and
 \begin{enumerate}[nosep]
   \item \emph{Removing the null sets.} The convergence fails on a null
         set $N_0$, and each bound $\abs{f_n}\leq g$ fails on a null set
-        $N_n$; their union $N$ is null. Let $\tilde f_n$, $\tilde f$,
-        $\tilde g$ be $f_n$, $f$, $g$ set to $0$ on $N$: they are
-        measurable, $\tilde f_n\to\tilde f$ and
-        $\abs{\tilde f_n}\leq\tilde g$ everywhere. By
-        \cref{lebesgue-integral:prop:ae}, $\tilde g$ is integrable; so
-        is each $\tilde f_n$, since $\int\abs{\tilde f_n}\leq\int\tilde g$,
-        and then so is $f_n$, with the same integral and the same
-        $\int\abs{f_n - f}$ (\cref{lebesgue-integral:prop:ae} again,
-        once $f$ is known to be integrable). So we may assume that
-        $f_n\to f$ and $\abs{f_n}\leq g$ everywhere.
-  \item \emph{$f$ is integrable.} Letting $n\to\infty$ in
-        $\abs{f_n}\leq g$ gives $\abs f\leq g$, and $\int g < \infty$.
+        $N_n$; their union $N = N_0\cup N_1\cup N_2\cup\cdots$ is null
+        (\cref{measures:prop:basic}~(3)). Let $\tilde f_n = f_n1_{X\setminus N}$,
+        $\tilde f = f1_{X\setminus N}$ and
+        $\tilde g = g1_{X\setminus N}$ be $f_n$, $f$, $g$ set to $0$ on
+        $N$. They are measurable, as products of measurable functions,
+        and $\tilde f_n\to\tilde f$ and $\abs{\tilde f_n}\leq\tilde g$
+        at \emph{every} point: outside $N$ nothing has changed, and on
+        $N$ all these functions are $0$. Moreover $\tilde g$ is
+        integrable, since $0\leq\tilde g\leq g$. Suppose the theorem
+        proved for $\tilde f_n$, $\tilde f$, $\tilde g$. Then
+        $\tilde f$ and the $\tilde f_n$ are integrable; $f = \tilde f$
+        and $f_n = \tilde f_n$ almost everywhere, so $f$ and the $f_n$
+        are integrable with $\int f = \int\tilde f$ and
+        $\int f_n = \int\tilde f_n$
+        (\cref{lebesgue-integral:prop:ae}); and
+        $\abs{f_n - f} = \abs{\tilde f_n - \tilde f}$ almost everywhere,
+        so $\int\abs{f_n - f} = \int\abs{\tilde f_n - \tilde f}$ by the
+        same proposition. Thus the two limits of the statement are the
+        same for $f_n$, $f$ as for $\tilde f_n$, $\tilde f$, and we may
+        assume that $f_n\to f$ and $\abs{f_n}\leq g$ everywhere.
+  \item \emph{$f_n$ and $f$ are integrable.} $\abs{f_n}\leq g$ gives
+        $\int\abs{f_n}\leq\int g < \infty$. Letting $n\to\infty$ in
+        $\abs{f_n(x)}\leq g(x)$ at each point $x$ gives
+        $\abs{f(x)}\leq g(x)$, so $\int\abs f\leq\int g < \infty$.
   \item \emph{A non-negative sequence for Fatou.} $\abs{f_n - f}\leq
         \abs{f_n} + \abs f\leq2g$, so $h_n = 2g - \abs{f_n - f}$ is
         non-negative, and $h_n\to2g$ at every point.
@@ -921,25 +1041,58 @@ $[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$: dominated
 convergence on the Lebesgue side, the definition of the Riemann integral
 of a bounded function on the other), and, with the larger
 $\sigma$-algebra of \cref{ch:caratheodory}, to every Riemann integrable
-function (\cref{caratheodory:prop:riemann}). One warning: the Lebesgue
-integral is an \emph{absolute} integral. The limit
-$\lim_{b\to\infty}\int_0^b\frac{\sin x}x\,\dd x$ exists. Let
-$I_k = \int_{k\pi}^{(k+1)\pi}\frac{\sin x}x\,\dd x$; the sign of
-$\sin x$ on that interval is $(-1)^k$, so the $I_k$ alternate in sign.
-The substitution $x\mapsto x + \pi$ gives
-$\abs{I_{k+1}} = \int_{k\pi}^{(k+1)\pi}\frac{\abs{\sin x}}{x + \pi}\,
-\dd x < \abs{I_k}$, and for $k\geq1$,
-$\abs{I_k}\leq\pi\cdot\frac1{k\pi} = \frac1k\to0$. So
-$\sum_kI_k$ converges (alternating series), and for
-$k\pi\leq b\leq(k+1)\pi$,
-$\abs{\int_{k\pi}^b\frac{\sin x}x\,\dd x}\leq\frac1k$, so
-$\int_0^b$ tends to the sum of the series as $b\to\infty$. But on such an
-interval $\abs{\sin x}\geq\frac12$ on a piece of length $\frac{2\pi}3$,
-and $\frac1x\geq\frac1{(k+1)\pi}$, so
-$\int_{k\pi}^{(k+1)\pi}\abs{\frac{\sin x}x}\,\dd x\geq\frac1{3(k+1)}$,
-and the harmonic series diverges:
-$\int_0^\infty\abs{\frac{\sin x}x}\,\dd x = \infty$, and this function is
-not integrable on $[0, \infty)$.
+function (\cref{caratheodory:prop:riemann}).
+
+\begin{pitfall}[The Lebesgue integral is an absolute integral]
+\label{lebesgue-integral:pit:sinc}
+A function is integrable when $\int\abs f < \infty$
+(\cref{lebesgue-integral:def:integrable}); a limit of Riemann integrals
+$\lim_{b\to\infty}\int_0^bf(x)\,\dd x$ can exist by cancellation without
+this. The standard example is $f(x) = \frac{\sin x}x$ on $(0, \infty)$.
+Let $I_k = \int_{k\pi}^{(k+1)\pi}\frac{\sin x}x\,\dd x$ for
+$k = 0, 1, 2, \dots$
+\begin{itemize}[nosep]
+  \item \emph{The $I_k$ alternate in sign and decrease to $0$ in
+        absolute value.} On $(k\pi, (k+1)\pi)$ the sign of $\sin x$ is
+        $(-1)^k$, so $I_k$ has that sign and
+        $\abs{I_k} = \int_{k\pi}^{(k+1)\pi}\frac{\abs{\sin x}}x\,\dd x$.
+        The substitution $x\mapsto x + \pi$, with
+        $\abs{\sin(x + \pi)} = \abs{\sin x}$, gives
+        \[
+          \abs{I_{k+1}} = \int_{k\pi}^{(k+1)\pi}
+          \frac{\abs{\sin x}}{x + \pi}\,\dd x < \abs{I_k} ,
+        \]
+        and for $k\geq1$, since $\abs{\sin x}\leq1$ and
+        $\frac1x\leq\frac1{k\pi}$ on an interval of length $\pi$,
+        $\abs{I_k}\leq\pi\cdot\frac1{k\pi} = \frac1k\to0$.
+  \item \emph{The limit exists.} By the criterion for alternating
+        series, $\sum_kI_k$ converges; call its sum $S$. For
+        $k\pi\leq b\leq(k+1)\pi$ with $k\geq1$,
+        $\int_0^b\frac{\sin x}x\,\dd x = I_0 + \dots + I_{k-1}
+        + \int_{k\pi}^b\frac{\sin x}x\,\dd x$, and the last term is at
+        most $\frac1k$ in absolute value, by the same bound. So
+        $\int_0^b\frac{\sin x}x\,\dd x\to S$ as $b\to\infty$.
+  \item \emph{The function is not integrable.} On
+        $[k\pi + \frac\pi6, k\pi + \frac{5\pi}6]$, an interval of length
+        $\frac{2\pi}3$, $\abs{\sin x}\geq\frac12$ and
+        $\frac1x\geq\frac1{(k+1)\pi}$. So
+        \[
+          \abs{I_k}\geq\frac{2\pi}3\cdot\frac12\cdot\frac1{(k+1)\pi}
+          = \frac1{3(k+1)} .
+        \]
+        Summing over the intervals $[k\pi, (k+1)\pi)$, by
+        \cref{lebesgue-integral:cor:additive}~(2) and the divergence of
+        the harmonic series,
+        \[
+          \int_{(0, \infty)}\abs{\frac{\sin x}x}\,\dd\lambda
+          = \sum_{k\geq0}\abs{I_k}\geq\sum_{k\geq0}\frac1{3(k+1)}
+          = \infty .
+        \]
+\end{itemize}
+So $\frac{\sin x}x$ has an improper Riemann integral on $(0, \infty)$
+and no Lebesgue integral there. Among series, this is the difference
+between a convergent series and an absolutely convergent one.
+\end{pitfall}
 
 \section{Integrals that depend on a parameter}
 \label{lebesgue-integral:sec:parameter}
@@ -1188,8 +1341,9 @@ the integral, is known as \emph{Feynman's trick}
 leave out the domination hypothesis of \cref{lebesgue-integral:cor:c1},
 which is exactly what makes the trick legitimate. Its best-known
 instance, $\int_0^\infty\frac{\sin x}x\,\dd x = \frac\pi2$, lies outside
-the theorem: as noted after \cref{lebesgue-integral:thm:riemann}, that
-function is not integrable on $[0, \infty)$, and the computation needs
+the theorem: that function is not integrable on $[0, \infty)$
+(``The Lebesgue integral is an absolute integral'',
+p.~\pageref{lebesgue-integral:pit:sinc}), and the computation needs
 an extra passage to the limit.
 
 \begin{pitfall}[A derivative that vanishes almost everywhere]
@@ -1248,7 +1402,20 @@ $\partial^\alpha Z_f(\theta) = \int f\,T^\alpha\,h\,e^{\theta^\top T}\,
         each factor $e^{\theta_iT_i}$ of $e^{\theta^\top T}$ is at most
         $e^{(\theta_{0,i} - r)T_i} + e^{(\theta_{0,i} + r)T_i}$, the
         larger of its values at the ends of $[\theta_{0,i} - r,
-        \theta_{0,i} + r]$. Multiplying out,
+        \theta_{0,i} + r]$. Putting the three bounds together, for
+        $\theta\in Q$,
+        \[
+          \abs{T^\alpha}\,e^{\theta^\top T}
+          \leq\frac{k!}{r^k}\,e^{r\abs T_1}\,e^{\theta^\top T}
+          \leq\frac{k!}{r^k}\prod_{i=1}^d
+            \bigl(e^{rT_i} + e^{-rT_i}\bigr)
+            \bigl(e^{(\theta_{0,i} - r)T_i} + e^{(\theta_{0,i} + r)T_i}\bigr) .
+        \]
+        Expanding the product over $i$ gives one term for each choice
+        of a sign $\sigma_i$ in the first factor and a sign $\tau_i$ in
+        the second, namely
+        $\prod_ie^{(\theta_{0,i} + r\sigma_i + r\tau_i)T_i}
+        = e^{(\theta_0 + r\sigma + r\tau)^\top T}$. So
         \[
           \abs{T^\alpha}\,e^{\theta^\top T}
           \leq\frac{k!}{r^k}\sum_{\sigma,\tau\in\{-1, 1\}^d}
@@ -1336,8 +1503,12 @@ The formula is proved for more and more general $g$.
 \begin{enumerate}[nosep]
   \item \emph{Two dice.} For the total $Z$ of
         \cref{measures:ex:dice}, $\E[Z] = \int z\,\dd P_Z(z)
-        = \sum_{z=2}^{12}zP_Z(\{z\})$: eleven terms instead of $36$, and
-        the value is $7$.
+        = \sum_{z=2}^{12}zP_Z(\{z\})$: eleven terms instead of $36$.
+        The totals $2, 3, \dots, 12$ have probabilities
+        $\frac1{36}, \frac2{36}, \dots, \frac6{36}, \dots, \frac1{36}$,
+        so
+        $\E[Z] = \frac1{36}(2 + 6 + 12 + 20 + 30 + 42 + 40 + 36 + 30
+        + 22 + 12) = \frac{252}{36} = 7$.
   \item \emph{Sampling.} For $U$ uniform on $[0, 1)$ and $Z = -\ln(1 -
         U)$ exponential (\cref{measures:ex:inverse}),
         $\E[g(Z)] = \int_0^1g(-\ln(1 - u))\,\dd u$: an expectation under
