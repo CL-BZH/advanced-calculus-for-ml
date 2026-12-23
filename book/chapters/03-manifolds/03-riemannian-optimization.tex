@@ -71,9 +71,20 @@ entries are smooth, so the entries of $G'$ are smooth too.
 \begin{enumerate}[nosep]
   \item \emph{Euclidean affine space.} In the chart of an orthonormal
         frame, $G = I$ at every point. In polar coordinates on the plane,
-        with $J$ the Jacobian matrix of $(r, \theta)\mapsto(x, y)$,
-        $G = J^\top J = \diag(1, r^2)$: the same metric, another Gram
-        matrix.
+        with $J = \begin{bsmallmatrix}\cos\theta & -r\sin\theta\\
+        \sin\theta & r\cos\theta\end{bsmallmatrix}$ the Jacobian matrix
+        of $(r, \theta)\mapsto(x, y)$, a vector with the polar column
+        $[v]$ has the Cartesian column $J[v]$, so
+        $\inner vw = (J[v])^\top(J[w]) = [v]^\top J^\top J[w]$ and
+        \[
+          G = J^\top J = \begin{bmatrix}
+            \cos^2\theta + \sin^2\theta & 0\\
+            0 & r^2\sin^2\theta + r^2\cos^2\theta\end{bmatrix}
+          = \diag(1, r^2) :
+        \]
+        the same metric, another Gram matrix. Its diagonal entries are
+        the squared lengths $1$ and $r^2$ of $\partial_r$ and
+        $\partial_\theta$ (\cref{tangent-bundles:fig:polar}).
   \item \emph{Submanifolds.} If $M$ is a submanifold of a Euclidean
         affine space, each $T_pM$ is a subspace of $V$ and inherits its
         inner product: the \emph{induced metric}. In the chart
@@ -280,10 +291,54 @@ $T_xS = x^\perp$ is $v\mapsto v - \inner xvx$, so
 \[
   \operatorname{grad}f(x) = 2\bigl(Ax - \inner x{Ax}x\bigr) .
 \]
-It vanishes exactly when $Ax$ is proportional to $x$: the critical points
+It vanishes exactly when $Ax$ is proportional to $x$ (if $Ax = cx$ then
+$\inner x{Ax} = c$, since $\norm x = 1$): the critical points
 of $f$ on the sphere are the unit eigenvectors of $A$, and the critical
-values are the eigenvalues (\cref{spectral-svd:thm:minmax}).
+values are the eigenvalues (\cref{spectral-svd:thm:minmax}). For
+$A = \diag(2, 1)$ on the unit circle and $x = (0.6, 0.8)$:
+$Ax = (1.2, 0.8)$, $\inner x{Ax} = 0.72 + 0.64 = 1.36$, the ambient
+gradient is $\nabla F(x) = (2.4, 1.6)$ and
+\[
+  \operatorname{grad}f(x) = 2\bigl((1.2, 0.8) - 1.36\,(0.6, 0.8)\bigr)
+  = (0.768, -0.576) ,
+\]
+which is tangent to the circle,
+$0.6\cdot0.768 - 0.8\cdot0.576 = 0$, and points towards the eigenvector
+$(1, 0)$ of the largest eigenvalue
+(\cref{riemannian-optimization:fig:rayleigh}).
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.7]
+  \draw[bookpitfall, thin, dashed] (0,0)
+    ellipse [x radius=0.8246, y radius=1.1662];
+  \draw[bookaccent, very thick] (0,0) circle [radius=1];
+  \draw[->, thick, bookpitfall] (0.6,0.8) -- (1.8,1.6);
+  \draw[->, very thick, bookdef] (0.6,0.8) -- (0.984,0.512);
+  \draw[gray, thin, densely dotted] (1.8,1.6) -- (0.984,0.512);
+  \fill (0.6,0.8) circle (1.1pt);
+  \fill (1,0) circle (1.1pt);
+  \node[font=\small, anchor=north east] at (0.55,0.76) {$x$};
+  \node[font=\small, anchor=west] at (1.04,0) {$(1, 0)$};
+  \node[bookpitfall, font=\small, anchor=west] at (1.84,1.6)
+    {$\frac12\nabla F(x)$};
+  \node[bookdef, font=\small, anchor=west] at (1.03,0.52)
+    {$\frac12\operatorname{grad}f(x)$};
+  \node[bookaccent, font=\small, anchor=east] at (-1.03,0) {$S$};
+  \node[bookpitfall, font=\small, anchor=north] at (0,-1.2)
+    {$\inner x{Ax} = 1.36$};
+\end{tikzpicture}
+\caption{The Rayleigh quotient of $A = \diag(2, 1)$ on the unit circle
+$S$ (blue), at $x = (0.6, 0.8)$. The dashed red ellipse is the level set
+of $F(x) = \inner x{Ax}$ through $x$. The ambient gradient
+$\nabla F(x) = (2.4, 1.6)$ (red, drawn at half its length) is orthogonal
+to that ellipse and leaves the circle; its projection on the tangent
+line, along the dotted line, is
+$\operatorname{grad}f(x) = (0.768, -0.576)$ (green, also at half its
+length), which points along the circle towards the maximum $(1, 0)$.}
+\label{riemannian-optimization:fig:rayleigh}
+\end{figure}
 
 \section{Retractions}\label{riemannian-optimization:sec:retraction}
 
@@ -304,9 +359,56 @@ passes through $p$ at $t = 0$ with velocity $v$.
 \end{definition}
 
 A retraction is what remains of $p + v$: a way of leaving $p$ in the
-direction $v$, correct to first order. For any retraction and any smooth
+direction $v$, correct to first order. In the form in which it is used,
+the condition says two things about the map $R_p$ from (an open subset
+of) the vector space $T_pM$ into $M$:
+\[
+  R_p(0) = p , \qquad DR_p(0) = \id_{T_pM} ,
+\]
+since the velocity at $t = 0$ of $t\mapsto R_p(tv)$ is $DR_p(0)v$. For
+any retraction and any smooth
 $f$, $f(R_p(tv)) = f(p) + t\,\dd f(p)v + o(t)$, by the definition of the
-differential.
+differential: to first order, $f$ changes along a retraction as it would
+along $p + tv$. The condition on the velocity is what makes
+$-\operatorname{grad}f(p)$ a direction of descent through $R$. A map
+with $R_p(0) = p$ only is not enough: on an affine space,
+$R_p(v) = p + 2v$ doubles every step, and $R_p(v) = p - v$ turns a
+descent step into an ascent step.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=3.0]
+  \draw[thick] (-20:1) arc (-20:140:1);
+  \draw[gray] (0,0) -- (1.0,0);
+  \draw[bookdef, thick] (1,-0.35) -- (1,1.45);
+  \draw[->, very thick, bookdef] (1,0) -- (1,1.2);
+  \draw[dashed, gray] (0,0) -- (1,1.2);
+  \node[circle, fill, inner sep=1.4pt] at (1,0) {};
+  \node[circle, fill, inner sep=1.4pt] at (1,1.2) {};
+  % R_p(v) = (p + v)/|p + v| and Exp_p(v) at the angle 1.2 rad
+  \pgfmathsetmacro{\nr}{sqrt(1 + 1.2*1.2)}
+  \pgfmathsetmacro{\ang}{1.2*180/pi}
+  \node[circle, fill=bookaccent, inner sep=1.6pt] at ({1/\nr},{1.2/\nr}) {};
+  \node[circle, fill=bookpitfall, inner sep=1.6pt] at (\ang:1) {};
+  \draw[bookpitfall, thick, ->] (0:1.08) arc (0:\ang:1.08);
+  \node[circle, fill, inner sep=1pt] at (0,0) {};
+  \node[below right] at (1,0) {$p$};
+  \node[right] at (1,1.2) {$p + v$};
+  \node[bookdef, right] at (1,0.6) {$v$};
+  \node[bookdef, right] at (1,1.45) {$p + T_pM$};
+  \node[bookaccent] at (0.36,0.6) {$R_p(v)$};
+  \node[bookpitfall, above left] at (0.34,0.95)
+    {$\operatorname{Exp}_p(v)$};
+  \node at (-0.55,0.45) {$M$};
+\end{tikzpicture}
+\caption{Two retractions on the circle, for a long step $\norm v = 1.2$.
+The projection $R_p(v)$ brings $p + v$ back along the ray through the
+centre. The exponential map $\operatorname{Exp}_p(v)$ follows the circle
+for a length $\norm v$ (\cref{riemannian-optimization:sec:geodesics}).
+Both leave $p$ with the velocity $v$; they differ at third order in
+$\norm v$ (\cref{riemannian-optimization:exr:3}).}
+\label{riemannian-optimization:fig:retraction}
+\end{figure}
 
 \begin{proposition}[Three sources of retractions]
 \label{riemannian-optimization:prop:retractions}
@@ -341,7 +443,12 @@ which is smooth.
 \begin{enumerate}[nosep]
   \item On the unit sphere, $\rho(y) = y/\norm y$ gives
         $R_x(v) = (x + v)/\norm{x + v} = (x + v)/\sqrt{1 + \norm v^2}$,
-        defined on all of $TS$.
+        defined on all of $TS$; here
+        $\norm{x + v}^2 = \norm x^2 + 2\inner xv + \norm v^2
+        = 1 + \norm v^2$ because $v\perp x$. For $x = (1, 0)$ and
+        $v = (0, 1.2)$ on the circle,
+        $R_x(v) = (1, 1.2)/\sqrt{2.44}\approx(0.640, 0.768)$, the point
+        of \cref{riemannian-optimization:fig:retraction}.
   \item On $\mathrm{St}(n, k)$, the map
         $\rho(Y) = Y(Y^\top Y)^{-1/2}$ is smooth on the matrices of rank
         $k$ and fixes the matrices with orthonormal columns. Here
@@ -387,40 +494,6 @@ which is smooth.
 \end{enumerate}
 \end{example}
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=3.0]
-  \draw[thick] (-20:1) arc (-20:140:1);
-  \draw[gray] (0,0) -- (1.0,0);
-  \draw[bookdef, thick] (1,-0.35) -- (1,1.45);
-  \draw[->, very thick, bookdef] (1,0) -- (1,1.2);
-  \draw[dashed, gray] (0,0) -- (1,1.2);
-  \node[circle, fill, inner sep=1.4pt] at (1,0) {};
-  \node[circle, fill, inner sep=1.4pt] at (1,1.2) {};
-  % R_p(v) = (p + v)/|p + v| and Exp_p(v) at the angle 1.2 rad
-  \pgfmathsetmacro{\nr}{sqrt(1 + 1.2*1.2)}
-  \pgfmathsetmacro{\ang}{1.2*180/pi}
-  \node[circle, fill=bookaccent, inner sep=1.6pt] at ({1/\nr},{1.2/\nr}) {};
-  \node[circle, fill=bookpitfall, inner sep=1.6pt] at (\ang:1) {};
-  \draw[bookpitfall, thick, ->] (0:1.08) arc (0:\ang:1.08);
-  \node[circle, fill, inner sep=1pt] at (0,0) {};
-  \node[below right] at (1,0) {$p$};
-  \node[right] at (1,1.2) {$p + v$};
-  \node[bookdef, right] at (1,0.6) {$v$};
-  \node[bookdef, right] at (1,1.45) {$p + T_pM$};
-  \node[bookaccent] at (0.36,0.6) {$R_p(v)$};
-  \node[bookpitfall, above left] at (0.34,0.95)
-    {$\operatorname{Exp}_p(v)$};
-  \node at (-0.55,0.45) {$M$};
-\end{tikzpicture}
-\caption{Two retractions on the circle, for a long step $\norm v = 1.2$.
-The projection $R_p(v)$ brings $p + v$ back along the ray through the
-centre. The exponential map $\operatorname{Exp}_p(v)$ follows the circle
-for a length $\norm v$ (\cref{riemannian-optimization:sec:geodesics}).
-Both leave $p$ with the velocity $v$; they differ at third order in
-$\norm v$ (\cref{riemannian-optimization:exr:3}).}
-\label{riemannian-optimization:fig:retraction}
-\end{figure}
 
 \section{Riemannian gradient descent}\label{riemannian-optimization:sec:rgd}
 
@@ -430,7 +503,9 @@ descent} with step $\eta > 0$ is the iteration
   p_{k+1} = R_{p_k}\bigl(-\eta\operatorname{grad}f(p_k)\bigr) .
 \end{equation}
 The dictionary between the two settings is
-\cref{riemannian-optimization:tab:dictionary}.
+\cref{riemannian-optimization:tab:dictionary}
+(p.~\pageref{riemannian-optimization:tab:dictionary}), placed at the end
+of the chapter's theory because its last rows use geodesics.
 On a Euclidean affine space with $R_p(v) = p + v$ it is
 \eqref{gradient-hessian:eq:gd}. The convergence proof of
 \cref{gradient-hessian:thm:rates} used one inequality, the descent lemma.
@@ -456,13 +531,24 @@ $\eta = 1/L$ satisfy
 \end{theorem}
 
 \begin{proof}
-With $s = -\frac1L\operatorname{grad}f(p_k)$,
-$\dd f(p_k)s = -\frac1L\norm{\operatorname{grad}f(p_k)}^2$ and
-$\frac L2\norm s^2 = \frac1{2L}\norm{\operatorname{grad}f(p_k)}^2$, which
-gives the first inequality. Summing it for $k < K$,
-$\frac1{2L}\sum_{k<K}\norm{\operatorname{grad}f(p_k)}^2
-\leq f(p_0) - f(p_K)\leq f(p_0) - f_*$, and the smallest term of a sum is
-at most its average.
+Write $g_k = \operatorname{grad}f(p_k)$ and $s = -\frac1Lg_k$, so that
+$p_{k+1} = R_{p_k}(s)$. By the definition of the gradient,
+$\dd f(p_k)s = \inner{g_k}s = -\frac1L\norm{g_k}^2$, and
+$\frac L2\norm s^2 = \frac1{2L}\norm{g_k}^2$. So
+\eqref{riemannian-optimization:eq:descent} reads
+\[
+  f(p_{k+1})\leq f(p_k) - \frac1L\norm{g_k}^2 + \frac1{2L}\norm{g_k}^2
+  = f(p_k) - \frac1{2L}\norm{g_k}^2 ,
+\]
+the first inequality. Written as
+$\frac1{2L}\norm{g_k}^2\leq f(p_k) - f(p_{k+1})$ and summed for
+$k = 0,\dots,K - 1$, where the right-hand sides telescope, it gives
+\[
+  \frac1{2L}\sum_{k<K}\norm{g_k}^2
+  \leq f(p_0) - f(p_K)\leq f(p_0) - f_* .
+\]
+The smallest of the $K$ terms $\norm{g_k}^2$ is at most their average,
+which is at most $2L(f(p_0) - f_*)/K$.
 \end{proof}
 
 \begin{example}[Reading the bound]\label{riemannian-optimization:ex:rgd}
@@ -491,27 +577,46 @@ $s = -\frac1L\operatorname{grad}f(p)$.
 \begin{proof}
 \emph{Step 1: a compact set of directions.} For $r > 0$ let $K_r$ be the set
 of triples $(p, u, t)$ with $p\in M$,
-$u\in T_pM$, $\norm u = 1$ and $0\leq t\leq r$. It is bounded, and
-closed: if $(p_n, u_n)\to(p, u)$ then $p\in M$, and near $p$ the tangent
-spaces are the kernels of $Dg(p_n)$ for a submersion $g$, so
-$Dg(p)u = \lim Dg(p_n)u_n = 0$ and $u\in T_pM$. So $K_r$ is compact.
+$u\in T_pM$, $\norm u = 1$ and $0\leq t\leq r$. It is bounded, because
+$M$ is, and
+closed: if $(p_n, u_n, t_n)\to(p, u, t)$ with $(p_n, u_n, t_n)\in K_r$,
+then $p\in M$ because $M$ is closed, $\norm u = 1$ and $0\leq t\leq r$;
+and near $p$ the tangent
+spaces are the kernels of $Dg(p_n)$ for a submersion $g$
+(\cref{submanifolds:thm:tangent}), so
+$Dg(p)u = \lim Dg(p_n)u_n = 0$ and $u\in T_pM$. So $K_r$ is compact
+(\cref{norms-banach:cor:finite}).
 
 \emph{Step 2: a bound along each direction.} The
 function $h(p, u, t) = f(\rho(p + tu))$ is smooth on an open set
 containing $K_r$; let $L_r$ be the maximum of $1$ and of
-$\abs{\partial^2h/\partial t^2}$ on $K_r$, so that $L_r\geq1 > 0$. By Taylor's
+$\abs{\partial^2h/\partial t^2}$ on the compact set $K_r$, so that
+$L_r\geq1 > 0$. Fix $p\in M$ and a unit vector $u\in T_pM$. The function
+$t\mapsto h(p, u, t) = f(R_p(tu))$ has the value $f(p)$ at $t = 0$, and
+its derivative at $0$ is $\dd f(p)u$, because $t\mapsto R_p(tu)$ has the
+velocity $u$ at $0$. By Taylor's
 formula in the
 variable $t$
-(\cref{gradient-hessian:thm:taylor}), for $s = tu$ with $t\leq r$,
+(\cref{gradient-hessian:thm:taylor}), for $0\leq t\leq r$ there is
+$\theta\in(0, 1)$ with
+$h(p, u, t) = f(p) + t\,\dd f(p)u
++ \frac{t^2}2\,\frac{\partial^2h}{\partial t^2}(p, u, \theta t)$, and
+$(p, u, \theta t)\in K_r$. Hence, for $s = tu$ with $0\leq t\leq r$,
 \[
   f\bigl(R_p(s)\bigr)\leq f(p) + t\,\dd f(p)u + \frac{L_r}2t^2
   = f(p) + \dd f(p)s + \frac{L_r}2\norm s^2 .
 \]
+Every tangent vector $s$ with $\norm s\leq r$ is of this form
+($t = \norm s$, and $u = s/\norm s$ if $s\neq0$).
+
 \emph{Step 3: the constant $L$.} Let $g_{\max}$ be the maximum of
-$\norm{\operatorname{grad}f}$ on $M$,
-$r = \max(1, g_{\max}/L_1)$ and $L = L_r$. Since $L\geq L_1$, the vector
+$\norm{\operatorname{grad}f}$ on the compact set $M$,
+$r = \max(1, g_{\max}/L_1)$ and $L = L_r$. Since $r\geq1$, the set $K_r$
+contains $K_1$, so $L = L_r\geq L_1$. Therefore the vector
 $s = -\frac1L\operatorname{grad}f(p)$ has norm at most
-$g_{\max}/L_1\leq r$.
+$g_{\max}/L\leq g_{\max}/L_1\leq r$, and step~2 applies to it with the
+constant $L_r = L$: this is
+\eqref{riemannian-optimization:eq:descent}.
 \end{proof}
 
 \begin{example}[The sphere: a power iteration with a shift]
@@ -539,12 +644,20 @@ $T_X\mathrm{St}(n, k)$ is
 \end{proposition}
 
 \begin{proof}
-$X^\top\Pi_X(Z) = X^\top Z - \operatorname{sym}(X^\top Z)$ is the
+Since $X^\top X = I$,
+$X^\top\Pi_X(Z) = X^\top Z - \operatorname{sym}(X^\top Z)
+= \frac12\bigl(X^\top Z - Z^\top X\bigr)$ is the
 antisymmetric part of $X^\top Z$, so $\Pi_X(Z)$ is tangent
 (\cref{submanifolds:thm:stiefel}). The difference $Z - \Pi_X(Z) = XS$,
-with $S$ symmetric, is orthogonal to every tangent $W$:
-$\inner{XS}W = \tr(SX^\top W) = 0$, as the trace of the product of a
-symmetric and an antisymmetric matrix.
+with $S = \operatorname{sym}(X^\top Z)$ symmetric, is orthogonal to
+every tangent $W$: $\Omega = X^\top W$ is antisymmetric, and
+$\inner{XS}W = \tr(S^\top X^\top W) = \tr(S\Omega)$; now
+$\tr(S\Omega) = \tr\bigl((S\Omega)^\top\bigr) = \tr(\Omega^\top S^\top)
+= -\tr(\Omega S) = -\tr(S\Omega)$, so $\tr(S\Omega) = 0$. Thus
+$Z = \Pi_X(Z) + XS$ is the decomposition of $Z$ into a tangent matrix
+and a matrix orthogonal to the tangent space; by the uniqueness of that
+decomposition (\cref{inner-products:thm:projection}), $\Pi_X$ is the
+orthogonal projection.
 \end{proof}
 
 \begin{example}[Principal components]\label{riemannian-optimization:ex:pca}
@@ -553,7 +666,9 @@ $\mathrm{St}(n, k)$: for a covariance matrix $A$, the variance captured
 by the $k$ orthonormal directions in $X$
 (\cref{spectral-svd:prop:pca}). The ambient gradient is $2AX$ and
 \[
-  \operatorname{grad}f(X) = 2\bigl(AX - XX^\top AX\bigr) ,
+  \operatorname{grad}f(X) = \Pi_X(2AX)
+  = 2AX - X\operatorname{sym}(2X^\top AX)
+  = 2\bigl(AX - XX^\top AX\bigr) ,
 \]
 since $X^\top AX$ is symmetric. It vanishes when $AX = X(X^\top AX)$,
 that is, when the columns of $X$ span a subspace stable by $A$.
@@ -595,10 +710,20 @@ $JG^{-1}J^\top J^{-\top}HJ^{-1} = J(G^{-1}H)J^{-1}$, a similar matrix.
 Let $f(x) = x^\top Ax$ on the unit sphere of $\R^n$, with $A =
 \diag(\lambda_1, \dots, \lambda_n)$, $\lambda_1 > \dots > \lambda_n$, and
 $R_x(v) = (x + v)/\norm{x + v}$. At the critical point $e_1$ and for $v
-\perp e_1$, $f(R_{e_1}(tv)) = (\lambda_1 + t^2v^\top Av)/(1 + t^2\norm
-v^2)$, whose second derivative at $0$ is $2(v^\top Av - \lambda_1\norm
-v^2)\leq0$. So $e_1$ is a maximum, with Hessian eigenvalues
-$2(\lambda_j - \lambda_1) < 0$, $j\geq2$.
+\perp e_1$, the numerator of $f(R_{e_1}(tv))$ is
+$(e_1 + tv)^\top A(e_1 + tv) = \lambda_1 + 2t\,e_1^\top Av
++ t^2v^\top Av = \lambda_1 + t^2v^\top Av$, because
+$e_1^\top Av = \lambda_1e_1^\top v = 0$. So
+\[
+  f(R_{e_1}(tv)) = \frac{\lambda_1 + t^2v^\top Av}{1 + t^2\norm v^2}
+  = \lambda_1 + t^2\bigl(v^\top Av - \lambda_1\norm v^2\bigr) + O(t^4) ,
+\]
+whose second derivative at $0$ is $2(v^\top Av - \lambda_1\norm
+v^2)\leq0$. So $H_{e_1}f(v, v) = 2(v^\top Av - \lambda_1\norm v^2)$; for
+$v = e_j$, $j\geq2$, this is $2(\lambda_j - \lambda_1) < 0$. The point
+$e_1$ is a maximum, with Hessian eigenvalues
+$2(\lambda_j - \lambda_1) < 0$, $j\geq2$
+(\cref{riemannian-optimization:thm:saddles} below gives the eigenvectors).
 \end{example}
 
 \begin{theorem}[The Rayleigh quotient has no spurious minima]
@@ -687,7 +812,9 @@ no tangential part:
 \end{definition}
 
 A geodesic does not turn inside $M$; it bends only as much as $M$ forces
-it to. Its speed is constant, since
+it to. Its speed is constant: the velocity $c'$ is tangent, so
+$\inner{c''}{c'} = \inner{\Pi_cc''}{c'}$ (the normal part of $c''$ is
+orthogonal to $c'$), and
 $\frac{\dd}{\dd t}\inner{c'}{c'} = 2\inner{c''}{c'}
 = 2\inner{\Pi_cc''}{c'} = 0$. In an affine subspace the geodesics are the
 straight lines run at constant speed. On the unit sphere they are the
@@ -696,7 +823,76 @@ great circles: for $x\in S$ and $v\in T_xS$,
   c(t) = \cos(t\norm v)\,x + \sin(t\norm v)\,\frac v{\norm v}
 \]
 satisfies $c(0) = x$, $c'(0) = v$ and $c'' = -\norm v^2c$, which is
-normal to the sphere.
+normal to the sphere, since the normal space at the point $c$ is the
+line $\R c$.
+
+\begin{pitfall}[Constant speed on a circle is not enough]
+On the unit sphere of $\R^3$, run the circle of latitude
+$c(t) = (s\cos t, s\sin t, k)$ at constant speed, with $s = \sin\phi_0$
+and $k = \cos\phi_0$ for a fixed angle $0 < \phi_0 < \pi/2$ from the
+north pole. Its acceleration $c''(t) = -(s\cos t, s\sin t, 0)$ points
+to the axis, not to the centre of the sphere. With
+$\Pi_cw = w - \inner cw c$ and $\inner c{c''} = -s^2$, at $t = 0$,
+\[
+  \Pi_cc'' = (-s, 0, 0) + s^2(s, 0, k) = (-sk^2, 0, s^2k)
+  = sk\,(-k, 0, s) ,
+\]
+a tangent vector of length $sk\neq0$ which points to the north pole:
+this circle is not a geodesic. It turns inside the sphere, towards the
+pole, like a car that keeps its steering wheel turned. For
+$\phi_0 = \pi/2$ the circle is the equator, $k = 0$ and
+$\Pi_cc'' = 0$: a great circle
+(\cref{riemannian-optimization:fig:geodesic}).
+\end{pitfall}
+
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.4]
+  \draw[bookaccent, very thick] (0,0) circle [radius=1];
+  \fill (0,0) circle (1pt);
+  \fill (0.866,0.5) circle (1.3pt);
+  \draw[->, very thick, bookdef] (0.866,0.5) -- (0.566,1.02);
+  \draw[->, very thick, bookpitfall] (0.866,0.5) -- (0.35,0.2);
+  \node[font=\small, anchor=west] at (0.9,0.5) {$c(t)$};
+  \node[bookdef, font=\small, anchor=south west] at (0.6,1.0) {$c'$};
+  \node[bookpitfall, font=\small, anchor=north west] at (0.52,0.24)
+    {$c''$};
+  \node[bookaccent, font=\small, anchor=north] at (0,-1.03)
+    {great circle};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.4]
+  \draw[thick] (0,0) circle [radius=1];
+  \draw[gray, thin] (0,-1.1) -- (0,1.1);
+  \draw[bookaccent, very thick, dashed] (-0.7071,0.7071) -- (0,0.7071);
+  \fill (0,0) circle (1pt);
+  \fill (0.7071,0.7071) circle (1.3pt);
+  \draw[->, very thick, bookpitfall] (0.7071,0.7071) -- (0,0.7071);
+  \draw[->, thick, gray] (0.7071,0.7071) -- (0.3536,0.3536);
+  \draw[->, very thick, bookdef] (0.7071,0.7071) -- (0.3536,1.0607);
+  \node[font=\small, anchor=west] at (0.76,0.72) {$c(0)$};
+  \node[bookpitfall, font=\small, anchor=north] at (0.22,0.68)
+    {$c''$};
+  \node[bookdef, font=\small, anchor=south west] at (0.38,1.05)
+    {$\Pi_cc''$};
+  \node[gray, font=\small, anchor=west] at (1.1,0.2)
+    {normal part};
+  \draw[gray, thin] (1.08,0.2) -- (0.5,0.45);
+  \node[font=\small, anchor=east] at (-0.05,-0.6) {axis};
+  \node[bookaccent, font=\small, anchor=north] at (0,-1.12)
+    {circle of latitude, $\phi_0 = 45^\circ$};
+\end{tikzpicture}
+\caption{Left: a great circle (blue) in its own plane. The velocity $c'$
+(green) is tangent; the acceleration $c''$ (red) points to the centre of
+the sphere, so it is normal: a geodesic. Right: the section of the
+sphere through the axis and the point $c(0)$ of a circle of latitude,
+which is seen edge-on (blue, dashed, its left half). The acceleration
+$c''$ (red) points to the axis; it is the sum of a normal part (grey)
+and of the tangential part $\Pi_cc''$ (green), which is not zero. Arrows
+are not to scale.}
+\label{riemannian-optimization:fig:geodesic}
+\end{figure}
 
 Three facts complete the picture; we state them without proof (quoted).
 A geodesic is determined by its initial point and velocity. Geodesics
@@ -745,7 +941,10 @@ retraction of the chart is ordinary gradient descent.
 \begin{enumerate}[nosep]
   \item A Euclidean affine space is flat.
   \item The cylinder $\{x^2 + y^2 = 1\}\subset\R^3$ is flat: for
-        $\psi(\theta, z) = (\cos\theta, \sin\theta, z)$ the Gram matrix is
+        $\psi(\theta, z) = (\cos\theta, \sin\theta, z)$ the partial
+        derivatives $\partial_\theta\psi = (-\sin\theta, \cos\theta, 0)$
+        and $\partial_z\psi = (0, 0, 1)$ are orthonormal, so the Gram
+        matrix is
         $I$. It is curved in space and flat as a Riemannian manifold; a
         sheet of paper rolls onto it without stretching.
   \item The torus $\R^2/\Z^2$, with the metric that is $I$ in the charts
@@ -793,60 +992,7 @@ from the centre form a curve of length $2\pi\sinh r$. Hence neither is
 flat.
 \end{proposition}
 
-\begin{proof}
-\emph{Flat.} In a chart with $G = I$ containing a Euclidean ball of
-radius $2r$ around $\varphi(p)$, lengths of curves are Euclidean lengths.
-A curve from $p$ that stays in the ball has length at least the Euclidean
-distance between its end points, and a curve that leaves the ball has
-length at least $2r$. So the points at distance $r$ from $p$ are those of
-the Euclidean circle of radius $r$.
-
-\emph{Sphere.} Let $c:[a, b]\to S$ be a curve from $x$ to $y$ and
-$\theta(t) = \arccos\inner x{c(t)}\in[0, \pi]$, a continuous function.
-On the open set of times where $0 < \theta < \pi$, $\theta$ is
-differentiable and $u = (c - \cos\theta\,x)/\sin\theta$ is a unit vector
-orthogonal to $x$, with $c = \cos\theta\,x + \sin\theta\,u$. Then
-$c' = \theta'(-\sin\theta\,x + \cos\theta\,u) + \sin\theta\,u'$, where
-$u'\perp u$ (as $\norm u = 1$) and $u'\perp x$; the first vector is a
-unit vector orthogonal to $u'$, so
-$\norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2$. Let
-$0 < \beta < \pi$ with $\beta\leq\theta(b)$, $t_1$ the last time with
-$\theta = 0$, and $t_2$ the first time after $t_1$ with
-$\theta = \beta$. On $(t_1, t_2]$, $0 < \theta\leq\beta$, so for small
-$\epsilon > 0$, by the fundamental theorem of calculus on each piece of
-$[t_1 + \epsilon, t_2]$ where $c$ is smooth,
-$\ell(c)\geq\int_{t_1 + \epsilon}^{t_2}\abs{\theta'}
-\geq\theta(t_2) - \theta(t_1 + \epsilon)$, which tends to
-$\theta(t_2) - \theta(t_1) = \beta$ as $\epsilon\to0$, by continuity.
-Letting $\beta$ increase to $\theta(b)$, $\ell(c)\geq
-\arccos\inner xy$, with equality along great circles:
-$d(x, y) = \arccos\inner xy$. The points at distance
-$r < \pi$ form the circle $\cos r\,x + \sin r\,u$, $\norm u = 1$,
-$u\perp x$, of Euclidean radius $\sin r$.
-
-\emph{Hyperbolic disc.} By \cref{riemannian-optimization:ex:radial}, the
-points at distance $r$ from $0$ form the Euclidean circle of radius
-$\rho = \tanh(r/2)$, whose length for the metric is
-$\lambda\cdot2\pi\rho = 4\pi\rho/(1 - \rho^2) = 2\pi\sinh r$.
-\end{proof}
-
-For a Riemannian manifold of dimension $2$, the number
-\[
-  K(p) = \lim_{r\to0}\frac{3\bigl(2\pi r - C(r)\bigr)}{\pi r^3} ,
-\]
-where $C(r)$ is the length of the circle of radius $r$ around $p$, is the
-\emph{curvature} at $p$. That the limit exists, and equals the Gaussian
-curvature of surface theory, is the theorem of Bertrand, Diguet and
-Puiseux (quoted; J.~Bertrand, C.~F.~Diguet, V.~Puiseux,
-\emph{Journal de math\'ematiques pures et appliqu\'ees} 13, 1848,
-80--90); we only use the three cases below, where $C(r)$ is known. From $\sin r
-= r - r^3/6 + \dots$ and
-$\sinh r = r + r^3/6 + \dots$, it is $1$ on the unit sphere, $-1$ in the
-hyperbolic disc at its centre (and in fact at every point, which we do not
-prove) and $0$ in a flat manifold
-(\cref{riemannian-optimization:fig:circles}). In higher dimension
-curvature is a more complicated object, again built from $G$ and its
-derivatives.
+The three circles are drawn in \cref{riemannian-optimization:fig:circles}.
 
 \begin{figure}[ht]
 \centering
@@ -905,6 +1051,67 @@ although it does not look it.}
 \label{riemannian-optimization:fig:circles}
 \end{figure}
 
+\begin{proof}
+\emph{Flat.} In a chart with $G = I$ containing a Euclidean ball of
+radius $2r$ around $\varphi(p)$, lengths of curves are Euclidean lengths.
+A curve from $p$ that stays in the ball has length at least the Euclidean
+distance between its end points, and a curve that leaves the ball has
+length at least $2r$. So the points at distance $r$ from $p$ are those of
+the Euclidean circle of radius $r$.
+
+\emph{Sphere.} Let $c:[a, b]\to S$ be a curve from $x$ to $y$ and
+$\theta(t) = \arccos\inner x{c(t)}\in[0, \pi]$, a continuous function.
+On the open set of times where $0 < \theta < \pi$, $\theta$ is
+differentiable and $u = (c - \cos\theta\,x)/\sin\theta$ is a unit vector
+orthogonal to $x$, with $c = \cos\theta\,x + \sin\theta\,u$. Then
+$c' = \theta'(-\sin\theta\,x + \cos\theta\,u) + \sin\theta\,u'$, where
+$u'\perp u$ (as $\norm u = 1$) and $u'\perp x$; the first vector is a
+unit vector orthogonal to $u'$, so
+$\norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2$. Let
+$0 < \beta < \pi$ with $\beta\leq\theta(b)$, $t_1$ the last time with
+$\theta = 0$, and $t_2$ the first time after $t_1$ with
+$\theta = \beta$. On $(t_1, t_2]$, $0 < \theta\leq\beta$, so for small
+$\epsilon > 0$, by the fundamental theorem of calculus on each piece of
+$[t_1 + \epsilon, t_2]$ where $c$ is smooth,
+$\ell(c)\geq\int_{t_1 + \epsilon}^{t_2}\abs{\theta'}
+\geq\theta(t_2) - \theta(t_1 + \epsilon)$, which tends to
+$\theta(t_2) - \theta(t_1) = \beta$ as $\epsilon\to0$, by continuity.
+Letting $\beta$ increase to $\theta(b)$, $\ell(c)\geq
+\arccos\inner xy$, with equality along great circles:
+$d(x, y) = \arccos\inner xy$. The points at distance
+$r < \pi$ form the circle $\cos r\,x + \sin r\,u$, $\norm u = 1$,
+$u\perp x$, of Euclidean radius $\sin r$.
+
+\emph{Hyperbolic disc.} By \cref{riemannian-optimization:ex:radial}, the
+points at distance $r$ from $0$ form the Euclidean circle of radius
+$\rho = \tanh(r/2)$ (solve $2\operatorname{artanh}\rho = r$). Along this
+circle $\lambda = 2/(1 - \rho^2)$ is constant, so its length for the
+metric is $\lambda$ times its Euclidean length:
+$\lambda\cdot2\pi\rho = 4\pi\rho/(1 - \rho^2) = 2\pi\sinh r$, by the
+identity
+$\sinh r = 2\sinh\frac r2\cosh\frac r2
+= 2\tanh\frac r2\big/\bigl(1 - \tanh^2\frac r2\bigr)$.
+\end{proof}
+
+For a Riemannian manifold of dimension $2$, the number
+\[
+  K(p) = \lim_{r\to0}\frac{3\bigl(2\pi r - C(r)\bigr)}{\pi r^3} ,
+\]
+where $C(r)$ is the length of the circle of radius $r$ around $p$, is the
+\emph{curvature} at $p$. That the limit exists, and equals the Gaussian
+curvature of surface theory, is the theorem of Bertrand, Diguet and
+Puiseux (quoted; J.~Bertrand, C.~F.~Diguet, V.~Puiseux,
+\emph{Journal de math\'ematiques pures et appliqu\'ees} 13, 1848,
+80--90); we only use the three cases below, where $C(r)$ is known. From $\sin r
+= r - r^3/6 + \dots$ and
+$\sinh r = r + r^3/6 + \dots$, it is $1$ on the unit sphere, $-1$ in the
+hyperbolic disc at its centre (and in fact at every point, which we do not
+prove) and $0$ in a flat manifold
+(\cref{riemannian-optimization:fig:circles}). In higher dimension
+curvature is a more complicated object, again built from $G$ and its
+derivatives.
+
+
 \begin{keyidea}
 Three different things have been called flat. A manifold with an atlas
 whose transition maps are translations, such as $\R/\Z$: a property of
@@ -962,7 +1169,10 @@ Hessian & everywhere & at critical points; elsewhere a connection \\
   \item \emph{Oja's rule.} For a data point $x$ and $y = \inner wx$, the
         update $w + \eta(yx - y^2w)$ is a step along the Riemannian
         gradient of $\frac12\inner w{Aw}$ on the sphere, for the
-        one-sample estimate $A = xx^\top$ of the covariance; the
+        one-sample estimate $A = xx^\top$ of the covariance (by
+        \cref{riemannian-optimization:ex:rayleigh} that gradient is
+        $Aw - \inner w{Aw}w$, and here $Aw = \inner xwx = yx$ and
+        $\inner w{Aw} = y^2$); the
         retraction is replaced by its first-order approximation, which
         is how Oja obtained the rule. By
         \cref{riemannian-optimization:thm:saddles}, for the true
