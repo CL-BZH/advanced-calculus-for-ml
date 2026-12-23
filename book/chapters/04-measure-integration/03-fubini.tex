@@ -187,11 +187,16 @@ which gives the equality of the two formulas.
         \cref{measures:thm:pilambda}, $\mathcal L$ contains
         $\sigma(\text{rectangles}) = \mathcal M\otimes\mathcal N$.
   \item \emph{Measurability when $\nu$ is $\sigma$-finite.} Let $Y_k$
-        increase to $Y$ with $\nu(Y_k) < \infty$. The measures
-        $\nu_k(B) = \nu(B\cap Y_k)$ are finite, so by step~1
-        $x\mapsto\nu_k(E_x)$ is measurable; and $\nu(E_x) =
-        \lim_k\nu(E_x\cap Y_k)$ by continuity, a limit of measurable
-        functions.
+        increase to $Y$ with $\nu(Y_k) < \infty$. Each
+        $\nu_k(B) = \nu(B\cap Y_k)$ is a measure on $\mathcal N$
+        (\cref{lebesgue-integral:lem:measures}~(3)), and it is finite,
+        since $\nu_k(Y) = \nu(Y_k) < \infty$. So step~1 applies to
+        $\nu_k$: $x\mapsto\nu_k(E_x) = \nu(E_x\cap Y_k)$ is measurable.
+        For each $x$ the sets $E_x\cap Y_k$ increase to $E_x$ as
+        $k\to\infty$, so $\nu(E_x) = \lim_k\nu(E_x\cap Y_k)$ by
+        continuity of measures (\cref{measures:thm:continuity}~(1)).
+        Therefore $x\mapsto\nu(E_x)$ is a limit of measurable functions,
+        hence measurable (\cref{measures:thm:limits}).
   \item \emph{A measure.} Put $\rho(E) = \int\nu(E_x)\,\dd\mu(x)$, which
         makes sense by step~2. $\rho(\emptyset) = 0$. If the $E_n$ are
         pairwise disjoint with union $E$, then for each $x$ the sections
@@ -221,8 +226,12 @@ which gives the equality of the two formulas.
   \item \emph{The disc.} With the sections of \cref{fubini:ex:sections}
         and $\lambda^2 = \lambda\otimes\lambda$
         (\cref{fubini:cor:lebesgue} below),
-        $\lambda^2(E) = \int_{-1}^12\sqrt{1 - x^2}\,\dd x = \pi$, a
-        Riemann integral (\cref{lebesgue-integral:thm:riemann}).
+        $\lambda^2(E) = \int_{-1}^12\sqrt{1 - x^2}\,\dd x$, a
+        Riemann integral (\cref{lebesgue-integral:thm:riemann}). The
+        substitution $x = \sin\theta$, $\dd x = \cos\theta\,\dd\theta$,
+        turns it into
+        $\int_{-\pi/2}^{\pi/2}2\cos^2\theta\,\dd\theta
+        = \int_{-\pi/2}^{\pi/2}(1 + \cos2\theta)\,\dd\theta = \pi$.
   \item \emph{A triangle.} For $T = \{0\leq y\leq x\leq1\}$, the vertical
         sections are $T_x = [0, x]$ and the horizontal ones
         $T^y = [y, 1]$. The two formulas give $\int_0^1x\,\dd x$ and
@@ -520,28 +529,129 @@ To exchange two integrals, or an integral and a sum:
 \end{enumerate}
 \end{keyidea}
 
-\begin{example}[The Gaussian integral]\label{fubini:ex:gauss}
-Let $I = \int_0^\infty e^{-x^2}\dd x$, which is finite since
-$e^{-x^2}\leq e^{1 - 2x}$ (as $(x - 1)^2\geq0$). For $x > 0$ the
-substitution $y = xs$ in the Riemann integral
-$\int_0^{bx}e^{-y^2}\dd y = \int_0^bxe^{-x^2s^2}\,\dd s$, followed by
-$b\to\infty$ on both sides (\cref{lebesgue-integral:thm:riemann},
-infinite intervals), gives $I = \int_0^\infty xe^{-x^2s^2}\,\dd s$. Multiplying
-by
-$I = \int_0^\infty e^{-x^2}\dd x$ and writing the product as an iterated
-integral,
+\paragraph{Changing the order of integration.}
+\label{fubini:par:order}
+When the inner bounds depend on the outer variable, the exchange goes
+through the set over which the double integral is taken. Consider
 \[
-  I^2 = \int_0^\infty e^{-x^2}\Bigl(\int_0^\infty
-        xe^{-x^2s^2}\,\dd s\Bigr)\dd x
-  = \int_0^\infty\Bigl(\int_0^\infty xe^{-x^2(1 + s^2)}\,\dd x\Bigr)\dd s
-  = \int_0^\infty\frac{\dd s}{2(1 + s^2)} = \frac\pi4 ,
+  J = \int_0^1\Bigl(\int_x^1\frac{\sin y}y\,\dd y\Bigr)\dd x ,
 \]
-the exchange of the two integrals being Tonelli's theorem for a
-non-negative function, and the inner integral in $x$ being
-$[-e^{-x^2(1 + s^2)}/(2(1 + s^2))]_0^\infty$. Hence $I = \sqrt\pi/2$;
-by symmetry $\int_\R e^{-x^2}\dd x = \sqrt\pi$, and the substitution
-$x = u/\sqrt2$ shows that the density
-$\varphi(u) = e^{-u^2/2}/\sqrt{2\pi}$ has integral $1$.
+whose inner integral has no elementary expression.
+\begin{enumerate}[nosep]
+  \item \emph{The set.} The pairs $(x, y)$ that occur are those with
+        $0 < x\leq1$ and $x\leq y\leq1$: the triangle
+        $T = \{(x, y) : 0 < x\leq y\leq1\}$
+        (\cref{fubini:fig:order}). So
+        $J = \int_{(0, 1]}\bigl(\int1_T(x, y)\,\frac{\sin y}y\,\dd y\bigr)
+        \dd x$, an iterated integral of the function
+        $1_T(x, y)\frac{\sin y}y$ on $\R^2$, which is measurable and
+        non-negative ($\sin y > 0$ for $0 < y\leq1$).
+  \item \emph{The two families of sections.} For $0 < x\leq1$ the
+        vertical section is $T_x = [x, 1]$: this is the given order. For
+        $0 < y\leq1$ the horizontal section is
+        $T^y = \{x : 0 < x\leq y\} = (0, y]$, of length $y$.
+  \item \emph{Tonelli.} Integrating first in $x$, over $T^y$, where the
+        integrand does not depend on $x$,
+        \[
+          J = \int_0^1\Bigl(\int_{(0, y]}\dd x\Bigr)\frac{\sin y}y\,\dd y
+          = \int_0^1y\cdot\frac{\sin y}y\,\dd y
+          = \int_0^1\sin y\,\dd y = 1 - \cos1\approx0.4597 .
+        \]
+\end{enumerate}
+The new bounds are not obtained by a formula: they are read on the
+picture of $T$, by slicing it in the other direction.
+\Cref{fubini:exr:1} is of the same kind.
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=3.0]
+  \fill[bookdef!18] (0,0) -- (1,1) -- (0,1) -- cycle;
+  \draw[->] (-0.1,0) -- (1.3,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,1.3) node[above] {$y$};
+  \draw[bookdef, thick] (0,0) -- (1,1) -- (0,1) -- cycle;
+  \draw[bookaccent, line width=2pt] (0.35,0.35) -- (0.35,1);
+  \draw[densely dotted] (0.35,0) -- (0.35,0.35);
+  \node[below] at (0.35,0) {$x$};
+  \node[below] at (1,0) {$1$};
+  \draw (1,0.02) -- (1,-0.02);
+  \node[left] at (0,1) {$1$};
+  \node[bookaccent, right] at (1.05,0.7) {$T_x = [x, 1]$};
+  \draw[bookaccent, thin] (1.05,0.7) -- (0.37,0.7);
+  \node[bookdef] at (0.16,0.8) {$T$};
+  \node[rotate=45, below] at (0.56,0.5) {\small$y = x$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=3.0]
+  \fill[bookdef!18] (0,0) -- (1,1) -- (0,1) -- cycle;
+  \draw[->] (-0.1,0) -- (1.3,0) node[right] {$x$};
+  \draw[->] (0,-0.1) -- (0,1.3) node[above] {$y$};
+  \draw[bookdef, thick] (0,0) -- (1,1) -- (0,1) -- cycle;
+  \draw[bookpitfall, line width=2pt] (0,0.6) -- (0.6,0.6);
+  \draw[densely dotted] (0.6,0) -- (0.6,0.6);
+  \node[left] at (0,0.6) {$y$};
+  \node[below] at (0.6,0) {$y$};
+  \node[below] at (1,0) {$1$};
+  \draw (1,0.02) -- (1,-0.02);
+  \node[left] at (0,1) {$1$};
+  \node[bookpitfall, right] at (1.05,0.45) {$T^y = (0, y]$};
+  \draw[bookpitfall, thin] (1.05,0.45) -- (0.45,0.58);
+  \node[bookdef] at (0.16,0.85) {$T$};
+\end{tikzpicture}
+\caption{The triangle $T = \{0 < x\leq y\leq1\}$ of the computation
+above, sliced in the two directions. Left: the vertical section at $x$
+is the segment $T_x = [x, 1]$, which gives the inner integral
+$\int_x^1$. Right: the horizontal section at height $y$ is the segment
+$T^y = (0, y]$, which gives the inner integral $\int_0^y$.}
+\label{fubini:fig:order}
+\end{figure}
+
+\begin{example}[The Gaussian integral]\label{fubini:ex:gauss}
+Let $I = \int_0^\infty e^{-x^2}\dd x$.
+\begin{enumerate}[nosep]
+  \item \emph{$I$ is finite.} Since $(x - 1)^2\geq0$,
+        $-x^2\leq1 - 2x$, so $e^{-x^2}\leq e^{1 - 2x}$, and
+        $\int_0^\infty e^{1 - 2x}\,\dd x = \frac e2$.
+  \item \emph{A second expression of $I$, with a parameter.} Fix
+        $x > 0$. The substitution $y = xs$ in a Riemann integral gives
+        $\int_0^{bx}e^{-y^2}\dd y = \int_0^bxe^{-x^2s^2}\,\dd s$ for
+        every $b > 0$. Letting $b\to\infty$ on both sides
+        (\cref{lebesgue-integral:thm:riemann}, infinite intervals),
+        \[
+          I = \int_0^\infty xe^{-x^2s^2}\,\dd s
+          \qquad\text{for every } x > 0 .
+        \]
+  \item \emph{The square as an iterated integral.} Multiply
+        $I = \int_0^\infty e^{-x^2}\dd x$ by $I$, and, inside the
+        integral, replace the factor $I$ by the expression of step~2 for
+        the current $x$:
+        \[
+          I^2 = \int_0^\infty e^{-x^2}\,I\,\dd x
+          = \int_0^\infty e^{-x^2}\Bigl(\int_0^\infty
+            xe^{-x^2s^2}\,\dd s\Bigr)\dd x
+          = \int_0^\infty\Bigl(\int_0^\infty
+            xe^{-x^2(1 + s^2)}\,\dd s\Bigr)\dd x .
+        \]
+  \item \emph{Tonelli.} The function
+        $(x, s)\mapsto xe^{-x^2(1 + s^2)}$ is continuous and
+        non-negative on $(0, \infty)^2$, so the two integrals may be
+        exchanged (\cref{fubini:thm:tonelli}). The inner integral in $x$
+        is then explicit, since
+        $\frac{\dd}{\dd x}e^{-x^2(1 + s^2)} = -2x(1 + s^2)e^{-x^2(1 + s^2)}$:
+        \[
+          \int_0^\infty xe^{-x^2(1 + s^2)}\,\dd x
+          = \Bigl[-\frac{e^{-x^2(1 + s^2)}}{2(1 + s^2)}\Bigr]_0^\infty
+          = \frac1{2(1 + s^2)} ,
+        \]
+        and therefore
+        \[
+          I^2 = \int_0^\infty\frac{\dd s}{2(1 + s^2)}
+          = \frac12\bigl[\arctan s\bigr]_0^\infty = \frac\pi4 .
+        \]
+\end{enumerate}
+Hence $I = \sqrt\pi/2$. By symmetry $\int_\R e^{-x^2}\dd x = \sqrt\pi$,
+and the substitution $x = u/\sqrt2$ gives
+$\int_\R e^{-u^2/2}\,\dd u = \sqrt2\cdot\sqrt\pi = \sqrt{2\pi}$: the
+density $\varphi(u) = e^{-u^2/2}/\sqrt{2\pi}$ has integral $1$.
 \end{example}
 
 \begin{example}[Double series]\label{fubini:ex:series}
@@ -643,7 +753,10 @@ $P(Z_k\in X_k)$ are $1$, to get
 $P(Z_i\in A_i, Z_j\in A_j) = P(Z_i\in A_i)P(Z_j\in A_j)$.
 
 The two forms are equivalent because a measure on the product is
-determined by its values on rectangles. Independent variables with given
+determined by its values on rectangles (the uniqueness in
+\cref{fubini:thm:product}, extended to $N$ factors by
+\cref{fubini:prop:associative}): the second form says that the law of
+$(Z_1, \dots, Z_N)$ and the product of the laws agree on rectangles. Independent variables with given
 laws $\mu_i$ always exist: on $\Omega = X_1\times\cdots\times X_N$ with
 $P = \mu_1\otimes\cdots\otimes\mu_N$, take the coordinates. Measurable
 functions $g_i(Z_i)$ of independent variables are independent, since
@@ -696,12 +809,39 @@ $(Z_1, Z_2)$ is $\mu_1\otimes\mu_2$.
 \end{enumerate}
 \end{example}
 
+\begin{pitfall}[Two things that independence is not]
+\emph{A product of means is not enough.} Let $Z$ take the values $-1$,
+$0$, $1$ with probability $\frac13$ each, and $W = Z^2$. Then
+$\E[Z] = 0$ and $\E[ZW] = \E[Z^3] = \E[Z] = 0$, so
+$\E[ZW] = \E[Z]\,\E[W]$. But $W$ is a function of $Z$, and they are not
+independent: $P(Z = 0, W = 1) = 0$, while
+$P(Z = 0)\,P(W = 1) = \frac13\cdot\frac23$. Independence gives
+$\E[g(Z)h(W)] = \E[g(Z)]\E[h(W)]$ for \emph{all} $g$ and $h$
+(\cref{fubini:prop:product}); here it fails for $g = 1_{\{0\}}$ and
+$h = 1_{\{1\}}$.
+
+\emph{Independent two by two is not enough.} Toss two fair coins,
+$Z_1, Z_2\in\{0, 1\}$, and let $Z_3 = 1$ if $Z_1\neq Z_2$ and $0$
+otherwise. Each of the four outcomes $(Z_1, Z_2)$ has probability
+$\frac14$, and listing them shows that any two of $Z_1, Z_2, Z_3$ are
+independent: for instance $P(Z_1 = a, Z_3 = b) = \frac14
+= P(Z_1 = a)P(Z_3 = b)$ for all $a, b$. But the three are not
+independent: $P(Z_1 = 1, Z_2 = 1, Z_3 = 1) = 0$, not $\frac18$.
+\end{pitfall}
+
 For a real random variable with $\E[Z^2] < \infty$, which is then
 integrable because $\abs z\leq1 + z^2$, the \emph{variance} is
 $\Var(Z) = \E[(Z - \E Z)^2] = \E[Z^2] - (\E Z)^2$. If $Z_1, Z_2$ are
-independent,
-$\E[(Z_1 - \E Z_1)(Z_2 - \E Z_2)] = 0$ by the proposition, so
-$\Var(Z_1 + Z_2) = \Var(Z_1) + \Var(Z_2)$.
+independent, write $W_i = Z_i - \E Z_i$; then
+$\E[W_1W_2] = \E[W_1]\,\E[W_2] = 0$ by the proposition, so
+\[
+  \Var(Z_1 + Z_2) = \E\bigl[(W_1 + W_2)^2\bigr]
+  = \E[W_1^2] + 2\E[W_1W_2] + \E[W_2^2]
+  = \Var(Z_1) + \Var(Z_2) .
+\]
+The first equality of the definition is the same computation with one
+variable: $\E[(Z - \E Z)^2] = \E[Z^2] - 2\E[Z]\,\E Z + (\E Z)^2
+= \E[Z^2] - (\E Z)^2$.
 
 \begin{theorem}[Monte Carlo]\label{fubini:thm:mc}
 Let $Z_1,\dots,Z_N$ be independent with the same law, and $g$ a real
@@ -849,9 +989,14 @@ integral over $A$ of the proposed density.
 \end{proof}
 
 \begin{example}[Sum of two uniform variables]\label{fubini:ex:uniform}
-Let $f = g = 1_{[0, 1]}$. Then $(f*g)(z)$ is the length of
-$[0, 1]\cap[z - 1, z]$: it is $z$ for $0\leq z\leq1$, $2 - z$ for
-$1\leq z\leq2$, and $0$ elsewhere (\cref{fubini:fig:convolution}). The
+Let $f = g = 1_{[0, 1]}$. In
+$(f*g)(z) = \int1_{[0, 1]}(x)\,1_{[0, 1]}(z - x)\,\dd x$, the second
+factor is $1$ exactly when $0\leq z - x\leq1$, that is, when
+$z - 1\leq x\leq z$. So $(f*g)(z)$ is the length of
+$[0, 1]\cap[z - 1, z] = [\max(0, z - 1), \min(1, z)]$: it is $z - 0 = z$
+for $0\leq z\leq1$, $1 - (z - 1) = 2 - z$ for
+$1\leq z\leq2$, and $0$ elsewhere, where the intersection is empty
+(\cref{fubini:fig:convolution}). The
 sum of two independent uniform variables has a triangular density.
 \end{example}
 
@@ -986,6 +1131,32 @@ $P$-integrable $h$,
         change the outer integrals. This is Fubini's theorem. \qedhere
 \end{enumerate}
 \end{proof}
+
+\paragraph{A table of four numbers.}\label{fubini:par:table}
+Take $X = Y = \{0, 1\}$ with the counting measures: a density is then a
+table of four non-negative numbers of sum $1$, and the integrals are
+sums.
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  $p(x, y)$ & $y = 0$ & $y = 1$ & $p_X(x)$ \\
+  \midrule
+  $x = 0$ & $0.4$ & $0.1$ & $0.5$ \\
+  $x = 1$ & $0.2$ & $0.3$ & $0.5$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+The marginal $p_X$ is the sum of each row. The conditional density
+$p(\cdot\mid x)$ is the row of $x$ divided by its sum:
+$p(\cdot\mid0) = (\frac{0.4}{0.5}, \frac{0.1}{0.5}) = (0.8, 0.2)$ and
+$p(\cdot\mid1) = (0.4, 0.6)$. With $h = 1_{\{y = 1\}}$ the formula of
+the proposition reads
+$P(y = 1) = p(1\mid0)\,p_X(0) + p(1\mid1)\,p_X(1)
+= 0.2\cdot0.5 + 0.6\cdot0.5 = 0.4$, which is indeed the sum
+$0.1 + 0.3$ of the second column. The variables $x$ and $y$ are not
+independent: $p(0, 0) = 0.4$, while the product of the marginals is
+$p_X(0)\,P(y = 0) = 0.5\cdot0.6 = 0.3$; equivalently, the two
+conditional densities differ.
 
 \begin{keyidea}[The risk is an iterated expectation]
 $\int h\,\dd P = \E_x\bigl[\E_{y\mid x}[h(x, y)]\bigr]$: average over
