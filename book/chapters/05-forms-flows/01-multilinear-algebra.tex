@@ -260,7 +260,12 @@ $v\otimes\phi$, $A\otimes v$ and $A\otimes B$.
 \end{proof}
 
 Two slots of the same kind cannot be contracted without more structure:
-$\sum_iG_{ii}$ is not invariant under $G\mapsto P^\top GP$. An inner
+$\sum_iG_{ii}$ is not invariant under $G\mapsto P^\top GP$. For
+instance, with $G = I$ on $\R^2$ and $P = \diag(2, 1)$ as in
+\cref{multilinear-algebra:ex:components},
+$P^\top GP = \diag(4, 1)$: the sum of the diagonal entries goes from $2$
+to $5$, while for an operator $A$ the matrix $P^{-1}AP$ has the same
+trace as $A$. An inner
 product repairs this by converting one slot: the trace of $G^{-1}[T]$ is
 invariant (\cref{multilinear-algebra:prop:sharp}).
 
@@ -441,8 +446,23 @@ sum over all $k!$ permutations. For every permutation $\tau$,
   \mathcal A(\tau T) = \operatorname{sgn}(\tau)\,\mathcal A(T) ,
 \]
 by the change of index $\rho = \tau\sigma$, respectively
-$\rho = \sigma\tau$. So $\mathcal A(T)$ is alternating, and
-$\mathcal A(\omega) = k!\,\omega$ if $\omega$ already is.
+$\rho = \sigma\tau$. In detail, for the first: $\rho = \tau\sigma$ runs
+over all permutations when $\sigma$ does, and $\operatorname{sgn}(\rho)
+= \operatorname{sgn}(\tau)\operatorname{sgn}(\sigma)$
+(\cref{multilinear-algebra:lem:sign}), so
+$\operatorname{sgn}(\sigma) = \operatorname{sgn}(\tau)
+\operatorname{sgn}(\rho)$ because $\operatorname{sgn}(\tau)^2 = 1$; hence
+\[
+  \sum_\sigma\operatorname{sgn}(\sigma)\,(\tau\sigma)T
+  = \operatorname{sgn}(\tau)\sum_\rho\operatorname{sgn}(\rho)\,\rho T
+  = \operatorname{sgn}(\tau)\,\mathcal A(T) .
+\]
+For the second, $\sigma(\tau T) = (\sigma\tau)T$ and the same
+computation with $\rho = \sigma\tau$ applies. The first identity says
+that $\mathcal A(T)$ is alternating. And if $\omega$ is already
+alternating, each of the $k!$ terms of $\mathcal A(\omega)$ is
+$\operatorname{sgn}(\sigma)\,\sigma\omega = \operatorname{sgn}(\sigma)^2
+\omega = \omega$, so $\mathcal A(\omega) = k!\,\omega$.
 
 \section{The wedge product}\label{multilinear-algebra:sec:wedge}
 
@@ -465,9 +485,33 @@ $(\omega\wedge\eta)(v_1,\dots,v_{k+l}) = \frac1{k!\,l!}\sum_\sigma
 \eta(v_{\sigma(k+1)},\dots,v_{\sigma(k+l)})$.
 \end{definition}
 
-For two covectors,
+For two covectors, $k = l = 1$, the sum has two terms, the identity
+and the exchange:
 $(\phi\wedge\psi)(u, v) = \phi(u)\psi(v) - \phi(v)\psi(u)$
-(\cref{multilinear-algebra:fig:cells}).
+(\cref{multilinear-algebra:fig:cells}). For a $2$-form $\omega$ and a
+covector $\phi$, the sum has $3! = 6$ terms, equal in pairs: the
+permutations $\sigma$ and $\sigma'$ that put the same two vectors in
+$\omega$, in the two possible orders, have opposite signs and give
+opposite values of $\omega$. The factor $\frac1{2!\,1!}$ removes the
+repetition, and three terms remain:
+\[
+  (\omega\wedge\phi)(u, v, w)
+  = \omega(u, v)\,\phi(w) - \omega(u, w)\,\phi(v) + \omega(v, w)\,\phi(u) .
+\]
+In general $\omega\wedge\eta$ is the sum, over the ways of choosing
+which $k$ of the $k + l$ vectors go into $\omega$ (kept in their
+order, the others going into $\eta$ in their order), of the signed
+products: $\binom{k+l}k$ terms instead of $(k + l)!$.
+
+\begin{pitfall}[Two normalizations of the wedge product]
+Some texts divide by $(k + l)!$ instead of $k!\,l!$. Their product of
+two covectors is $\frac12\bigl(\phi(u)\psi(v) - \phi(v)\psi(u)\bigr)$,
+half of ours, and their $e_1^*\wedge\dots\wedge e_n^*$ takes the value
+$\frac1{n!}$ on $(e_1, \dots, e_n)$ instead of $1$. The rules of
+\cref{multilinear-algebra:thm:wedge}~(1)--(3) hold for both; the
+determinant formula (4), and every formula of this book that evaluates
+a wedge product on vectors, is for the normalization $\frac1{k!\,l!}$.
+\end{pitfall}
 
 \begin{theorem}[Rules for the wedge product]
 \label{multilinear-algebra:thm:wedge}
@@ -753,16 +797,36 @@ appears only as $\adj\dd$, $\adj{\operatorname{grad}}$ and $\adj A$ for
 an operator, never applied to a form.) Both rules are checked by evaluating on
 vectors:
 $((AB)^*\omega)(v_1, \dots) = \omega(ABv_1, \dots) = (A^*\omega)(Bv_1,
-\dots) = (B^*A^*\omega)(v_1, \dots)$; and since $\omega\wedge\eta$ is
-$\mathcal A(\omega\otimes\eta)$ up to a constant, and replacing each
-argument $v_i$ by $Av_i$ commutes with permuting the arguments, $A^*$
-passes through $\mathcal A$ and through $\otimes$.
+\dots) = (B^*A^*\omega)(v_1, \dots)$. For the second rule, extend the
+notation $A^*T = T(A\,\cdot, \dots, A\,\cdot)$ to every multilinear form
+$T$ on $W$. Then
+\[
+  A^*(\omega\otimes\eta) = A^*\omega\otimes A^*\eta , \qquad
+  A^*(\sigma T) = \sigma(A^*T)\quad\text{for every permutation }\sigma .
+\]
+On $(v_1, \dots, v_{k+l})$, both sides of the first identity take the
+value
+\[
+  \omega(Av_1, \dots, Av_k)\,\eta(Av_{k+1}, \dots, Av_{k+l}) ,
+\]
+and both sides of the second take the value
+$T(Av_{\sigma(1)}, \dots, Av_{\sigma(k+l)})$. Summing the second
+identity over $\sigma$ with the signs gives
+$A^*\mathcal A(T) = \mathcal A(A^*T)$, and therefore
+\[
+  A^*(\omega\wedge\eta)
+  = \frac1{k!\,l!}\,A^*\mathcal A(\omega\otimes\eta)
+  = \frac1{k!\,l!}\,\mathcal A(A^*\omega\otimes A^*\eta)
+  = A^*\omega\wedge A^*\eta .
+\]
 
 \begin{example}[A pull-back]\label{multilinear-algebra:ex:pullback}
 Let $A:\R^2\to\R^3$, $A(s, t) = (s, t, s + t)$, the parametrization of a
 plane. With the coordinates $e_1^*, e_2^*$ of $\R^2$ and
 $f_1^*, f_2^*, f_3^*$ of $\R^3$, $A^*f_1^* = e_1^*$, $A^*f_2^* = e_2^*$
-and $A^*f_3^* = e_1^* + e_2^*$. By the product rule,
+and $A^*f_3^* = e_1^* + e_2^*$: the pull-back of a coordinate is that
+coordinate of the image, $(A^*f_3^*)(s, t) = f_3^*(s, t, s + t) = s + t$.
+By the product rule,
 \[
   A^*(f_1^*\wedge f_3^*) = e_1^*\wedge(e_1^* + e_2^*)
   = e_1^*\wedge e_2^* ,
@@ -792,6 +856,42 @@ of \cref{multilinear-algebra:lem:line}:
   A^*\omega = (\det A)\,\omega\qquad\text{for all }\omega\in\Lambda^nV^* .
 \]
 \end{definition}
+
+\begin{figure}[t]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.25]
+  \draw[gray, ->] (-0.3,0) -- (3.5,0) node[below] {\small $x$};
+  \draw[gray, ->] (0,-0.1) -- (0,1.6) node[left] {\small $y$};
+  \fill[gray!25] (0,0) rectangle (1,1);
+  \draw[gray!60!black, thick] (0,0) rectangle (1,1);
+  \fill[bookaccent!30, opacity=0.7] (0,0) -- (1,0) -- (3,1) -- (2,1)
+    -- cycle;
+  \draw[bookaccent, very thick] (0,0) -- (1,0) -- (3,1) -- (2,1) -- cycle;
+  \draw[->, very thick] (0,0) -- (1,0);
+  \draw[->, very thick] (0,0) -- (2,1);
+  \node[below=1pt] at (0.85,0) {\small $Se_1 = e_1$};
+  \node[above] at (2.0,1.0) {\small $Se_2 = (2, 1)$};
+  \node at (1.6,-0.75) {shear $S$: area $1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.25]
+  \draw[gray, ->] (-0.3,0) -- (3.5,0) node[below] {\small $x$};
+  \draw[gray, ->] (0,-0.3) -- (0,1.6) node[left] {\small $y$};
+  \fill[bookpitfall!25, opacity=0.7] (0,0) rectangle (3,1);
+  \draw[bookpitfall, very thick] (0,0) rectangle (3,1);
+  \fill[gray!25] (0,0) rectangle (1,1);
+  \draw[gray!60!black, thick] (0,0) rectangle (1,1);
+  \draw[->, very thick] (0,0) -- (3,0);
+  \draw[->, very thick] (0,0) -- (0,1);
+  \node[below] at (2.0,0) {\small $De_1 = (3, 0)$};
+  \node[above] at (0.75,1.0) {\small $De_2 = e_2$};
+  \node at (1.6,-0.75) {scaling $D$: area $3$};
+\end{tikzpicture}
+\caption{\Cref{multilinear-algebra:ex:det}. The unit square (grey) and
+its images. Left: the shear $S$ slides the top side by $2$ and gives a
+parallelogram with the same base $1$ and height $1$, so $\det S = 1$.
+Right: the scaling $D$ stretches the base to $3$, so $\det D = 3$.}
+\label{multilinear-algebra:fig:det}
+\end{figure}
 
 \begin{theorem}\label{multilinear-algebra:thm:det}
 \begin{enumerate}[nosep]
@@ -857,7 +957,8 @@ $S$ maps the unit square to a parallelogram with the same base and
 height, and $\det S = 1\cdot1 - 2\cdot0 = 1$: areas are kept. The
 scaling $D$ triples them, $\det D = 3$. By (1), $\det(SD) = 3$ without
 multiplying the matrices; indeed $SD(x, y) = (3x + 2y, y)$, with
-determinant $3$.
+determinant $3\cdot1 - 2\cdot0 = 3$
+(\cref{multilinear-algebra:fig:det}).
 \end{example}
 
 \begin{keyidea}[The determinant is a change of volume]
@@ -956,46 +1057,7 @@ distinguishes ``counterclockwise'' from ``clockwise'' in the plane, and
 right-handed from left-handed frames in space, and it is what the
 integration of forms will need.
 
-\begin{definition}[Orientation]\label{multilinear-algebra:def:orientation}
-Two bases $e$ and $e' = eP$ of $V$ have the \emph{same orientation} if
-$\det P > 0$. An \emph{orientation} of $V$ is the choice of a class for
-this relation, whose bases are called \emph{positive}.
-\end{definition}
-
-\begin{proposition}\label{multilinear-algebra:prop:orientation}
-Having the same orientation is an equivalence relation with exactly two
-classes. Choosing a class amounts to choosing one of the two halves of
-the line $\Lambda^nV^*$ without $0$: the class of the bases on which
-the forms of that half are positive.
-\end{proposition}
-
-\begin{proof}
-The relation is an equivalence: $\det I = 1 > 0$; if $e' = eP$ then
-$e = e'P^{-1}$ with $\det P^{-1} = 1/\det P$, of the same sign; and if
-$e'' = e'Q$ then $e'' = e(PQ)$ with $\det(PQ) = \det P\det Q$. There
-are exactly two classes: every basis $e'$ has the orientation of $e$ or
-of $(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$ (if
-$\det P < 0$, then $e' = (-e_1, e_2,\dots)DP$ with
-$D = \diag(-1, 1,\dots, 1)$ and $\det(DP) > 0$); and these two differ,
-since $(-e_1, e_2,\dots, e_n) = eD$ with $\det D = -1 < 0$. The two
-descriptions agree by (4) of \cref{multilinear-algebra:thm:det}: a
-non-zero $n$-form has the same sign on $e$ and $e'$ exactly when
-$\det P > 0$, and two non-zero $n$-forms are proportional
-(\cref{multilinear-algebra:thm:basis}), with a positive factor exactly
-when they lie in the same half.
-\end{proof}
-
-An invertible operator of $V$ maps
-positive bases to positive bases if $\det A > 0$, and to negative ones
-if $\det A < 0$: it \emph{preserves} or \emph{reverses} the orientation.
-Indeed, for a basis $e$, $(Ae_1,\dots,Ae_n) = eM$ with $M$ the matrix of
-$A$ in $e$, and $\det M = \det A$ (\cref{multilinear-algebra:thm:det}~(3)).
-On $\R^n$ the standard orientation is that of the standard basis. A
-vector space has no preferred orientation; exchanging two basis
-vectors, or changing the sign of one, reverses it
-(\cref{multilinear-algebra:fig:orientation}).
-
-\begin{figure}[ht]
+\begin{figure}[t]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
   \begin{scope}
@@ -1041,6 +1103,46 @@ mirror image have opposite orientations. Neither is the correct one
 until a choice is made.}
 \label{multilinear-algebra:fig:orientation}
 \end{figure}
+
+\begin{definition}[Orientation]\label{multilinear-algebra:def:orientation}
+Two bases $e$ and $e' = eP$ of $V$ have the \emph{same orientation} if
+$\det P > 0$. An \emph{orientation} of $V$ is the choice of a class for
+this relation, whose bases are called \emph{positive}.
+\end{definition}
+
+\begin{proposition}\label{multilinear-algebra:prop:orientation}
+Having the same orientation is an equivalence relation with exactly two
+classes. Choosing a class amounts to choosing one of the two halves of
+the line $\Lambda^nV^*$ without $0$: the class of the bases on which
+the forms of that half are positive.
+\end{proposition}
+
+\begin{proof}
+The relation is an equivalence: $\det I = 1 > 0$; if $e' = eP$ then
+$e = e'P^{-1}$ with $\det P^{-1} = 1/\det P$, of the same sign; and if
+$e'' = e'Q$ then $e'' = e(PQ)$ with $\det(PQ) = \det P\det Q$. There
+are exactly two classes: every basis $e'$ has the orientation of $e$ or
+of $(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$ (with
+$D = \diag(-1, 1,\dots, 1)$, so that $(-e_1, e_2, \dots, e_n) = eD$ and
+$D^2 = I$: if $\det P < 0$, then $e' = eP = (eD)(DP)$ and
+$\det(DP) = \det D\det P = -\det P > 0$); and these two differ,
+since $(-e_1, e_2,\dots, e_n) = eD$ with $\det D = -1 < 0$. The two
+descriptions agree by (4) of \cref{multilinear-algebra:thm:det}: a
+non-zero $n$-form has the same sign on $e$ and $e'$ exactly when
+$\det P > 0$, and two non-zero $n$-forms are proportional
+(\cref{multilinear-algebra:thm:basis}), with a positive factor exactly
+when they lie in the same half.
+\end{proof}
+
+An invertible operator of $V$ maps
+positive bases to positive bases if $\det A > 0$, and to negative ones
+if $\det A < 0$: it \emph{preserves} or \emph{reverses} the orientation.
+Indeed, for a basis $e$, $(Ae_1,\dots,Ae_n) = eM$ with $M$ the matrix of
+$A$ in $e$, and $\det M = \det A$ (\cref{multilinear-algebra:thm:det}~(3)).
+On $\R^n$ the standard orientation is that of the standard basis. A
+vector space has no preferred orientation; exchanging two basis
+vectors, or changing the sign of one, reverses it
+(\cref{multilinear-algebra:fig:orientation}).
 
 \section{What an inner product adds}\label{multilinear-algebra:sec:metric}
 
@@ -1260,12 +1362,36 @@ In $\R^3$ with its usual inner product and orientation,
   \star e_2^* = e_3^*\wedge e_1^* ,\quad
   \star e_3^* = e_1^*\wedge e_2^* ,\qquad \star\star = 1 .
 \]
+Each sign comes from \cref{multilinear-algebra:thm:hodge}: for $I = (2)$,
+$I^c = (1, 3)$ and $e_2^*\wedge e_1^*\wedge e_3^* =
+-\operatorname{vol}$ (one exchange), so $\star e_2^* =
+-e_1^*\wedge e_3^* = e_3^*\wedge e_1^*$; for $I = (1)$ and $I = (3)$ the
+products $e_1^*\wedge e_2^*\wedge e_3^*$ and
+$e_3^*\wedge e_1^*\wedge e_2^*$ (two exchanges) are
+$+\operatorname{vol}$. And $\star\star = (-1)^{k(3-k)} = 1$ for every
+$k$, so the same table read from right to left gives the star of the
+basis $2$-forms: $\star(e_2^*\wedge e_3^*) = e_1^*$,
+$\star(e_3^*\wedge e_1^*) = e_2^*$, $\star(e_1^*\wedge e_2^*) = e_3^*$.
 The \emph{cross product} of two vectors is
 $u\times v = R^{-1}\bigl(\star(Ru\wedge Rv)\bigr)$: turn the vectors into
 covectors, multiply, apply the star, and turn the result back into a
 vector. In components this is
-$(u_2v_3 - u_3v_2,\; u_3v_1 - u_1v_3,\; u_1v_2 - u_2v_1)$, and
-$\inner{u\times v}w = \operatorname{vol}(u, v, w) = \det[u\ v\ w]$. The
+$(u_2v_3 - u_3v_2,\; u_3v_1 - u_1v_3,\; u_1v_2 - u_2v_1)$
+(\cref{multilinear-algebra:exr:9}), and
+$\inner{u\times v}w = \operatorname{vol}(u, v, w) = \det[u\ v\ w]$:
+since $R$ preserves inner products, $\inner{u\times v}w =
+\inner{\star(Ru\wedge Rv)}{Rw} = \inner{Rw}{\star(Ru\wedge Rv)}$, and by
+the defining property of $\star$, with $\star\star = 1$,
+\[
+  \inner{Rw}{\star(Ru\wedge Rv)}\operatorname{vol}
+  = Rw\wedge\star\star(Ru\wedge Rv) = Rw\wedge Ru\wedge Rv
+  = Ru\wedge Rv\wedge Rw ,
+\]
+the covector $Rw$ moving past two covectors (two changes of sign). The
+value of $Ru\wedge Rv\wedge Rw$ on $(e_1, e_2, e_3)$ is
+$\det[u\ v\ w]$ (\cref{multilinear-algebra:thm:wedge}~(4), the entries
+being $(Ru)(e_j) = u_j$ and so on, and $\det M^\top = \det M$), so
+$Ru\wedge Rv\wedge Rw = \det[u\ v\ w]\operatorname{vol}$. The
 cross product uses both the inner product and the orientation; it
 changes sign with the orientation, and the construction has no
 analogue in other dimensions, where $\binom n2\neq n$ and
