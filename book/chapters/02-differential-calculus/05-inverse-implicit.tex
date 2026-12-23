@@ -44,8 +44,12 @@ bijective and both $f$ and $f^{-1}$ are of class $C^1$.
 
 If $f$ is a diffeomorphism, $Df(x)$ is invertible at every point and
 $D(f^{-1})(f(x)) = Df(x)^{-1}$
-(\cref{chain-rule-autodiff:cor:consequences}). The theorem is a local
-converse.
+(\cref{chain-rule-autodiff:cor:consequences}(3)). A bijection of class
+$C^1$ need not be a diffeomorphism: $x\mapsto x^3$ is a bijection of $\R$
+of class $C^1$, but its inverse $y\mapsto y^{1/3}$ is not differentiable
+at $0$, where the derivative $3x^2$ of $x^3$ vanishes. The theorem is a
+local converse: where the differential is invertible, the map is a
+diffeomorphism near the point.
 
 \begin{theorem}[Inverse function theorem]\label{inverse-implicit:thm:inverse}
 Let $U\subset\Aff$ be open, $f:U\to\Bff$ of class $C^1$, and $a\in U$ a
@@ -65,29 +69,42 @@ Let $A = Df(a)$ and $b = f(a)$. For $y\in\Bff$ define
 \]
 A point $x$ is a fixed point of $g_y$ if and only if $f(x) = y$.
 
-\emph{Step 1: $g_y$ is a contraction.}
+\emph{Step 1: $g_y$ is a contraction.} The map $g_y$ is of class $C^1$
+on $U$, and by the chain rule
 $Dg_y(x) = \id - A^{-1}Df(x) = A^{-1}\bigl(A - Df(x)\bigr)$, which
-vanishes at $a$. Since $Df$ is continuous, there is $r > 0$ such that
+vanishes at $a$ and does not depend on $y$. Since $Df$ is continuous,
+there is $r > 0$ such that
 $\bar B(a, r)\subset U$ and $\norm{A^{-1}}\norm{A - Df(x)}\leq\frac12$ on
-that ball. By \cref{contractions-newton:cor:mvi}, on the convex set
-$\bar B(a, r)$ (as noted after its proof), every $g_y$ is Lipschitz
+that ball; then $\norm{Dg_y(x)}\leq\frac12$ there. By
+\cref{contractions-newton:cor:mvi}(1), in the form of its item~(5) for
+the convex set $\bar B(a, r)$, every $g_y$ is Lipschitz
 with constant $\frac12$ on $\bar B(a, r)$.
 
 \emph{Step 2: existence and uniqueness.} Let
-$\rho = r/(2\norm{A^{-1}})$ and $\norm{y - b} < \rho$. For
-$x\in\bar B(a, r)$,
+$\rho = r/(2\norm{A^{-1}})$ and $\norm{y - b} < \rho$. Since $f(a) = b$,
+$g_y(a) = a + A^{-1}(y - b)$. For $x\in\bar B(a, r)$, by Step~1,
 \[
-  \norm{g_y(x) - a}\leq\norm{g_y(x) - g_y(a)} + \norm{A^{-1}(y - b)}
+  \norm{g_y(x) - a}\leq\norm{g_y(x) - g_y(a)} + \norm{g_y(a) - a}
+  \leq\tfrac12\norm{x - a} + \norm{A^{-1}}\norm{y - b}
   < \tfrac r2 + \tfrac r2 = r .
 \]
-So $g_y$ maps the closed ball into the open ball $B(a, r)$. By the
+So $g_y$ maps the closed ball into the open ball $B(a, r)$. The closed
+ball is a complete metric space (a closed subset of a finite-dimensional
+space, \cref{norms-banach:cor:finite}), and $g_y$ is a contraction of it.
+By the
 contraction principle (\cref{norms-banach:thm:contraction}) it has a
 unique fixed point there, which we call $\varphi(y)$: for each
 $y\in B(b, \rho)$ the equation $f(x) = y$ has exactly one solution in
 $\bar B(a, r)$, and it lies in $B(a, r)$.
 
-\emph{Step 3: $\varphi$ is Lipschitz.} Let $x_i = \varphi(y_i)$. Then
-$x_1 - x_2 = g_{y_1}(x_1) - g_{y_1}(x_2) + A^{-1}(y_1 - y_2)$, so
+\emph{Step 3: $\varphi$ is Lipschitz.} Let $y_1, y_2\in B(b, \rho)$ and
+$x_i = \varphi(y_i)$, so that $x_i = g_{y_i}(x_i)$. By the definition of
+$g_y$, $g_{y_1}(x) - g_{y_2}(x) = A^{-1}(y_1 - y_2)$ for every $x$. Hence
+\[
+  x_1 - x_2 = g_{y_1}(x_1) - g_{y_2}(x_2)
+  = \bigl(g_{y_1}(x_1) - g_{y_1}(x_2)\bigr) + A^{-1}(y_1 - y_2) ,
+\]
+so
 $\norm{x_1 - x_2}\leq\frac12\norm{x_1 - x_2}
 + \norm{A^{-1}}\norm{y_1 - y_2}$, that is,
 \begin{equation}\label{inverse-implicit:eq:lipschitz}
@@ -95,9 +112,59 @@ $\norm{x_1 - x_2}\leq\frac12\norm{x_1 - x_2}
   \leq2\norm{A^{-1}}\,\norm{y_1 - y_2} .
 \end{equation}
 
+% Step 4 and its picture side by side, so that both stay on one page
+\par\smallskip\noindent
+\begin{minipage}[c]{0.5\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
 \emph{Step 4: the open sets.} Let $V_0 = B(b, \rho)$ and
-$U_0 = B(a, r)\cap f^{-1}(V_0)$, which is open because $f$ is continuous.
+$U_0 = B(a, r)\cap f^{-1}(V_0)$, which is open because $f$ is continuous
+(\cref{inverse-implicit:fig:ift}).
 By Step~2, $f$ maps $U_0$ bijectively onto $V_0$, with inverse $\varphi$.
+Indeed $f(U_0)\subset V_0$ by the definition of $U_0$. For $y\in V_0$ the
+point $\varphi(y)$ lies in $B(a, r)$ and $f(\varphi(y)) = y\in V_0$, so
+$\varphi(y)\in U_0$: the map $f:U_0\to V_0$ is surjective. If
+$x, x'\in U_0$ have the same image $y$, both are solutions of
+$f(\cdot) = y$ in $\bar B(a, r)$, so $x = x' = \varphi(y)$: it is
+injective.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  % left: the ball B(a, r) and U_0 inside it
+  \draw[bookaccent, thick, dashed] (0,0) circle (2.0);
+  \draw[bookdef, thick, fill=bookdef!12]
+    plot[smooth cycle, tension=0.8] coordinates
+    {(-1.15,-0.25) (-0.75,0.85) (0.35,1.2) (1.25,0.45) (1.0,-0.85)
+     (-0.2,-1.15)};
+  \fill (0,0) circle (1.4pt) node[below right=1pt, inner sep=1pt] {$a$};
+  \draw[<->, gray] (0,0) -- (160:2.0);
+  \node[gray, font=\small] at (-1.3,0.95) {$r$};
+  \node[bookdef, font=\small] at (0.45,0.62) {$U_0$};
+  \node[bookaccent, anchor=north, font=\small] at (0,-2.05) {$B(a, r)$};
+  \draw[->, thick, gray] (2.35,0.3) -- (3.75,0.3)
+    node[midway, above, font=\small] {$f$};
+  \draw[<-, thick, gray] (2.35,-0.3) -- (3.75,-0.3)
+    node[midway, below, font=\small] {$\varphi$};
+  % right: f(B(a, r)) and V_0 = B(b, rho) inside it
+  \begin{scope}[xshift=6.3cm]
+    \draw[bookaccent, thick, dashed]
+      plot[smooth cycle, tension=0.8] coordinates
+      {(-2.1,-0.3) (-1.5,1.4) (0.4,1.9) (2.0,1.0) (1.9,-1.2) (-0.3,-1.85)};
+    \draw[bookdef, thick, fill=bookdef!12] (0,0) circle (1.15);
+    \fill (0,0) circle (1.4pt) node[below right=1pt, inner sep=1pt] {$b$};
+    \draw[<->, gray] (0,0) -- (160:1.15);
+    \node[gray, font=\small] at (-0.42,0.62) {$\rho$};
+    \node[bookdef, font=\small] at (0.45,0.55) {$V_0$};
+    \node[bookaccent, anchor=north, font=\small] at (0,-2.05)
+      {$f(B(a, r))$};
+  \end{scope}
+\end{tikzpicture}
+\captionof{figure}{The sets of the proof: $V_0$ is the ball $B(b, \rho)$,
+and $U_0$ the part of $B(a, r)$ (dashed) that $f$ sends into $V_0$; both
+are green. The image of $B(a, r)$ (dashed, right) contains $V_0$.}
+\label{inverse-implicit:fig:ift}
+\end{minipage}
+\par\smallskip
 
 \emph{Step 5: $\varphi$ is differentiable.} For $x\in\bar B(a, r)$,
 $Df(x) = A(\id - T)$ with $T = A^{-1}(A - Df(x))$ of norm at most
@@ -105,15 +172,24 @@ $\frac12$, so $Df(x)$ is invertible and
 $\norm{Df(x)^{-1}}\leq2\norm{A^{-1}}$
 (\cref{differential:lem:neumann}). Fix $y_0\in V_0$ and
 $x_0 = \varphi(y_0)$; for $y_0 + k\in V_0$ write
-$\varphi(y_0 + k) = x_0 + h$. Differentiability of $f$ at $x_0$ gives
-$k = Df(x_0)h + r(h)$ with $r(h) = o(h)$, hence
+$\varphi(y_0 + k) = x_0 + h$, so that $f(x_0 + h) = y_0 + k$ and
+$f(x_0) = y_0$. Differentiability of $f$ at $x_0$ gives
+$k = f(x_0 + h) - f(x_0) = Df(x_0)h + \varrho(h)$ with
+$\varrho(h) = o(h)$, hence, applying $Df(x_0)^{-1}$,
 \[
   \varphi(y_0 + k) - \varphi(y_0) = h
-  = Df(x_0)^{-1}k - Df(x_0)^{-1}r(h) .
+  = Df(x_0)^{-1}k - Df(x_0)^{-1}\varrho(h) .
 \]
-By \eqref{inverse-implicit:eq:lipschitz},
-$\norm h\leq2\norm{A^{-1}}\norm k$, so $r(h) = o(k)$ and the last term is
-$o(k)$: $\varphi$ is differentiable at $y_0$ with
+The first term is linear in $k$. For the second, by
+\eqref{inverse-implicit:eq:lipschitz},
+$\norm h\leq2\norm{A^{-1}}\norm k$: in particular $h\to0$ when $k\to0$.
+Given $\varepsilon > 0$, there is $\delta > 0$ with
+$\norm{\varrho(h)}\leq\varepsilon\norm h$ for $\norm h < \delta$; so for
+$\norm k < \delta/(2\norm{A^{-1}})$,
+$\norm{\varrho(h)}\leq\varepsilon\norm h
+\leq2\varepsilon\norm{A^{-1}}\norm k$. Thus $\varrho(h) = o(k)$, and so is
+$Df(x_0)^{-1}\varrho(h)$ (\cref{differential:lem:little-o}): therefore
+$\varphi$ is differentiable at $y_0$, with
 $D\varphi(y_0) = Df(x_0)^{-1}$.
 
 \emph{Step 6: $\varphi$ is of class $C^1$.} The map
@@ -134,7 +210,7 @@ $Df$ (\cref{inverse-implicit:fig:chord}).
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[>=Stealth, xscale=9.0, yscale=2.4]
+\begin{tikzpicture}[>=Stealth, xscale=9.0, yscale=2.0]
   \draw[->, gray] (0.85,0.75) -- (1.85,0.75);
   \draw[->, gray] (0.9,0.7) -- (0.9,2.9);
   \draw[bookaccent, very thick, domain=0.92:1.68, samples=40]
@@ -155,7 +231,7 @@ $Df$ (\cref{inverse-implicit:fig:chord}).
   \node[below] at (1,0.75) {$a = x_0$};
   \node[below] at (1.6,0.75) {$x_1$};
   \node[below] at (1.42,0.75) {$x_2$};
-  \node[bookaccent, right] at (1.66,2.75) {$f$};
+  \node[bookaccent, anchor=south east] at (1.64,2.72) {$f$};
 \end{tikzpicture}
 \caption{The iteration of the proof for $f(x) = x^2$, $a = 1$ and
 $y = 2.2$: from each point of the graph, a line with the \emph{fixed}
@@ -177,6 +253,11 @@ $\sqrt{2.2}\approx1.483$.}
         (\cref{inverse-implicit:exr:2}).
   \item \emph{Smoothness is inherited}
         (\cref{inverse-implicit:prop:ck} below).
+  \item \emph{Invertibility of $Df(a)$ is needed.} On $\R$, $f(x) = x^2$
+        has $f'(0) = 0$; it is not injective on any neighbourhood of $0$,
+        since $f(-x) = f(x)$, and its image $[0, \infty)$ contains no
+        neighbourhood of $f(0) = 0$. And $f(x) = x^3$, with $f'(0) = 0$,
+        is injective, but its inverse is not differentiable at $0$.
 \end{enumerate}
 \end{remark}
 
@@ -259,11 +340,20 @@ invertible. By \cref{inverse-implicit:thm:inverse}, $\Phi$ is a
 diffeomorphism from an open set $O\ni(a, b)$ onto an open set
 $O'\ni(a, 0)$.
 
-\emph{Step 2: its inverse keeps the first component.} Shrinking $O$, we
-may assume $O = U_1\times W_0$ with
-$U_1$ and $W_0$ open. Let $\Psi = \Phi^{-1}:O'\to O$. Since $\Phi$ does
-not change the first component, neither does $\Psi$:
-$\Psi(x, z) = (x, \psi(x, z))$ with $\psi$ of class $C^1$.
+\emph{Step 2: its inverse keeps the first component.} The open set $O$
+contains a product $U_1\times W_0$ of open sets with $a\in U_1$ and
+$b\in W_0$ (balls for the norm $\max(\norm h, \norm k)$, for instance).
+The restriction of $\Phi$ to $U_1\times W_0$ is still a diffeomorphism
+onto its image, which is open (\cref{inverse-implicit:cor:open}). So,
+replacing $O$ by $U_1\times W_0$ and $O'$ by its image, we
+may assume $O = U_1\times W_0$. Let $\Psi = \Phi^{-1}:O'\to O$. Since
+$\Phi$ does
+not change the first component, neither does $\Psi$: if
+$\Psi(x, z) = (x', y)$, then $(x, z) = \Phi(x', y) = (x', G(x', y))$, so
+$x' = x$. Thus
+$\Psi(x, z) = (x, \psi(x, z))$, where $\psi$, the second component of
+the $C^1$ map $\Psi$, is of class $C^1$
+(\cref{differential:prop:first}(4)).
 
 \emph{Step 3: the implicit function.} The set $O'$ is open and contains
 $(a, 0)$, so there is an open $U_0\ni a$, $U_0\subset U_1$, with
@@ -274,11 +364,22 @@ $G(x, \varphi(x)) = 0$. Conversely, if $(x, y)\in U_0\times W_0$ and
 $G(x, y) = 0$, then $\Phi(x, y) = (x, 0) = \Phi(x, \varphi(x))$, and
 $y = \varphi(x)$ because $\Phi$ is injective on $O$.
 
-\emph{Step 4: its differential.} At a point $(x, \varphi(x))$ the
-differential $D\Phi$ is invertible, which forces $D_2G$ to be injective
-there, hence invertible. Differentiating
-$G(x, \varphi(x)) = 0$ with the chain rule gives
-$D_1G + D_2G\,D\varphi(x) = 0$, which is
+\emph{Step 4: its differential.} At a point $(x, \varphi(x))$ of $O$ the
+differential $D\Phi$ is invertible, because $\Phi$ is a diffeomorphism
+on $O$. This forces $D_2G(x, \varphi(x))$ to be injective: if
+$D_2G(x, \varphi(x))k = 0$, then
+$D\Phi(x, \varphi(x))(0, k) = (0, 0)$, so $k = 0$. Being injective
+between spaces of the same dimension $m$, it is invertible. The map
+$x\mapsto(x, \varphi(x))$ has the differential
+$h\mapsto(h, D\varphi(x)h)$ (\cref{differential:prop:first}(4)), so
+differentiating the identity
+$G(x, \varphi(x)) = 0$ on $U_0$ with the chain rule gives, for every
+$h\in V$,
+\[
+  D_1G\bigl(x, \varphi(x)\bigr)h
+  + D_2G\bigl(x, \varphi(x)\bigr)D\varphi(x)h = 0 .
+\]
+Applying $D_2G(x, \varphi(x))^{-1}$ gives
 \eqref{inverse-implicit:eq:implicit}.
 \end{proof}
 
@@ -290,22 +391,28 @@ solved once, to find the point; its sensitivity to $x$ then costs one
 linear system.
 \end{keyidea}
 
+% the text and its figure are kept on one page
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
+\tcbset{bookthm/.append style={unbreakable}}
 \begin{example}[The circle]\label{inverse-implicit:ex:circle}
 Let $G(x, y) = x^2 + y^2 - 1$ on $\R^2$. Then $D_2G = 2y$. At
 $(a, b) = (0.6, 0.8)$ it is non-zero: near this point the circle is the
 graph of a function $y = \varphi(x)$, here $\sqrt{1 - x^2}$, and
 \eqref{inverse-implicit:eq:implicit} gives
-$\varphi'(x) = -2x/2y = -x/y = -0.75$ at $a$, with no need of the formula
-for $\varphi$. At $(1, 0)$, $D_2G = 0$: the theorem does not apply, and
+$\varphi'(x) = -D_1G/D_2G = -2x/2y = -x/y$, which is $-0.6/0.8 = -0.75$
+at $a$, with no need of the formula
+for $\varphi$. (The formula confirms it:
+$\varphi'(x) = -x/\sqrt{1 - x^2} = -0.6/0.8$.) At $(1, 0)$, $D_2G = 0$: the theorem does not apply, and
 indeed no neighbourhood of $(1, 0)$ meets the circle in the graph of a
 function of $x$. But $D_1G = 2\neq0$ there, so the circle is locally the
 graph of a function $x = \chi(y)$
 (\cref{inverse-implicit:fig:circle}).
 \end{example}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.9]
+\par\medskip
+{\centering
+\begin{tikzpicture}[>=Stealth, scale=1.55]
   \draw[->, gray] (-1.35,0) -- (1.6,0) node[right] {$x$};
   \draw[->, gray] (0,-1.25) -- (0,1.35) node[above] {$y$};
   \draw[bookaccent, thick] (0,0) circle (1);
@@ -323,13 +430,14 @@ graph of a function $x = \chi(y)$
   \fill (1,0) circle (1pt);
   \node[bookpitfall, font=\small, anchor=north west, align=left]
     at (1.05,-0.32) {two values of $y$\\for each $x < 1$};
-\end{tikzpicture}
-\caption{The circle $x^2 + y^2 = 1$. In the green box around
+\end{tikzpicture}\par}
+\captionof{figure}{The circle $x^2 + y^2 = 1$. In the green box around
 $(0.6, 0.8)$, where $\partial G/\partial y\neq0$, it is the graph of a
 function of $x$. In any box around $(1, 0)$, where
 $\partial G/\partial y = 0$, it is not: the tangent is vertical.}
 \label{inverse-implicit:fig:circle}
-\end{figure}
+\end{minipage}
+\par\medskip
 
 In coordinates, the hypothesis is that the $m\times m$ block of the
 Jacobian matrix of $G$ formed by the columns of the unknowns $y$ is
@@ -385,29 +493,16 @@ coordinates $f$ is the first coordinate, and its level sets, spheres,
 become planes.
 \end{example}
 
-\begin{theorem}[Local form of an immersion]
-\label{inverse-implicit:thm:immersion}
-Let $f$ be an immersion at $a$ and $C$ a complement of $\im Df(a)$ in
-$W$, of dimension $m - n$. There is a diffeomorphism $\Xi$ from an open
-set containing $f(a)$ onto an open subset of $\Aff\times C$ such that
-\[
-  \Xi\bigl(f(x)\bigr) = (x, 0) \qquad\text{for } x \text{ near } a .
-\]
-\end{theorem}
-
-\begin{proof}
-Let $F(x, c) = f(x) + c$ on $U\times C$. Then
-$DF(a, 0)(h, c) = Df(a)h + c$, which is injective because $Df(a)$ is and
-$\im Df(a)\cap C = \{0\}$, and surjective because
-$\im Df(a) + C = W$. By \cref{inverse-implicit:thm:inverse}, $F$ is a
-diffeomorphism from an open set containing $(a, 0)$ onto an open set
-containing $f(a)$. Let $\Xi$ be its inverse: since $F(x, 0) = f(x)$,
-$\Xi(f(x)) = (x, 0)$ for $x$ near $a$.
-\end{proof}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.0]
+% the text and its figure are kept on one page
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
+\Cref{inverse-implicit:fig:submersion} shows what the diffeomorphism
+$\Theta$ of \cref{inverse-implicit:thm:submersion} does to the level sets
+of $f$.
+\par\medskip
+{\centering
+\begin{tikzpicture}[>=Stealth, scale=0.88]
   \begin{scope}
     \clip (-1.9,-1.5) rectangle (1.9,1.5);
     \foreach \c in {-1.2,-0.6,0,0.6,1.2}
@@ -428,13 +523,82 @@ $\Xi(f(x)) = (x, 0)$ for $x$ near $a$.
     \draw[->, bookdef, thick] (-1.9,-1.8) -- (1.9,-1.8)
       node[below left, font=\small] {$K$};
   \end{scope}
-\end{tikzpicture}
-\caption{The local form of a submersion. The diffeomorphism $\Theta$
+\end{tikzpicture}\par}
+\captionof{figure}{The local form of a submersion. The diffeomorphism $\Theta$
 straightens the level sets of $f$ into the slices
 $\{y\}\times K$ of a product, on which $f$ becomes the projection onto
 the first factor.}
 \label{inverse-implicit:fig:submersion}
-\end{figure}
+\end{minipage}
+\par\medskip
+
+\begin{theorem}[Local form of an immersion]
+\label{inverse-implicit:thm:immersion}
+Let $f$ be an immersion at $a$ and $C$ a complement of $\im Df(a)$ in
+$W$, of dimension $m - n$. There is a diffeomorphism $\Xi$ from an open
+set containing $f(a)$ onto an open subset of $\Aff\times C$ such that
+\[
+  \Xi\bigl(f(x)\bigr) = (x, 0) \qquad\text{for } x \text{ near } a .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $F(x, c) = f(x) + c$ on $U\times C$. Then
+$DF(a, 0)(h, c) = Df(a)h + c$, which is injective because $Df(a)$ is and
+$\im Df(a)\cap C = \{0\}$, and surjective because
+$\im Df(a) + C = W$. By \cref{inverse-implicit:thm:inverse}, $F$ is a
+diffeomorphism from an open set containing $(a, 0)$ onto an open set
+containing $f(a)$. Let $\Xi$ be its inverse: since $F(x, 0) = f(x)$,
+$\Xi(f(x)) = (x, 0)$ for $x$ near $a$.
+\end{proof}
+
+% text and picture side by side, so that both stay on one page
+\par\medskip\noindent
+\begin{minipage}[c]{0.5\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
+\textbf{A parabola straightened.}\enspace The curve $f(t) = (t, t^2)$ in
+$\R^2$ is an immersion at every $t$: $Df(t)$ sends $s$ to $s\,(1, 2t)$,
+which is injective. At $a = 0$, $\im Df(0)$ is the horizontal axis, and
+the vertical axis $C = \{(0, c)\}$ is a complement. Then
+$F(t, c) = (t, t^2 + c)$, whose inverse is written down by solving
+$(x, y) = (t, t^2 + c)$: $\Xi(x, y) = (x,\ y - x^2)$. Indeed
+$\Xi(f(t)) = (t, t^2 - t^2) = (t, 0)$: in the curvilinear coordinates
+$(x, y - x^2)$ the parabola is the first axis
+(\cref{inverse-implicit:fig:immersion}).
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\linewidth}
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.9]
+  % window [-1.4, 1.4] x [-1.2, 2.2], true proportions
+  \begin{scope}
+    \clip (-1.4,-1.2) rectangle (1.4,2.2);
+    \foreach \c in {-0.9,-0.45,0.45,0.9}
+      \draw[gray, thin, domain=-1.4:1.4, samples=40]
+        plot (\x, {\c + \x*\x});
+    \draw[bookaccent, very thick, domain=-1.4:1.4, samples=40]
+      plot (\x, {\x*\x});
+  \end{scope}
+  \draw[gray] (-1.4,-1.2) rectangle (1.4,2.2);
+  \fill (0,0) circle (1.2pt);
+  \node[font=\small, anchor=north] at (0,-1.25) {$y = x^2 + c$};
+  \draw[->, thick, gray] (1.7,0.5) -- (2.7,0.5)
+    node[midway, above] {$\Xi$};
+  \begin{scope}[xshift=4.4cm]
+    \foreach \c in {-0.9,-0.45,0.45,0.9}
+      \draw[gray, thin] (-1.4,\c) -- (1.4,\c);
+    \draw[bookaccent, very thick] (-1.4,0) -- (1.4,0);
+    \draw[gray] (-1.4,-1.2) rectangle (1.4,2.2);
+    \fill (0,0) circle (1.2pt);
+    \node[font=\small, anchor=north] at (0,-1.25) {height $c$};
+  \end{scope}
+\end{tikzpicture}
+\captionof{figure}{The diffeomorphism $\Xi$ straightens the image of $f$
+(blue, $c = 0$) into the first axis, and the curves $y = x^2 + c$ (grey,
+$c = \pm0.45, \pm0.9$) into horizontal lines. The dots are $f(a)$ and
+$(a, 0)$.}
+\label{inverse-implicit:fig:immersion}
+\end{minipage}
+\par\medskip
 
 \begin{corollary}[What these theorems say about sets]
 \label{inverse-implicit:cor:sets}
