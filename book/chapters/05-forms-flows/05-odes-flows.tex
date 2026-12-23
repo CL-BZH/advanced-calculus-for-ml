@@ -120,7 +120,11 @@ Let $\ell$ be the length of $I$.
           \leq L\norm{x - y}_w\int_{t_0}^te^{2L(s - t_0)}\,\dd s \\
           &\leq\tfrac12e^{2L(t - t_0)}\norm{x - y}_w ,
         \end{align*}
-        and the same holds for $t\leq t_0$. Multiplying by
+        the last step because $\int_{t_0}^te^{2L(s - t_0)}\,\dd s =
+        \frac1{2L}\bigl(e^{2L(t - t_0)} - 1\bigr)\leq\frac1{2L}
+        e^{2L(t - t_0)}$ when $L > 0$ (when $L = 0$ the middle term is
+        already $0$). The same holds for $t\leq t_0$, with
+        $\abs{t - t_0}$ in place of $t - t_0$. Multiplying by
         $e^{-2L\abs{t - t_0}}$ and taking the maximum,
         $\norm{Tx - Ty}_w\leq\frac12\norm{x - y}_w$.
   \item \emph{Conclusion.} By the contraction principle
@@ -138,8 +142,35 @@ $x_1(t) = 1 + t$, $x_2(t) = 1 + t + t^2/2$, and by induction $x_k(t) =
 \sum_{j\leq k}t^j/j!$. The iterates are the partial sums of the series
 of $e^t$, and their limit is the solution $e^t$. Here $L = 1$ and
 $B = \R$, so the theorem gives the solution on every compact interval
-containing $0$.
+containing $0$ (\cref{odes-flows:fig:picard}).
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=3.2, yscale=0.72]
+  \draw[gray, ->] (-0.1,0) -- (1.85,0) node[below] {\small $t$};
+  \draw[gray, ->] (0,-0.3) -- (0,5.4);
+  \foreach \y in {1,2,3,4,5}
+    \draw[gray] (0,\y) -- (-0.03,\y) node[left] {\small $\y$};
+  \foreach \x in {0.5,1,1.5}
+    \draw[gray] (\x,0) -- (\x,-0.12) node[below] {\small $\x$};
+  \draw[bookdef!45, thick] (0,1) -- (1.6,1) node[right] {\small $x_0$};
+  \draw[bookdef!65, thick] (0,1) -- (1.6,2.6) node[right] {\small $x_1$};
+  \draw[bookdef!85, thick, domain=0:1.6, samples=40, smooth, variable=\t]
+    plot ({\t}, {1+\t+\t*\t/2}) node[right] {\small $x_2$};
+  \draw[bookdef!70!black, thick, domain=0:1.6, samples=40, smooth,
+    variable=\t] plot ({\t}, {1+\t+\t*\t/2+\t*\t*\t/6})
+    node[right] {\small $x_3$};
+  \draw[bookpitfall, very thick, dashed, domain=0:1.6, samples=40, smooth,
+    variable=\t] plot ({\t}, {exp(\t)}) node[above right=-2pt]
+    {\small $e^t$};
+\end{tikzpicture}
+\caption{The Picard iterates $x_0, \dots, x_3$ of $x' = x$, $x(0) = 1$
+(solid, darker for larger $k$) and the solution $e^t$ (dashed). Each
+iterate is the integral of the previous one; they agree with the
+solution longer and longer.}
+\label{odes-flows:fig:picard}
+\end{figure}
 
 \begin{lemma}[Gr\"onwall]\label{odes-flows:lem:gronwall}
 Let $u:[0, T]\to[0, \infty)$ be continuous and $c, L\geq0$. If
@@ -268,8 +299,44 @@ condition that is only local, solutions may not live for all times:
 $x' = x^2$ with $x(0) = 1$ has the solution $1/(1 - t)$, which leaves
 every compact set as $t\to1$. A layer $x\mapsto x + X(x)$ with a
 network $X$ whose activation has bounded derivatives is globally
-Lipschitz, and neither accident happens.
+Lipschitz, and neither accident happens
+(\cref{odes-flows:fig:fail}).
 \end{pitfall}
+
+\begin{figure}[ht]
+\noindent
+\begin{tikzpicture}[>=Stealth, xscale=1.35, yscale=1.25]
+  \draw[gray, ->] (-1.2,0) -- (3.5,0) node[below] {\small $t$};
+  \draw[gray, ->] (0,-0.3) -- (0,2.9) node[left] {\small $x$};
+  \foreach \c/\k in {0/100, 0.8/70, 1.6/45}
+    \draw[bookaccent!\k, very thick, domain=\c:3.2, samples=40, smooth,
+      variable=\t] plot ({\t}, {(\t-\c)*(\t-\c)/4});
+  \draw[bookpitfall, very thick] (-1.1,0) -- (3.3,0);
+  \fill (0,0) circle (1.6pt);
+  \foreach \c in {0.8,1.6}
+    \draw[gray] (\c,0) -- (\c,-0.08) node[below] {\small $\c$};
+  \node[bookpitfall, above] at (-0.6,0) {\small $x = 0$};
+  \node[bookaccent, left] at (2.75,2.1) {\small $t^2/4$};
+  \node at (1.2,-0.75) {$x' = \sqrt{\abs x}$, $x(0) = 0$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, xscale=1.9, yscale=0.56]
+  \draw[gray, ->] (-1.6,0) -- (1.5,0) node[below] {\small $t$};
+  \draw[gray, ->] (0,-0.6) -- (0,6.4) node[left] {\small $x$};
+  \draw[gray, dashed] (1,-0.3) -- (1,6.2);
+  \node[below, gray!50!black] at (1,-0.3) {\small $1$};
+  \draw[bookaccent, very thick, domain=-1.5:0.835, samples=80, smooth,
+    variable=\t] plot ({\t}, {1/(1-\t)});
+  \fill (0,1) circle (1.6pt) node[above left=-1pt] {\small $1$};
+  \node[bookaccent, left] at (0.62,3.6) {\small $1/(1 - t)$};
+  \node at (0,-1.7) {$x' = x^2$, $x(0) = 1$};
+\end{tikzpicture}
+\caption{The two accidents of the pitfall. Left: through the point
+$(0, 0)$ pass the solution $x = 0$ and the solutions that leave it at a
+time $c\geq0$ along $(t - c)^2/4$, drawn for $c = 0$, $0.8$ and $1.6$:
+uniqueness fails. Right: the solution $1/(1 - t)$ tends to infinity as
+$t\to1$ (dashed line) and is not defined for all times.}
+\label{odes-flows:fig:fail}
+\end{figure}
 
 \section{Linear equations}\label{odes-flows:sec:linear}
 
@@ -316,6 +383,28 @@ converges in $L(V, V)$ for every $t$, and
         $e^{t\tr A}$ (unique by step~1 in dimension $1$). \qedhere
 \end{enumerate}
 \end{proof}
+
+\begin{pitfall}[$e^{A + B}$ is not $e^Ae^B$]
+Rule (2) is for multiples $sA$ and $tA$ of one operator. For two
+operators that do not commute, $e^{A + B}\neq e^Ae^B$ in general. With
+$A = \begin{bsmallmatrix}0 & 1\\ 0 & 0\end{bsmallmatrix}$ and
+$B = \begin{bsmallmatrix}0 & 0\\ 1 & 0\end{bsmallmatrix}$, the squares
+$A^2$ and $B^2$ are $0$, so $e^A = I + A$ and $e^B = I + B$, and
+\[
+  e^Ae^B = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}
+           \begin{bmatrix}1 & 0\\ 1 & 1\end{bmatrix}
+         = \begin{bmatrix}2 & 1\\ 1 & 1\end{bmatrix} ,
+  \qquad
+  e^{A + B} = \begin{bmatrix}\cosh1 & \sinh1\\ \sinh1 & \cosh1
+              \end{bmatrix}
+  \approx\begin{bmatrix}1.54 & 1.18\\ 1.18 & 1.54\end{bmatrix} ,
+\]
+the second because $(A + B)^2 = I$, so the even powers of $A + B$ are
+$I$ and the odd ones $A + B$, and the series is
+$\cosh1\cdot I + \sinh1\cdot(A + B)$. When $AB = BA$ the rule does hold:
+$t\mapsto e^{tA}e^{tB}$ then solves $\Psi' = (A + B)\Psi$, $\Psi(0) = I$,
+because $B$ commutes with $e^{tA}$ (as in step~1 of the next proof).
+\end{pitfall}
 
 \begin{corollary}[Variation of constants]\label{odes-flows:cor:duhamel}
 Let $A$ be an operator on $V$, $b:J\to V$ continuous on an interval $J$
@@ -364,9 +453,14 @@ at the identity is the space of antisymmetric operators
 
 In $\R^3$, let $u$ be a unit vector and $N = [u]_\times$, so that
 $Nx = u\times x$ (\cref{multilinear-algebra:rem:hat}). Then
-$N^2 = uu^\top - I$ and $N^3 = -N$, and the series becomes
+$N^2 = uu^\top - I$ and $N^3 = -N$ (\cref{odes-flows:exr:3}), so the odd
+powers are $N^{2k+1} = (-1)^kN$ and the even ones
+$N^{2k} = (-1)^{k-1}N^2$ for $k\geq1$. Collecting the series of
+$e^{tN}$ by these two kinds of terms,
 \[
-  e^{tN} = I + \sin t\;N + (1 - \cos t)\,N^2 ,
+  e^{tN} = I + \Bigl(\sum_{k\geq0}\frac{(-1)^kt^{2k+1}}{(2k + 1)!}\Bigr)N
+  + \Bigl(\sum_{k\geq1}\frac{(-1)^{k-1}t^{2k}}{(2k)!}\Bigr)N^2
+  = I + \sin t\;N + (1 - \cos t)\,N^2 ,
 \]
 the rotation of angle $t$ about the axis $u$
 (\cref{odes-flows:fig:rotation}). The equation $x' = u\times x$ is the
@@ -476,17 +570,26 @@ $q(t) = \varphi_t(a + h)$ and $y(t) = q(t) - p(t) - \Phi(t)h$, the error
 of the linear approximation. Then $y(0) = 0$ and
 \[
   y' = X(q) - X(p) - DX(p)\Phi h
-     = DX(p)\,y + \bigl(X(q) - X(p) - DX(p)(q - p)\bigr) .
+     = DX(p)\,y + \bigl(X(q) - X(p) - DX(p)(q - p)\bigr) ,
 \]
+the second equality because $\Phi h = q - p - y$, so that
+$-DX(p)\Phi h = DX(p)\,y - DX(p)(q - p)$.
 The last bracket has norm at most
 $\frac{L'}2\norm{q - p}^2\leq\frac{L'}2e^{2L\abs t}\norm h^2$, by
 \cref{contractions-newton:cor:mvi} and (2). For $0\leq t\leq T$,
-therefore,
-$\norm{y(t)}\leq c\norm h^2 + L\int_0^t\norm{y}$ with
-$c = \frac{L'}2Te^{2LT}$, and \cref{odes-flows:lem:gronwall} gives
+therefore, integrating $y'$ from $0$ to $t$ and using $y(0) = 0$,
+$\norm{DX(p)}\leq L$ and $\int_0^t\frac{L'}2e^{2Ls}\norm h^2\,\dd s\leq
+\frac{L'}2Te^{2LT}\norm h^2$,
+\[
+  \norm{y(t)}\leq c\norm h^2 + L\int_0^t\norm{y(s)}\,\dd s ,
+  \qquad c = \tfrac{L'}2Te^{2LT} ,
+\]
+and \cref{odes-flows:lem:gronwall} gives
 $\norm{y(t)}\leq c\,e^{LT}\norm h^2$; the same holds for negative
-times. So $\varphi_t$ is differentiable at $a$, with differential
-$\Phi(t)$.
+times. That is, $\norm{\varphi_t(a + h) - \varphi_t(a) - \Phi(t)h}\leq
+c\,e^{LT}\norm h^2$, which is $o(\norm h)$ as $h\to0$; therefore, by the
+definition of the differential, $\varphi_t$ is differentiable at $a$,
+with differential $\Phi(t)$.
 
 \emph{(3), third step: continuity of the differential.} Let $\Phi_a$
 and $\Phi_b$ be these solutions for two points. The coefficients
