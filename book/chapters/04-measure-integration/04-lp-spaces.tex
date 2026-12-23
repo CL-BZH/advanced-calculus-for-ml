@@ -71,7 +71,8 @@ Let $m = \E[Z]$.
         a positive function that is $0$ would make the function $0$
         almost everywhere (\cref{lebesgue-integral:prop:markov}). So
         $m > a$; the same holds at a finite right end point.
-  \item \emph{The tangent at $m$.} A differentiable convex function lies
+  \item \emph{The tangent at $m$} (\cref{lp-spaces:fig:jensen}). A
+        differentiable convex function lies
         above its tangents (\cref{gradient-hessian:thm:convex}):
         $\phi(z)\geq L(z)$ for all $z\in I$, with
         $L(z) = \phi(m) + \phi'(m)(z - m)$.
@@ -94,6 +95,46 @@ Let $m = \E[Z]$.
 \end{enumerate}
 \end{proof}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.7, yscale=1.05]
+  % phi(z) = 0.3 + 0.25 (z - 0.5)^2; Z = 1 with probability 2/3 and 4
+  % with probability 1/3, so m = 2, phi(m) = 0.8625, E phi(Z) = 1.3625;
+  % tangent at m: 0.8625 + 0.75 (z - 2)
+  \draw[->] (-0.2,0) -- (4.8,0) node[right] {$z$};
+  \draw[->] (0,-0.2) -- (0,3.9);
+  \draw[bookpitfall, dashed, thick] (0.9,0.0375) -- (4.3,2.5875);
+  \draw[bookaccent, very thick, domain=0:4.25, samples=60, smooth]
+    plot ({\x}, {0.3 + 0.25*(\x - 0.5)^2});
+  \draw[bookdef, thick] (1,0.3625) -- (4,3.3625);
+  \foreach \x/\y in {1/0.3625, 4/3.3625}
+    \draw[densely dotted] (\x,0) -- (\x,\y);
+  \draw[densely dotted] (2,0) -- (2,1.3625);
+  \draw[densely dotted] (0,1.3625) -- (2,1.3625);
+  \draw[densely dotted] (0,0.8625) -- (2,0.8625);
+  \fill[bookdef] (1,0.3625) circle (1.6pt) (4,3.3625) circle (1.6pt)
+    (2,1.3625) circle (1.6pt);
+  \fill[bookaccent] (2,0.8625) circle (1.6pt);
+  \node[below] at (1,0) {$z_1$};
+  \node[below] at (4,0) {$z_2$};
+  \node[below] at (2,0) {$m = \E[Z]$};
+  \node[left] at (0,1.4625) {$\E[\phi(Z)]$};
+  \node[left] at (0,0.7625) {$\phi(m)$};
+  \node[bookaccent, right] at (4.27,3.8) {$\phi$};
+  \node[bookpitfall, right] at (4.3,2.55) {$L$, the tangent at $m$};
+  \node[bookdef, anchor=south east] at (3.0,2.42) {chord};
+\end{tikzpicture}
+\caption{Jensen's inequality for a variable $Z$ with two values,
+$z_1$ with probability $\frac23$ and $z_2$ with probability $\frac13$.
+The point of the chord above the mean $m = \frac23z_1 + \frac13z_2$ has
+height $\frac23\phi(z_1) + \frac13\phi(z_2) = \E[\phi(Z)]$; it lies
+above the point of the graph of $\phi$, of height $\phi(m)$. The tangent
+$L$ at $m$ (dashed) is the tool of the proof: it lies below the graph,
+and averaging an affine function gives its value at the mean,
+$\E[L(Z)] = L(m) = \phi(m)$.}
+\label{lp-spaces:fig:jensen}
+\end{figure}
+
 \begin{example}[Jensen's inequality]\label{lp-spaces:ex:jensen}
 \leavevmode
 \begin{enumerate}[nosep]
@@ -114,6 +155,25 @@ Let $m = \E[Z]$.
         variational inference maximizes.
 \end{enumerate}
 \end{example}
+
+\begin{pitfall}[Jensen's inequality needs total mass $1$]
+The inequality compares $\phi$ of an \emph{average} with the average of
+$\phi$; for a measure that is not a probability it is false. On $[0, 2]$
+with Lebesgue measure, take $f = 1$ and $\phi(z) = z^2$:
+\[
+  \phi\Bigl(\int_0^2f\,\dd\lambda\Bigr) = 2^2 = 4 ,
+  \qquad
+  \int_0^2\phi(f)\,\dd\lambda = \int_0^21\,\dd\lambda = 2 .
+\]
+For a finite measure $\mu$ with $0 < \mu(X) < \infty$, divide by the
+total mass first: $\mu/\mu(X)$ is a probability, and the theorem gives
+$\phi\bigl(\frac1{\mu(X)}\int f\,\dd\mu\bigr)
+\leq\frac1{\mu(X)}\int\phi(f)\,\dd\mu$; here
+$\phi(\frac12\cdot2) = 1\leq\frac12\cdot2$. The direction matters too:
+for a \emph{concave} function, such as $\ln$ or the square root, $-\phi$
+is convex and the inequality is reversed,
+$\E[\ln Z]\leq\ln\E[Z]$ and $\E[\sqrt Z]\leq\sqrt{\E[Z]}$.
+\end{pitfall}
 
 \begin{definition}[$p$-norms]\label{lp-spaces:def:norm}
 For a measurable $f:X\to\R$ and $1\leq p < \infty$,
@@ -212,8 +272,22 @@ $\norm{f + g}_p\leq\norm f_p + \norm g_p$.
         $\abs{f + g}^p = \abs{f + g}\,\abs{f + g}^{p-1}
         \leq\abs f\,\abs{f + g}^{p-1} + \abs g\,\abs{f + g}^{p-1}$.
   \item \emph{H\"older on each term.} Let $q$ be conjugate to $p$; then
-        $(p - 1)q = p$, so $\norm{\abs{f + g}^{p-1}}_q =
-        (\int\abs{f + g}^p)^{1/q}$. By H\"older's inequality,
+        $\frac1q = 1 - \frac1p = \frac{p - 1}p$, so $(p - 1)q = p$ and
+        \[
+          \norm{\abs{f + g}^{p-1}}_q
+          = \Bigl(\int\abs{f + g}^{(p-1)q}\,\dd\mu\Bigr)^{1/q}
+          = \Bigl(\int\abs{f + g}^p\,\dd\mu\Bigr)^{1/q} .
+        \]
+        By H\"older's inequality (\cref{lp-spaces:thm:holder}), applied
+        to the product $\abs f\cdot\abs{f + g}^{p-1}$ and then to
+        $\abs g\cdot\abs{f + g}^{p-1}$,
+        \begin{align*}
+          \int\abs f\,\abs{f + g}^{p-1}\,\dd\mu
+          &\leq\norm f_p\Bigl(\int\abs{f + g}^p\,\dd\mu\Bigr)^{1/q} ,\\
+          \int\abs g\,\abs{f + g}^{p-1}\,\dd\mu
+          &\leq\norm g_p\Bigl(\int\abs{f + g}^p\,\dd\mu\Bigr)^{1/q} .
+        \end{align*}
+        Adding the two and using step~3,
         \[
           \int\abs{f + g}^p\,\dd\mu
           \leq\bigl(\norm f_p + \norm g_p\bigr)
@@ -275,9 +349,14 @@ the opposite order, $\max_i\abs{e_i}\leq(\sum_ie_i^2)^{1/2}\leq
 \begin{pitfall}[No inclusion in general]
 On a probability space a square-integrable function is integrable; for
 sequences it is the other way round; on $\R$ with Lebesgue measure
-neither holds. The function $x^{-1/2}1_{(0, 1)}$ has a finite integral
-and an infinite $\norm\cdot_2$; for $x^{-1}1_{(1, \infty)}$ it is the
-opposite. Large $p$ penalizes high peaks, small $p$ penalizes long tails.
+neither holds. The function $f(x) = x^{-1/2}1_{(0, 1)}(x)$ has a finite
+integral and an infinite $\norm\cdot_2$:
+$\int_0^1x^{-1/2}\,\dd x = [2\sqrt x]_0^1 = 2$, while
+$\int_0^1f^2 = \int_0^1\frac{\dd x}x = \infty$. For
+$g(x) = x^{-1}1_{(1, \infty)}(x)$ it is the opposite:
+$\int_1^\infty\frac{\dd x}x = \infty$, while
+$\int_1^\infty g^2 = \int_1^\infty\frac{\dd x}{x^2} = 1$. Large $p$
+penalizes high peaks, small $p$ penalizes long tails.
 \end{pitfall}
 
 \section{The spaces $L^p$}\label{lp-spaces:sec:spaces}
@@ -387,34 +466,29 @@ converges at no point. The subsequence $1_{[0, 2^{-n}]}$ does
 converge to $0$ almost everywhere, as the theorem says. In the other
 direction, the three sequences of \cref{lebesgue-integral:fig:mass}
 converge at every point and not in $L^1$.
-\end{pitfall}
 
-\begin{figure}[ht]
+\smallskip\noindent\begin{minipage}{\linewidth}
 \centering
-\begin{tikzpicture}[xscale=3.1, yscale=0.55]
-  \foreach \n/\cnt/\yy in {0/1/0, 1/2/-2.7, 2/4/-5.4} {
-    \pgfmathtruncatemacro{\last}{\cnt - 1}
-    \foreach \k in {0,...,\last} {
-      \pgfmathtruncatemacro{\idx}{\cnt + \k}
-      \pgfmathsetmacro{\xo}{\k*1.22}
-      \pgfmathsetmacro{\a}{\k/\cnt}
-      \pgfmathsetmacro{\b}{(\k + 1)/\cnt}
-      \begin{scope}[shift={(\xo,\yy)}]
-        \fill[bookaccent!35] (\a,0) rectangle (\b,1);
-        \draw[bookaccent, thick] (0,0) -- (\a,0) -- (\a,1) -- (\b,1)
-          -- (\b,0) -- (1,0);
-        \draw (0,-0.12) -- (0,0.12);
-        \draw (1,-0.12) -- (1,0.12);
-        \node[below] at (0.5,-0.1) {\small$f_{\idx}$};
-      \end{scope}
-    }
+\begin{tikzpicture}[xscale=1.8, yscale=0.6]
+  % f_1 = [0, 1]; f_2, f_3 the two halves; f_4, ..., f_7 the quarters
+  \foreach \idx/\a/\b in {1/0/1, 2/0/0.5, 3/0.5/1, 4/0/0.25,
+      5/0.25/0.5, 6/0.5/0.75, 7/0.75/1} {
+    \begin{scope}[shift={(\idx*1.14,0)}]
+      \fill[bookaccent!35] (\a,0) rectangle (\b,1);
+      \draw[bookaccent, thick] (0,0) -- (\a,0) -- (\a,1) -- (\b,1)
+        -- (\b,0) -- (1,0);
+      \draw (0,-0.12) -- (0,0.12);
+      \draw (1,-0.12) -- (1,0.12);
+      \node[below] at (0.5,-0.1) {\small$f_{\idx}$};
+    \end{scope}
   }
 \end{tikzpicture}
-\caption{The first seven functions of a sequence that tends to $0$ in
-every $L^p$, $p < \infty$, and converges at no point: an indicator of
-shrinking width that keeps sweeping the interval.}
+\captionof{figure}{The functions $f_1, \dots, f_7$ of the sequence,
+each drawn on $[0, 1]$: an indicator of shrinking width that keeps
+sweeping the interval.}
 \label{lp-spaces:fig:typewriter}
-\end{figure}
+\end{minipage}
+\end{pitfall}
 
 \begin{theorem}[Dense subspaces]\label{lp-spaces:thm:dense}
 Let $1\leq p < \infty$.
@@ -459,18 +533,32 @@ Let $1\leq p < \infty$.
         $\mu(B\triangle U) < \epsilon$. It contains the dyadic boxes in
         $Q$ (take $U = B$), and $Q$ itself.
   \item \emph{$\mathcal D$ is a $\lambda$-system on $Q$.} Differences: if
-        $A\subset B$ are approximated by $U_A$ and $U_B$, a point of
-        $(B\setminus A)\triangle(U_B\setminus U_A)$ is in
-        $A\triangle U_A$ or in $B\triangle U_B$ (check the four cases of
-        membership in $A$ and $B$), so its measure is
-        $< 2\epsilon$; and $U_B\setminus U_A$ is again a finite union of
+        $A\subset B$ are approximated by $U_A$ and $U_B$, with
+        $\mu(A\triangle U_A) < \epsilon$ and
+        $\mu(B\triangle U_B) < \epsilon$, then
+        \[
+          (B\setminus A)\triangle(U_B\setminus U_A)
+          \subset(A\triangle U_A)\cup(B\triangle U_B) .
+        \]
+        Indeed, let $x$ be a point outside the right-hand side. Then $x$
+        is in $A$ exactly when it is in $U_A$, and in $B$ exactly when
+        it is in $U_B$; so $x$ is in $B\setminus A$ exactly when it is
+        in $U_B\setminus U_A$, and $x$ is outside the left-hand side.
+        Therefore
+        $\mu\bigl((B\setminus A)\triangle(U_B\setminus U_A)\bigr)
+        < 2\epsilon$; and $U_B\setminus U_A$ is again a finite union of
         dyadic boxes: a dyadic box of level $k$ is a finite union of
         dyadic cubes of any level $l\geq k$, so $U_A$ and $U_B$ are
         unions of cubes of one common level, and $U_B\setminus U_A$ is
         the union of the cubes of $U_B$ that are not in $U_A$.
-        Increasing unions: if $B_j\uparrow B$, then
-        $\mu(B\setminus B_j)\to0$, because $\mu(Q) < \infty$; so an
-        approximation of $B_j$ for $j$ large approximates $B$.
+        Increasing unions: if $B_j\in\mathcal D$ increase to $B$, then
+        $\mu(B\setminus B_j) = \mu(B) - \mu(B_j)\to0$ by the continuity
+        of measures, because $\mu(B)\leq\mu(Q) < \infty$. Choose $j$
+        with $\mu(B\setminus B_j) < \epsilon$ and $U$ with
+        $\mu(B_j\triangle U) < \epsilon$. A point of $B\triangle U$ that
+        is not in $B\setminus B_j$ is in $B_j\triangle U$, so
+        $\mu(B\triangle U)\leq\mu(B\setminus B_j) + \mu(B_j\triangle U)
+        < 2\epsilon$.
   \item \emph{The $\pi$--$\lambda$ theorem.} The dyadic boxes in $Q$,
         with $\emptyset$, form a $\pi$-system (two of them meet in a
         dyadic box or not at all, as in the proof of
@@ -607,7 +695,15 @@ blocks containing $\omega$, hence containing $B_i$. And (1) with $G = B_i$ gives
   \E[Z\mid\mathcal G] = \frac{\E[Z1_{B_i}]}{P(B_i)}\quad\text{on }B_i :
 \]
 the average of $Z$ over the block that contains the outcome
-(\cref{lp-spaces:fig:condexp}).
+(\cref{lp-spaces:fig:condexp}). For the die of
+\cref{measures:ex:partition}, with $Z(\omega) = \omega$ the face and
+the two blocks ``odd'' and ``even'', each of probability $\frac12$:
+$\E[Z\mid\mathcal G] = \frac{(1 + 3 + 5)/6}{1/2} = 3$ on the odd faces
+and $\frac{(2 + 4 + 6)/6}{1/2} = 4$ on the even ones. Told only the
+parity, the best guess of the face, in the sense of the squared error,
+is $3$ or $4$; and the mean of these guesses is
+$\frac12\cdot3 + \frac12\cdot4 = \frac72 = \E[Z]$, as (1) of the
+theorem requires.
 \end{example}
 
 \begin{figure}[ht]
@@ -868,6 +964,20 @@ density between $0$ and $1$, and then to divide.
 \end{enumerate}
 \end{example}
 
+\begin{pitfall}[Without $\sigma$-finiteness]
+On the Borel sets of $[0, 1]$ let $\mu$ be the counting measure, which
+is not $\sigma$-finite, and $\nu = \lambda$. The only $\mu$-null set is
+$\emptyset$, so $\lambda\ll\mu$. But $\lambda$ has no density with
+respect to $\mu$. If $f\geq0$ were one, then for each point $x$,
+\[
+  0 = \lambda(\{x\}) = \int_{\{x\}}f\,\dd\mu = f(x)\,\mu(\{x\}) = f(x) ,
+\]
+so $f = 0$ everywhere and $\lambda(A) = \int_Af\,\dd\mu = 0$ for every
+$A$, which is false. Absolute continuity is always necessary for a
+density; it is sufficient for $\sigma$-finite measures. This is the
+same pair of measures as in the pitfall of \cref{fubini:sec:measure}.
+\end{pitfall}
+
 \begin{intuition}
 The proof compares both measures to their sum. The function
 $u = \frac{\dd\nu}{\dd(\mu + \nu)}$ always exists, takes its values in
@@ -878,10 +988,19 @@ rest does not matter.
 \end{intuition}
 
 By \cref{fubini:lem:density}, $\int g\,\dd\nu = \int g\,
-\frac{\dd\nu}{\dd\mu}\,\dd\mu$. If $\nu\ll\mu\ll\rho$, all three
-measures being $\sigma$-finite so that \cref{lp-spaces:thm:rn}
-provides the densities, applying this twice
-and using uniqueness gives the chain rule
+\frac{\dd\nu}{\dd\mu}\,\dd\mu$ for every measurable $g\geq0$. Densities
+obey a \emph{chain rule}. Let $\nu\ll\mu\ll\rho$, all three measures
+being $\sigma$-finite, so that \cref{lp-spaces:thm:rn} provides the
+densities $\frac{\dd\nu}{\dd\mu}$ and $\frac{\dd\mu}{\dd\rho}$. For
+$A\in\mathcal M$, the lemma applied to $\mu$ and its density with
+respect to $\rho$, with $g = 1_A\frac{\dd\nu}{\dd\mu}$, gives
+\[
+  \nu(A) = \int1_A\,\frac{\dd\nu}{\dd\mu}\,\dd\mu
+  = \int_A\frac{\dd\nu}{\dd\mu}\,\frac{\dd\mu}{\dd\rho}\,\dd\rho .
+\]
+So the product is a density of $\nu$ with respect to $\rho$; in
+particular $\nu\ll\rho$, and by the uniqueness in
+\cref{lp-spaces:thm:rn},
 $\frac{\dd\nu}{\dd\rho} = \frac{\dd\nu}{\dd\mu}\frac{\dd\mu}{\dd\rho}$,
 $\rho$-almost everywhere.
 
@@ -940,6 +1059,49 @@ $\int_A\frac qp1_{\{p > 0\}}\,\dd P = \int_{A\cap\{p > 0\}}q\,\dd\mu
 $\E_Q[g] = \E_P\bigl[g\,\frac{\dd Q}{\dd P}\bigr]$, an expectation
 under $Q$ can be estimated from samples of $P$, weighted by the ratio
 (\cref{lp-spaces:fig:ratio}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,
+    declare function={
+      pp(\x) = exp(-\x*\x/2)/sqrt(2*pi);
+      qq(\x) = exp(-(\x-1.5)*(\x-1.5)/2)/sqrt(2*pi);
+      ww(\x) = exp(1.5*\x - 1.125);}]
+  \begin{scope}[xscale=0.95, yscale=6.5]
+    \draw[->] (-3.3,0) -- (4.9,0) node[right] {$x$};
+    \draw[->] (-3.2,-0.01) -- (-3.2,0.5);
+    \draw[bookdef, very thick, domain=-3.2:4.7, samples=90, smooth]
+      plot ({\x}, {pp(\x)});
+    \draw[bookaccent, very thick, domain=-3.2:4.7, samples=90, smooth]
+      plot ({\x}, {qq(\x)});
+    \node[bookdef] at (-0.9,0.42) {$p$};
+    \node[bookaccent] at (2.4,0.42) {$q$};
+    \draw[densely dotted] (0.75,0) -- (0.75,0.31);
+    \node[below] at (0.75,0) {\small$0.75$};
+    \node[below] at (0,0) {\small$0$};
+    \node[below] at (1.5,0) {\small$1.5$};
+  \end{scope}
+  \begin{scope}[xshift=8.9cm, xscale=0.95, yscale=0.47]
+    \draw[->] (-3.3,0) -- (2.6,0) node[right] {$x$};
+    \draw[->] (-3.2,-0.15) -- (-3.2,6.9);
+    \draw[bookpitfall, very thick, domain=-3.2:1.98, samples=80, smooth]
+      plot ({\x}, {ww(\x)});
+    \draw[densely dotted] (-3.2,1) -- (0.75,1) -- (0.75,0);
+    \node[left] at (-3.2,1) {\small$1$};
+    \node[left] at (-3.2,5) {\small$5$};
+    \draw (-3.27,5) -- (-3.13,5);
+    \node[below] at (0.75,0) {\small$0.75$};
+    \node[bookpitfall, left] at (1.5,5.2)
+      {$\dfrac{\dd Q}{\dd P} = \dfrac qp$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two Gaussian densities with means $0$ and $1.5$, and their
+likelihood ratio $e^{1.5x - 1.125}$. Samples of $P$ represent $Q$ when
+each is weighted by the ratio. The weights are largest where $P$ rarely
+samples, which is what makes such estimates noisy
+(\cref{lp-spaces:exr:9}).}
+\label{lp-spaces:fig:ratio}
+\end{figure}
 
 \begin{definition}[Kullback--Leibler divergence]\label{lp-spaces:def:kl}
 For probability measures $P, Q$,
@@ -1020,12 +1182,23 @@ forms of the definition agree by \cref{fubini:lem:density}).
         $P(1) = p$, $Q(1) = q$ and $0 < p < 1$, item~(2) with the
         counting measure gives
         $D(Q\,\|\,P) = q\ln\frac qp + (1 - q)\ln\frac{1 - q}{1 - p}$. For
-        $q = 1$ and $p = \frac12$ it is $\ln2$; for $p = 1$ and
-        $q < 1$, $Q\not\ll P$ and the divergence is $\infty$.
+        $q = 1$ and $p = \frac12$ it is
+        $1\cdot\ln2 + 0\ln0 = \ln2$; for $p = 1$ and
+        $q < 1$, $Q\not\ll P$ and the divergence is $\infty$. The two
+        arguments do not play the same role: exchanging the two coins
+        of the first case gives $D(P\,\|\,Q) = \infty$, since then the
+        second argument gives the outcome $0$ probability $0$ and the
+        first gives it $\frac12$. The divergence is not symmetric, and
+        it is not a distance.
   \item \emph{Gaussians.} For $P$ and $Q$ Gaussian on $\R$ with means
-        $0$ and $a$ and variance $1$, $\ln\frac qp(x) = ax - \frac{a^2}2$,
-        and $D(Q\,\|\,P) = \E_Q[aX - \frac{a^2}2] = a^2 - \frac{a^2}2 =
-        \frac{a^2}2$.
+        $0$ and $a$ and variance $1$, the densities are
+        $p(x) = e^{-x^2/2}/\sqrt{2\pi}$ and
+        $q(x) = e^{-(x - a)^2/2}/\sqrt{2\pi}$, so
+        $\ln\frac qp(x) = -\frac{(x - a)^2}2 + \frac{x^2}2
+        = ax - \frac{a^2}2$. Under $Q$ the mean of $X$ is $a$, so
+        $D(Q\,\|\,P) = \E_Q[aX - \frac{a^2}2] = a^2 - \frac{a^2}2 =
+        \frac{a^2}2$. Here the two orders give the same value, by
+        symmetry.
 \end{enumerate}
 \end{example}
 
@@ -1034,49 +1207,6 @@ For the counting measure on a finite set, (2) is the divergence of
 \cref{natural-gradient:prop:kl}. The definition needs no reference
 measure and no coordinates, and (3) says that it does not change under
 a change of units or of parametrization of the outcomes.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth,
-    declare function={
-      pp(\x) = exp(-\x*\x/2)/sqrt(2*pi);
-      qq(\x) = exp(-(\x-1.5)*(\x-1.5)/2)/sqrt(2*pi);
-      ww(\x) = exp(1.5*\x - 1.125);}]
-  \begin{scope}[xscale=0.95, yscale=6.5]
-    \draw[->] (-3.3,0) -- (4.9,0) node[right] {$x$};
-    \draw[->] (-3.2,-0.01) -- (-3.2,0.5);
-    \draw[bookdef, very thick, domain=-3.2:4.7, samples=90, smooth]
-      plot ({\x}, {pp(\x)});
-    \draw[bookaccent, very thick, domain=-3.2:4.7, samples=90, smooth]
-      plot ({\x}, {qq(\x)});
-    \node[bookdef] at (-0.9,0.42) {$p$};
-    \node[bookaccent] at (2.4,0.42) {$q$};
-    \draw[densely dotted] (0.75,0) -- (0.75,0.31);
-    \node[below] at (0.75,0) {\small$0.75$};
-    \node[below] at (0,0) {\small$0$};
-    \node[below] at (1.5,0) {\small$1.5$};
-  \end{scope}
-  \begin{scope}[xshift=8.9cm, xscale=0.95, yscale=0.47]
-    \draw[->] (-3.3,0) -- (2.6,0) node[right] {$x$};
-    \draw[->] (-3.2,-0.15) -- (-3.2,6.9);
-    \draw[bookpitfall, very thick, domain=-3.2:1.98, samples=80, smooth]
-      plot ({\x}, {ww(\x)});
-    \draw[densely dotted] (-3.2,1) -- (0.75,1) -- (0.75,0);
-    \node[left] at (-3.2,1) {\small$1$};
-    \node[left] at (-3.2,5) {\small$5$};
-    \draw (-3.27,5) -- (-3.13,5);
-    \node[below] at (0.75,0) {\small$0.75$};
-    \node[bookpitfall, left] at (1.5,5.2)
-      {$\dfrac{\dd Q}{\dd P} = \dfrac qp$};
-  \end{scope}
-\end{tikzpicture}
-\caption{Two Gaussian densities with means $0$ and $1.5$, and their
-likelihood ratio $e^{1.5x - 1.125}$. Samples of $P$ represent $Q$ when
-each is weighted by the ratio. The weights are largest where $P$ rarely
-samples, which is what makes such estimates noisy
-(\cref{lp-spaces:exr:9}).}
-\label{lp-spaces:fig:ratio}
-\end{figure}
 
 \begin{pitfall}[Differential entropy is not a divergence]
 For a density $q$ on $\R^n$ the number $-\int q\ln q\,\dd\lambda$ looks
