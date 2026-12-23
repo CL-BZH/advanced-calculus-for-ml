@@ -59,12 +59,25 @@ space} is an affine space $\Aff$ whose direction $V$ is a normed space; the
 
 The distance satisfies $d(a, b) > 0$ for $a\neq b$, $d(a, b) = d(b, a)$
 and $d(a, c)\leq d(a, b) + d(b, c)$, and it is invariant under
-translations: $d(a + u, b + u) = d(a, b)$. Two consequences of the triangle
-inequality are used constantly: for all $u, v$,
+translations: $d(a + u, b + u) = d(a, b)$, since
+$(b + u) - (a + u) = b - a$ (\cref{affine-spaces:prop:rules}~(4)). Two
+consequences of the triangle inequality are used constantly. The first is
+the \emph{reverse triangle inequality}: for all $u, v\in V$,
 \begin{equation}\label{norms-banach:eq:reverse}
-  \bigl|\norm u - \norm v\bigr|\leq\norm{u - v} ,
+  \bigl|\norm u - \norm v\bigr|\leq\norm{u - v} .
 \end{equation}
-since $\norm u\leq\norm{u - v} + \norm v$ and symmetrically.
+Indeed $\norm u = \norm{(u - v) + v}\leq\norm{u - v} + \norm v$, so
+$\norm u - \norm v\leq\norm{u - v}$; exchanging $u$ and $v$ gives
+$\norm v - \norm u\leq\norm{v - u} = \norm{u - v}$. The second is the same
+statement for three points $a, b, c$ (take $u = c - a$ and $v = c - b$, so
+that $u - v = b - a$): $\abs{d(a, c) - d(b, c)}\leq d(a, b)$. It is mostly
+used in the following form: moving a point by at most $r$ changes its
+distance to any other point by at most $r$,
+\begin{equation}\label{norms-banach:eq:reverse-points}
+  d(a, b)\leq r
+  \quad\Longrightarrow\quad
+  d(a, c) - r\leq d(b, c)\leq d(a, c) + r .
+\end{equation}
 
 \begin{example}[Norms on $\R^n$ and on functions]
 \label{norms-banach:ex:norms}
@@ -107,8 +120,11 @@ Expand $\norm{u\pm v}^2 = \norm u^2\pm2\inner uv + \norm v^2$ and add.
 \end{proof}
 
 For $n\geq2$ the norms $\norm\cdot_1$ and $\norm\cdot_\infty$ do not come
-from inner products: with $u = e_1$ and $v = e_2$ the two sides are $8$ and
-$4$ for $\norm\cdot_1$, and $2$ and $4$ for $\norm\cdot_\infty$. (Jordan
+from inner products. Take $u = e_1$ and $v = e_2$, so that
+$u + v = (1, 1, 0, \dots)$ and $u - v = (1, -1, 0, \dots)$. For
+$\norm\cdot_1$ the left-hand side is $2^2 + 2^2 = 8$ and the right-hand
+side $2\cdot1 + 2\cdot1 = 4$; for $\norm\cdot_\infty$ the left-hand side
+is $1^2 + 1^2 = 2$ and the right-hand side is again $4$. (Jordan
 and von Neumann showed in 1935 that the parallelogram law characterizes
 the norms that come from inner products; this converse is not used here.)
 A normed space has lengths but, in general, no angles and no Riesz map.
@@ -238,6 +254,65 @@ is \emph{closed} if its complement is open. A set is \emph{bounded} if it
 is contained in a ball.
 \end{definition}
 
+\paragraph{Balls.}\label{norms-banach:balls}
+The names are consistent: an open ball is an open set. Let
+$b\in B(a, r)$ and $\rho = r - d(a, b) > 0$. If $d(b, c) < \rho$, then
+$d(a, c)\leq d(a, b) + d(b, c) < d(a, b) + \rho = r$; therefore
+$B(b, \rho)\subset B(a, r)$ (\cref{norms-banach:fig:balls}). The
+\emph{closed ball} $\bar B(a, r) = \{b : d(a, b)\leq r\}$ is a closed set.
+Let $b$ be a point of its complement, so that $\rho = d(a, b) - r > 0$. If
+$d(b, c) < \rho$, then by \eqref{norms-banach:eq:reverse-points},
+$d(a, c)\geq d(a, b) - d(b, c) > d(a, b) - \rho = r$; hence
+$B(b, \rho)$ lies in the complement of $\bar B(a, r)$, and this complement
+is open. The same computation shows that the \emph{sphere}
+$\{b : d(a, b) = r\}$ is closed: its complement is the union of the open
+ball $B(a, r)$ and of the complement of $\bar B(a, r)$, and each point of
+a union of open sets is the centre of a ball contained in one of them.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \draw[bookaccent, thick, dashed, fill=bookaccent!6] (0,0) circle (2);
+  \fill (0,0) circle (1.5pt) node[below left] {$a$};
+  \draw[bookdef, thick, dashed, fill=bookdef!12] (1.05,0.55) circle (0.81);
+  \fill (1.05,0.55) circle (1.5pt) node[below] {$b$};
+  \draw[gray] (0,0) -- (1.05,0.55);
+  \draw[<->, bookdef] (1.05,0.55) -- (1.77,0.93)
+    node[midway, above, sloped] {$\rho$};
+  \draw[<->, bookaccent] (0,0) -- (-1.41,1.41)
+    node[midway, above right] {$r$};
+  \node[bookaccent] at (-0.4,-1.0) {$B(a, r)$};
+  \node[bookdef, anchor=west] at (2.3,1.45) {$B(b, \rho)$, $\rho = r - d(a, b)$};
+  \draw[bookdef, thin] (2.3,1.45) -- (1.6,1.2);
+\end{tikzpicture}
+\caption{An open ball is open: around each of its points $b$, the ball of
+radius $\rho = r - d(a, b)$ (green) is contained in $B(a, r)$ (blue), by
+the triangle inequality. The boundary circles are dashed because they do
+not belong to the balls.}
+\label{norms-banach:fig:balls}
+\end{figure}
+
+\begin{pitfall}[Open and closed are not opposites, and they depend on the
+ambient space]
+\begin{itemize}[nosep]
+  \item A set can be neither open nor closed. In $\R$, the interval
+        $(0, 1]$ is not open: every ball $B(1, \rho) = (1 - \rho, 1 + \rho)$
+        contains points larger than $1$. Its complement is not open
+        either: it contains $0$, and every ball $(-\rho, \rho)$ around $0$
+        contains points of $(0, 1]$.
+  \item A set can be both: the whole space $\Aff$ and the empty set are
+        open, so each of them, being the complement of the other, is also
+        closed.
+  \item ``Open'' is always open \emph{in} a given space. The segment
+        $I = \{(x, 0) : 0 < x < 1\}$ is an open set of the line
+        $\R\times\{0\}$, which is a normed affine space of its own: it is
+        the open ball of centre $(\frac12, 0)$ and radius $\frac12$ there.
+        In the plane $\R^2$ the same set $I$ is not open: every ball of the
+        plane centred at a point of $I$ contains points $(x, \varepsilon)$
+        with $\varepsilon\neq0$, which are not in $I$.
+\end{itemize}
+\end{pitfall}
+
 \begin{proposition}[Closed sets and sequences]\label{norms-banach:prop:closed}
 A set $C\subset\Aff$ is closed if and only if the limit of every convergent
 sequence of points of $C$ belongs to $C$.
@@ -245,9 +320,12 @@ sequence of points of $C$ belongs to $C$.
 
 \begin{proof}
 Let $C$ be closed, $a_k\in C$ and $a_k\to a$. If $a\notin C$, some ball
-$B(a, r)$ lies in the complement of $C$, which contradicts $d(a_k, a) < r$
-for large $k$. Conversely, if $C$ is not closed, there is a point
-$a\notin C$ such that every ball $B(a, \frac1k)$ meets $C$; choosing
+$B(a, r)$ lies in the complement of $C$, because this complement is open.
+But $d(a_k, a)\to0$, so $d(a_k, a) < r$ for large $k$, that is,
+$a_k\in B(a, r)$: this contradicts $a_k\in C$. Conversely, if $C$ is not
+closed, its complement is not open: there is a point $a\notin C$ such that
+no ball centred at $a$ is contained in the complement, that is, every ball
+$B(a, \frac1k)$ meets $C$; choosing
 $a_k\in C\cap B(a, \frac1k)$ gives a sequence of $C$ converging to
 $a\notin C$.
 \end{proof}
@@ -303,7 +381,9 @@ there are constants $0 < m\leq C$ such that
 $m\norm v\leq\norm v'\leq C\norm v$ for all $v$.
 \end{definition}
 
-Equivalent norms have the same convergent sequences, since
+Equivalent norms have the same convergent sequences: since
+$\norm{v_k - v}'\leq C\norm{v_k - v}$ and
+$\norm{v_k - v}\leq\frac1m\norm{v_k - v}'$,
 $\norm{v_k - v}\to0$ if and only if $\norm{v_k - v}'\to0$. By
 \cref{norms-banach:prop:closed,norms-banach:prop:seq} they therefore have
 the same closed sets, the same open sets and the same continuous maps.
@@ -408,11 +488,21 @@ and if one of its subsequences converges, so does the whole sequence.
 \end{proposition}
 
 \begin{proof}
-If $a_k\to a$ then $d(a_k, a_l)\leq d(a_k, a) + d(a, a_l)$. If $(a_k)$ is
-Cauchy, take $N$ for $\varepsilon = 1$: all $a_k$ with $k\geq N$ are in
-$B(a_N, 1)$, and finitely many points remain. If moreover $a_{k_j}\to a$,
-then $d(a_k, a)\leq d(a_k, a_{k_j}) + d(a_{k_j}, a)$, and both terms are
-small for $k$ and $j$ large.
+Let $\varepsilon > 0$. If $a_k\to a$, there is $N$ such that
+$d(a_k, a) < \varepsilon/2$ for $k\geq N$; then
+$d(a_k, a_l)\leq d(a_k, a) + d(a, a_l) < \varepsilon$ for $k, l\geq N$.
+
+If $(a_k)$ is Cauchy, take $N$ for $\varepsilon = 1$: all $a_k$ with
+$k\geq N$ are in $B(a_N, 1)$, and finitely many points
+$a_1,\dots,a_{N-1}$ remain; so all the terms lie in the ball
+$B(a_N, r)$ with $r = 1 + \max_{k<N}d(a_N, a_k)$.
+
+If moreover a subsequence $a_{k_j}\to a$: given $\varepsilon > 0$, let $N$
+be such that $d(a_k, a_l) < \varepsilon/2$ for $k, l\geq N$, and choose
+one index $j$ with $k_j\geq N$ and $d(a_{k_j}, a) < \varepsilon/2$. Then
+for every $k\geq N$,
+$d(a_k, a)\leq d(a_k, a_{k_j}) + d(a_{k_j}, a) < \varepsilon$. Hence
+$a_k\to a$.
 \end{proof}
 
 \begin{intuition}
@@ -420,7 +510,9 @@ A Cauchy sequence is one that ought to converge: its terms get arbitrarily
 close to each other. Completeness says that it does, that the space has no
 holes. It is what allows a limit to be proved to exist without knowing it
 in advance, which is how solutions of equations will be produced in
-\cref{norms-banach:sec:contraction} and later.
+\cref{norms-banach:sec:contraction} and later. A space with a hole is
+shown in \cref{norms-banach:ex:incomplete}: a Cauchy sequence of
+continuous functions whose only possible limit is a step function.
 \end{intuition}
 
 \section{Finite dimension: all norms are equivalent}
@@ -443,8 +535,11 @@ the triangle inequality, homogeneity, and $\abs{x_i}\leq\norm v_e$.
 \emph{Lower bound.} By \eqref{norms-banach:eq:reverse} and the upper
 bound, $\abs{N(u) - N(v)}\leq N(u - v)\leq C\norm{u - v}_e$: the function
 $N$ is continuous on $(V, \norm\cdot_e)$. The sphere
-$S = \{v : \norm v_e = 1\}$ is closed and bounded, hence compact by
-\cref{norms-banach:thm:bw}. By \cref{norms-banach:thm:extreme}, $N$ attains
+$S = \{v : \norm v_e = 1\}$ is bounded, and it is closed (if $v_k\in S$
+and $v_k\to v$, then $\norm v_e = \lim\norm{v_k}_e = 1$, so $v\in S$;
+apply \cref{norms-banach:prop:closed}). Hence $S$ is compact by
+\cref{norms-banach:thm:bw}, transported from
+$(\R^n, \norm\cdot_\infty)$ by the identification $v\mapsto x$. By \cref{norms-banach:thm:extreme}, $N$ attains
 a smallest value $m$ on $S$, and $m > 0$ because $N$ vanishes only at
 $0\notin S$. For $v\neq0$, $v/\norm v_e\in S$, so
 $N(v) = \norm v_e\,N(v/\norm v_e)\geq m\norm v_e$.
@@ -515,6 +610,21 @@ some $u\in U$, and $v = u$ by uniqueness of the limit in $V$. So $U$ is
 closed by \cref{norms-banach:prop:closed}.
 \end{proof}
 
+\begin{pitfall}[A subspace of infinite dimension need not be closed]
+In $\bigl(C^0([0, 1]), \norm\cdot_\infty\bigr)$ the polynomials form a
+linear subspace $U$. The Taylor polynomials
+$p_k(t) = \sum_{j=0}^kt^j/j!$ of the exponential belong to $U$, and for
+$t\in[0, 1]$,
+\[
+  \abs{e^t - p_k(t)} = \sum_{j>k}\frac{t^j}{j!}\leq\sum_{j>k}\frac1{j!}
+  \xrightarrow[k\to\infty]{}0 ,
+\]
+the tail of a convergent series. So $p_k\to\exp$ for the sup norm, and
+$\exp$ is not a polynomial (it equals its own derivative and is not
+zero, whereas differentiating a non-zero polynomial lowers its degree).
+By \cref{norms-banach:prop:closed}, $U$ is not closed.
+\end{pitfall}
+
 \begin{proposition}[The constants]\label{norms-banach:prop:constants}
 For all $x\in\R^n$,
 \[
@@ -560,7 +670,9 @@ outside $[\frac12, \frac12 + \frac1k]$ and is at most $1$ there, so
 $\norm{f_l - f_k}_1\leq\frac1k$: the sequence is Cauchy. Suppose it
 converged to a continuous $f$. Then
 $\int_0^{1/2}\abs f = \int_0^{1/2}\abs{f_k - f}\leq\norm{f_k - f}_1\to0$,
-so $f = 0$ on $[0, \frac12]$. For $\delta > 0$ and $k\geq1/\delta$,
+so $\int_0^{1/2}\abs f = 0$ and $f = 0$ on $[0, \frac12]$ (a continuous
+function with $\int\abs f = 0$ on an interval vanishes there, by the
+positivity argument after \cref{norms-banach:ex:norms}). For $\delta > 0$ and $k\geq1/\delta$,
 $\int_{1/2 + \delta}^1\abs{1 - f}\leq\norm{f_k - f}_1\to0$, so $f = 1$ on
 $[\frac12 + \delta, 1]$ for every $\delta$. Such an $f$ is not continuous
 at $\frac12$. The limit that the sequence ``wants'' is a step function,
@@ -811,7 +923,9 @@ let $f:X\to X$ be Lipschitz with a constant $\kappa < 1$. Then
 \end{theorem}
 
 \begin{proof}
-By induction $d(a_{j+1}, a_j)\leq\kappa^jd(a_1, a_0)$. For $l > k$, the
+For $j\geq1$,
+$d(a_{j+1}, a_j) = d(f(a_j), f(a_{j-1}))\leq\kappa\,d(a_j, a_{j-1})$; so
+by induction $d(a_{j+1}, a_j)\leq\kappa^jd(a_1, a_0)$. For $l > k$, the
 triangle inequality gives
 \[
   d(a_l, a_k)\leq\sum_{j=k}^{l-1}d(a_{j+1}, a_j)
@@ -824,9 +938,34 @@ because $X$ is closed. Since $f$ is continuous,
 $f(a^*) = \lim f(a_k) = \lim a_{k+1} = a^*$. If $b^*$ is another fixed
 point, $d(a^*, b^*) = d(f(a^*), f(b^*))\leq\kappa\,d(a^*, b^*)$ forces
 $d(a^*, b^*) = 0$. The first estimate follows from
-$d(a_{k+1}, a^*) = d(f(a_k), f(a^*))\leq\kappa\,d(a_k, a^*)$, and the
-second from letting $l\to\infty$ in the display.
+$d(a_{k+1}, a^*) = d(f(a_k), f(a^*))\leq\kappa\,d(a_k, a^*)$ by induction
+on $k$, and the second from letting $l\to\infty$ in the display: by
+\eqref{norms-banach:eq:reverse-points},
+$\abs{d(a_l, a_k) - d(a^*, a_k)}\leq d(a_l, a^*)\to0$, so the left-hand
+side tends to $d(a^*, a_k)$.
 \end{proof}
+
+\begin{pitfall}[Each hypothesis is needed]
+\label{norms-banach:contraction-hypotheses}
+All examples are on $\R$ with $d(a, b) = \abs{b - a}$.
+\begin{itemize}[nosep]
+  \item \emph{$\kappa < 1$, not $\kappa = 1$.} The translation
+        $f(x) = x + 1$ satisfies $\abs{f(a) - f(b)} = \abs{a - b}$ and has
+        no fixed point.
+  \item \emph{A constant $\kappa < 1$, not only
+        $\abs{f(a) - f(b)} < \abs{a - b}$.} On the closed set
+        $X = [1, \infty)$ let $f(x) = x + \frac1x$. For $1\leq a < b$,
+        $f(b) - f(a) = (b - a)\bigl(1 - \frac1{ab}\bigr)$, which lies in
+        $[0, b - a)$; yet $f(x) = x$ would mean $\frac1x = 0$. The factor
+        $1 - \frac1{ab}$ is not bounded away from $1$.
+  \item \emph{$X$ closed.} On $X = (0, 1]$, $f(x) = \frac12x$ maps $X$ to
+        $X$ with $\kappa = \frac12$, and has no fixed point in $X$: the
+        iterates converge to $0\notin X$.
+  \item \emph{$f(X)\subset X$.} On $X = [0, 1]$, $f(x) = \frac12x + 2$ has
+        $\kappa = \frac12$, but $f(a_0)\notin X$, and its fixed point $4$
+        is not in $X$.
+\end{itemize}
+\end{pitfall}
 
 \begin{intuition}
 A contraction brings any two points closer by a fixed factor. Iterating it
@@ -869,6 +1008,7 @@ every norm.
 \end{example}
 
 \begin{pitfall}[Being a contraction depends on the norm]
+\label{norms-banach:contraction-norm}
 The matrix $A = \begin{bsmallmatrix}0.5 & 1\\0 & 0.5\end{bsmallmatrix}$
 has norm $1.5$ for $\norm\cdot_\infty$
 (\cref{norms-banach:prop:row-sum}), so $x\mapsto Ax + b$ is not a
@@ -1089,9 +1229,11 @@ For every $w\in H$, the vector $\phi(a)w - \phi(w)a$ is in $U$, so
 $\inner a{\phi(a)w - \phi(w)a} = 0$, that is,
 $\phi(w)\norm a^2 = \phi(a)\inner aw$. Hence $u = \phi(a)a/\norm a^2$
 represents $\phi$. If $u'$ also does, $\inner{u - u'}v = 0$ for all $v$,
-and $v = u - u'$ gives $u = u'$. Finally
-$\phi(v)\leq\norm u\norm v$ with equality at $v = u$, so
-$\norm\phi_* = \norm u$.
+and $v = u - u'$ gives $\norm{u - u'}^2 = 0$, so $u = u'$. Finally, by
+the Cauchy--Schwarz inequality, $\phi(v) = \inner uv\leq\norm u\norm v
+\leq\norm u$ for $\norm v\leq1$, so $\norm\phi_*\leq\norm u$; and for
+$u\neq0$ the vector $v = u/\norm u$ of norm $1$ gives
+$\phi(v) = \norm u^2/\norm u = \norm u$. Hence $\norm\phi_* = \norm u$.
 \end{proof}
 
 \begin{example}[Without completeness the Riesz theorem fails]
@@ -1101,8 +1243,11 @@ $\phi(f) = \int_0^1f$. It is bounded: by the Cauchy--Schwarz inequality
 $\abs{\phi(f)}\leq\bigl(\int_0^1f^2\bigr)^{1/2}\leq\norm f_2$. Suppose a
 continuous $u$ represented it. Testing on $f(t) = u(t)\max(0, -t)$, which
 vanishes on $[0, 1]$, gives $\int_{-1}^0u(t)^2(-t)\,dt = 0$, so $u = 0$ on
-$[-1, 0)$. Testing on $f(t) = (u(t) - 1)\max(0, t)$ gives
-$\int_0^1(u(t) - 1)^2t\,dt = 0$, so $u = 1$ on $(0, 1]$. No continuous
+$[-1, 0)$. Testing on $f(t) = (u(t) - 1)\max(0, t)$, which vanishes on
+$[-1, 0]$: $\inner uf = \int_0^1u(t)(u(t) - 1)t\,dt$ and
+$\phi(f) = \int_0^1(u(t) - 1)t\,dt$, so $\inner uf = \phi(f)$ gives
+$\int_0^1(u(t) - 1)^2t\,dt = \inner uf - \phi(f) = 0$, so $u = 1$ on
+$(0, 1]$. No continuous
 function does both. The representative should be the indicator of
 $[0, 1]$, which is not in the space.
 \end{example}
