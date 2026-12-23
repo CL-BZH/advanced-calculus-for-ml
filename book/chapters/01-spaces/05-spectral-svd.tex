@@ -110,8 +110,12 @@ and $V_0$ be the spans of the basis vectors with value $1$, $-1$ and $0$.
         subspace of dimension $p$.
   \item \emph{No larger one.} Let $W$ be any subspace on which $q$ is
         positive definite. On $V_-\oplus V_0$, $q(v) = -\sum x_i^2\leq0$,
-        so $W\cap(V_-\oplus V_0) = \{0\}$. Then $\dim W + (m + z)\leq n$,
-        that is, $\dim W\leq p$.
+        so $W\cap(V_-\oplus V_0) = \{0\}$: a non-zero vector of the
+        intersection would have $q(v) > 0$ and $q(v)\leq0$. Two
+        subspaces that meet only in $0$ have dimensions adding up to at
+        most $n$ (the union of a basis of each is linearly independent);
+        therefore $\dim W + (m + z)\leq n$, that is,
+        $\dim W\leq n - m - z = p$.
   \item \emph{Conclusion.} By steps~1 and~2, $p$ is the largest
         dimension of a subspace on which $q$ is positive definite, a
         description that involves no basis. Applying the argument to
@@ -167,8 +171,10 @@ In terms of arrays, the two theorems say that every symmetric matrix $G$
 can be brought to the form $P^\top GP = \diag(I_p, -I_m, 0)$ by an
 invertible $P$, and that $p$ and $m$ are the only invariants of $G$ under
 the rule $G\mapsto P^\top GP$. This is the statement about ``signs'' in
-\cref{duality:prop:three}. \Cref{spectral-svd:fig:signatures} shows the
-three possibilities in the plane.
+\cref{duality:prop:three}. In the plane the possible signatures are
+$(2, 0)$, $(1, 1)$, $(0, 2)$, $(1, 0)$, $(0, 1)$ and $(0, 0)$;
+\cref{spectral-svd:fig:signatures} shows the first two and the fourth
+(the third and the fifth are their opposites, and $(0, 0)$ is $q = 0$).
 
 \begin{example}[Completing squares]\label{spectral-svd:ex:squares}
 On $\R^2$, $q(x) = x_1x_2 = \frac14(x_1 + x_2)^2 - \frac14(x_1 - x_2)^2$
@@ -314,10 +320,12 @@ the left-hand side with $\inner u{Se_1} = \inner{Su}{e_1}$,
 So $2t\inner u{Se_1}\leq t^2C$ for all $t$, with $C = \lambda_1\norm u^2 -
 \inner u{Su}$. Dividing by $t > 0$ gives $2\inner u{Se_1}\leq tC$, and
 letting $t\to0$, $\inner u{Se_1}\leq0$; dividing by $t < 0$ reverses the
-inequality, and gives $\inner u{Se_1}\geq0$. So $\inner u{Se_1} = 0$. So $Se_1$
-is orthogonal to every vector
-orthogonal to $e_1$: by \cref{inner-products:prop:perp}, $Se_1 = ce_1$,
-and $c = \inner{e_1}{Se_1} = \lambda_1$.
+inequality, and gives $\inner u{Se_1}\geq0$. So $\inner u{Se_1} = 0$.
+Thus $Se_1$ is orthogonal to every vector orthogonal to $e_1$, that is,
+$Se_1\in(U^\perp)^\perp$ for the line $U = \R e_1$. By
+\cref{inner-products:prop:perp}, $(U^\perp)^\perp = U$; therefore
+$Se_1 = ce_1$ for some $c\in\R$, and
+$c = c\inner{e_1}{e_1} = \inner{e_1}{Se_1} = \lambda_1$.
 
 \emph{Induction.} Let $U = \{e_1\}^\perp$, of dimension $n - 1$. If
 $u\in U$ then $\inner{Su}{e_1} = \inner u{Se_1} = \lambda_1\inner u{e_1}
@@ -341,8 +349,34 @@ For $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ on $\R^2$
 with the dot product, $\inner v{Sv} = 2x^2 + 2xy + 2y^2$ on the unit
 circle is largest at $e_1 = \frac1{\sqrt2}(1, 1)$, with value $3$, and
 indeed $Se_1 = 3e_1$. The orthogonal vector $e_2 = \frac1{\sqrt2}(-1,
-1)$ has $Se_2 = e_2$. In the basis $(e_1, e_2)$, $S$ is $\diag(3, 1)$.
+1)$ has $Se_2 = e_2$. In the basis $(e_1, e_2)$, $S$ is $\diag(3, 1)$
+(\cref{spectral-svd:fig:spectral}). The value $3$ is found by writing a
+unit vector as $v = (\cos\theta, \sin\theta)$: then
+$\inner v{Sv} = 2 + 2\cos\theta\sin\theta = 2 + \sin2\theta$, largest for
+$\theta = \pi/4$.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[bookaccent, thick] (0,0) circle (1);
+  \draw[bookpitfall, thick, rotate=45] (0,0) ellipse (3 and 1);
+  \draw[->, thick, bookpitfall] (0,0) -- (2.121,2.121);
+  \draw[->, very thick, bookdef] (0,0) -- (0.707,0.707);
+  \draw[->, very thick, bookdef] (0,0) -- (-0.707,0.707);
+  \node[bookdef, anchor=north west] at (0.35,0.42) {$e_1$};
+  \node[bookdef, anchor=south east] at (-0.7,0.7) {$e_2 = Se_2$};
+  \node[bookpitfall, anchor=south west] at (2.12,2.12) {$Se_1 = 3e_1$};
+  \fill (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{The self-adjoint operator
+$S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ of
+\cref{spectral-svd:ex:spectral} sends the unit circle (blue) to an ellipse
+(red) whose axes lie along the orthonormal eigenvectors $e_1$ and $e_2$
+(green): $e_1$ is stretched to $Se_1 = 3e_1$ (red arrow) and $e_2$ is left
+in place.}
+\label{spectral-svd:fig:spectral}
+\end{figure}
 
 \begin{corollary}[Matrix forms of the spectral theorem]
 \label{spectral-svd:cor:matrix}
@@ -417,7 +451,13 @@ $\sum_ic_i^2 = 1$.
   \item \emph{The first equality} follows from steps~1 and~2.
   \item \emph{The second} is the first applied to $-S$, whose $j$th
         largest eigenvalue is $-\lambda_{n-j+1}$, with $j = n - k + 1$:
-        $-\lambda_k = \max_{\dim U = n - k + 1}\min(-\inner v{Sv})$.
+        \[
+          -\lambda_k = \max_{\dim U = n - k + 1}\ \min_{v\in U,\ \norm v = 1}
+          \bigl(-\inner v{Sv}\bigr)
+          = -\min_{\dim U = n - k + 1}\ \max_{v\in U,\ \norm v = 1}
+          \inner v{Sv} ,
+        \]
+        because $\min(-f) = -\max f$ and $\max(-g) = -\min g$.
   \item \emph{The bounds.} For $k = 1$ and $k = n$ the formulas give
         $\lambda_n\leq\inner v{Sv}\leq\lambda_1$ for unit $v$; multiply
         by $\norm v^2$. \qedhere
@@ -459,7 +499,18 @@ Let $\Aff$ be a Euclidean affine space, $a^*\in\Aff$, and
   L(a) = c + \tfrac12\inner{a - a^*}{S(a - a^*)} ,
 \end{equation}
 with $S$ self-adjoint and \emph{positive definite} (all
-$\lambda_i > 0$), so that $a^*$ is the unique minimizer. Expanding,
+$\lambda_i > 0$), so that $a^*$ is the unique minimizer: by
+\cref{spectral-svd:thm:minmax},
+$L(a) - c\geq\frac12\lambda_n\norm{a - a^*}^2 > 0$ for $a\neq a^*$, and
+$L(a^*) = c$. Write $w = a - a^*$. By bilinearity, and since
+$\inner v{Sw} = \inner{Sv}w = \inner w{Sv}$ ($S$ is self-adjoint),
+\begin{align*}
+  \tfrac12\inner{w + v}{S(w + v)}
+  &= \tfrac12\inner w{Sw} + \tfrac12\inner w{Sv} + \tfrac12\inner v{Sw}
+  + \tfrac12\inner v{Sv} \\
+  &= \tfrac12\inner w{Sw} + \inner{Sw}v + \tfrac12\inner v{Sv} ,
+\end{align*}
+that is,
 \[
   L(a + v) = L(a) + \inner{S(a - a^*)}v + \tfrac12\inner v{Sv} :
 \]
@@ -571,7 +622,10 @@ $\lambda_i$ are the eigenvalues of $M^{-1}H$, not of $H$ alone.
   \item The number of steps needed to gain a fixed factor grows like
         $\kappa$: with $r = (\kappa - 1)/(\kappa + 1)$,
         $r^k\leq\varepsilon$ requires
-        $k\approx\frac\kappa2\ln\frac1\varepsilon$ for large $\kappa$.
+        $k\approx\frac\kappa2\ln\frac1\varepsilon$ for large $\kappa$
+        (since $\ln\frac1r = \ln\frac{1 + 1/\kappa}{1 - 1/\kappa}
+        \approx\frac2\kappa$, and $r^k\leq\varepsilon$ means
+        $k\ln\frac1r\geq\ln\frac1\varepsilon$).
         Re-expressing one feature in a unit $100$ times smaller
         multiplies one diagonal entry of $H$ by $10^4$
         (\cref{duality:ex:feature}) and can multiply $\kappa$ by $10^4$.
@@ -732,7 +786,10 @@ With the notation of \cref{spectral-svd:thm:svd}:
 For $A = \diag(100, 1)$, $\sigma_1 = 100$, $\sigma_2 = 1$, $\norm A =
 100$ and the condition number is $100$: a relative error of $1\%$ in $b$
 along $w_2$ can become a relative error of $100\%$ in the solution of
-$Ax = b$ when $b$ points along $w_1$.
+$Ax = b$ when $b$ points along $w_1$. Indeed, $b = (100, 0)$ gives
+$x = (1, 0)$; the perturbed $b' = (100, 1)$, with
+$\norm{b' - b}/\norm b = 1/100$, gives $x' = (1, 1)$, with
+$\norm{x' - x}/\norm x = 1$.
 \end{example}
 
 \begin{proposition}[Min--max for singular values]
@@ -848,23 +905,32 @@ least-squares solution $x^\infty$ closest to $x_0$, and
 
 \begin{proof}
 Let $x^\infty$ be the solution closest to $x_0$
-(\cref{inner-products:thm:min-norm}) and $e_k = x_k - x^\infty$. Since
-$\adj A(Ax^\infty - b) = 0$, the iteration gives
-$e_{k+1} = (\id - \eta\adj AA)e_k$. All iterates and $x^\infty$ lie in
-$x_0 + \im\adj A$, so $e_k\in\im\adj A = \Span(v_1,\dots,v_r)$, where
+(\cref{inner-products:thm:min-norm}) and
+$\epsilon_k = x_k - x^\infty$ the error, as in
+\cref{spectral-svd:thm:gd}. Since $\adj A(Ax^\infty - b) = 0$,
+\[
+  \epsilon_{k+1} = x_k - x^\infty - \eta\,\adj A\bigl(Ax_k - b\bigr)
+  + \eta\,\adj A\bigl(Ax^\infty - b\bigr)
+  = (\id - \eta\adj AA)\epsilon_k .
+\]
+All iterates and $x^\infty$ lie in $x_0 + \im\adj A$ (each step adds an
+element of $\im\adj A$, and $x^\infty\in x_0 + \im\adj A$ by
+\cref{inner-products:thm:min-norm}), so
+$\epsilon_k\in\im\adj A = \Span(v_1,\dots,v_r)$, where
 $\adj AA$ has the eigenvalues $\sigma_1^2\geq\dots\geq\sigma_r^2 > 0$
 ($r\geq1$ since $A\neq0$). By \cref{spectral-svd:thm:gd}, applied to the
-restriction of $\adj AA$ to that subspace, $e_k\to0$ for every
-$e_0\in\im\adj A$ iff $0 < \eta < 2/\sigma_1^2$, with the stated bound.
-Every $e\in\im\adj A$ occurs as $e_0$: for $x_0 = A^+b + e$ the closest
-solution is $A^+b$, since $A^+b\in\im\adj A$ is the solution closest to
-$0$ and $x_0 - A^+b\in\im\adj A$ (\cref{inner-products:thm:min-norm}).
+restriction of $\adj AA$ to that subspace, $\epsilon_k\to0$ for every
+$\epsilon_0\in\im\adj A$ iff $0 < \eta < 2/\sigma_1^2$, with the stated
+bound. Every $\epsilon\in\im\adj A$ occurs as $\epsilon_0$: for
+$x_0 = A^+b + \epsilon$ the closest solution is $A^+b$, since
+$A^+b\in\im\adj A$ is the solution closest to $0$ and
+$x_0 - A^+b\in\im\adj A$ (\cref{inner-products:thm:min-norm}).
 Finally, if $x_k$ converges to some $x$, then $x$ lies in the closed set
 $x_0 + \im\adj A$ (\cref{norms-banach:cor:subspace-closed}) and, by
 continuity, $\adj A(Ax - b) = 0$; so $x$ is a least-squares solution in
 $x_0 + \im\adj A$, that is, $x = x^\infty$
 (\cref{inner-products:thm:min-norm}). So convergence to a least-squares
-solution means $e_k\to0$.
+solution means $\epsilon_k\to0$.
 \end{proof}
 
 This settles the question left open in \cref{ch:inner-products}: with a
@@ -937,9 +1003,16 @@ Then $A_k$ has rank $k$, and for every $B:V\to W$ of rank at most $k$,
 \end{theorem}
 
 \begin{proof}
-$A - A_k$ sends $v_i$ to $0$ for $i\leq k$ and to $\sigma_iw_i$ for
-$k < i\leq r$: its singular values are $\sigma_{k+1},\dots,\sigma_r$,
-which gives the two equalities. Let $B$ have rank at most $k$. By
+$A_k$ sends $v_i$ to $\sigma_iw_i\neq0$ for $i\leq k$ and to $0$ for
+$i > k$, so its image is $\Span(w_1,\dots,w_k)$, of dimension $k$: the
+rank of $A_k$ is $k$. The difference
+$A - A_k$ sends $v_i$ to $0$ for $i\leq k$ and for $i > r$, and to
+$\sigma_iw_i$ for $k < i\leq r$: its singular values are
+$\sigma_{k+1},\dots,\sigma_r$. Hence, by \cref{spectral-svd:cor:svd}~(2),
+$\norm{A - A_k} = \sigma_{k+1}$, the largest of them, and by
+\cref{spectral-svd:prop:hs}~(1),
+$\norm{A - A_k}_{\mathrm{HS}}^2 = \sum_{i > k}\sigma_i^2$: these are the
+two equalities. Let $B$ have rank at most $k$. By
 \cref{spectral-svd:prop:minmax-sv}(2) with $j = k$,
 $\sigma_{i+k}(A)\leq\sigma_i(A - B)$ for all $i$. For $i = 1$ this is
 $\sigma_{k+1}\leq\norm{A - B}$. Summing the squares over $i$,
@@ -995,6 +1068,50 @@ $k$ largest. For $U = \Span(w_1,\dots,w_k)$,
 (\cref{inner-products:thm:projection}), so $\Pi_UD = D_k$ and the bound
 is attained.
 \end{proof}
+
+For instance, the six centred data points
+$(-1.4, -1.2)$, $(-0.9, -0.2)$, $(-0.3, -0.6)$, $(0.2, 0.5)$, $(0.7, 0.1)$
+and $(1.7, 1.4)$ of $\R^2$, with the dot product, have the covariance
+matrix
+\[
+  \frac16\sum_ju_ju_j^\top
+  = \frac16\begin{bmatrix}6.28 & 4.59\\4.59 & 4.06\end{bmatrix}
+  \approx\begin{bmatrix}1.047 & 0.765\\0.765 & 0.677\end{bmatrix} ,
+\]
+with eigenvalues $\lambda_1\approx1.649$ and $\lambda_2\approx0.075$ (their
+sum is the trace $1.723$, their product the determinant $0.123$) and
+first eigenvector $w_1\approx(0.786, 0.618)$. The line $U = \R w_1$ is the
+line through the mean closest to the data: the mean squared distance to
+$U$ is $\lambda_2\approx0.075$, against $1.723$ for the mean squared
+distance to the mean itself, so $U$ carries
+$1.649/1.723\approx96\%$ of the variance
+(\cref{spectral-svd:fig:pca}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.35]
+  \draw[bookaccent, thick] (-1.89,-1.48) -- (2.2,1.73)
+    node[right] {$U = \R w_1$};
+  \draw[bookpitfall, thin] (-1.4,-1.2) -- (-1.448,-1.139);
+  \draw[bookpitfall, thin] (-0.9,-0.2) -- (-0.653,-0.514);
+  \draw[bookpitfall, thin] (-0.3,-0.6) -- (-0.477,-0.375);
+  \draw[bookpitfall, thin] (0.2,0.5) -- (0.367,0.288);
+  \draw[bookpitfall, thin] (0.7,0.1) -- (0.481,0.378);
+  \draw[bookpitfall, thin] (1.7,1.4) -- (1.730,1.362);
+  \foreach \x/\y in {-1.4/-1.2,-0.9/-0.2,-0.3/-0.6,0.2/0.5,0.7/0.1,1.7/1.4}
+    \fill (\x,\y) circle (1.4pt);
+  \draw[->, very thick, bookdef] (0,0) -- (0.786,0.618);
+  \node[bookdef, anchor=north west] at (0.72,0.52) {$w_1$};
+  \draw (0,0) circle (2pt);
+  \node[anchor=north west] at (0.02,-0.05) {mean};
+\end{tikzpicture}
+\caption{Principal component analysis of six points of the plane (black
+dots), drawn from their mean (open circle). The line $U$ (blue) spanned by
+the first eigenvector $w_1$ (green) of the covariance operator minimizes
+the mean of the squared distances from the points to the line, the squared
+lengths of the red segments.}
+\label{spectral-svd:fig:pca}
+\end{figure}
 
 \begin{mlthread}[Machine learning: principal components and low-rank
 updates]
@@ -1068,9 +1185,17 @@ $J = I - \frac1N\mathbf 1\mathbf 1^\top$.
 \begin{proof}
 (1) With $b_i = \norm{v_i}^2$,
 $D_{ij} = \norm{v_i - v_j}^2 = b_i + b_j - 2B_{ij}$, that is,
-$D = b\mathbf 1^\top + \mathbf 1b^\top - 2B$. Now $J\mathbf 1 = 0$, and
-$B\mathbf 1 = 0$ because $\sum_jv_j = 0$; so $JBJ = B$ and
-$JDJ = -2B$.
+$D = b\mathbf 1^\top + \mathbf 1b^\top - 2B$. Now
+$J\mathbf 1 = \mathbf 1 - \frac1N\mathbf 1(\mathbf 1^\top\mathbf 1)
+= \mathbf 1 - \mathbf 1 = 0$, and $J$ is symmetric, so
+$\mathbf 1^\top J = 0$ as well; hence
+$J(b\mathbf 1^\top)J = Jb(\mathbf 1^\top J) = 0$ and
+$J(\mathbf 1b^\top)J = (J\mathbf 1)b^\top J = 0$. Moreover
+$B\mathbf 1 = 0$, because
+$(B\mathbf 1)_i = \sum_j\inner{v_i}{v_j} = \inner{v_i}{\sum_jv_j}$ and
+$\sum_jv_j = \sum_jp_j - Nc = 0$; so
+$BJ = B - \frac1N(B\mathbf 1)\mathbf 1^\top = B$ and likewise $JB = B$.
+Therefore $JDJ = -2JBJ = -2B$.
 
 (2) By (1) the two centred configurations have the same Gram matrix
 $B$. For coefficients $a_i$,
@@ -1086,8 +1211,11 @@ Indeed $Ba = 0$ if and only if $\sum_ia_iv_i = 0$ (if $Ba = 0$ then
 $a^\top Ba = 0$; conversely $(Ba)_j = \inner{v_j}{\sum_ia_iv_i}$), so
 $\ker B$ is the kernel of $a\mapsto\sum_ia_iv_i$, whose image is
 $\Span(v_i)$; rank--nullity gives the claim. Conversely let
-$B = -\frac12JDJ$ be positive semidefinite of rank at most $k$, so
-that $B_{ij} = \inner{x_i}{x_j}$ for the points $x_i$ of the statement.
+$B = -\frac12JDJ$ be positive semidefinite of rank at most $k$. By
+the spectral theorem it has at most $k$ non-zero eigenvalues, all
+positive, so $B = \sum_{a\leq k}\lambda_au_au_a^\top$ as in the
+statement, and for the points $x_i$ of the statement
+$\inner{x_i}{x_j} = \sum_{a\leq k}\lambda_a(u_a)_i(u_a)_j = B_{ij}$.
 Since $J(e_i - e_j) = e_i - e_j$,
 \[
   \norm{x_i - x_j}^2 = (e_i - e_j)^\top B\,(e_i - e_j)
