@@ -117,17 +117,34 @@ $(U, \varphi)$ is open if and only if $\varphi(W)$ is open in $\R^d$.
 \end{proposition}
 
 \begin{proof}
-Since $\varphi$ is injective, it commutes with unions and intersections
-of subsets of $U$, which gives the first claim. The domain $U'$ of a
-chart is open because $\varphi(U'\cap U)$ is open for every chart, by
-compatibility. Let $W\subset U$. If $W$ is open then $\varphi(W)$ is
+Let $(U, \varphi)$ be a chart. For a family of subsets $W_i$ of $M$,
+\[
+  \varphi\Bigl(\bigl(\textstyle\bigcup_iW_i\bigr)\cap U\Bigr)
+  = \bigcup_i\varphi(W_i\cap U) ,
+  \qquad
+  \varphi\bigl((W_1\cap W_2)\cap U\bigr)
+  = \varphi(W_1\cap U)\cap\varphi(W_2\cap U) ;
+\]
+the first equality holds for any map, the second because $\varphi$ is
+injective. If the $W_i$ are open, the right-hand sides are a union and
+a finite intersection of open subsets of $\R^d$, which are open: this is
+the first claim. The domain $U'$ of a
+chart is open because $\varphi(U'\cap U)$ is open for every chart
+$(U, \varphi)$, by
+compatibility. Let $W\subset U$. If $W$ is open then
+$\varphi(W) = \varphi(W\cap U)$ is
 open, by definition. Conversely, if $\varphi(W)$ is open, then for any
-chart $(U', \varphi')$ the set
+chart $(U', \varphi')$, with transition map
+$\tau = \varphi'\circ\varphi^{-1}$, the set
 $\varphi'(W\cap U') = \tau\bigl(\varphi(W)\cap\varphi(U\cap U')\bigr)$
-is the image of an open set by a diffeomorphism, hence open.
+is the image of an open set by a diffeomorphism, hence open; therefore
+$W$ is open.
 \end{proof}
 
-So each chart is a homeomorphism from its domain onto its image, and
+So each chart $\varphi$ is a homeomorphism from its domain onto its
+image: it is a bijection onto $\varphi(U)$, and by the proposition a
+subset $W$ of $U$ is open exactly when $\varphi(W)$ is, which says that
+$\varphi$ and $\varphi^{-1}$ are both continuous. Hence
 continuity, limits and compactness make sense on $M$.
 
 \begin{definition}[Manifold]\label{tangent-bundles:def:manifold}
@@ -159,8 +176,11 @@ Let $M$ be a manifold with atlas $\mathcal A$.
         $p\in U_1\cap U_2$ in the domain $U$ of a chart $\varphi$ of
         $\mathcal A$. On the set $\varphi_1(U\cap U_1\cap U_2)$, which is
         open since its image by the diffeomorphism
-        $\varphi\circ\varphi_1^{-1}$ is $\varphi(U\cap U_1)\cap
-        \varphi(U\cap U_2)$, we have
+        $\varphi\circ\varphi_1^{-1}$ is the open set
+        $\varphi(U\cap U_1)\cap
+        \varphi(U\cap U_2)$ (an intersection of two open sets, by the
+        compatibility of $\varphi$ with $\varphi_1$ and with
+        $\varphi_2$), we have
         $\varphi_2\circ\varphi_1^{-1} = (\varphi_2\circ\varphi^{-1})\circ
         (\varphi\circ\varphi_1^{-1})$, a diffeomorphism. These sets cover
         $\varphi_1(U_1\cap U_2)$, which is therefore open, and the
@@ -181,10 +201,47 @@ Let $M$ be a manifold with atlas $\mathcal A$.
 \end{proof}
 
 The two conditions exclude pathologies. Without the first, a sequence
-could have two limits: take two copies of $\R$ and glue them along
-$\R\setminus\{0\}$; the result has an atlas with two charts and two
-origins that cannot be separated. The second will be needed to integrate
-(\cref{ch:change-of-variables}).
+could have two limits. Take two copies of $\R$ and glue them along
+$\R\setminus\{0\}$: the set is
+$M = (\R\setminus\{0\})\cup\{0_1, 0_2\}$, with two origins, and the two
+charts are $\varphi_k:U_k = (\R\setminus\{0\})\cup\{0_k\}\to\R$
+($k = 1, 2$), with $\varphi_k(x) = x$ for $x\neq0$ and
+$\varphi_k(0_k) = 0$. Each has the open image $\R$; the overlap
+$U_1\cap U_2 = \R\setminus\{0\}$ has the open image $\R\setminus\{0\}$
+in both charts, and the transition map is the identity of
+$\R\setminus\{0\}$: the two charts form an atlas
+(\cref{tangent-bundles:fig:two-origins}). But an open set that contains
+$0_1$ contains $\varphi_1^{-1}\bigl((-\varepsilon, \varepsilon)\bigr)$
+for some $\varepsilon > 0$, hence all the points $x\neq0$ with
+$\abs x < \varepsilon$, and so does an open set that contains $0_2$:
+the two origins have no disjoint open neighbourhoods, and the sequence
+$\frac1n$ converges to both. The second condition will be needed to
+integrate (\cref{ch:change-of-variables}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.3]
+  \draw[thick] (-2.6,0) -- (-0.07,0);
+  \draw[thick] (0.07,0) -- (2.6,0);
+  \fill[bookdef] (0,0.22) circle (1.6pt);
+  \fill[bookpitfall] (0,-0.22) circle (1.6pt);
+  \node[bookdef, font=\small, anchor=south] at (0,0.3) {$0_1$};
+  \node[bookpitfall, font=\small, anchor=north] at (0,-0.3) {$0_2$};
+  \foreach \x in {1.6,0.8,0.4,0.2}
+    \fill[bookaccent] (\x,0) circle (1.1pt);
+  \node[bookaccent, font=\small, anchor=north] at (1.6,-0.08) {$1$};
+  \node[bookaccent, font=\small, anchor=north] at (0.8,-0.08)
+    {$\frac12$};
+  \node[font=\small, anchor=west] at (2.65,0) {$\R\setminus\{0\}$};
+\end{tikzpicture}
+\caption{The line with two origins: the points $x\neq0$ of $\R$ (black
+line, with a gap at $0$) and two origins $0_1$ (green) and $0_2$ (red).
+The chart $\varphi_1$ sees the line and $0_1$, the chart $\varphi_2$
+sees the line and $0_2$. The points $1, \frac12, \frac14, \frac18$
+(blue) approach the gap, and the sequence $\frac1n$ converges both to
+$0_1$ and to $0_2$.}
+\label{tangent-bundles:fig:two-origins}
+\end{figure}
 
 \begin{proposition}[Submanifolds are manifolds]
 \label{tangent-bundles:prop:submanifold}
@@ -202,17 +259,33 @@ $O$ open in $\Aff$.
 \emph{Step 2: the topology is that of $\Aff$.} If
 $\psi:\Omega\to M\cap U$ is a parametrization and $O$ is open in $\Aff$,
 then $\varphi(M\cap O\cap U) = \psi^{-1}(O)$ is open; so the sets
-$M\cap O$ are open, and $M$ is Hausdorff because $\Aff$ is. Conversely,
-if $W\subset M$ is open and $p\in W$, then $\varphi(W\cap U)$ is open,
-and since $\varphi$ is the restriction of a continuous map defined on an
-open set of $\Aff$ (proof of \cref{submanifolds:prop:charts}), $W$
-contains $M\cap B$ for a ball $B$ centred at $p$; $W$ is the intersection
-of $M$ with the union of these balls.
+$M\cap O$ are open, and $M$ is Hausdorff because $\Aff$ is: two distinct
+points of $M$ are the centres of disjoint open balls $B$, $B'$ of
+$\Aff$, and $M\cap B$, $M\cap B'$ are disjoint open neighbourhoods of
+them in $M$. Conversely, let $W\subset M$ be open for the atlas, let
+$p\in W$, and let $\varphi = \psi^{-1}$ be a chart around $p$, with
+domain $M\cap U$. The set $\varphi(W\cap U)$ is open in $\R^d$. By the
+proof of \cref{submanifolds:prop:charts}, there are an open set
+$U'\ni p$ of $\Aff$, contained in $U$, and a continuous map
+$\tilde\varphi = \mathrm{pr}_1\circ\Xi:U'\to\R^d$ equal to $\varphi$ on
+$M\cap U'$. The set $\tilde\varphi^{-1}\bigl(\varphi(W\cap U)\bigr)$ is
+open in $\Aff$ and contains $p$, so it contains a ball $B$ centred at
+$p$. For $x\in M\cap B$,
+$\varphi(x) = \tilde\varphi(x)\in\varphi(W\cap U)$, and since $\varphi$
+is injective, $x\in W$. Hence $M\cap B\subset W$, and $W$ is the
+intersection of $M$ with the union of these balls, one for each of its
+points.
 
-\emph{Step 3: countably many charts.} Each point of $M$ lies in
-a ball with rational radius, centred at a point with rational coordinates
-in some frame, contained in the open set $U$ of a parametrization;
-countably many such balls cover $M$.
+\emph{Step 3: countably many charts.} Fix a frame of $\Aff$. The balls
+with rational radius, centred at a point with rational coordinates, are
+countably many, and every point of an open set $U$ of $\Aff$ lies in one
+of these balls contained in $U$. For each $p\in M$ choose a
+parametrization around $p$, onto $M\cap U$, and then one of these balls
+that contains $p$ and is contained in $U$. Only countably many balls
+$B_1, B_2,\dots$ are chosen in this way. For each $B_k$ keep one
+parametrization whose open set $U$ contains $B_k$: its chart has a
+domain $M\cap U$ that contains $M\cap B_k$, and these countably many
+charts cover $M$, because every point of $M$ is in one of the $B_k$.
 \end{proof}
 
 \begin{example}[Affine spaces]\label{tangent-bundles:ex:affine}
@@ -224,6 +297,33 @@ is thus a manifold with a privileged family of global charts whose
 transition maps are affine. An open subset of $\Aff$ is a manifold with
 the same charts, restricted.
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.3]
+  \draw[->, gray] (-1.5,0) -- (1.6,0) node[right, black] {$x$};
+  \draw[->, gray] (0,-0.7) -- (0,2.5) node[above, black] {$y$};
+  \draw[bookaccent, very thick] (-0.85,-0.7) -- (0.72,2.44);
+  \fill[bookdef] (0,1) circle (1.3pt);
+  \fill[bookpitfall] (-0.5,0) circle (1.3pt);
+  \node[bookdef, font=\small, anchor=north west] at (0.04,0.98)
+    {$b = 1$};
+  \node[bookpitfall, font=\small, anchor=south east] at (-0.56,0.03)
+    {$b' = -\frac12$};
+  \draw[thin] (0.2,1.4) -- (0.5,1.4) -- (0.5,2.0);
+  \node[font=\small, anchor=north] at (0.35,1.38) {$1$};
+  \node[font=\small, anchor=west] at (0.53,1.7) {$a = 2$};
+  \node[bookaccent, font=\small, anchor=west] at (0.76,2.4)
+    {$y = 2x + 1$};
+\end{tikzpicture}
+\caption{One point of the manifold $\mathcal L$, the line $y = 2x + 1$
+(blue), and its coordinates in the two charts. First chart: the slope
+$a = 2$ (rise for a run of $1$, thin triangle) and the intercept $b = 1$
+on the $y$-axis (green dot). Second chart: the same line read as
+$x = \frac12y - \frac12$ has $a' = \frac12$ and meets the $x$-axis at
+$b' = -\frac12$ (red dot).}
+\label{tangent-bundles:fig:lines}
+\end{figure}
 
 \begin{example}[The lines of the plane]\label{tangent-bundles:ex:lines}
 Let $\mathcal L$ be the set of straight lines of $\R^2$. A non-vertical
@@ -237,7 +337,12 @@ $y = ax + b$ reads $x = y/a - b/a$:
   \tau(a, b) = \Bigl(\frac1a,\ -\frac ba\Bigr) ,
 \]
 a diffeomorphism of $\{a\neq0\}$ onto $\{a'\neq0\}$, equal to its own
-inverse. The two charts form an atlas, and $\mathcal L$ is a manifold of
+inverse. For instance the line $y = 2x + 1$ has the coordinates
+$(a, b) = (2, 1)$ in the first chart; solving for $x$ gives
+$x = \frac12y - \frac12$, so its coordinates in the second chart are
+$(a', b') = (\frac12, -\frac12) = \tau(2, 1)$
+(\cref{tangent-bundles:fig:lines}). The two charts form an atlas, and
+$\mathcal L$ is a manifold of
 dimension $2$. For the Hausdorff property: two distinct lines that are
 both in $U_1$, or both in $U_2$, have distinct coordinates in that chart
 and are separated by the preimages of two disjoint balls. The remaining
@@ -249,6 +354,7 @@ regression
 line are the coordinates of the first chart; no single chart covers all
 lines.
 \end{example}
+
 
 \begin{example}[The circle $\R/\Z$]\label{tangent-bundles:ex:circle}
 Let $\mathcal C = \R/\Z$ be the set of classes $[x] = x + \Z$: the set of
@@ -636,8 +742,11 @@ representatives $x\mapsto(\cos2\pi x, \sin2\pi x)$ in the charts of
 \cref{tangent-bundles:lem:smooth}~(4) applies. In the charts of
 \cref{tangent-bundles:ex:circle} and with the velocity in $\R^2$, its
 differential sends $\partial_x$ to
-$2\pi(-\sin2\pi x, \cos2\pi x)\neq0$, so it is invertible at every point:
-$F$ is a diffeomorphism near each point, hence a diffeomorphism. The
+$2\pi(-\sin2\pi x, \cos2\pi x)\neq0$, so it is invertible at every point
+(a non-zero linear map between spaces of dimension $1$). By
+\cref{tangent-bundles:thm:inverse}, $F$ is then a diffeomorphism
+near each point; so the inverse of the bijection $F$ is smooth near each
+point of $S^1$, hence smooth, and $F$ is a diffeomorphism. The
 abstract circle and the embedded circle are the same manifold; the first
 description has no ambient space and its transition maps are
 translations.
@@ -719,15 +828,37 @@ on the chart. The bases are related by
 \end{theorem}
 
 \begin{proof}
-$[v]' = \theta_{\varphi'}(v) = D\tau(\varphi(p))\theta_\varphi(v) = J[v]$
-by \cref{tangent-bundles:thm:tangent}. This is the rule
-$[v]' = P^{-1}[v]$ of \cref{duality:prop:vector-change} for the change of
-basis matrix $P = J^{-1}$ from the basis $(\partial_i)$ to the basis
-$(\partial'_j)$, whose columns hold the components of the $\partial'_j$;
-and $J^{-1}$ is the Jacobian matrix $[\partial x_i/\partial x'_j]$ of
-$\tau^{-1}$. Then $[\alpha]' = [\alpha]P = [\alpha]J^{-1}$ and
-$\dd x'_i = \sum_j(P^{-1})_{ij}\,\dd x_j$ by
-\cref{duality:prop:covector-change}.
+\leavevmode
+\begin{enumerate}[nosep]
+  \item \emph{Vectors.} By \cref{tangent-bundles:thm:tangent},
+        $[v]' = \theta_{\varphi'}(v)
+        = D\tau(\varphi(p))\,\theta_\varphi(v) = J[v]$.
+  \item \emph{The new basis vectors.} By definition
+        $[\partial'_j]' = e_j$, so by step~1 the column of $\partial'_j$
+        in the chart $x$ is $[\partial'_j] = J^{-1}e_j$, the $j$th
+        column of $J^{-1}$. Now $J^{-1}$ is the Jacobian matrix of the
+        inverse transition map $\tau^{-1}:x'\mapsto x$ at $\varphi'(p)$
+        (\cref{inverse-implicit:thm:inverse}), whose entries are
+        $\partial x_i/\partial x'_j$. Hence
+        $\partial'_j = \sum_i(\partial x_i/\partial x'_j)\,\partial_i$.
+        In the words of \cref{ch:duality}, $P = J^{-1}$ is the change of
+        basis matrix from $(\partial_i)$ to $(\partial'_j)$, and step~1
+        is the rule $[v]' = P^{-1}[v]$ of
+        \cref{duality:prop:vector-change}.
+  \item \emph{Covectors.} The components of a covector are its values on
+        the basis vectors, so by step~2
+        $[\alpha]'_j = \alpha(\partial'_j)
+        = \sum_i\alpha(\partial_i)(J^{-1})_{ij}$, that is,
+        $[\alpha]' = [\alpha]J^{-1}$
+        (this is \cref{duality:prop:covector-change} with
+        $P = J^{-1}$). Then
+        $[\alpha]'[v]' = [\alpha]J^{-1}J[v] = [\alpha][v]$.
+  \item \emph{The new basis covectors.} The row of $\dd x'_i$ in the
+        chart $x'$ is $e_i^\top$; by step~3, read from right to left,
+        its row in the chart $x$ is $e_i^\top J$, the $i$th row of $J$:
+        $\dd x'_i = \sum_jJ_{ij}\,\dd x_j
+        = \sum_j(\partial x'_i/\partial x_j)\,\dd x_j$. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{table}[ht]
@@ -767,13 +898,61 @@ $\dd y$:
   \partial_\theta &= -r\sin\theta\,\partial_x + r\cos\theta\,\partial_y , &
   \dd y &= \sin\theta\,\dd r + r\cos\theta\,\dd\theta .
 \end{align*}
+(Here the polar chart plays the role of $x$ and the Cartesian chart that
+of $x'$ in \cref{tangent-bundles:thm:change}, and the formulas for the
+bases are those of the theorem with the two charts exchanged.) Measured
+with the dot product of the Cartesian chart, $\partial_r$ has length
+$1$ everywhere, while $\partial_\theta$ has length $r$: a coordinate
+basis is not made of unit vectors
+(\cref{tangent-bundles:fig:polar}).
+
 For $f = x$, the row of partial derivatives in the polar chart is
 $[\cos\theta\ \ {-r\sin\theta}]$. The vector $\partial_x$ has the polar
-components $J^{-1}e_1 = (\cos\theta, -\frac1r\sin\theta)$. Row and column
+components $J^{-1}e_1 = (\cos\theta, -\frac1r\sin\theta)$, since
+$J^{-1} = \frac1r\begin{bsmallmatrix}r\cos\theta & r\sin\theta\\
+-\sin\theta & \cos\theta\end{bsmallmatrix}$. Row and column
 agree only where $r = 1$ or $\sin\theta = 0$: in the polar chart the
 transposed row of partial derivatives is not the vector $\partial_x$,
-although it is in the Cartesian chart.
+although it is in the Cartesian chart. At $r = 2$, $\theta = \pi/2$, for
+instance, the row is $[0\ \ {-2}]$ and the column is $(0, -\frac12)$.
 \end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.45]
+  \draw[->, gray] (-0.6,0) -- (3.1,0) node[right, black] {$x$};
+  \draw[->, gray] (0,-0.2) -- (0,2.7) node[above, black] {$y$};
+  \draw[gray, thin, dashed] (0:1) arc (0:120:1);
+  \draw[gray, thin, dashed] (0:2) arc (0:100:2);
+  \draw[gray, thin, dashed] (0,0) -- (20:3.0);
+  \draw[gray, thin, dashed] (0,0) -- (60:2.6);
+  \draw[->, very thick, bookdef] (0.5,0.866) -- (1.0,1.732);
+  \draw[->, very thick, bookpitfall] (0.5,0.866) -- (-0.366,1.366);
+  \draw[->, very thick, bookdef] (1.879,0.684) -- (2.819,1.026);
+  \draw[->, very thick, bookpitfall] (1.879,0.684) -- (1.195,2.563);
+  \fill (0.5,0.866) circle (1.3pt);
+  \fill (1.879,0.684) circle (1.3pt);
+  \node[bookdef, font=\small, anchor=west] at (1.04,1.66)
+    {$\partial_r$};
+  \node[bookpitfall, font=\small, anchor=east] at (-0.4,1.4)
+    {$\partial_\theta$};
+  \node[bookdef, font=\small, anchor=north west] at (2.6,0.93)
+    {$\partial_r$};
+  \node[bookpitfall, font=\small, anchor=west] at (1.25,2.55)
+    {$\partial_\theta$};
+  \node[gray, font=\small, anchor=north] at (1,-0.02) {$r = 1$};
+  \node[gray, font=\small, anchor=north] at (2,-0.02) {$r = 2$};
+\end{tikzpicture}
+\caption{The coordinate basis of the polar chart at the point
+$r = 1$, $\theta = 60^\circ$ and at the point $r = 2$,
+$\theta = 20^\circ$, drawn in the Cartesian chart. The dashed grey
+curves are the coordinate curves: the circles $r = 1$ and $r = 2$ and
+the rays $\theta = 20^\circ$ and $\theta = 60^\circ$. The vector
+$\partial_r$ (green) is the velocity along a ray and has length $1$ at
+both points; the vector $\partial_\theta$ (red) is the velocity along a
+circle and has length $r$: $1$ at the first point, $2$ at the second.}
+\label{tangent-bundles:fig:polar}
+\end{figure}
 
 \begin{pitfall}[There is no gradient yet]
 A manifold has differentials, which are covectors. To turn $\dd f(p)$
@@ -843,10 +1022,24 @@ a maximum. Along the great circle $c(t) = (\sin t, 0, \cos t)$, $(f\circ
 c)''(0) = -1 = H_pf(v, v)$ for $v = c'(0)$ of length $1$.
 \end{example}
 
+The matrices $H$ and $H'$ of $H_pf$ in two charts are related by the
+rule announced in \cref{tangent-bundles:tab:change}. For every
+$v\in T_pM$, with $[v]' = J[v]$,
+\[
+  [v]^\top H[v] = H_pf(v, v) = [v]'^\top H'[v]'
+  = [v]^\top\bigl(J^\top H'J\bigr)[v] ,
+\]
+and two symmetric matrices with the same quadratic form are equal; so
+$H = J^\top H'J$, that is, $H' = J^{-\top}HJ^{-1}$. The same computation
+applies to any symmetric bilinear form on $T_pM$, in particular to an
+inner product, with its Gram matrix $G$ in place of $H$.
+
 At a point that is not critical, the term $Dg(x)\gamma''(0)$ remains, and
 $\gamma''(0)$ can be changed at will by changing the chart: the matrix of
 second partial derivatives is then not the matrix of any bilinear form on
-$T_pM$. Whether a critical point is a non-degenerate minimum, a saddle,
+$T_pM$ (\cref{tangent-bundles:exr:8}~(2) gives an example where it is
+zero in one chart and not in another). Whether a critical point is a
+non-degenerate minimum, a saddle,
 or degenerate, is a property of $f$; the \emph{eigenvalues} of the matrix
 $H$ are not, since $J^{-\top}HJ^{-1}$ has in general other eigenvalues;
 they are the same for every $H$ only if $J$ is orthogonal.
@@ -1019,8 +1212,13 @@ on the manifold and $\dd L$ a covector field.
         $s = \ln\sigma$: $\partial L/\partial s
         = \sigma\,\partial L/\partial\sigma$.
   \item \emph{Three gradient steps.} Gradient descent in a chart reads
-        the row as a column. A step $-\eta[\dd L]'^\top$ in the chart
-        $x'$ is, to first order in $\eta$ and seen from the chart $x$,
+        the row as a column. A step in the chart $x'$ is the
+        displacement
+        $\Delta x' = -\eta[\dd L]'^\top = -\eta J^{-\top}[\dd L]^\top$
+        of the coordinates $x'$ (transpose $[\dd L]' = [\dd L]J^{-1}$).
+        The coordinates $x = \tau^{-1}(x')$ then move by
+        $\Delta x = J^{-1}\Delta x' + o(\eta)$. So the step is, to first
+        order in $\eta$ and seen from the chart $x$,
         the step
         \[
           -\eta\,J^{-1}J^{-\top}[\dd L]^\top
@@ -1028,7 +1226,10 @@ on the manifold and $\dd L$ a covector field.
         \]
         Changing the chart preconditions the step by $(J^\top J)^{-1}$:
         each chart silently chooses the inner product with Gram matrix
-        $J^\top J$ (\cref{tangent-bundles:fig:steps}). Training in
+        $J^\top J$ (\cref{tangent-bundles:fig:steps}). For the passage
+        from $(\mu, \sigma)$ to $(\mu, \ln\sigma)$,
+        $J = \diag(1, 1/\sigma)$ and
+        $(J^\top J)^{-1} = \diag(1, \sigma^2)$: training in
         $\ln\sigma$ multiplies the step on $\sigma$ by $\sigma^2$.
   \item \emph{What does not depend on the chart.} The critical points of
         $L$, and at each of them the signature of the Hessian
@@ -1101,7 +1302,10 @@ Different parameters often give the same model.
           = w_2\,\frac{\partial L}{\partial w_2} .
         \]
         Along the gradient flow $\dot w = -[\dd L]^\top$ this gives
-        $\frac{\dd}{\dd t}(w_1^2 - w_2^2) = 0$: the difference of the
+        $\frac{\dd}{\dd t}(w_1^2 - w_2^2)
+        = 2w_1\dot w_1 - 2w_2\dot w_2
+        = -2\bigl(w_1\,\partial L/\partial w_1
+        - w_2\,\partial L/\partial w_2\bigr) = 0$: the difference of the
         squared weights is conserved, and a gradient step of size $\eta$
         changes it by a term of order $\eta^2$ only
         (\cref{tangent-bundles:exr:9}).
