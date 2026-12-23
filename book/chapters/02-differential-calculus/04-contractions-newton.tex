@@ -40,18 +40,23 @@ theorem gives a point $\tau$ with
 $c(\beta) - c(\alpha) = (\beta - \alpha)\,c'(\tau)$. For curves in a space
 of dimension two or more this is false.
 
+{\tcbset{bookthm/.append style={unbreakable}}%
 \begin{example}[No mean value equality]\label{contractions-newton:ex:circle}
+% text and picture side by side, so that both stay on one page
+\leavevmode\par\noindent
+\begin{minipage}[c]{0.6\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
 Let $c(t) = (\cos t, \sin t)$ on $[0, 2\pi]$. Then
 $c(2\pi) - c(0) = 0$, whereas $c'(t) = (-\sin t, \cos t)$ has length $1$
 for every $t$: there is no $\tau$ with
 $c(2\pi) - c(0) = 2\pi\,c'(\tau)$. What remains true is an inequality:
 the displacement $0$ is no longer than the speed $1$ times the duration
-$2\pi$ (\cref{contractions-newton:fig:circle}).
-\end{example}
-
-\begin{figure}[ht]
+$2\pi$. On a part of the circle (\cref{contractions-newton:fig:circle}),
+$\norm{c(\beta) - c(\alpha)} < \beta - \alpha$.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.37\linewidth}
 \centering
-\begin{tikzpicture}[>=Stealth, scale=1.5]
+\begin{tikzpicture}[>=Stealth, scale=1.12]
   \draw[bookaccent, thick] (0,0) circle (1);
   \draw[bookaccent, very thick] (1,0) arc[start angle=0, end angle=130,
     radius=1];
@@ -62,17 +67,14 @@ $2\pi$ (\cref{contractions-newton:fig:circle}).
   \fill (1,0) circle (1.2pt) node[right] {$c(\alpha)$};
   \fill ({cos(130)},{sin(130)}) circle (1.2pt) node[above left]
     {$c(\beta)$};
-  \node[bookpitfall, font=\small] at (-0.05,-0.05)
+  \node[bookpitfall, font=\footnotesize] at (-0.08,-0.22)
     {$c(\beta) - c(\alpha)$};
   \node[bookdef, font=\small, anchor=west] at (1.15,0.75) {$c'(t)$};
 \end{tikzpicture}
-\caption{A curve travelled at speed $1$ from $c(\alpha)$ to $c(\beta)$.
-The displacement (red) is shorter than the distance travelled,
-$\beta - \alpha$. It is parallel to the velocity at the middle of the arc
-(not drawn), but $(\beta - \alpha)\,c'(t)$ is longer than it for every
-$t$. After a full turn it is zero.}
+\captionof{figure}{Velocities (green) and displacement (red).}
 \label{contractions-newton:fig:circle}
-\end{figure}
+\end{minipage}
+\end{example}}
 
 Throughout, $\Aff$ and $\Bff$ are normed affine spaces with directions $V$
 and $W$, and $U\subset\Aff$ is open.
@@ -150,10 +152,17 @@ $U$. If $\norm{Df(x)}\leq K$ for every $x\in[a, b]$, then
 \end{theorem}
 
 \begin{proof}
-The curve $c(t) = f(a + t(b - a))$, $t\in[0, 1]$, has the velocity
-$c'(t) = Df(a + t(b - a))(b - a)$ (\cref{differential:thm:velocity}), of
-norm at most $K\norm{b - a}$. Apply
-\cref{contractions-newton:thm:mvi-curve}.
+The curve $c(t) = f(a + t(b - a))$, $t\in[0, 1]$, is continuous, and it
+has the velocity
+$c'(t) = Df(a + t(b - a))(b - a)$ (\cref{differential:thm:velocity}). The
+point $a + t(b - a)$ is on the segment $[a, b]$, so by the definition of
+the operator norm
+\[
+  \norm{c'(t)}\leq\norm{Df(a + t(b - a))}\,\norm{b - a}\leq K\norm{b - a} .
+\]
+By \cref{contractions-newton:thm:mvi-curve} on $[\alpha, \beta] = [0, 1]$,
+with the constant $K\norm{b - a}$ in place of $K$,
+$\norm{f(b) - f(a)} = \norm{c(1) - c(0)}\leq K\norm{b - a}\,(1 - 0)$.
 \end{proof}
 
 \begin{intuition}
@@ -195,14 +204,35 @@ $K$-Lipschitz, then for every $v$,
   \norm{Df(a)v} = \lim_{t\to0}\frac{\norm{f(a + tv) - f(a)}}{\abs t}
   \leq K\norm v .
 \]
-(2) is (1) with $K = 0$. (3) Apply \cref{contractions-newton:thm:mvi} to
-$x\mapsto f(x) - Df(a)(x - a)$, whose differential at $x$ is
-$Df(x) - Df(a)$. (4) Let $h = b - a$ and
+(2) is (1) with $K = 0$: a $0$-Lipschitz map satisfies
+$\norm{f(b) - f(a)}\leq0$ for all $a, b\in U$.
+
+(3) Fix $a$ and let $\phi(x) = f(x) - Df(a)(x - a)$, a map from $U$ to
+$\Bff$ (a point minus a vector). The map $x\mapsto Df(a)(x - a)$ is
+affine with linear part $Df(a)$, so $D\phi(x) = Df(x) - Df(a)$
+(\cref{differential:prop:first}). On the segment $[a, b]$,
+$\norm{D\phi(x)}\leq K$ with
+$K = \sup_{x\in[a, b]}\norm{Df(x) - Df(a)}$ (if $K = \infty$ there is
+nothing to prove), and \cref{contractions-newton:thm:mvi} gives
+\[
+  \norm{\phi(b) - \phi(a)}
+  = \norm{f(b) - Df(a)(b - a) - f(a)}\leq K\norm{b - a} .
+\]
+
+(4) Let $h = b - a$ and
 $c(t) = f(a + th) - t\,Df(a)h$ on $[0, 1]$. Then
-$c'(t) = \bigl(Df(a + th) - Df(a)\bigr)h$ has norm at most
-$Lt\norm h^2$, the derivative of $g(t) = \frac L2t^2\norm h^2$, and
-\cref{contractions-newton:thm:mvi-curve} gives
-$\norm{c(1) - c(0)}\leq\frac L2\norm h^2$.
+$c'(t) = \bigl(Df(a + th) - Df(a)\bigr)h$, and since $Df$ is
+$L$-Lipschitz,
+\[
+  \norm{c'(t)}\leq\norm{Df(a + th) - Df(a)}\,\norm h
+  \leq L\norm{th}\,\norm h = Lt\norm h^2 = g'(t) ,
+\]
+where $g(t) = \frac L2t^2\norm h^2$.
+\Cref{contractions-newton:thm:mvi-curve} gives
+$\norm{c(1) - c(0)}\leq g(1) - g(0) = \frac L2\norm h^2$, and
+$c(1) - c(0) = f(b) - Df(a)(b - a) - f(a)$. Using the bound $Lt$ on the
+speed, which grows along the segment, rather than its largest value $L$,
+is what gives the factor $\frac12$.
 
 (5) These proofs use only the segments between the points considered,
 which lie in $C$. The ``only if'' part of (1) needs $C$ open: it uses
@@ -223,7 +253,17 @@ $1$-Lipschitz and (4) gives $\abs{f(b) - f(a) - \dd f(a)(b - a)}\leq
 Statement (3) is the quantitative form of differentiability: the tangent
 affine map at $a$ is accurate on the whole segment $[a, b]$ as soon as the
 differential varies little along it. Statement (4) is the form used in the
-analysis of Newton's method.
+analysis of Newton's method. The constant $\frac L2$ cannot be improved:
+for $f(x) = \frac L2x^2$ on $\R$, $f'(x) = Lx$ is $L$-Lipschitz and
+$f(b) - f(a) - f'(a)(b - a) = \frac L2(b - a)^2$ exactly.
+
+Convexity of the domain is needed in (1)--(4), because the proofs join
+two points by a segment. On $U = (0, 1)\cup(2, 3)\subset\R$, the function
+equal to $0$ on the first interval and to $1$ on the second has
+derivative $0$ everywhere and is not constant
+(\cref{contractions-newton:exr:3}). On a domain that is connected but not
+convex, two points are joined by a path longer than the segment, and the
+Lipschitz constant may exceed the bound on the differential.
 
 \begin{proposition}[Smoothness and Lipschitz gradients]
 \label{contractions-newton:prop:smooth}
@@ -314,7 +354,12 @@ derivative $\sum_{j\geq1}jx^{j-1}$, which is therefore $1/(1 - x)^2$.
 \end{example}
 
 The theorem will be used to differentiate maps defined by series, such as
-the exponential of a matrix (\cref{ch:odes-flows}).
+the exponential of a matrix (\cref{ch:odes-flows}). Its hypothesis bears
+on the derivatives: uniform convergence of the maps themselves is not
+enough. On $\R$, the functions $f_k(x) = \frac1k\sin(kx)$ converge
+uniformly to $0$, since $\abs{f_k}\leq\frac1k$, but
+$f_k'(x) = \cos(kx)$ does not converge to the derivative $0$ of the
+limit: $f_k'(0) = 1$ for every $k$.
 
 \section{Iterations and contractions}\label{contractions-newton:sec:iterations}
 
@@ -342,9 +387,24 @@ $Dg$ is continuous, so there is $r > 0$ with $\bar B(a^*, r)\subset U$ and
 $\norm{Dg(x)}\leq\kappa$ on that ball, which is convex. By
 \cref{contractions-newton:thm:mvi},
 $\norm{g(x) - a^*} = \norm{g(x) - g(a^*)}\leq\kappa\norm{x - a^*}$ for
-$x$ in the ball. So the ball is mapped into itself, and the estimate
-follows by induction.
+$x$ in the ball. Since $\kappa < 1$, this gives
+$\norm{g(x) - a^*}\leq\norm{x - a^*}\leq r$: the ball is mapped into
+itself. For $a_0$ in the ball all the iterates are therefore in the ball,
+and $\norm{a_{k+1} - a^*} = \norm{g(a_k) - a^*}\leq\kappa\norm{a_k - a^*}$
+for every $k$; by induction
+$\norm{a_k - a^*}\leq\kappa^k\norm{a_0 - a^*}$.
 \end{proof}
+
+\paragraph{The iteration of the cosine.} The map $g(x) = \cos x$ on $\R$
+has the fixed point $a^* = 0.739085\dots$, where
+$\abs{g'(a^*)} = \sin a^* = 0.6736 < 1$. From $a_0 = 1$ the iterates are
+$0.5403$, $0.8576$, $0.6543$, $0.7935$, $0.7014$, with errors $0.261$,
+$0.199$, $0.118$, $0.085$, $0.054$, $0.038$ (starting with that of
+$a_0$): each is about $0.67$ times the previous one, as the theorem
+predicts (\cref{contractions-newton:exr:5}). The hypothesis $q < 1$
+cannot be weakened to $q\leq1$: for $g(x) = x + x^3$, with fixed point
+$0$ and $g'(0) = 1$, every iterate is farther from $0$ than the previous
+one, since $\abs{g(x)} = \abs x(1 + x^2) > \abs x$ for $x\neq0$.
 
 \begin{remark}[Which norm?]\label{contractions-newton:rem:norm}
 The hypothesis $\norm{Dg(a^*)} < 1$ depends on the norm, whereas
@@ -377,12 +437,21 @@ $(L - \mu)/(L + \mu)$.
 By \cref{gradient-hessian:prop:hessian},
 $Dg(a) = \id - \eta\operatorname{Hess}f(a)$, a self-adjoint operator
 whose eigenvalues are the $1 - \eta\lambda_i$ with
-$\lambda_i\in[\mu, L]$. Its norm is the largest $\abs{1 - \eta\lambda_i}$
+$\lambda_i\in[\mu, L]$ (the $\lambda_i$ being the eigenvalues of
+$\operatorname{Hess}f(a)$, which lie in $[\mu, L]$ by
+\cref{gradient-hessian:def:smooth,spectral-svd:thm:minmax}). Its norm is
+the largest $\abs{1 - \eta\lambda_i}$
 (\cref{spectral-svd:cor:norm}), at most $\kappa(\eta)$ because
 $t\mapsto\abs{1 - \eta t}$ is convex, so that its largest value on
-$[\mu, L]$ is taken at an end point. So $g$ is $\kappa(\eta)$-Lipschitz
-on $\Aff$ (\cref{contractions-newton:cor:mvi}), and the contraction
-principle applies with $X = \Aff$. A fixed point of $g$ is a critical
+$[\mu, L]$ is taken at an end point. Moreover $\kappa(\eta) < 1$: from
+$0 < \eta\mu\leq\eta L < 2$ we get $-1 < 1 - \eta L\leq1 - \eta\mu < 1$.
+So $g$ is $\kappa(\eta)$-Lipschitz
+on $\Aff$ (\cref{contractions-newton:cor:mvi}(1)), and the contraction
+principle (\cref{norms-banach:thm:contraction}) applies with $X = \Aff$,
+which is complete: $g$ has a unique fixed point $a^*$, and
+$\norm{a_k - a^*} = \norm{g(a_{k-1}) - g(a^*)}
+\leq\kappa(\eta)\norm{a_{k-1} - a^*}$. A fixed point of $g$ satisfies
+$\eta\nabla f(a^*) = 0$: it is a critical
 point of $f$, hence its minimizer (\cref{gradient-hessian:cor:global}).
 For the optimal step, let $0 < \eta < 2/L$. Then $1 - \eta\mu > 0$, and
 $\abs{1 - \eta L} = \max(1 - \eta L, \eta L - 1)$ with
@@ -392,8 +461,14 @@ $\eta$. It is smallest where they are equal, at $\eta = 2/(L + \mu)$, with
 value $(L - \mu)/(L + \mu)$.
 \end{proof}
 
-\begin{figure}[ht]
-\centering
+% the text and its figure are kept on one page
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
+\Cref{contractions-newton:fig:kappa} shows the constant $\kappa(\eta)$ as a
+function of the step size, for $\mu = 1$ and $L = 4$.
+\par\medskip
+{\centering
 \begin{tikzpicture}
   \begin{axis}[width=9cm, height=5.4cm, axis lines=left,
       xmin=0, xmax=0.55, ymin=0, ymax=1.25,
@@ -408,21 +483,23 @@ value $(L - \mu)/(L + \mu)$.
       {max(abs(1 - x), abs(1 - 4*x))};
     \addplot[gray, densely dotted] coordinates {(0,1) (0.55,1)};
     \addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0.4,0.6)};
-    \node[anchor=north, font=\small] at (axis cs:0.4,0.55)
-      {$\eta = \frac2{L + \mu}$};
+    \draw[gray, thin] (axis cs:0.405,0.57) -- (axis cs:0.445,0.36);
+    \node[anchor=north west, font=\small, inner sep=1pt]
+      at (axis cs:0.43,0.36) {$\eta = \frac2{L + \mu}$};
     \node[bookdef, anchor=south west, font=\small] at (axis cs:0.03,0.97)
       {$\abs{1 - \eta\mu}$};
     \node[bookpitfall, anchor=north east, font=\small] at (axis cs:0.2,0.22)
       {$\abs{1 - \eta L}$};
   \end{axis}
-\end{tikzpicture}
-\caption{The Lipschitz constant $\kappa(\eta)$ of the gradient step in
+\end{tikzpicture}\par}
+\captionof{figure}{The Lipschitz constant $\kappa(\eta)$ of the gradient step in
 \cref{contractions-newton:thm:gd}, for $\mu = 1$ and $L = 4$ (blue, the
 larger of the two dashed curves). It is below $1$ exactly for
 $0 < \eta < 2/L = 0.5$, and smallest at $\eta = 2/(L + \mu) = 0.4$, where
 the two curves cross at $(L - \mu)/(L + \mu) = 0.6$.}
 \label{contractions-newton:fig:kappa}
-\end{figure}
+\end{minipage}
+\par\medskip
 
 This extends \cref{spectral-svd:thm:gd} from quadratic functions to all
 smooth strongly convex ones, with the same constants. It also sharpens
@@ -487,9 +564,18 @@ the images by $\varphi^{-1}$ of those of $F$.
 
 \begin{proof}
 Let $A$ be the linear part of $\varphi$. By the chain rule
-$DG(x) = B\,DF(\varphi(x))\,A$, so
-$N_G(x) = x - A^{-1}DF(\varphi(x))^{-1}B^{-1}BF(\varphi(x))$ and
-$\varphi(N_G(x)) = \varphi(x) - DF(\varphi(x))^{-1}F(\varphi(x))$.
+$DG(x) = B\,DF(\varphi(x))\,A$, whose inverse is
+$A^{-1}DF(\varphi(x))^{-1}B^{-1}$, so
+\[
+  N_G(x) = x - A^{-1}DF(\varphi(x))^{-1}B^{-1}BF(\varphi(x))
+  = x - A^{-1}DF(\varphi(x))^{-1}F(\varphi(x)) .
+\]
+Since $\varphi$ is affine, $\varphi(x + v) = \varphi(x) + Av$; with
+$v = -A^{-1}DF(\varphi(x))^{-1}F(\varphi(x))$,
+\[
+  \varphi(N_G(x)) = \varphi(x) - DF(\varphi(x))^{-1}F(\varphi(x))
+  = N_F(\varphi(x)) .
+\]
 \end{proof}
 
 Newton's method is thus defined by the equation alone: it uses no norm
@@ -511,11 +597,12 @@ to measure how fast it converges (\cref{contractions-newton:fig:newton}).
     \node[circle, fill, inner sep=1.2pt] at (2.1,2.41) {};
     \node[circle, fill, inner sep=1.2pt] at (1.5262,0.3293) {};
     \node[below] at (2.1,0) {$a_0$};
-    \node[below right] at (1.5,0) {$a_1$};
-    \node[below left] at (1.44,0) {$a_2$};
+    \node[below right, inner sep=2pt] at (1.5262,0) {$a_1$};
+    \node[circle, fill, inner sep=0.9pt] at (1.4183,0) {};
+    \node[anchor=south east, inner sep=2pt] at (1.41,0.06) {$a_2$};
     \node[bookaccent, left] at (1.95,2.2) {$F$};
   \end{scope}
-  \begin{scope}[xshift=13.2cm, yshift=-0.35cm]
+  \begin{scope}[xshift=15.1cm, yshift=-0.35cm]
     \begin{axis}[width=6.2cm, height=4.6cm, ymode=log,
         xlabel={step $k$}, ylabel={error},
         xmin=-0.3, xmax=4.3, ymin=1e-12, ymax=3,
@@ -562,22 +649,47 @@ $F(a^*) = 0$,
   N(x) - a^* = DF(x)^{-1}\bigl(DF(x)(x - a^*) - F(x)\bigr)
   = DF(x)^{-1}\bigl(F(a^*) - F(x) - DF(x)(a^* - x)\bigr) ,
 \]
-and by \cref{contractions-newton:cor:mvi}(4) the last bracket has norm at
+and by \cref{contractions-newton:cor:mvi}(4), applied on the ball (which
+is convex, item~(5)) with the points $x$ and $a^*$ in the roles of $a$
+and $b$, the last bracket has norm at
 most $\frac L2\norm{x - a^*}^2$. Hence
-$\norm{N(x) - a^*}\leq\beta L\norm{x - a^*}^2
-\leq\frac12\norm{x - a^*}$, the second inequality because
-$\beta L\norm{x - a^*}\leq\frac12$. So $N(x)$ is in the ball. With
-$u_k = \beta L\norm{a_k - a^*}$ we have $u_0\leq\frac12$ and
-$u_{k+1}\leq u_k^2$, hence $u_k\leq(\frac12)^{2^k}$.
+\[
+  \norm{N(x) - a^*}\leq\norm{DF(x)^{-1}}\,\tfrac L2\norm{x - a^*}^2
+  \leq2\beta\cdot\tfrac L2\norm{x - a^*}^2 = \beta L\norm{x - a^*}^2
+  \leq\tfrac12\norm{x - a^*} ,
+\]
+the last inequality because
+$\beta L\norm{x - a^*}\leq\beta Lr\leq\frac12$. So $N(x)$ is in the ball,
+and all the iterates are defined and stay in it. With
+$u_k = \beta L\norm{a_k - a^*}$, multiplying the first inequality at
+$x = a_k$ by $\beta L$ gives $u_{k+1}\leq u_k^2$, and
+$u_0\leq\beta Lr\leq\frac12$. By induction
+$u_k\leq(\frac12)^{2^k}$: if it holds for $k$, then
+$u_{k+1}\leq u_k^2\leq(\frac12)^{2\cdot2^k} = (\frac12)^{2^{k+1}}$.
 \end{proof}
 
 \begin{example}[Square roots]\label{contractions-newton:ex:sqrt}
-For $F(x) = x^2 - 2$ on $(0, \infty)$, $N(x) = \frac12(x + 2/x)$ and
-$N(x) - \sqrt2 = (x - \sqrt2)^2/(2x)$. From $a_0 = 1$ the iterates are
+For $F(x) = x^2 - 2$ on $(0, \infty)$,
+$N(x) = x - (x^2 - 2)/(2x) = \frac12(x + 2/x)$ and
+\[
+  N(x) - \sqrt2 = \frac{x^2 + 2 - 2\sqrt2\,x}{2x}
+  = \frac{(x - \sqrt2)^2}{2x} .
+\]
+From $a_0 = 1$ the iterates are
 $1.5$, $1.41667$, $1.4142157$, $1.41421356237$, with errors
 $8.6\times10^{-2}$, $2.5\times10^{-3}$, $2.1\times10^{-6}$,
-$1.6\times10^{-12}$.
+$1.6\times10^{-12}$: each is about the square of the previous one divided
+by $2\sqrt2$.
 \end{example}
+
+\begin{pitfall}[A zero where the differential is not invertible]
+The hypothesis that $DF(a^*)$ is invertible cannot be dropped. For
+$F(x) = x^2$ on $\R$, with the zero $a^* = 0$ where $F'(0) = 0$, the
+Newton map is $N(x) = x - x^2/(2x) = x/2$ for $x\neq0$: the error is
+halved at each step, not squared. The iteration still converges, but
+only at a constant rate, and ten steps gain three digits where the
+iteration of \cref{contractions-newton:ex:sqrt} needs two.
+\end{pitfall}
 
 \begin{corollary}[Newton's method for minimization]
 \label{contractions-newton:cor:min}
@@ -593,7 +705,15 @@ $\norm{a_{k+1} - a^*}\leq C\norm{a_k - a^*}^2$.
 \end{corollary}
 
 \begin{proof}
-\Cref{contractions-newton:thm:quadratic} for $F = \dd f$.
+Apply \cref{contractions-newton:thm:quadratic} to $F = \dd f$, a map of
+class $C^1$ from $U$ to the vector space $W = V^*$, of the same dimension
+as $V$. Its zeros are the critical points of $f$; its differential
+$DF(a) = D(\dd f)(a) = \Phi_a$ is invertible at $a^*$ because $D^2f(a^*)$
+is non-degenerate (\cref{spectral-svd:prop:nondegenerate}); and its
+Newton map $a - \Phi_a^{-1}\bigl(\dd f(a)\bigr) = a + n(a)$ is the
+iteration of \cref{gradient-hessian:def:newton}. The theorem gives the
+estimate with $C = \beta L$, for $a_0$ in a ball $\bar B(a^*, r)$ on
+which $D(\dd f)$ is $L$-Lipschitz and $r\leq1/(2\beta L)$.
 \end{proof}
 
 \begin{example}[Newton on a convex function of one variable]
@@ -656,20 +776,30 @@ $F(a_k) + DF(a_k)(a_{k+1} - a_k) = 0$, so by
   \leq\tfrac L2\eta_k^2 .
 \]
 
-\emph{The new step.}
-$\eta_{k+1}\leq\beta_{k+1}\norm{F(a_{k+1})}
-\leq\dfrac{\beta_kL\eta_k^2}{2(1 - h_k)}
-= \dfrac{h_k}{2(1 - h_k)}\,\eta_k\leq\dfrac{\eta_k}2$, and
+\emph{The new step.} Since $a_{k+2} - a_{k+1} = -DF(a_{k+1})^{-1}F(a_{k+1})$
+and $\beta_kL\eta_k = h_k$,
+\[
+  \eta_{k+1}\leq\beta_{k+1}\norm{F(a_{k+1})}
+  \leq\frac{\beta_k}{1 - h_k}\cdot\frac L2\eta_k^2
+  = \frac{h_k}{2(1 - h_k)}\,\eta_k\leq\frac{\eta_k}2 ,
+\]
+the last inequality because $h_k\leq\frac12$ gives $h_k\leq1 - h_k$. So
+$\eta_{k+1}\leq\eta_k/2\leq\eta_0/2^{k+1}$. With the same two bounds,
 \[
   h_{k+1} = \beta_{k+1}L\eta_{k+1}
-  \leq\frac{h_k^2}{2(1 - h_k)^2}\leq2h_k^2\leq\tfrac12 ,
+  \leq\frac{\beta_k}{1 - h_k}\cdot L\cdot\frac{h_k\eta_k}{2(1 - h_k)}
+  = \frac{h_k^2}{2(1 - h_k)^2}\leq2h_k^2\leq\tfrac12 ,
 \]
-since $h_k\leq\frac12$. This completes the induction.
+since $h_k\leq\frac12$ gives $(1 - h_k)^2\geq\frac14$ and
+$2h_k^2\leq\frac12$. This completes the induction.
 
-\emph{Convergence.} For $j > k$,
+\emph{Convergence.} For $j > k$, by the triangle inequality and
+$\eta_i\leq\eta_k/2^{i-k}$ for $i\geq k$,
 $\norm{a_j - a_k}\leq\sum_{i\geq k}\eta_i\leq2\eta_k\leq\eta_0/2^{k-1}$:
 the sequence is Cauchy, and it converges to a point $a^*$ of the closed
-ball. Finally $F(a^*) = \lim F(a_k) = 0$ because
+ball (\cref{norms-banach:cor:finite}). Letting $j\to\infty$ gives
+$\norm{a^* - a_k}\leq\eta_0/2^{k-1}$. Finally $F$ is continuous, so
+$F(a^*) = \lim F(a_k) = 0$ because
 $\norm{F(a_{k+1})}\leq\frac L2\eta_k^2\to0$.
 \end{proof}
 
@@ -723,18 +853,25 @@ $C:V\to\R^k$ linear maps.
 \end{proposition}
 
 \begin{proof}
-(1) If $S$ is invertible, multiply:
-\[
+(1) If $S$ is invertible, multiply, and collect the two terms that end
+with $S^{-1}CA^{-1}$:
+\begin{align*}
   (A + BC)\bigl(A^{-1} - A^{-1}BS^{-1}CA^{-1}\bigr)
-  = I + BCA^{-1} - B\,(I + CA^{-1}B)\,S^{-1}CA^{-1} = I .
-\]
+  &= I + BCA^{-1} - BS^{-1}CA^{-1} - BCA^{-1}BS^{-1}CA^{-1}\\
+  &= I + BCA^{-1} - B\,(I + CA^{-1}B)\,S^{-1}CA^{-1}\\
+  &= I + BCA^{-1} - B\,S\,S^{-1}CA^{-1} = I .
+\end{align*}
 If $S$ is not, take $z\neq0$ with $Sz = 0$ and let $w = A^{-1}Bz$. Then
 $Cw = -z\neq0$, since $0 = Sz = z + Cw$; so $w\neq0$, and
 $(A + BC)w = Bz + BCw = 0$. (In the first case the product is the
 identity on one side only, which suffices for operators on a space of
 finite dimension.)
 
-(2) is the case $k = 1$, $B:t\mapsto tu$ and $C = \phi$. For the
+(2) is the case $k = 1$, $B:t\mapsto tu$ and $C = \phi$: then
+$BC = u\otimes\phi$, $S$ is the number $s = 1 + \phi(A^{-1}u)$, and
+$A^{-1}BS^{-1}CA^{-1}$ sends $v$ to
+$\frac1s\phi(A^{-1}v)\,A^{-1}u$, which is the operator
+$\frac1s(A^{-1}u)\otimes(\phi\circ A^{-1})$. For the
 determinant, $A + u\otimes\phi = A\bigl(I + (A^{-1}u)\otimes\phi\bigr)$,
 so it is enough to show $\det(I + w\otimes\phi) = 1 + \phi(w)$. If $w =
 0$, both sides are $1$. Otherwise complete $w$ into a basis
@@ -744,6 +881,26 @@ its matrix in this basis has the first row $[\phi(w)\ \phi(e_2)\ \cdots\
 therefore upper triangular, with diagonal $(1 + \phi(w), 1,\dots,1)$,
 and its determinant is $1 + \phi(w)$.
 \end{proof}
+
+\paragraph{A check with numbers.} On $\R^2$ let $A = \diag(2, 1)$,
+$u = (1, 1)$ and $\phi = [1\ \ 0]$, so that
+$A + u\otimes\phi = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}
++ \begin{bsmallmatrix}1\\1\end{bsmallmatrix}[1\ \ 0]
+= \begin{bsmallmatrix}3 & 0\\1 & 1\end{bsmallmatrix}$. Then
+$A^{-1}u = (\frac12, 1)$, $s = 1 + \phi(A^{-1}u) = \frac32$ and
+$[\phi\circ A^{-1}] = [\frac12\ \ 0]$, so the formula gives
+\[
+  (A + u\otimes\phi)^{-1}
+  = \begin{bmatrix}\frac12 & 0\\0 & 1\end{bmatrix}
+  - \frac23\begin{bmatrix}\frac12\\1\end{bmatrix}
+    \begin{bmatrix}\frac12 & 0\end{bmatrix}
+  = \begin{bmatrix}\frac12 - \frac16 & 0\\-\frac13 & 1\end{bmatrix}
+  = \begin{bmatrix}\frac13 & 0\\-\frac13 & 1\end{bmatrix} ,
+\]
+and indeed
+$\begin{bsmallmatrix}3 & 0\\1 & 1\end{bsmallmatrix}
+\begin{bsmallmatrix}1/3 & 0\\-1/3 & 1\end{bsmallmatrix} = I$. The
+determinant is $3 = s\det A = \frac32\cdot2$.
 
 The formulas are named after Sherman, Morrison and Woodbury. Given
 $A^{-1}$, they cost a number of operations of order $n^2k$, and the
