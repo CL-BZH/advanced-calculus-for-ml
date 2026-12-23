@@ -500,7 +500,8 @@ tends to $a$ as $h\to0$, and the operator norm on the right tends to $0$
 because $x\mapsto D(\dd f)(x)$ is continuous ($f$ is of class $C^2$).
 \end{proof}
 
-\paragraph{The formula on a polynomial.} For $f(x, y) = x^3 + xy^2$ of \cref{gradient-hessian:ex:matrix} at
+\begin{example*}[The formula on a polynomial]\pagelabel{gradient-hessian:exs:taylor}
+For $f(x, y) = x^3 + xy^2$ of \cref{gradient-hessian:ex:matrix} at
 $a = (1, 1)$: $f(a) = 2$, $[\dd f(a)] = [3x^2 + y^2\ \ \ 2xy] = [4\ \ 2]$
 and $H = \begin{bsmallmatrix}6 & 2\\2 & 2\end{bsmallmatrix}$. The
 quadratic model is
@@ -513,6 +514,7 @@ $2 + 0.4 - 0.4 + 0.03 - 0.04 + 0.04 = 2.03$, the tangent affine function
 gives $2$, and $f(1.1, 0.8) = 1.331 + 1.1\cdot0.64 = 2.035$. The remainder
 $r(h) = 0.005$ is small compared with $\norm h^2 = 0.05$, whereas the
 first-order remainder $0.035$ is not.
+\end{example*}
 
 \begin{intuition}
 To second order, a function is its tangent affine function plus half a
@@ -522,6 +524,7 @@ number, a covector and a symmetric bilinear form. It involves no inner
 product, and it is the object studied in \cref{ch:spectral-svd}.
 \end{intuition}
 
+\paragraph{Higher differentials.}\pagelabel{gradient-hessian:par:higher}
 Higher differentials are defined in the same way, by induction:
 $D^kf(a)(h_1,\dots,h_k)$ is the derivative along $h_1$ of
 $x\mapsto D^{k-1}f(x)(h_2,\dots,h_k)$; for $f$ of class $C^k$
@@ -718,13 +721,15 @@ $D^2f(a)$ (\cref{gradient-hessian:thm:schwarz}). So $D(\nabla f)(a)$
 satisfies the relation that defines $\operatorname{Hess}f(a)$.
 \end{proof}
 
-\paragraph{One form, two Hessian operators.} Let $f(x) = x_1^2 + x_2^2$ on $\R^2$, with Hessian matrix $H = 2I$. For
+\begin{example*}[One form, two Hessian operators]\pagelabel{gradient-hessian:exs:two-hessians}
+Let $f(x) = x_1^2 + x_2^2$ on $\R^2$, with Hessian matrix $H = 2I$. For
 the dot product, $\operatorname{Hess}f = M^{-1}H = 2I$, with eigenvalues
 $2, 2$. For the inner product with $M = \diag(1, 4)$ of
 \cref{gradient-hessian:ex:two}, $\operatorname{Hess}f = \diag(1,
 \frac14)\cdot2I = \diag(2, \frac12)$, with eigenvalues $2$ and $\frac12$.
 The eigenvalues differ; in both cases two are positive, as the signature
 $(2, 0)$ of $D^2f$ requires.
+\end{example*}
 
 \begin{mlthread}[Machine learning: sharpness is relative]
 The ``sharpness'' of a minimum is usually measured by the largest
@@ -804,9 +809,15 @@ derivatives $\partial_if = e^{x_i}/(e^{x_1} + e^{x_2}) = p_i$: its gradient
 for the dot product is $p = (e^{x_1}, e^{x_2})/(e^{x_1} + e^{x_2})$, the
 softmax. By the quotient rule, $\partial_jp_i = \delta_{ij}p_i - p_ip_j$,
 so the Hessian matrix is $\diag(p) - pp^\top$. For every $h$, with
-$m = \sum_ip_ih_i$ and since $\sum_ip_i = 1$,
-$h^\top(\diag(p) - pp^\top)h = \sum_ip_ih_i^2 - m^2
-= \sum_ip_i(h_i - m)^2\geq0$, the variance of $h$ under $p$.
+$\bar h = \sum_ip_ih_i$ (the mean of $h$ under $p$) and since
+$\sum_ip_i = 1$,
+\[
+  h^\top(\diag(p) - pp^\top)h = \sum_ip_ih_i^2 - \bar h^2
+  = \sum_ip_i(h_i - \bar h)^2\geq0 ,
+\]
+the variance of $h$ under $p$; the second equality is the expansion
+$\sum_ip_i(h_i - \bar h)^2 = \sum_ip_ih_i^2 - 2\bar h\sum_ip_ih_i
++ \bar h^2\sum_ip_i = \sum_ip_ih_i^2 - 2\bar h^2 + \bar h^2$.
 By (3), $f$ is convex, and by (2) it lies above its tangent planes.
 \end{example}
 
@@ -882,19 +893,19 @@ descent may be, and how fast it converges, one needs bounds on the
 curvature of $f$ measured in the norm, from above and from below.
 
 \begin{definition}\label{gradient-hessian:def:smooth}
-Let $L\geq\mu > 0$. The function $f$ is
+Let $L\geq m > 0$. The function $f$ is
 \begin{itemize}[nosep]
   \item \emph{$L$-smooth} if $\abs{D^2f(a)(h, h)}\leq L\norm h^2$ for all
         $a\in U$ and $h\in V$;
-  \item \emph{$\mu$-strongly convex} if $D^2f(a)(h, h)\geq\mu\norm h^2$
+  \item \emph{$m$-strongly convex} if $D^2f(a)(h, h)\geq m\norm h^2$
         for all $a\in U$ and $h\in V$.
 \end{itemize}
 \end{definition}
 
 By \cref{spectral-svd:thm:minmax} these conditions say that the
 eigenvalues of $\operatorname{Hess}f(a)$ lie in $[-L, L]$, respectively in
-$[\mu, \infty)$, at every point. Unlike convexity, they involve the norm:
-the constants $L$ and $\mu$ change with the inner product, as the
+$[m, \infty)$, at every point. Unlike convexity, they involve the norm:
+the constants $L$ and $m$ change with the inner product, as the
 eigenvalues of $M^{-1}H$ do. The usual definition of $L$-smoothness,
 ``$\nabla f$ is Lipschitz with constant $L$'', is equivalent for $C^2$
 functions (\cref{ch:contractions-newton}).
@@ -905,8 +916,8 @@ For all $a, b\in U$:
   \item \emph{(Descent lemma.)} If $f$ is $L$-smooth,
         $f(b)\leq f(a) + \dd f(a)(b - a) + \frac L2\norm{b - a}^2$
         (\cref{gradient-hessian:fig:convex}).
-  \item If $f$ is $\mu$-strongly convex,
-        $f(b)\geq f(a) + \dd f(a)(b - a) + \frac\mu2\norm{b - a}^2$.
+  \item If $f$ is $m$-strongly convex,
+        $f(b)\geq f(a) + \dd f(a)(b - a) + \frac m2\norm{b - a}^2$.
 \end{enumerate}
 \end{proposition}
 
@@ -919,8 +930,8 @@ $\xi = a + \theta h$ of that segment such that
 \]
 (1) If $f$ is $L$-smooth,
 $\frac12D^2f(\xi)(h, h)\leq\frac12\abs{D^2f(\xi)(h, h)}
-\leq\frac L2\norm h^2$. (2) If $f$ is $\mu$-strongly convex,
-$\frac12D^2f(\xi)(h, h)\geq\frac\mu2\norm h^2$.
+\leq\frac L2\norm h^2$. (2) If $f$ is $m$-strongly convex,
+$\frac12D^2f(\xi)(h, h)\geq\frac m2\norm h^2$.
 \end{proof}
 
 \begin{example}[A quadratic]\label{gradient-hessian:ex:bounds}
@@ -984,11 +995,11 @@ $a_{k+1} = a_k - \frac1L\nabla f(a_k)$.
           \min_{0\leq k < K}\norm{\nabla f(a_k)}^2
           \leq\frac{2L\bigl(f(a_0) - f_*\bigr)}K .
         \]
-  \item If $f$ is also $\mu$-strongly convex, then $f$ has a unique
+  \item If $f$ is also $m$-strongly convex, then $f$ has a unique
         minimizer $a_*$, and with $f_* = f(a_*)$,
         \[
           f(a_k) - f_*
-          \leq\Bigl(1 - \frac\mu L\Bigr)^k\bigl(f(a_0) - f_*\bigr) .
+          \leq\Bigl(1 - \frac mL\Bigr)^k\bigl(f(a_0) - f_*\bigr) .
         \]
 \end{enumerate}
 \end{theorem}
@@ -1004,39 +1015,39 @@ most their average.
 \cref{gradient-hessian:prop:bounds}(2) at $a_0$ and the Cauchy--Schwarz
 inequality,
 $f(b)\geq f(a_0) - \norm{\nabla f(a_0)}\norm{b - a_0}
-+ \frac\mu2\norm{b - a_0}^2$,
-which exceeds $f(a_0)$ as soon as $\frac\mu2\norm{b - a_0} >
++ \frac m2\norm{b - a_0}^2$,
+which exceeds $f(a_0)$ as soon as $\frac m2\norm{b - a_0} >
 \norm{\nabla f(a_0)}$, that is, outside the closed ball $B$ of centre
-$a_0$ and radius $2\norm{\nabla f(a_0)}/\mu$. The
+$a_0$ and radius $2\norm{\nabla f(a_0)}/m$. The
 continuous function $f$ has a minimum on the compact set $B$
 (\cref{norms-banach:thm:extreme}), and it is a minimum over $\Aff$. If
 $a_*$ is a minimizer then $\dd f(a_*) = 0$ and
 \cref{gradient-hessian:prop:bounds}(2) gives
-$f(b)\geq f_* + \frac\mu2\norm{b - a_*}^2$, so it is unique.
+$f(b)\geq f_* + \frac m2\norm{b - a_*}^2$, so it is unique.
 
 \emph{A lower bound on the gradient.} For every $a$,
 \cref{gradient-hessian:prop:bounds}(2) with $b = a_*$ and $v = a_* - a$
 gives
 \[
-  f_*\geq f(a) + \inner{\nabla f(a)}v + \tfrac\mu2\norm v^2
-  \geq f(a) - \frac1{2\mu}\norm{\nabla f(a)}^2 ,
+  f_*\geq f(a) + \inner{\nabla f(a)}v + \tfrac m2\norm v^2
+  \geq f(a) - \frac1{2m}\norm{\nabla f(a)}^2 ,
 \]
 because
-$\inner gv + \frac\mu2\norm v^2
-= \frac\mu2\norm{v + g/\mu}^2 - \frac1{2\mu}\norm g^2$. Hence
-$\norm{\nabla f(a)}^2\geq2\mu\bigl(f(a) - f_*\bigr)$.
+$\inner gv + \frac m2\norm v^2
+= \frac m2\norm{v + g/m}^2 - \frac1{2m}\norm g^2$. Hence
+$\norm{\nabla f(a)}^2\geq2m\bigl(f(a) - f_*\bigr)$.
 
 \emph{Conclusion.} By \cref{gradient-hessian:cor:step} with
 $\eta = 1/L$, then the lower bound on the gradient at $a = a_k$,
 \begin{align*}
   f(a_{k+1}) - f_*
   &\leq f(a_k) - f_* - \frac1{2L}\norm{\nabla f(a_k)}^2\\
-  &\leq f(a_k) - f_* - \frac{2\mu}{2L}\bigl(f(a_k) - f_*\bigr)
-  = \Bigl(1 - \frac\mu L\Bigr)\bigl(f(a_k) - f_*\bigr) .
+  &\leq f(a_k) - f_* - \frac{2m}{2L}\bigl(f(a_k) - f_*\bigr)
+  = \Bigl(1 - \frac mL\Bigr)\bigl(f(a_k) - f_*\bigr) .
 \end{align*}
 Applying this inequality $k$ times, from $a_0$, gives the bound of the
-statement; the factor $1 - \mu/L$ lies in $[0, 1)$ because
-$0 < \mu\leq L$.
+statement; the factor $1 - m/L$ lies in $[0, 1)$ because
+$0 < m\leq L$.
 \end{proof}
 
 \begin{mlthread}[Machine learning: learning rates and conditioning]
@@ -1045,12 +1056,12 @@ $0 < \mu\leq L$.
         $\eta < 2/L$. A loss whose curvature exceeds $2/\eta$ in some
         direction increases along that direction, which is the mechanism
         behind the divergence of training at large learning rates.
-  \item The speed is set by the \emph{condition number} $\kappa = L/\mu$:
+  \item The speed is set by the \emph{condition number} $\kappa = L/m$:
         about $\kappa\ln(1/\varepsilon)$ steps reduce the excess loss by
         a factor $\varepsilon$. Without convexity, only the size of the
         gradient is controlled, and the guarantee degrades from a
         geometric rate to $1/K$.
-  \item Both $L$ and $\mu$ are eigenvalue bounds for $M^{-1}H$. Changing
+  \item Both $L$ and $m$ are eigenvalue bounds for $M^{-1}H$. Changing
         the inner product changes $\kappa$: this is what a preconditioner
         is for. The best case is $\kappa = 1$, reached when $M$ is the
         second differential itself, and it leads to Newton's method.
@@ -1133,7 +1144,8 @@ $\varphi(x + n_g(x)) = \varphi(x) + A\,n_g(x)
 = \varphi(x) + n(\varphi(x))$.
 \end{proof}
 
-\paragraph{One step by hand.} Let $f(x) = x_1^4 + x_2^2$ on $\R^2$ and
+\begin{example*}[One Newton step by hand]\pagelabel{gradient-hessian:exs:newton-step}
+Let $f(x) = x_1^4 + x_2^2$ on $\R^2$ and
 $a = (1, 1)$. Then $\gamma = (4x_1^3, 2x_2) = (4, 2)$ and
 $H = \diag(12x_1^2, 2) = \diag(12, 2)$, so
 \[
@@ -1148,6 +1160,7 @@ following iterates are $\frac23$, $\frac49$, $\frac8{27},\dots$ They
 converge to the minimizer $0$, but only geometrically: at $x_1 = 0$ the
 second differential $\diag(0, 2)$ is degenerate, and the fast convergence
 of \cref{ch:contractions-newton} requires a non-degenerate one.
+\end{example*}
 
 \begin{keyidea}
 Gradient descent needs an inner product, and its trajectory depends on
@@ -1232,7 +1245,7 @@ equivalent forms of convexity for $L$-smooth functions
 (Theorem~2.1.5), and estimates the gradient method: the bound
 (1.2.22) on $\min_k\norm{\nabla f(x_k)}$ in \S1.2.3 is (1) of
 \cref{gradient-hessian:thm:rates}; his Theorem~2.1.15 is the linear
-rate for strongly convex functions, with the step $2/(\mu + L)$ and on
+rate for strongly convex functions, with the step $2/(m + L)$ and on
 the distance to the minimizer rather than on the values. S.~Boyd and
 L.~Vandenberghe, \emph{Convex Optimization}, Cambridge University
 Press, 2004, state the first-order characterization of convexity in
@@ -1267,10 +1280,10 @@ with PyTorch in \notebook{08-gradient-hessian.ipynb}.
         $M^{-1}H = D(\nabla f)(a)$, whose eigenvalues depend on $M$.
   \item Convexity is affine: $f$ lies above its tangent affine functions,
         equivalently $D^2f\geq0$. Smoothness and strong convexity are
-        metric: $\mu\norm h^2\leq D^2f(a)(h, h)\leq L\norm h^2$.
+        metric: $m\norm h^2\leq D^2f(a)(h, h)\leq L\norm h^2$.
   \item Gradient descent with $\eta = 1/L$ decreases $f$ by at least
         $\frac1{2L}\norm{\nabla f}^2$ per step, and converges at the rate
-        $(1 - \mu/L)^k$ under strong convexity.
+        $(1 - m/L)^k$ under strong convexity.
   \item The Newton step $-H^{-1}\gamma$ uses the second differential as a
         map $V\to V^*$. It needs no inner product and is invariant under
         affine changes of variable.
@@ -1342,7 +1355,7 @@ Let $\ell(z) = \log\sum_ie^{z_i}$ on $\R^n$ and $p$ the softmax of $z$.
 
 \begin{exercise}\label{gradient-hessian:exr:7}
 Let $f(x) = x_1^2 + 4x_2^2$ with the dot product, and $a_0 = (2.5, 1)$.
-Give $L$ and $\mu$, perform one step of gradient descent with
+Give $L$ and $m$, perform one step of gradient descent with
 $\eta = 1/L$, and check the inequalities of
 \cref{gradient-hessian:cor:step,gradient-hessian:thm:rates} on it.
 \solutionlink{gradient-hessian:exr:7}

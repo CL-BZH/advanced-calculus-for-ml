@@ -79,6 +79,7 @@ result of the book, `\exr{label}` an exercise. Rules:
 | `theorem`, `proposition`, `lemma`, `corollary` | results that are proved | blue left bar |
 | `definition`, `assumption` | definitions | green left bar |
 | `example` | worked examples with numbers | orange left bar |
+| `example*` | unnumbered worked example or counterexample with a title, added without renumbering; cited by title and page | orange left bar |
 | `remark` | side comments | unboxed |
 | `intuition` | what a definition or a result says, in words | blue box titled "In words" |
 | `keyidea` | the one thing to remember from a section | purple titled box |
@@ -109,6 +110,8 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $A^*\omega$, $F^*\omega$ | | **pull-back** of a form (Part V); the star applied to a form is never the adjoint |
 | $\mathrm d f_a$, $Df(a)$ | `\dd f_a` | differential at $a$ (a covector if $f$ is scalar) |
 | $\nabla f(a)$ | | gradient: the vector representing $\mathrm d f_a$ for an inner product |
+| $L$, $m$ | | constants of smoothness and of strong convexity: $m\|h\|^2\le D^2f(a)(h,h)\le L\|h\|^2$ |
+| $\lambda$, $\mu_j$ | | multipliers of equality and of inequality constraints; $\mu$, $\nu$ are otherwise measures |
 
 The transpose symbol is reserved for the dual operator and for the
 transpose of a matrix; the star is reserved for the adjoint. In an
@@ -138,10 +141,31 @@ translation table.
   and gradient; dual operator and adjoint.
 - Two tests are applied to formulas and algorithms: the origin test
   (Chapter 1) and the basis test (Chapter 2).
+- One notation, one meaning: a symbol is not reused for a second object
+  in the same chapter (the constant of strong convexity is $m$, because
+  $\mu$ is a multiplier or a measure).
+- An unnumbered box, example or titled paragraph that later text cites
+  gets a title and `\pagelabel{slug:box:name}` (`slug:exs:name` for an
+  `example*`, `slug:par:name` for a `\paragraph`); it is cited as
+  "*title* (p.~`\pageref{...}`)", never by its position ("the pitfall
+  above", "the remark after Definition ...").
 - Prose over bullet lists; lists only for genuinely parallel items.
 - Figures are drawn in TikZ/pgfplots wherever a picture helps; data for
   plots are computed, not sketched by hand, when they are meant to be read
   quantitatively.
+- A figure or table sits on the page of the text that uses it. A float
+  is written right after the paragraph that cites it, as
+  `\begin{figure}[ht]`, or `\begin{figure}[H]` (package `float`) when
+  it must not move. `\needspace{<length>}` (package `needspace`) before
+  the citing paragraph, a heading or a list item starts a new page when
+  less than `<length>` is left, so that text and figure stay together;
+  it goes between paragraphs or items, never inside a box. Inside a box,
+  a list or beside a column of text, where a float cannot go, the
+  picture is set in a `minipage` with `\captionof{figure}{...}`.
+  Chapters define no placement macros of their own and use no raw
+  `\penalty`/`\vskip` breaks. After a change that moves text, the pages
+  are checked again (figure and citing text on the same page, no page
+  more than about a quarter empty).
 - LaTeX sources are wrapped at 80 columns.
 
 ## Notebooks

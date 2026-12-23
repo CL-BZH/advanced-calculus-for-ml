@@ -395,7 +395,8 @@ for every $k$; by induction
 $\norm{a_k - a^*}\leq\kappa^k\norm{a_0 - a^*}$.
 \end{proof}
 
-\paragraph{The iteration of the cosine.} The map $g(x) = \cos x$ on $\R$
+\begin{example*}[The iteration of the cosine]\pagelabel{contractions-newton:exs:cosine}
+The map $g(x) = \cos x$ on $\R$
 has the fixed point $a^* = 0.739085\dots$, where
 $\abs{g'(a^*)} = \sin a^* = 0.6736 < 1$. From $a_0 = 1$ the iterates are
 $0.5403$, $0.8576$, $0.6543$, $0.7935$, $0.7014$, with errors $0.261$,
@@ -405,6 +406,7 @@ predicts (\cref{contractions-newton:exr:5}). The hypothesis $q < 1$
 cannot be weakened to $q\leq1$: for $g(x) = x + x^3$, with fixed point
 $0$ and $g'(0) = 1$, every iterate is farther from $0$ than the previous
 one, since $\abs{g(x)} = \abs x(1 + x^2) > \abs x$ for $x\neq0$.
+\end{example*}
 
 \begin{remark}[Which norm?]\label{contractions-newton:rem:norm}
 The hypothesis $\norm{Dg(a^*)} < 1$ depends on the norm, whereas
@@ -421,30 +423,30 @@ product is the largest $\abs{\lambda_i}$
 \begin{theorem}[Gradient descent is a contraction]
 \label{contractions-newton:thm:gd}
 Let $\Aff$ be Euclidean and let $f:\Aff\to\R$ be of class $C^2$,
-$L$-smooth and $\mu$-strongly convex. For $0 < \eta < 2/L$ the map
+$L$-smooth and $m$-strongly convex. For $0 < \eta < 2/L$ the map
 $g(a) = a - \eta\nabla f(a)$ is Lipschitz with the constant
 \[
-  \kappa(\eta) = \max\bigl(\abs{1 - \eta\mu}, \abs{1 - \eta L}\bigr) < 1 .
+  \kappa(\eta) = \max\bigl(\abs{1 - \eta m}, \abs{1 - \eta L}\bigr) < 1 .
 \]
 Consequently gradient descent converges from every starting point to the
 unique minimizer $a^*$ of $f$, with
 $\norm{a_k - a^*}\leq\kappa(\eta)^k\norm{a_0 - a^*}$. The constant is
-smallest for $\eta = 2/(L + \mu)$, where it equals
-$(L - \mu)/(L + \mu)$.
+smallest for $\eta = 2/(L + m)$, where it equals
+$(L - m)/(L + m)$.
 \end{theorem}
 
 \begin{proof}
 By \cref{gradient-hessian:prop:hessian},
 $Dg(a) = \id - \eta\operatorname{Hess}f(a)$, a self-adjoint operator
 whose eigenvalues are the $1 - \eta\lambda_i$ with
-$\lambda_i\in[\mu, L]$ (the $\lambda_i$ being the eigenvalues of
-$\operatorname{Hess}f(a)$, which lie in $[\mu, L]$ by
+$\lambda_i\in[m, L]$ (the $\lambda_i$ being the eigenvalues of
+$\operatorname{Hess}f(a)$, which lie in $[m, L]$ by
 \cref{gradient-hessian:def:smooth,spectral-svd:thm:minmax}). Its norm is
 the largest $\abs{1 - \eta\lambda_i}$
 (\cref{spectral-svd:cor:norm}), at most $\kappa(\eta)$ because
 $t\mapsto\abs{1 - \eta t}$ is convex, so that its largest value on
-$[\mu, L]$ is taken at an end point. Moreover $\kappa(\eta) < 1$: from
-$0 < \eta\mu\leq\eta L < 2$ we get $-1 < 1 - \eta L\leq1 - \eta\mu < 1$.
+$[m, L]$ is taken at an end point. Moreover $\kappa(\eta) < 1$: from
+$0 < \eta m\leq\eta L < 2$ we get $-1 < 1 - \eta L\leq1 - \eta m < 1$.
 So $g$ is $\kappa(\eta)$-Lipschitz
 on $\Aff$ (\cref{contractions-newton:cor:mvi}(1)), and the contraction
 principle (\cref{norms-banach:thm:contraction}) applies with $X = \Aff$,
@@ -453,12 +455,12 @@ $\norm{a_k - a^*} = \norm{g(a_{k-1}) - g(a^*)}
 \leq\kappa(\eta)\norm{a_{k-1} - a^*}$. A fixed point of $g$ satisfies
 $\eta\nabla f(a^*) = 0$: it is a critical
 point of $f$, hence its minimizer (\cref{gradient-hessian:cor:global}).
-For the optimal step, let $0 < \eta < 2/L$. Then $1 - \eta\mu > 0$, and
+For the optimal step, let $0 < \eta < 2/L$. Then $1 - \eta m > 0$, and
 $\abs{1 - \eta L} = \max(1 - \eta L, \eta L - 1)$ with
-$1 - \eta L\leq1 - \eta\mu$, so $\kappa(\eta) = \max(1 - \eta\mu,
+$1 - \eta L\leq1 - \eta m$, so $\kappa(\eta) = \max(1 - \eta m,
 \eta L - 1)$: the maximum of a decreasing and an increasing function of
-$\eta$. It is smallest where they are equal, at $\eta = 2/(L + \mu)$, with
-value $(L - \mu)/(L + \mu)$.
+$\eta$. It is smallest where they are equal, at $\eta = 2/(L + m)$, with
+value $(L - m)/(L + m)$.
 \end{proof}
 
 % the text and its figure are kept on one page
@@ -466,7 +468,7 @@ value $(L - \mu)/(L + \mu)$.
 \begin{minipage}{\linewidth}
 \setlength{\parskip}{4pt plus 2pt}
 \Cref{contractions-newton:fig:kappa} shows the constant $\kappa(\eta)$ as a
-function of the step size, for $\mu = 1$ and $L = 4$.
+function of the step size, for $m = 1$ and $L = 4$.
 \par\medskip
 {\centering
 \begin{tikzpicture}
@@ -485,18 +487,18 @@ function of the step size, for $\mu = 1$ and $L = 4$.
     \addplot[only marks, mark=*, mark size=1.8pt] coordinates {(0.4,0.6)};
     \draw[gray, thin] (axis cs:0.405,0.57) -- (axis cs:0.445,0.36);
     \node[anchor=north west, font=\small, inner sep=1pt]
-      at (axis cs:0.43,0.36) {$\eta = \frac2{L + \mu}$};
+      at (axis cs:0.43,0.36) {$\eta = \frac2{L + m}$};
     \node[bookdef, anchor=south west, font=\small] at (axis cs:0.03,0.97)
-      {$\abs{1 - \eta\mu}$};
+      {$\abs{1 - \eta m}$};
     \node[bookpitfall, anchor=north east, font=\small] at (axis cs:0.2,0.22)
       {$\abs{1 - \eta L}$};
   \end{axis}
 \end{tikzpicture}\par}
 \captionof{figure}{The Lipschitz constant $\kappa(\eta)$ of the gradient step in
-\cref{contractions-newton:thm:gd}, for $\mu = 1$ and $L = 4$ (blue, the
+\cref{contractions-newton:thm:gd}, for $m = 1$ and $L = 4$ (blue, the
 larger of the two dashed curves). It is below $1$ exactly for
-$0 < \eta < 2/L = 0.5$, and smallest at $\eta = 2/(L + \mu) = 0.4$, where
-the two curves cross at $(L - \mu)/(L + \mu) = 0.6$.}
+$0 < \eta < 2/L = 0.5$, and smallest at $\eta = 2/(L + m) = 0.4$, where
+the two curves cross at $(L - m)/(L + m) = 0.6$.}
 \label{contractions-newton:fig:kappa}
 \end{minipage}
 \par\medskip
@@ -504,7 +506,7 @@ the two curves cross at $(L - \mu)/(L + \mu) = 0.6$.}
 This extends \cref{spectral-svd:thm:gd} from quadratic functions to all
 smooth strongly convex ones, with the same constants. It also sharpens
 \cref{gradient-hessian:thm:rates}: for $\eta = 1/L$ the distance to the
-minimizer is multiplied by $1 - \mu/L$ at each step, whereas that theorem
+minimizer is multiplied by $1 - m/L$ at each step, whereas that theorem
 gave this factor for the excess loss, which behaves like the
 \emph{square} of the distance.
 
@@ -882,7 +884,8 @@ therefore upper triangular, with diagonal $(1 + \phi(w), 1,\dots,1)$,
 and its determinant is $1 + \phi(w)$.
 \end{proof}
 
-\paragraph{A check with numbers.} On $\R^2$ let $A = \diag(2, 1)$,
+\begin{example*}[The rank-one formula with numbers]\pagelabel{contractions-newton:exs:sherman-morrison}
+On $\R^2$ let $A = \diag(2, 1)$,
 $u = (1, 1)$ and $\phi = [1\ \ 0]$, so that
 $A + u\otimes\phi = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}
 + \begin{bsmallmatrix}1\\1\end{bsmallmatrix}[1\ \ 0]
@@ -901,6 +904,7 @@ and indeed
 $\begin{bsmallmatrix}3 & 0\\1 & 1\end{bsmallmatrix}
 \begin{bsmallmatrix}1/3 & 0\\-1/3 & 1\end{bsmallmatrix} = I$. The
 determinant is $3 = s\det A = \frac32\cdot2$.
+\end{example*}
 
 The formulas are named after Sherman, Morrison and Woodbury. Given
 $A^{-1}$, they cost a number of operations of order $n^2k$, and the
@@ -981,9 +985,9 @@ with PyTorch in \notebook{09-contractions-newton.ipynb}.
         means that the gradient is $L$-Lipschitz.
   \item An iteration $a_{k+1} = g(a_k)$ converges near a fixed point where
         $\norm{Dg(a^*)} < 1$, at a rate arbitrarily close to that norm.
-  \item Gradient descent on an $L$-smooth, $\mu$-strongly convex function
+  \item Gradient descent on an $L$-smooth, $m$-strongly convex function
         is a contraction with constant
-        $\max(\abs{1 - \eta\mu}, \abs{1 - \eta L})$.
+        $\max(\abs{1 - \eta m}, \abs{1 - \eta L})$.
   \item Newton's method $a - DF(a)^{-1}F(a)$ is invariant under affine
         changes of the unknown and linear changes of the equations. Near
         a zero with invertible differential the error is squared at each
@@ -1044,7 +1048,7 @@ Consider $g(x) = \cos x$ on $X = [0, 1]$.
 On $\R^2$ with the dot product let
 $f(x) = \frac12(x_1^2 + x_2^2) + 3\log\cosh x_2$.
 \begin{enumerate}[nosep]
-  \item Find $\mu$ and $L$.
+  \item Find $m$ and $L$.
   \item For which $\eta$ does \cref{contractions-newton:thm:gd} apply?
         Give $\kappa(\eta)$ for $\eta = 1/L$ and for the best $\eta$.
 \end{enumerate}
