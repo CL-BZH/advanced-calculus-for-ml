@@ -93,8 +93,14 @@ that
 \]
 \end{definition}
 
-In particular $r(0) = 0$, and $r(h)/\norm h\to0$ as $h\to0$. In finite
-dimension the property does not depend on the norms of $V$ and $W$,
+In particular $r(0) = 0$, because $\norm{r(0)}\leq\varepsilon\norm 0 = 0$,
+and $\norm{r(h)}/\norm h\leq\varepsilon$ for $0 < \norm h < \delta$: the
+quotient $r(h)/\norm h$ tends to $0$ as $h\to0$. For instance, on $\R$,
+$r(h) = h^2$ is $o(h)$ (take $\delta = \varepsilon$: then
+$\abs{h^2} = \abs h\,\abs h\leq\varepsilon\abs h$ for $\abs h < \varepsilon$),
+whereas $r(h) = 2h$ and $r(h) = \abs h$ are not: their quotients by
+$\abs h$ have absolute value $2$ and $1$, which do not tend to $0$. In
+finite dimension the property does not depend on the norms of $V$ and $W$,
 because any two norms are equivalent (\cref{norms-banach:thm:equivalence}):
 replacing a norm by an equivalent one multiplies $\varepsilon$ by a
 constant.
@@ -188,15 +194,52 @@ near a point, by an affine map, and affine maps are the subject of
 \end{proposition}
 
 \begin{proof}
-(1) Take $\varepsilon = 1$ in \cref{differential:def:little-o}:
-$\norm{f(a + h) - f(a)}\leq\norm{Df(a)h} + \norm{r(h)}
-\leq(\norm{Df(a)} + 1)\norm h$. (2) $f(a + h) = f(a) + \lin f(h)$ exactly:
-the remainder is $0$. (3) Add the two expansions and use
-\cref{differential:lem:little-o}. (4) A linear map into $W_1\times W_2$ is
-a pair of linear maps, and the remainder is the pair $(r_1, r_2)$ of the
-remainders, with $\norm{(r_1, r_2)} = \max(\norm{r_1}, \norm{r_2})$: it is
-$o(h)$ if and only if both components are.
+(1) Take $\varepsilon = 1$ in \cref{differential:def:little-o}: there is
+$\delta > 0$ such that $\norm{r(h)}\leq\norm h$ for $\norm h < \delta$,
+and then
+$\norm{f(a + h) - f(a)} = \norm{Df(a)h + r(h)}
+\leq\norm{Df(a)h} + \norm{r(h)}
+\leq(\norm{Df(a)} + 1)\norm h$. The right-hand side tends to $0$ with
+$h$, so $f(a + h)\to f(a)$: $f$ is continuous at $a$.
+
+(2) $f(a + h) = f(a) + \lin f(h)$ exactly
+(\cref{affine-spaces:def:map}): the remainder is $0$. A constant map is
+affine with linear part $0$, and a linear map $A$ is affine with linear
+part $A$.
+
+(3) Write $f(a + h) = f(a) + Df(a)h + r_f(h)$ and
+$g(a + h) = g(a) + Dg(a)h + r_g(h)$. Adding,
+$(f + g)(a + h) = (f + g)(a) + \bigl(Df(a) + Dg(a)\bigr)h
++ r_f(h) + r_g(h)$, and $r_f + r_g = o(h)$ by
+\cref{differential:lem:little-o}(1). Multiplying the first expansion by
+$c$ gives $(cf)(a + h) = (cf)(a) + c\,Df(a)h + c\,r_f(h)$, with
+$c\,r_f(h) = o(h)$ by the same item.
+
+(4) A map $L:V\to W_1\times W_2$ is linear if and only if it is a pair
+$L = (L_1, L_2)$ of linear maps $L_i:V\to W_i$. For such a pair,
+\[
+  f(a + h) - f(a) - L(h)
+  = \bigl(\underbrace{f_1(a + h) - f_1(a) - L_1(h)}_{r_1(h)},\;
+          \underbrace{f_2(a + h) - f_2(a) - L_2(h)}_{r_2(h)}\bigr) ,
+\]
+and $\norm{(r_1(h), r_2(h))} = \max(\norm{r_1(h)}, \norm{r_2(h)})$ is at
+most $\varepsilon\norm h$ if and only if both $\norm{r_1(h)}$ and
+$\norm{r_2(h)}$ are. So the pair $(r_1, r_2)$ is $o(h)$ if and only if
+$r_1$ and $r_2$ are: $f$ is differentiable at $a$ with differential
+$(L_1, L_2)$ if and only if each $f_i$ is differentiable at $a$ with
+differential $L_i$.
 \end{proof}
+
+\begin{pitfall}[Continuity is not enough]
+The converse of \cref{differential:prop:first}(1) is false. The function
+$f(x) = \abs x$ on $\R$ is continuous at $0$, but
+$\bigl(f(h) - f(0)\bigr)/h = \abs h/h$ equals $1$ for $h > 0$ and $-1$ for
+$h < 0$: no number $L$ makes $\abs h - Lh$ an $o(h)$, since
+$\abs{\abs h - Lh}/\abs h$ equals $\abs{1 - L}$ for $h > 0$ and
+$\abs{1 + L}$ for $h < 0$, and the two cannot both be $0$. The graph has
+a corner at $0$, and no line is tangent to it there. The same happens to
+every norm at the origin (\cref{differential:exr:2}).
+\end{pitfall}
 
 \begin{example}[A map of the plane]\label{differential:ex:polar}
 Let $f:\R^2\to\R^2$, $f(\rho, \theta) = (\rho\cos\theta, \rho\sin\theta)$.
@@ -356,6 +399,14 @@ velocities: it is the infinitesimal version of the rule ``an affine map
 sends the displacement $v$ to $\lin f(v)$''.
 \end{intuition}
 
+The useful form of \cref{differential:cor:directional} for computations is
+the following: to find $Df(a)v$ for a map known to be differentiable, it
+is enough to differentiate the function $t\mapsto f(a + tv)$ of one real
+variable at $t = 0$. For $f(x, y) = xy$ at $a = (a_1, a_2)$,
+$f(a + tv) = (a_1 + tv_1)(a_2 + tv_2) = a_1a_2 + t(a_2v_1 + a_1v_2)
++ t^2v_1v_2$, whose derivative at $t = 0$ is $a_2v_1 + a_1v_2$, the
+formula of \cref{differential:ex:velocity}.
+
 \paragraph{The tangent space of an affine space.} The set of velocities at
 $a$ of the differentiable curves through $a$ is called the \emph{tangent
 space} at $a$, written $T_a\Aff$. Every such velocity is a vector of $V$,
@@ -389,11 +440,38 @@ The converse of \cref{differential:cor:directional} is false. Let
 For $v = (v_1, v_2)$ with $v_2\neq0$,
 $f(tv)/t = tv_1^3v_2/(t^4v_1^6 + v_2^2)\to0$, and $f(tv) = 0$ if
 $v_2 = 0$. So $D_vf(0) = 0$ for every $v$, which is even linear in $v$.
-Yet $f(x, x^3) = \frac12$ for all $x\neq0$: $f$ is not continuous at the
-origin, hence not differentiable there. Along straight lines the function
+Yet $f(x, x^3) = x^6/(x^6 + x^6) = \frac12$ for all $x\neq0$, and the
+points $(x, x^3)$ tend to the origin as $x\to0$, where $f(0, 0) = 0$: $f$
+is not continuous at the origin, hence not differentiable there
+(\cref{differential:prop:first}). Along straight lines the function
 is flat at the origin; along the curve $y = x^3$ it jumps. The differential
 controls all directions \emph{at once}, uniformly, and that is more than
 controlling each direction separately.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.7]
+  % f = x^3 y/(x^6 + y^2): f = 1/2 on y = x^3, f = -1/2 on y = -x^3
+  \draw[->, gray] (-1.45,0) -- (1.55,0) node[right] {$x$};
+  \draw[->, gray] (0,-1.15) -- (0,1.25) node[above] {$y$};
+  \foreach \ang in {25,50,115,150}
+    \draw[bookdef, thick] (\ang:-1.15) -- (\ang:1.15);
+  \draw[bookpitfall, very thick, domain=-1.05:1.05, samples=60]
+    plot (\x, {\x*\x*\x});
+  \draw[bookaccent, very thick, dashed, domain=-1.05:1.05, samples=60]
+    plot (\x, {-\x*\x*\x});
+  \fill (0,0) circle (1.2pt);
+  \node[bookpitfall, anchor=west] at (1.1,1.12) {$y = x^3$: $f = \frac12$};
+  \node[bookaccent, anchor=west] at (1.1,-1.12)
+    {$y = -x^3$: $f = -\frac12$};
+  \node[bookdef, anchor=east] at (-1.1,-0.62)
+    {lines $t\mapsto tv$};
+\end{tikzpicture}
+\end{center}
+\noindent In the picture, the green segments are straight lines through
+the origin (the black dot, where $f = 0$): on each of them $f(tv)/t\to0$.
+On the red cubic $y = x^3$ the function is constantly $\frac12$, and on
+the blue dashed cubic $y = -x^3$ constantly $-\frac12$ (replace $y$ by
+$-y$ in the formula), as close to the origin as one likes.
 \end{pitfall}
 
 \section{Coordinates: partial derivatives and the Jacobian matrix}
@@ -418,9 +496,12 @@ The coordinates of $\partial_jf(a)$ are the numbers
   \partial_jF_i(x)
   = \lim_{t\to0}\frac{F_i(x_1,\dots,x_j + t,\dots,x_n) - F_i(x)}t ,
 \]
-and one exists iff the others do: the coordinates of a limit are the limits
-of the coordinates, since the coordinate maps are linear, hence continuous
-(\cref{norms-banach:cor:finite}).
+and the vector $\partial_jf(a)$ exists if and only if the $m$ numbers
+$\partial_jF_1(x),\dots,\partial_jF_m(x)$ do: the coordinates of a limit
+are the limits of the coordinates, since the coordinate maps are linear,
+hence continuous (\cref{norms-banach:cor:finite}), and conversely a
+vector whose coordinates converge converges, since
+$w = \sum_iw_ie'_i$ is a continuous function of its coordinates.
 
 \begin{theorem}[Jacobian matrix]\label{differential:thm:jacobian}
 The map $f$ is differentiable at $a$ if and only if $F$ is differentiable
@@ -532,8 +613,20 @@ there is $\delta > 0$ such that, for all $j$,
   \abs{\partial_jF(\xi) - \partial_jF(x)}\leq\varepsilon
   \qquad\text{when } \norm{\xi - x}_\infty < \delta .
 \]
-For $\norm h_\infty < \delta$ the right-hand side above is then at most
-$n\varepsilon\norm h_\infty$ in absolute value: it is $o(h)$.
+Let $\norm h_\infty < \delta$. Each point $\xi_j$ of Step~1 satisfies
+$\norm{\xi_j - x}_\infty\leq\norm h_\infty < \delta$, and
+$\abs{h_j}\leq\norm h_\infty$, so the right-hand side of Step~2 is
+bounded:
+\[
+  \Bigl|\sum_{j=1}^nh_j\bigl(\partial_jF(\xi_j) - \partial_jF(x)\bigr)
+  \Bigr|
+  \leq\sum_{j=1}^n\abs{h_j}\,\varepsilon
+  \leq n\varepsilon\norm h_\infty .
+\]
+This holds for every $\varepsilon > 0$, so the left-hand side of Step~2
+is $o(h)$ (apply the bound with $\varepsilon/n$ in place of
+$\varepsilon$). The map $h\mapsto\sum_j\partial_jF(x)\,h_j$ is linear;
+therefore $F$ is differentiable at $x$, with this map as differential.
 \end{proof}
 
 \begin{example}[A polynomial map]\label{differential:ex:c1}
@@ -647,7 +740,7 @@ of the tangent affine function of $f$ at $a$
       -- ({1.6 + 0.8*\k*\gx/\gn + 1.6*\gy/sqrt(\gn)},
        {\ay + 0.8*\k*\gy/\gn - 1.6*\gx/sqrt(\gn)});
   \draw[->, very thick, bookdef] (1.6,\ay) -- ++(1,0.289)
-    node[below right] {$h$};
+    node[pos=0.55, above=1pt, fill=white, inner sep=1pt] {$h$};
   \fill (1.6,\ay) circle (1pt) node[below left] {$a$};
 \end{tikzpicture}
 \caption{Level curves of a function $f$ (blue) and of its tangent affine
@@ -667,14 +760,30 @@ differentiable at $a$, then $\dd f(a) = 0$.
 \begin{proof}
 For every $v$, the function $g(t) = f(a + tv)$ of one variable has a local
 extremum at $t = 0$ and is differentiable there, with
-$g'(0) = \dd f(a)(v)$ by \cref{differential:cor:directional}. Hence
-$g'(0) = 0$.
+$g'(0) = \dd f(a)(v)$ by \cref{differential:cor:directional}. By the
+one-variable result (a differentiable function of one variable has
+derivative $0$ at an interior local extremum), $g'(0) = 0$. So
+$\dd f(a)(v) = 0$ for every $v\in V$, that is, $\dd f(a) = 0$.
 \end{proof}
 
 A point where $\dd f(a) = 0$ is a \emph{critical point}. Being critical is
 a property of $f$ and $a$ alone: in coordinates it says that all partial
 derivatives vanish, and the row $[\dd f(a)]P$ is zero if and only if
 $[\dd f(a)]$ is.
+
+\begin{pitfall}[What the theorem does not say]
+\emph{The converse is false.} On $\R^2$, $f(x, y) = x^2 - y^2$ has
+$[\dd f(0)] = [2x\ \ {-2y}]_{(0, 0)} = [0\ \ 0]$, yet $f(t, 0) = t^2 > 0$
+and $f(0, t) = -t^2 < 0$ for every $t\neq0$: the origin is neither a
+local maximum nor a local minimum. Deciding what a critical point is
+requires the second differential (\cref{ch:gradient-hessian}).
+
+\emph{The point must be interior.} The function $f(x) = x$ on the closed
+interval $[0, 1]$ has its maximum at $1$, where its derivative is $1$.
+The proof uses $a + tv\in U$ for $t$ of both signs, which is where $U$
+open is needed. Extrema on a set that is not open are the subject of
+\cref{ch:constrained-optimization}.
+\end{pitfall}
 
 \begin{mlthread}[Machine learning: what \texttt{backward()} computes]
 For a loss $L$ on parameter space, automatic differentiation returns the
@@ -734,22 +843,22 @@ Two different objects are tangent to the graph at $p$, and both are called
 The first is the direction of the second. The same distinction will be
 made for curved subsets of an affine space in \cref{ch:submanifolds}.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
-\begin{tikzpicture}[>=Stealth, scale=1.2]
+\begin{tikzpicture}[>=Stealth, scale=1.0]
   \draw[->, gray] (-1.2,0) -- (4.8,0);
-  \draw[->, gray] (0,-1.0) -- (0,3.3);
+  \draw[->, gray] (0,-0.9) -- (0,2.5);
+  % Gamma: y = 1.6 - 0.22(x - 2.6)^2 - 0.35(x - 2.6), slope -0.35 at p
   \draw[bookaccent, very thick, domain=0.6:4.4, samples=60]
-    plot (\x, {2.7 - 0.22*(\x-2.6)*(\x-2.6) - 0.35*(\x-2.6)});
-  % Gamma: y = 2.7 - 0.22(x - 2.6)^2 - 0.35(x - 2.6), slope -0.35 at p
-  \draw[bookdef, thick] (0.6,{2.7 - 0.35*(0.6 - 2.6)})
-    -- (4.6,{2.7 - 0.35*(4.6 - 2.6)});
-  \draw[bookpitfall, thick] (-1.2,{-0.35*(-1.2)}) -- ({1/0.35},-1.0);
-  \fill (2.6,2.7) circle (1.5pt) node[above right] {$p$};
+    plot (\x, {1.6 - 0.22*(\x-2.6)*(\x-2.6) - 0.35*(\x-2.6)});
+  \draw[bookdef, thick] (0.6,{1.6 - 0.35*(0.6 - 2.6)})
+    -- (4.6,{1.6 - 0.35*(4.6 - 2.6)});
+  \draw[bookpitfall, thick] (-1.2,{-0.35*(-1.2)}) -- ({0.8/0.35},-0.8);
+  \fill (2.6,1.6) circle (1.5pt) node[above right] {$p$};
   \fill (0,0) circle (1.5pt) node[below left] {$0$};
-  \node[bookdef, anchor=south west] at (3.75,2.3) {$p + T_p\Gamma$};
-  \node[bookpitfall, anchor=north east] at (1.5,-0.62) {$T_p\Gamma$};
-  \node[bookaccent, anchor=north] at (1.0,2.45) {$\Gamma$};
+  \node[bookdef, anchor=south west] at (3.75,1.25) {$p + T_p\Gamma$};
+  \node[bookpitfall, anchor=north east] at (1.5,-0.58) {$T_p\Gamma$};
+  \node[bookaccent, anchor=north] at (1.0,1.4) {$\Gamma$};
 \end{tikzpicture}
 \caption{The graph $\Gamma$ of a function of one variable, its tangent
 flat at $p$ (green), an affine line through $p$, and its tangent space
@@ -779,13 +888,18 @@ In bases $(e_i)$ and $(f_j)$, $B(h, k) = \sum_{i,j}h_ik_jB(e_i, f_j)$, so
   \norm{B(h, k)}\leq\Bigl(\sum_{i,j}\norm{B(e_i, f_j)}\Bigr)
   \norm h_\infty\norm k_\infty ,
 \]
-and the bound follows by equivalence of norms. By bilinearity,
+and the bound follows by equivalence of norms
+(\cref{norms-banach:thm:equivalence}): if
+$\norm h_\infty\leq c_1\norm h$ and $\norm k_\infty\leq c_2\norm k$, take
+$C = c_1c_2\sum_{i,j}\norm{B(e_i, f_j)}$. By bilinearity,
 \[
   B(a + h, b + k) = B(a, b) + B(h, b) + B(a, k) + B(h, k) .
 \]
-The middle terms are linear in $(h, k)$, and
-$\norm{B(h, k)}\leq C\norm{(h, k)}^2$ for the norm
-$\norm{(h, k)} = \max(\norm h, \norm k)$: the last term is $o((h, k))$.
+The map $(h, k)\mapsto B(h, b) + B(a, k)$ is linear. For the norm
+$\norm{(h, k)} = \max(\norm h, \norm k)$, the last term satisfies
+$\norm{B(h, k)}\leq C\norm h\norm k\leq C\norm{(h, k)}^2$, which is at
+most $\varepsilon\norm{(h, k)}$ when $\norm{(h, k)}\leq\varepsilon/C$:
+the last term is $o((h, k))$.
 \end{proof}
 
 \begin{example}[The product of matrices]\label{differential:ex:bilinear}
@@ -815,13 +929,17 @@ C\norm h^2$, which is at most $\varepsilon\norm h$ when $\norm h\leq
 \begin{example}\label{differential:ex:quadratic}
 \begin{enumerate}[nosep]
   \item For a symmetric bilinear form $b$ and $q(x) = \frac12b(x, x)$,
-        $\dd q(x) = b(x, \cdot)$. In an inner product space, with
+        the corollary gives
+        $\dd q(x)(h) = \frac12\bigl(b(h, x) + b(x, h)\bigr) = b(x, h)$
+        by symmetry: $\dd q(x) = b(x, \cdot)$. In an inner product space,
+        with
         $b(u, v) = \inner u{Sv}$
         (\cref{spectral-svd:prop:form-operator}),
         $\dd q(x) = \inner{Sx}\cdot = R_V(Sx)$: this is the linear part
         used for the quadratic loss in \cref{ch:spectral-svd}.
-  \item For the squared norm of an inner product,
-        $\dd(\norm x^2)(h) = 2\inner xh$.
+  \item For the squared norm of an inner product, $\norm x^2 = B(x, x)$
+        with $B(u, v) = \inner uv$, so
+        $\dd(\norm x^2)(h) = \inner hx + \inner xh = 2\inner xh$.
   \item On the space of $n\times n$ matrices, by the corollary with the
         product of \cref{differential:ex:bilinear} as $B$, the square
         $S(A) = A^2$ has
@@ -850,9 +968,18 @@ V$, taking $v = (\id - T)^{-1}w$ in the inequality gives $\norm w\geq(1 -
 \begin{example}[A small perturbation of the identity]
 \label{differential:ex:neumann}
 For $T = \begin{bsmallmatrix}0 & 0.5\\ 0 & 0\end{bsmallmatrix}$ with the
-Euclidean norm, $\norm T = 0.5$, and $(\id - T)^{-1} =
-\begin{bsmallmatrix}1 & 0.5\\ 0 & 1\end{bsmallmatrix}$, whose norm is
-about $1.28\leq1/(1 - 0.5) = 2$.
+Euclidean norm, $\norm{T(v_1, v_2)} = 0.5\abs{v_2}\leq0.5\norm v$ with
+equality at $v = (0, 1)$, so $\norm T = 0.5$. One checks that
+$(\id - T)\begin{bsmallmatrix}1 & 0.5\\ 0 & 1\end{bsmallmatrix} = I$, so
+$M = (\id - T)^{-1} = \begin{bsmallmatrix}1 & 0.5\\ 0 & 1
+\end{bsmallmatrix}$. Its norm is the square root of the largest
+eigenvalue of
+$M^\top M = \begin{bsmallmatrix}1 & 0.5\\ 0.5 & 1.25\end{bsmallmatrix}$
+(\cref{spectral-svd:cor:svd}); the eigenvalues are
+$\frac12\bigl(2.25\pm\sqrt{2.25^2 - 4}\bigr)$, the larger one is $1.640$,
+and $\norm M = \sqrt{1.640} = 1.28\leq1/(1 - 0.5) = 2$. Without
+$\norm T < 1$ the conclusion can fail: $T = \id$ has $\norm T = 1$ and
+$\id - T = 0$ is not invertible.
 \end{example}
 
 \begin{proposition}[The inverse]\label{differential:prop:inverse}
@@ -948,9 +1075,24 @@ differentiable), and
   \log\det(A + H) - \log\det A = \log(1 + u) ,
   \qquad u = \tr(A^{-1}H) + o(H) .
 \]
-Since $\log(1 + u) = u + o(u)$ and $u$ is at most a constant times
-$\norm H$, this is $\tr(A^{-1}H) + o(H)$.
+Here $u = \det(A + H)/\det A - 1$, by the expansion of $\det(A + H)$
+above. The logarithm has derivative $1$ at $1$, so
+$\log(1 + u) = u + \sigma(u)$ with $\sigma(u) = o(u)$. Moreover
+$\abs u\leq c\norm H$ for some constant $c$ and all small $H$ (the first
+term of $u$ is linear in $H$, the second is $o(H)$). Given
+$\varepsilon > 0$, $\abs{\sigma(u)}\leq\varepsilon\abs u
+\leq\varepsilon c\norm H$ for $H$ small enough: $\sigma(u) = o(H)$.
+Therefore $\log\det(A + H) - \log\det A = \tr(A^{-1}H) + o(H)$.
 \end{proof}
+
+At a matrix $A$ that is not invertible the determinant is still
+differentiable (it is a polynomial), but the formula of
+\cref{differential:prop:det} has no meaning there; the differential is
+then given by the partial derivatives of the polynomial
+(\cref{differential:thm:jacobian}). For
+$A = \begin{bsmallmatrix}1 & 0\\0 & 0\end{bsmallmatrix}$, for instance,
+$\det(A + H) = (1 + H_{11})H_{22} - H_{12}H_{21} = H_{22} + {}$terms of
+degree two, so $\dd(\det)(A)(H) = H_{22}$.
 
 \begin{remark}[Where the transposes of matrix calculus come from]
 \label{differential:rem:frobenius}
@@ -982,8 +1124,14 @@ of storing a covector as a vector, here as everywhere else
         not differentiable at $0$, so $\sigma$ is not differentiable at
         the points having a zero coordinate. Libraries return $0$ there:
         a convention, not a derivative.
-  \item \emph{Softmax} $p(z)_i = e^{z_i}/\sum_ke^{z_k}$:
-        $\partial_jp_i = p_i(\delta_{ij} - p_j)$, so
+  \item \emph{Softmax} $p(z)_i = e^{z_i}/S$ with $S = \sum_ke^{z_k}$.
+        By the rule for a quotient, with $\partial_je^{z_i} =
+        \delta_{ij}e^{z_i}$ and $\partial_jS = e^{z_j}$,
+        \[
+          \partial_jp_i = \frac{\delta_{ij}e^{z_i}S - e^{z_i}e^{z_j}}{S^2}
+          = \delta_{ij}p_i - p_ip_j = p_i(\delta_{ij} - p_j) ,
+        \]
+        so
         \[
           Dp(z) = \diag(p) - pp^\top .
         \]
@@ -992,7 +1140,9 @@ of storing a covector as a vector, here as everywhere else
         the hyperplane $\sum_ih_i = 0$, the direction of the simplex
         (\cref{affine-spaces:ex:simplex}).
   \item \emph{Cross-entropy on logits},
-        $\ell(z) = -z_y + \log\sum_ke^{z_k}$ for the label $y$: its
+        $\ell(z) = -z_y + \log\sum_ke^{z_k}$ for the label $y$:
+        $\partial_j\ell = -\delta_{jy} + e^{z_j}/\sum_ke^{z_k}
+        = p_j - \delta_{jy}$, so its
         differential is the row $[\dd\ell(z)] = (p - e_y)^\top$, where
         $e_y$ is the one-hot column of the label. It is a covector on the
         space of logits. Its entries are those of the difference $p - y$
@@ -1026,10 +1176,16 @@ coordinates in which the parameters happen to be stored.
 \cref{differential:cor:directional}, $Df(a)v$ is approximated by the
 quotient $\bigl(f(a + tv) - f(a)\bigr)/t$ for small $t$. This is the
 standard test of a hand-written derivative, and the notebook uses it
-throughout. The step $t$ cannot be taken arbitrarily small: the
-subtraction loses digits, and in double precision the best accuracy of
-this quotient is about $10^{-8}$, reached near $t = 10^{-8}$. The
-symmetric quotient $\bigl(f(a + tv) - f(a - tv)\bigr)/2t$ does better.
+throughout. The step $t$ cannot be taken arbitrarily small. For a
+function with a bounded second derivative along the line, the quotient
+differs from $Df(a)v$ by a term of order $t$; and the two values of $f$
+are computed with a relative error of about $\eta = 10^{-16}$ in double
+precision, so their difference, divided by $t$, carries an error of order
+$\eta/t$. The sum $t + \eta/t$ is smallest for $t = \sqrt\eta$: the best
+accuracy of this quotient is about $10^{-8}$, reached near
+$t = 10^{-8}$. The symmetric quotient
+$\bigl(f(a + tv) - f(a - tv)\bigr)/2t$ does better, its first error
+being of order $t^2$.
 
 \section{Where the chapter leads}\label{differential:sec:outlook}
 

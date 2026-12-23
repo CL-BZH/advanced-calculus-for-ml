@@ -51,21 +51,34 @@ Write the two expansions
   g(b + k) = g(b) + Dg(b)k + s(k),
 \]
 with $r(h) = o(h)$ and $s(k) = o(k)$. Put $k(h) = Df(a)h + r(h)$, so that
-$f(a + h) = b + k(h)$. Then
-\[
-  g\bigl(f(a + h)\bigr)
-  = g(b) + Dg(b)Df(a)h + Dg(b)r(h) + s\bigl(k(h)\bigr) .
-\]
+$f(a + h) = b + k(h)$. Substituting $k = k(h)$ in the second expansion
+and using the linearity of $Dg(b)$,
+\begin{align*}
+  g\bigl(f(a + h)\bigr) = g\bigl(b + k(h)\bigr)
+  &= g(b) + Dg(b)\bigl(Df(a)h + r(h)\bigr) + s\bigl(k(h)\bigr)\\
+  &= g(b) + Dg(b)Df(a)h + Dg(b)r(h) + s\bigl(k(h)\bigr) .
+\end{align*}
 The third term is $o(h)$ by \cref{differential:lem:little-o}. For the
 fourth, \cref{differential:prop:first} gives a constant
 $C = \norm{Df(a)} + 1$ and $\delta_1 > 0$ with $\norm{k(h)}\leq C\norm h$
 for $\norm h < \delta_1$. Let $\varepsilon > 0$, and choose $\delta_2$
 such that $\norm{s(k)}\leq\varepsilon\norm k$ for $\norm k < \delta_2$.
 For $\norm h < \min(\delta_1, \delta_2/C)$ we get
+$\norm{k(h)}\leq C\norm h < \delta_2$, hence
 $\norm{s(k(h))}\leq\varepsilon\norm{k(h)}\leq\varepsilon C\norm h$. So
 the fourth term is $o(h)$ as well, and the linear map $Dg(b)\circ Df(a)$
 satisfies the definition of the differential of $g\circ f$ at $a$.
 \end{proof}
+
+Note where each differential is taken: $Df$ at the point $a$, and $Dg$
+at the point $b = f(a)$ where $f$ has sent $a$, not at $a$ (the map $g$
+is not even defined on $\Aff$). In one variable this is the familiar
+$(g\circ f)'(a) = g'\bigl(f(a)\bigr)\,f'(a)$: for $f(x) = x^2$ and
+$g(y) = \sin y$, $\frac{\dd}{\dd x}\sin(x^2) = \cos(x^2)\cdot2x$, with
+the cosine evaluated at $x^2$. Both hypotheses are needed: for
+$f(x) = x$ and $g(y) = \abs y$ at $a = 0$, the composition $\abs x$ is
+not differentiable at $0$, although $f$ is; what fails is the
+differentiability of $g$ at $b = f(0) = 0$.
 
 \begin{keyidea}
 The tangent affine map of a composition is the composition of the tangent
@@ -82,8 +95,11 @@ $x$, $y$ and $z$ in $\Aff$, $\Bff$ and $\mathcal C$,
 \[
   \frac{\partial z_i}{\partial x_j}
   = \sum_k\frac{\partial z_i}{\partial y_k}
-    \frac{\partial y_k}{\partial x_j} .
+    \frac{\partial y_k}{\partial x_j} ,
 \]
+where the partial derivatives $\partial z_i/\partial y_k$ are evaluated
+at the coordinates of $b = f(a)$ and the $\partial y_k/\partial x_j$ at
+those of $a$.
 \end{corollary}
 
 \begin{proof}
@@ -124,28 +140,65 @@ directly gives the same row.
 \end{corollary}
 
 \begin{proof}
-(1) $D(g\circ f)(a) = Dg(f(a))\circ Df(a)$ depends continuously on $a$:
-$f$, $Df$ and $Dg$ are continuous, and so is the composition of linear
-maps, since
-$\norm{B'A' - BA}\leq\norm{B'}\norm{A' - A} + \norm{B' - B}\norm A$.
+(1) By the chain rule $g\circ f$ is differentiable at every point, with
+$D(g\circ f)(a) = Dg(f(a))\circ Df(a)$. The map $a\mapsto Df(a)$ is
+continuous by hypothesis, and so is $a\mapsto Dg(f(a))$, as the
+composition of the continuous maps $f$
+(\cref{differential:prop:first}) and $Dg$. The composition of linear
+maps is continuous as well: writing $B'A' - BA = B'(A' - A) + (B' - B)A$,
+\[
+  \norm{B'A' - BA}\leq\norm{B'}\norm{A' - A} + \norm{B' - B}\norm A ,
+\]
+which tends to $0$ when $A'\to A$ and $B'\to B$. Therefore
+$a\mapsto D(g\circ f)(a)$ is continuous.
+
 (2) $p = B\circ(f_1, f_2)$. The pair $(f_1, f_2)$ is differentiable at
-$a$, and its differential sends $h$ to the pair of $Df_1(a)h$ and
-$Df_2(a)h$ (\cref{differential:prop:first}); moreover
-$DB(u, v)(h_1, h_2) = B(h_1, v) + B(u, h_2)$
-(\cref{differential:prop:bilinear}). (3) Differentiating
-$f^{-1}\circ f = \id$ at $a$ and $f\circ f^{-1} = \id$ at $b$ gives
+$a$, and its differential sends $h$ to the pair
+$\bigl(Df_1(a)h, Df_2(a)h\bigr)$ (\cref{differential:prop:first}(4));
+moreover $DB(u, v)(h_1, h_2) = B(h_1, v) + B(u, h_2)$
+(\cref{differential:prop:bilinear}). By the chain rule, with
+$(u, v) = (f_1(a), f_2(a))$ and $(h_1, h_2) = (Df_1(a)h, Df_2(a)h)$,
+\[
+  Dp(a)h = DB\bigl(f_1(a), f_2(a)\bigr)\bigl(Df_1(a)h, Df_2(a)h\bigr)
+  = B\bigl(Df_1(a)h, f_2(a)\bigr) + B\bigl(f_1(a), Df_2(a)h\bigr) .
+\]
+
+(3) The identity map is affine with linear part $\id$. Differentiating
+$f^{-1}\circ f = \id_U$ at $a$ and $f\circ f^{-1} = \id_{U'}$ at $b$ by
+the chain rule gives
 $D(f^{-1})(b)\circ Df(a) = \id_V$ and
-$Df(a)\circ D(f^{-1})(b) = \id_W$.
+$Df(a)\circ D(f^{-1})(b) = \id_W$: the linear map $Df(a)$ has the
+two-sided inverse $D(f^{-1})(b)$. A linear isomorphism between $V$ and
+$W$ exists only if $\dim V = \dim W$.
 \end{proof}
+
+\begin{pitfall}[The inverse must be assumed differentiable]
+In \cref{chain-rule-autodiff:cor:consequences}(3) the differentiability
+of $f^{-1}$ is a hypothesis, not a conclusion. The function $f(x) = x^3$
+is a bijection of $\R$ onto itself, differentiable everywhere, with
+$f'(0) = 0$. Its inverse $f^{-1}(y) = y^{1/3}$ is not differentiable at
+$0 = f(0)$: the quotient $\bigl(f^{-1}(y) - f^{-1}(0)\bigr)/y = y^{-2/3}$
+has no finite limit as $y\to0$. This agrees with item~(3): if $f^{-1}$
+were differentiable at $0$, $f'(0)$ would be invertible. That an
+invertible differential is also \emph{sufficient}, near the point, is the
+inverse function theorem (\cref{ch:inverse-implicit}).
+\end{pitfall}
 
 \begin{example}\label{chain-rule-autodiff:ex:first}
 \begin{enumerate}[nosep]
   \item \emph{The norm of an inner product space.} Away from $0$,
         $\norm x = \sqrt{q(x)}$ with $q(x) = \inner xx$ and
-        $\dd q(x)(h) = 2\inner xh$ (\cref{differential:ex:quadratic}), so
+        $\dd q(x)(h) = 2\inner xh$ (\cref{differential:ex:quadratic}).
+        The square root has derivative $1/(2\sqrt t)$ at $t > 0$, so by
+        the chain rule
         \[
-          \dd(\norm\cdot)(x)(h) = \frac{\inner xh}{\norm x} .
+          \dd(\norm\cdot)(x)(h)
+          = \frac1{2\sqrt{q(x)}}\,\dd q(x)(h)
+          = \frac{2\inner xh}{2\norm x}
+          = \frac{\inner xh}{\norm x} .
         \]
+        At $x = 0$ the norm is not differentiable
+        (\cref{differential:exr:2}), and the formula has no meaning.
   \item \emph{Along a curve.} If $c$ is a differentiable curve in $U$ and
         $L:U\to\R$ is differentiable, then
         $(L\circ c)'(t) = \dd L(c(t))\bigl(c'(t)\bigr)$: the rate of
@@ -158,7 +211,10 @@ $Df(a)\circ D(f^{-1})(b) = \id_W$.
   \item \emph{Least squares.} Let $A:V\to W$ be linear between inner
         product spaces and $f(x) = \frac12\norm{Ax - b}^2$. Then
         $f = q\circ\ell$ with $\ell(x) = Ax - b$ affine and
-        $q(y) = \frac12\norm y^2$, so
+        $q(y) = \frac12\norm y^2$. Here $D\ell(x) = A$
+        (\cref{differential:prop:first}(2)) and $\dd q(y)(k) = \inner yk$
+        (\cref{differential:ex:quadratic}), so by the chain rule and the
+        definition of the adjoint
         \[
           \dd f(x)(h) = \dd q(Ax - b)(Ah) = \inner{Ax - b}{Ah}
           = \inner{\adj A(Ax - b)}h .
@@ -308,9 +364,19 @@ induction,
 \end{proposition}
 
 \begin{proof}
-\Cref{chain-rule-autodiff:prop:two-readings}, applied $N - 1$ times.
+(1) By the recursion, $v_N = J_Nv_{N-1} = J_NJ_{N-1}v_{N-2} = \dots
+= J_N\cdots J_1v = Df(a_0)v$. (2) By the recursion,
+$\psi_0 = \dual{J_1}\psi_1 = \dual{J_1}\dual{J_2}\psi_2 = \dots
+= \dual{J_1}\cdots\dual{J_N}\psi$, and the dual of a composition is the
+composition of the duals in the reverse order
+(\cref{duality:prop:rules}):
+$\dual{J_1}\cdots\dual{J_N} = \dual{(J_N\cdots J_1)} = \dual{Df(a_0)}$.
 \end{proof}
 
+% the text and its figure are kept on one page
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
 The two recursions do not use the same information at the same time.
 \begin{itemize}[nosep]
   \item In forward mode, $v_k$ needs $J_k$, which depends on $a_{k-1}$:
@@ -321,9 +387,8 @@ The two recursions do not use the same information at the same time.
         evaluated first, and the points $a_0,\dots,a_{N-1}$ kept, before
         the covector travels back (\cref{chain-rule-autodiff:fig:modes}).
 \end{itemize}
-
-\begin{figure}[ht]
-\centering
+\par\medskip
+{\centering
 \begin{tikzpicture}[>=Stealth,
   box/.style={draw, bookaccent, thick, rounded corners=2pt,
               minimum width=1.0cm, minimum height=0.7cm}]
@@ -357,13 +422,14 @@ The two recursions do not use the same information at the same time.
   \node[bookdef, anchor=west, font=\small] at (10.1,1.1) {forward mode};
   \node[bookpitfall, anchor=west, font=\small] at (10.1,-1.1)
     {reverse mode};
-\end{tikzpicture}
-\caption{Evaluation of a composition (middle), forward mode (top) and
+\end{tikzpicture}\par}
+\captionof{figure}{Evaluation of a composition (middle), forward mode (top) and
 reverse mode (bottom). Velocities are computed in the order of the
 evaluation; covectors in the opposite order, after the evaluation has
 produced and stored the intermediate points on which the $J_k$ depend.}
 \label{chain-rule-autodiff:fig:modes}
-\end{figure}
+\end{minipage}
+\par\medskip
 
 \begin{example}[Both modes by hand]\label{chain-rule-autodiff:ex:hand}
 Let $f = f_2\circ f_1$ with
@@ -400,7 +466,14 @@ Let $J$ be the $m\times n$ Jacobian matrix of $f$ at $a_0$.
 \end{proposition}
 
 \begin{proof}
-$J[e_j]$ is the $j$th column of $J$ and $[e_i^*]J$ its $i$th row.
+By \cref{chain-rule-autodiff:prop:modes}, a forward pass with $v = e_j$
+returns $Df(a_0)e_j$, whose column is $J[e_j]$: the product of $J$ by the
+column with a $1$ in position $j$ and zeros elsewhere, that is, the $j$th
+column of $J$. A reverse pass with $\psi = e_i^*$ returns
+$\dual{Df(a_0)}e_i^*$, whose row is $[e_i^*]J$: the product of the row
+with a $1$ in position $i$ by $J$, that is, the $i$th row of $J$. For
+$m = 1$ the matrix $J$ is the single row $[\dd f(a_0)]$ of the $n$
+partial derivatives (\cref{differential:sec:covector}).
 \end{proof}
 
 In terms of matrices, both modes compute the product
@@ -497,6 +570,40 @@ derivative at $t = 0$ of $t\mapsto L(\theta + t(0,\dots,H_k,\beta_k,\dots,
 $(\delta_k)_i$ and on $(H_k)_{ij}$ it is $(\delta_k)_i(a_{k-1})_j$.
 \end{proof}
 
+\paragraph{A small network by hand.} Take $N = 2$, $d_0 = d_1 = 2$ and
+$d_2 = 1$, with $s_1(t) = t^2$, $\sigma_2$ the identity and
+$\ell(a) = \frac12(a - y)^2$ for the target $y = 1$. Let
+\[
+  x = a_0 = \begin{bmatrix}1\\2\end{bmatrix},\quad
+  W_1 = \begin{bmatrix}1 & 0\\-1 & 1\end{bmatrix},\quad
+  b_1 = \begin{bmatrix}0\\0\end{bmatrix},\quad
+  W_2 = \begin{bmatrix}1 & 3\end{bmatrix},\quad b_2 = 0 .
+\]
+\emph{Forward pass.} $z_1 = W_1a_0 + b_1 = (1, 1)$,
+$a_1 = (1^2, 1^2) = (1, 1)$, $z_2 = a_2 = W_2a_1 + b_2 = 1 + 3 = 4$ and
+$L = \frac12(4 - 1)^2 = 4.5$.
+\emph{Backward pass.} $[\dd\ell(a_2)] = [a_2 - y] = [3]$ and $s_2' = 1$,
+so $\delta_2 = [3]$. Then, with $s_1'(z_1) = (2z_{1,1}, 2z_{1,2}) = (2, 2)$,
+\[
+  \delta_1 = \delta_2\,W_2\,\diag\bigl(s_1'(z_1)\bigr)
+  = \begin{bmatrix}3\end{bmatrix}\begin{bmatrix}1 & 3\end{bmatrix}
+    \begin{bmatrix}2 & 0\\0 & 2\end{bmatrix}
+  = \begin{bmatrix}6 & 18\end{bmatrix} .
+\]
+\emph{Partial derivatives.} For the second layer,
+$\partial L/\partial b_2 = \delta_2 = 3$ and
+$\partial L/\partial(W_2)_{1j} = \delta_2\,(a_1)_j$: the array
+$[3\ \ 3]$. For the first layer, $\partial L/\partial(b_1)_i = (\delta_1)_i$:
+the array $(6, 18)$; and
+$\partial L/\partial(W_1)_{ij} = (\delta_1)_i(a_0)_j$: the array
+$\begin{bsmallmatrix}6\cdot1 & 6\cdot2\\18\cdot1 & 18\cdot2
+\end{bsmallmatrix} = \begin{bsmallmatrix}6 & 12\\18 & 36
+\end{bsmallmatrix}$. \emph{Check of one entry.} Replace $(W_1)_{11} = 1$
+by $w$ and keep everything else: $z_1 = (w, 1)$, $a_1 = (w^2, 1)$,
+$a_2 = w^2 + 3$ and $L = \frac12(w^2 + 2)^2$, whose derivative
+$(w^2 + 2)\cdot2w$ equals $6$ at $w = 1$, the entry found above.
+
+\medskip
 Several remarks are in order.
 \begin{itemize}[nosep]
   \item \emph{It is reverse mode.} The recursion for $\delta_k$ is that
@@ -579,10 +686,14 @@ $\phi(\Sigma(v_1, v_2)) = \phi(v_1) + \phi(v_2)
 \end{proof}
 
 \begin{example}[A variable used twice]\label{chain-rule-autodiff:ex:copy}
-In $g(x) = x\cdot\sin x$, the value $x$ is copied to the two factors.
-Reverse mode sends back one covector along each copy, $\sin x$ from the
-first factor and $x\cos x$ from the second, and adds them at the fork:
-$g'(x) = \sin x + x\cos x$.
+In $g(x) = x\cdot\sin x$, the value $x$ is copied to the two factors:
+$g(x) = G(x, x)$ with $G(x_1, x_2) = x_1\sin x_2$. Start from the
+covector $1$ on the output. The product $x_1\cdot u$, with $u = \sin x_2$,
+sends back $u = \sin x$ to its first argument $x_1$ and $x_1 = x$ to its
+second argument $u$; the sine then pulls $x$ back to $x\cos x_2 = x\cos x$
+on $x_2$. So one covector comes back along each copy, $\sin x$ along the
+first and $x\cos x$ along the second, and reverse mode adds them at the
+fork: $g'(x) = \sin x + x\cos x$.
 \end{example}
 
 \begin{proposition}[A value used twice]\label{chain-rule-autodiff:prop:fanout}
@@ -601,7 +712,12 @@ $g = G\circ\Delta$, where $\Delta(x) = (x, x)$ is affine with linear part
 the copy map. By \cref{chain-rule-autodiff:prop:two-readings}(3) and
 \cref{chain-rule-autodiff:lem:copy},
 $\dd g(a) = \dual\Delta\,\dd G(a, a)$ is the sum of the two components of
-$\dd G(a, a)$.
+$\dd G(a, a)$. Explicitly, for $h\in V$, by linearity of $\dd G(a, a)$,
+\[
+  \dd g(a)(h) = \dd G(a, a)(h, h)
+  = \dd G(a, a)(h, 0) + \dd G(a, a)(0, h)
+  = \partial_1G(a, a)(h) + \partial_2G(a, a)(h) .
+\]
 \end{proof}
 
 \begin{keyidea}
@@ -611,16 +727,18 @@ the sum, over all the places where the variable is used, of the covectors
 pulled back from those places.
 \end{keyidea}
 
+% the text and its table are kept on one page
+\par\medskip\noindent
+\begin{minipage}{\linewidth}
+\setlength{\parskip}{4pt plus 2pt}
 This is the rule applied by a reverse-mode library on the graph of the
 operations it has recorded. Each elementary operation comes with its
 pull-back (\cref{chain-rule-autodiff:tab:local}), the nodes are visited in
 the reverse of the order of evaluation, and contributions are accumulated
 by addition. \Cref{chain-rule-autodiff:fig:graph} shows it on
 \cref{chain-rule-autodiff:ex:hand}, where each input is used twice.
-
-\begin{table}[ht]
-\centering
-\small
+\par\medskip
+{\centering\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Operation & Differential & Pull-back \\
@@ -635,12 +753,12 @@ linear map $x\mapsto Wx$ & $h\mapsto Wh$ & $[\psi]\mapsto[\psi]W$ \\
 $\sigma$ on each coordinate & $h\mapsto\diag(s'(x))h$
   & $[\psi]\mapsto[\psi]\diag(s'(x))$ \\
 \bottomrule
-\end{tabular}
-\caption{Elementary operations with their differentials and pull-backs.}
+\end{tabular}\par}
+\captionof{table}{Elementary operations with their differentials and pull-backs.}
 \label{chain-rule-autodiff:tab:local}
-\end{table}
+\end{minipage}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth,
   var/.style={draw, bookaccent, thick, circle, minimum size=0.95cm,
