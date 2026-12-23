@@ -95,11 +95,22 @@ Fix a point, let $v = X(p)$ and let $\beta$ be a covector.
         $i_v\operatorname{vol} = \star(Rv)$.
   \item \emph{Bijection.} At each point $R$ is invertible and
         $\star\star = \pm1$, so $v\mapsto\star(Rv)$ is a linear bijection
-        from $T_pM$ onto the $(n - 1)$-covectors. In a positive chart the
-        components of the field are, up to signs and the factor
-        $\pm\sqrt{\det G}$, linear combinations with smooth coefficients
-        of those of the form, and conversely; so the inverse sends smooth
-        forms to smooth fields. \qedhere
+        from $T_pM$ onto the $(n - 1)$-covectors. For smoothness, take
+        a positive chart, where $\operatorname{vol} = \sqrt{\det G}\,
+        \dd x_1\wedge\dots\wedge\dd x_n$, and $X = \sum_iX_i\,\partial_i$.
+        By (2) of \cref{differential-forms:prop:interior},
+        \[
+          i_X\operatorname{vol} = \sum_i(-1)^{i-1}\sqrt{\det G}\;X_i\,
+          \dd x_1\wedge\dots\wedge\widehat{\dd x_i}\wedge\dots\wedge
+          \dd x_n .
+        \]
+        So the component $\omega_i$ of the form on the $i$th basis
+        $(n - 1)$-form is $(-1)^{i-1}\sqrt{\det G}\,X_i$, and conversely
+        $X_i = (-1)^{i-1}\omega_i/\sqrt{\det G}$: the components of the
+        form are smooth exactly when those of the field are, because
+        $\sqrt{\det G}$ is smooth and positive. Therefore the map and
+        its inverse send smooth fields to smooth forms and back.
+        \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -211,6 +222,35 @@ orientation (\cref{stokes:def:bdry-orientation}).
         (\cref{stokes:def:integral}). \qedhere
 \end{enumerate}
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.5]
+  \draw[bookintuition!70!black, very thick] (0,0) .. controls (1.5,1.6)
+    and (3.5,-0.6) .. (5.2,1.0)
+    node[right, black] {$c$};
+  \coordinate (P) at (2.525,0.5);
+  \draw[bookpitfall, dashed] ($(P)+(0.519,-0.087)$) -- ($(P)+(0.8,1.6)$);
+  \draw[->, thick] (P) -- ++(1.578,-0.263) node[below right=-2pt] {$\tau$};
+  \draw[->, very thick, bookaccent] (P) -- ++(0.8,1.6)
+    node[above] {$X$};
+  \draw[->, very thick, bookpitfall] (P) -- ++(0.519,-0.087);
+  \fill (P) circle (1.1pt);
+  \node[above left=1pt] at (P) {$c(t)$};
+  \node[bookpitfall, below=3pt] at ($(P)+(0.2,-0.05)$)
+    {\small $\inner X\tau\,\tau$};
+  \node[align=left] at (7.4,0.9)
+    {$(RX)(\tau) = \inner X\tau$\\[2pt]
+     $=$ component of $X$\\[2pt]
+     \phantom{$=$} along the curve};
+\end{tikzpicture}
+\caption{The work form of $X$, evaluated on the unit tangent $\tau$ of a
+curve at the point $c(t)$, is the component of $X$ along the curve; the
+component across the curve (dashed) does no work. In the picture
+$\inner X\tau\approx0.33$: the projection $\inner X\tau\,\tau$ is a
+third of $\tau$.}
+\label{vector-calculus:fig:work}
+\end{figure}
 
 \begin{example}[Flux of the radial field through a sphere]
 \label{vector-calculus:ex:flux}
@@ -437,6 +477,35 @@ $f(x) = \int_0^1\inner{X(tx)}x\,\dd t = \int_0^13t^2x_1x_2x_3\,\dd t =
 x_1x_2x_3$, and indeed $\operatorname{grad}(x_1x_2x_3) = X$.
 \end{example}
 
+\begin{pitfall}[On a domain with a hole, (3) fails]
+The star-shaped hypothesis of
+\cref{vector-calculus:prop:identities}~(3) cannot be dropped; the
+identities (2) are local, the potentials are not.
+\begin{itemize}[nosep]
+  \item \emph{Curl $0$, not a gradient.} On $\R^3$ without the third
+        axis, $X = \frac1{x_1^2 + x_2^2}(-x_2, x_1, 0)$ has the work form
+        $\frac{x_1\,\dd x_2 - x_2\,\dd x_1}{x_1^2 + x_2^2}$, the angle
+        form of \cref{differential-forms:ex:angle}, which is closed: so
+        $\operatorname{curl}X = 0$. But its circulation along the unit
+        circle of the plane $x_3 = 0$ is $2\pi$
+        (\cref{stokes:ex:computing}), while the circulation of a
+        gradient along a closed curve is $0$
+        (\cref{stokes:cor:consequences}~(1) on the circle). So $X$ is
+        not a gradient: the domain has a hole that a curve can go
+        around.
+  \item \emph{Divergence $0$, not a curl.} On $\R^3\setminus\{0\}$,
+        $Y = E/r^3$ with $E(x) = x$ and $r = \norm x$ has divergence $0$
+        (\cref{vector-calculus:exr:2}). Its flux through the unit sphere
+        is $\int_{S^2}\inner Y\nu\,\dd\sigma = \int_{S^2}1\,\dd\sigma =
+        4\pi$, because $\inner Y\nu = \norm x^2/r^3 = 1$ there. If $Y$
+        were $\operatorname{curl}Z$, its flux form would be the exact
+        form $\dd(RZ)$, whose integral over the sphere, a compact
+        surface without boundary, is $0$
+        (\cref{stokes:cor:consequences}~(1)). So $Y$ is not a curl: the
+        domain has a hole that a surface can enclose.
+\end{itemize}
+\end{pitfall}
+
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.85]
@@ -555,8 +624,18 @@ and a function $f$,
   = \frac{\partial f}{\partial r}\,\partial_r
   + \frac1{r^2}\frac{\partial f}{\partial\theta}\,\partial_\theta ,
 \]
-the second because the components of the gradient are
-$G^{-1}[\dd f]^\top$.
+The first is (1) of \cref{vector-calculus:prop:div-mu} with $\rho = r$
+and the coordinates $(r, \theta)$:
+$\operatorname{div}X = \frac1r\bigl(\partial_r(rX_r) +
+\partial_\theta(rX_\theta)\bigr)$, and $\partial_\theta(rX_\theta) =
+r\,\partial_\theta X_\theta$ since $r$ does not depend on $\theta$. The
+second holds because the components of the gradient are
+$G^{-1}[\dd f]^\top$, with $G^{-1} = \diag(1, 1/r^2)$ and
+$[\dd f] = (\partial_rf, \partial_\theta f)$. For instance $f = r^2$,
+that is, $x^2 + y^2$, has $\operatorname{grad}f = 2r\,\partial_r$ and
+$\Delta f = \operatorname{div}\operatorname{grad}f =
+\frac1r\partial_r(r\cdot2r) = 4$, as $\partial_x^2f + \partial_y^2f =
+2 + 2$ in Cartesian coordinates.
 \end{example}
 
 \begin{pitfall}[Components in curvilinear coordinates]
@@ -805,8 +884,12 @@ In particular, for functions with compact support,
 On $\R$ the proposition is $\int f'X = -\int fX'$ for $fX$ with compact
 support. For $f(x) = g(x) = e^{-x^2}$, which do not have compact support
 but decrease fast enough for the formula to hold (integrate by parts on
-$[-a, a]$ and let $a\to\infty$), $\int(-g'')f = \int(f')^2 =
-\int4x^2e^{-2x^2}\,\dd x = \sqrt{\pi/2}$, a positive number, as
+$[-a, a]$ and let $a\to\infty$), $f'(x) = -2xe^{-x^2}$ and
+$\int(-g'')f = \int(f')^2 = \int4x^2e^{-2x^2}\,\dd x$. One more
+integration by parts, $\int x\cdot xe^{-2x^2}\,\dd x =
+\frac14\int e^{-2x^2}\,\dd x = \frac14\sqrt{\pi/2}$ (the Gaussian
+integral $\int e^{-ax^2}\,\dd x = \sqrt{\pi/a}$ with $a = 2$), gives the
+value $4\cdot\frac14\sqrt{\pi/2} = \sqrt{\pi/2}$, a positive number, as
 $-\Delta$ is non-negative.
 \end{example}
 
