@@ -154,18 +154,24 @@ translation table.
   plots are computed, not sketched by hand, when they are meant to be read
   quantitatively.
 - A figure or table sits on the page of the text that uses it. A float
-  is written right after the paragraph that cites it, as
+  is written right after the paragraph or box that cites it, as
   `\begin{figure}[ht]`, or `\begin{figure}[H]` (package `float`) when
-  it must not move. `\needspace{<length>}` (package `needspace`) before
-  the citing paragraph, a heading or a list item starts a new page when
-  less than `<length>` is left, so that text and figure stay together;
-  it goes between paragraphs or items, never inside a box. Inside a box,
-  a list or beside a column of text, where a float cannot go, the
-  picture is set in a `minipage` with `\captionof{figure}{...}`.
-  Chapters define no placement macros of their own and use no raw
-  `\penalty`/`\vskip` breaks. After a change that moves text, the pages
-  are checked again (figure and citing text on the same page, no page
-  more than about a quarter empty).
+  it must not move. `\Needspace{<n>\baselineskip}` (package
+  `needspace`) before the citing paragraph, box or heading starts a new
+  page when less than that height is left, so that text and figure stay
+  together; `<n>` is the height of the text plus that of the figure. It
+  goes between paragraphs, never inside a box. When the citing sentence
+  is inside a long box or a list (a `pitfall`, an `example`, an item),
+  where a float cannot go, the picture is set inside the box, right
+  after that sentence, in a `minipage` with `\captionof{figure}{...}`;
+  there the soft form `\needspace{...}` before the paragraph or item is
+  only a hint to the box's own page breaking. Chapters define no
+  placement macros of their own and use no raw `\penalty`/`\vskip`
+  breaks. A later mention of a figure that may fall on another page
+  gives the page: "(Fig. 8.3, p. 138)". After a change that moves text,
+  the pages are checked again (figure and first citation on the same
+  page, no page more than about a third empty except at the end of a
+  chapter).
 - LaTeX sources are wrapped at 80 columns.
 
 ## Notebooks
