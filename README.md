@@ -19,8 +19,8 @@ book keeps three such pairs apart from beginning to end:
 and it applies two tests to every formula and algorithm: does it change
 when the **origin** moves, and does it change when the **basis** changes?
 
-**Status: work in progress.** The 26 chapters and Appendices A and B are
-drafted.
+**Status.** The 26 chapters and Appendices A and B are complete. The text
+may still be revised.
 
 The PDF is rebuilt by GitHub Actions on every push to `main`:
 [PDF of the latest push](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning.pdf).
