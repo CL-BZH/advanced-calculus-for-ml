@@ -141,6 +141,13 @@ boxes; every exercise has a complete solution at the end of the book. See
 
 ## Related
 
+[Multivariable Differential Calculus](https://github.com/CL-BZH/multivariable-differential-calculus),
+a gentler first reading for Part II: lecture notes in coordinates, with points
+of $\mathbb{R}^n$, column vectors and Jacobian matrices. They go from the chain
+rule in two variables to the Inverse and Implicit Function Theorems, Lagrange
+multipliers and the Karush–Kuhn–Tucker conditions, with many figures and
+counterexamples.
+
 [Notes on Machine Learning](https://github.com/CL-BZH/ml-notes-book), whose
 chapter on the geometry of the gradient was the starting point of this
 book.
