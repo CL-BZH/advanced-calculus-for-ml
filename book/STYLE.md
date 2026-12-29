@@ -102,6 +102,7 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $a + v$, $b - a$ | | point plus vector; the vector from $a$ to $b$ |
 | $x$, $\omega$, $\beta$, $\gamma$ | | coordinate arrays of $a$, $w$, $f(o)$, $g$ |
 | $\vec f$ | `\lin{f}` | linear part of an affine map $f$ |
+| $(3, 2)$ versus $\begin{bsmallmatrix}3\\2\end{bsmallmatrix}$ | | a tuple (vector or point of $\R^n$): round brackets and commas; a matrix: square brackets, no commas. A vector has a column, it is not one; a tuple is never transposed; a column of numbers appears only as $[v]$ or in a product of matrices |
 | $[v]$, $[\phi]$, $[A]$ | | column of components of a vector, row of components of a covector, matrix of a map, in bases named in words |
 | $P$ | | change of basis matrix: $e'_j = \sum_i P_{ij} e_i$, so $[v]' = P^{-1}[v]$ and $[\phi]' = [\phi]P$ |
 | $V^*$ | | dual space; its elements are covectors |
