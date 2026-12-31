@@ -6,8 +6,9 @@ components in any of its orthonormal bases, which Gram--Schmidt provides.
 Through the Riesz map it turns covectors into vectors, and this is the
 structure that gradient descent needs: the update $x-\eta M^{-1}\gamma$
 passes the basis test. It defines adjoints, orthogonal complements,
-orthogonal projections and least squares. Self-adjoint means symmetric
-only in an orthonormal basis.}
+orthogonal projections and least squares. In an orthonormal basis,
+self-adjoint means that the matrix is symmetric; in other bases it does not
+in general.}
 
 \esssection{Inner products and orthonormal bases}
 
@@ -16,23 +17,24 @@ An inner product on a real vector space $V$ is a bilinear form
 $\inner\cdot\cdot$ that is symmetric and positive definite
 ($\inner vv>0$ for $v\ne0$); the norm is $\norm v=\sqrt{\inner vv}$. On
 $\R^n$, $\inner xy_M=x^\top My$ for a symmetric positive definite $M$, the
-Gram matrix; $M=\Sigma^{-1}$ gives the Mahalanobis distance
+Gram matrix; $M=\Sigma^{-1}$, for an invertible covariance matrix $\Sigma$, gives the Mahalanobis distance
 (\bk{inner-products:ex:examples}).
 \end{essdef}
 
 \begin{essthm}[3]{Cauchy--Schwarz}{inner-products:thm:cs}
 In an inner product space, $\abs{\inner uv}\le\norm u\norm v$ for all $u$
-and $v$, with equality iff $u$ and $v$ are collinear. Consequently
+and $v$, with equality if and only if $u$ and $v$ are collinear (one of them is a
+multiple of the other). Consequently
 $\norm\cdot$ is a norm (\bk{inner-products:cor:norm}).
 \end{essthm}
 
 \begin{essproof}[3]{the closest multiple}{inner-products:thm:cs}
 The setting is that of \bk{inner-products:thm:cs}.
 \emph{Step 1.} If $v=0$ both sides vanish.
-\emph{Step 2.} Otherwise take $t=\inner uv/\norm v^2$, the multiple of $v$
-closest to $u$: $0\le\norm{u-tv}^2=\norm u^2-\inner uv^2/\norm v^2$.
+\emph{Step 2.} Otherwise take $t=\inner uv/\norm v^2$, for which $tv$ is the
+multiple of $v$ closest to $u$: $0\le\norm{u-tv}^2=\norm u^2-\inner uv^2/\norm v^2$.
 \emph{Step 3.} Multiply by $\norm v^2$ and take square roots. Equality holds
-iff $\norm{u-tv}=0$, that is, $u=tv$.
+if and only if $\norm{u-tv}=0$, that is, $u=tv$.
 \end{essproof}
 
 \begin{essthm}[3]{Computing in an orthonormal basis}{inner-products:prop:onb}
@@ -88,9 +90,10 @@ directions of steepest ascent.
 \begin{essthm}[3]{Metric gradient descent passes the basis test}{inner-products:prop:basis-test}
 Let a loss have partial derivatives $\gamma$ at $x$ and let $M$ be the Gram
 matrix of an inner product, all in a basis $e$. Under a change of basis
-$P$, $x'=P^{-1}x$, $\gamma'=P^\top\gamma$, $M'=P^\top MP$, and
+$P$, with the same origin, $\tilde x=P^{-1}x$,
+$\tilde\gamma=P^\top\gamma$, $\tilde M=P^\top MP$, and
 \[
-  x'-\eta\,M'^{-1}\gamma'=P^{-1}\bigl(x-\eta\,M^{-1}\gamma\bigr):
+  \tilde x-\eta\,\tilde M^{-1}\tilde\gamma=P^{-1}\bigl(x-\eta\,M^{-1}\gamma\bigr):
 \]
 the update is the same point, $a_+=a-\eta R_V^{-1}\phi$, with $\phi$ the covector with the row $\gamma^\top$, in every basis.
 \end{essthm}
@@ -157,8 +160,9 @@ The setting is that of \bk{inner-products:thm:projection}.
 \emph{Step 1.} $V=U\oplus U^\perp$ (\bk{inner-products:prop:perp}), so
 $v=p+q$ uniquely, and $\Pi_U$ is the projection on $U$ along $U^\perp$:
 linear, with $\Pi_U^2=\Pi_U$.
-\emph{Step 2.} For $v'=p'+q'$ likewise, $\inner{\Pi_Uv}{v'}=\inner p{p'}$
-is symmetric in $v$, $v'$: $\Pi_U$ is self-adjoint.
+\emph{Step 2.} For $\tilde v=\tilde p+\tilde q$ likewise,
+$\inner{\Pi_Uv}{\tilde v}=\inner p{\tilde p}=\inner v{\Pi_U\tilde v}$:
+$\Pi_U$ is self-adjoint.
 \emph{Step 3.} For $u\in U$, $v-u=q+(p-u)$ with $q\perp p-u$, so
 $\norm{v-u}^2=\norm q^2+\norm{p-u}^2$, smallest exactly at $u=p$.
 \emph{Step 4.} $\hat p=\sum_i\inner{e_i}v\,e_i\in U$ satisfies
@@ -167,10 +171,10 @@ $\inner{e_j}{v-\hat p}=0$ for all $j$, so $\hat p=\Pi_Uv$ by uniqueness.
 
 \begin{essthm}[3]{Least squares}{inner-products:thm:ls}
 Let $A\colon V\to W$ be linear between finite-dimensional inner product spaces
-and $b\in W$. Then $x$ minimizes $\norm{Ax-b}_W$ iff $\adj AAx=\adj Ab$, in
+and $b\in W$. Then $x$ minimizes $\norm{Ax-b}_W$ if and only if $\adj AAx=\adj Ab$, in
 matrices $[A]^\top N[A][x]=[A]^\top N[b]$, with $N$ the Gram matrix of the
 inner product of $W$. Solutions exist, form an affine subspace with direction
-$\ker A$, and are unique iff $A$ is injective. For any $x_0\in V$, exactly one
+$\ker A$, and are unique if and only if $A$ is injective. For any $x_0\in V$, exactly one
 solution lies in $x_0+\im\adj A$, and it is the solution closest to $x_0$
 (\bk{inner-products:thm:min-norm}).
 \end{essthm}
@@ -178,7 +182,7 @@ solution lies in $x_0+\im\adj A$, and it is the solution closest to $x_0$
 \begin{essdef}[2]{Euclidean affine space}{inner-products:def:euclidean}
 A Euclidean affine space is an affine space whose direction is an inner
 product space, with distance $d(a,b)=\norm{b-a}$. An affine map $f$ between
-Euclidean affine spaces preserves distances iff $\adj{(\lin f)}\lin f=\id$
+Euclidean affine spaces preserves distances if and only if $\adj{(\lin f)}\lin f=\id$
 (\bk{inner-products:prop:isometry}).
 \end{essdef}
 
@@ -194,8 +198,8 @@ $a-\frac{\ell(a)-c}{\norm\phi_*^2}R_V^{-1}\phi$.
 \begin{tight}
   \item There is no ``the'' dot product of a vector space: $\sum_iu_iv_i$
         on components defines a different inner product in each basis,
-        unless the bases are related by $P^\top P=I$: for $e'=((1,0),
-        (1,1))$ in $\R^2$, the dot product of the $e'$-components has Gram
+        unless the bases are related by $P^\top P=I$: for $\tilde e=((1,0),
+        (1,1))$ in $\R^2$, the dot product of the $\tilde e$-components has Gram
         matrix $\begin{bsmallmatrix}1&-1\\-1&2\end{bsmallmatrix}$ in the standard basis, not $I$ (\exr{duality:exr:7}).
         Choosing to
         compute with the dot product of the components is choosing an
@@ -230,16 +234,16 @@ $a-\frac{\ell(a)-c}{\norm\phi_*^2}R_V^{-1}\phi$.
         for the dot product is self-adjoint for another inner product, and
         its eigenvectors are orthogonal for it (\stars{2}).
   \item \exr{inner-products:exr:5}: $\adj AA$ is self-adjoint and
-        positive, invertible iff $A$ is injective, and then
+        positive semidefinite, invertible if and only if $A$ is injective, and then
         $A(\adj AA)^{-1}\adj A$ is the orthogonal projection onto $\im A$
         (\stars{3}).
   \item \exr{inner-products:exr:6}: the least-squares line through three
         points is $t\mapsto\frac76+\frac12t$; with weight $4$ on the third
         point it becomes $\frac{25}{21}+\frac37t$ (\stars{3}).
   \item \exr{inner-products:exr:7}: with $M=I$, $\gamma=(2,1)$ and
-        $P=\mathrm{diag}(2,1)$, $M'=\mathrm{diag}(4,1)$ and $\gamma'=(4,1)$:
-        the metric step computed in $e'$ is the same vector $-\eta(2,1)$,
-        whereas the raw step $-\eta\gamma'$ computed in $e'$ gives
+        $P=\mathrm{diag}(2,1)$, $\tilde M=\mathrm{diag}(4,1)$ and $\tilde\gamma=(4,1)$:
+        the metric step computed in $\tilde e$ is the same vector $-\eta(2,1)$,
+        whereas the raw step $-\eta\tilde\gamma$ computed in $\tilde e$ gives
         $-\eta(8,1)$ (\stars{2}).
   \item \exr{inner-products:exr:8}: the solution of $\theta_1+\theta_2=2$
         closest to $x_0=(0.5,-0.5)$ is $(1.5,0.5)$ for the dot product and

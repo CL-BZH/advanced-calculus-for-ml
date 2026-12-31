@@ -14,9 +14,9 @@ depends on it: the vector that represents a covector, the adjoint of a
 linear map, orthogonal projections, the solution selected by least
 squares, and the distance between two points. You will learn
 \begin{itemize}
-  \item what an inner product is, why ``the dot product of the components''
-        is a different inner product in each basis, and what orthonormal
-        bases are;
+  \item what an inner product is, why the inner product defined by ``the
+        dot product of the components'' changes with the basis, and what
+        orthonormal bases are;
   \item the Riesz map $R_V:V\to V^*$, and the picture of the vector that
         represents a covector: it points to where the unit ball touches the
         highest level set;
@@ -74,14 +74,16 @@ a change of basis, $M$ becomes $P^\top MP$ (\cref{duality:prop:three}).
         Gram matrix in the standard basis is $I$.
   \item \emph{Weighted products} on $\R^n$, $\inner xy_M = x^\top My$. With
         $M = \diag(1/s_1^2,\dots,1/s_n^2)$, each coordinate is measured in
-        units of its own scale $s_i$. With $M = \Sigma^{-1}$, the inverse
-        of a covariance matrix, the norm of $x - \mu$ is the
+        units of its own scale $s_i > 0$. With $M = \Sigma^{-1}$, the
+        inverse of an invertible covariance matrix, the norm of $x - \mu$
+        is the
         \emph{Mahalanobis distance} of $x$ to $\mu$.
   \item \emph{Functions.} On polynomials of degree at most $d$,
         $\inner pq = \int_{-1}^1p(t)q(t)\,dt$. It is positive definite:
         if $\int_{-1}^1p^2 = 0$, the continuous function $p^2\geq0$
         vanishes on $[-1, 1]$ (if $p(t_0)^2 = c > 0$, then $p^2 > c/2$
-        on an interval around $t_0$, and the integral would be positive),
+        on an interval of positive length in $[-1, 1]$ that contains $t_0$,
+        and the integral would be positive),
         so $p$ has infinitely many roots and is zero.
   \item \emph{Matrices.} On $\R^{m\times n}$,
         $\inner AB = \tr(A^\top B) = \sum_{i,j}A_{ij}B_{ij}$, the Frobenius
@@ -104,7 +106,8 @@ usually an unexamined one.
 
 \begin{theorem}[Cauchy--Schwarz inequality]\label{inner-products:thm:cs}
 For all $u, v\in V$, $\abs{\inner uv}\leq\norm u\norm v$, with equality if
-and only if $u$ and $v$ are collinear.
+and only if $u$ and $v$ are collinear, that is, one of them is a multiple of
+the other.
 \end{theorem}
 
 \begin{proof}
@@ -113,19 +116,30 @@ and only if $u$ and $v$ are collinear.
   \item \emph{The case $v = 0$.} Both sides vanish, and $u$ and $0$ are
         collinear.
   \item \emph{A non-negative quantity.} Otherwise let $t = \inner uv/
-        \norm v^2$, the multiple of $v$ closest to $u$. By bilinearity and
-        symmetry,
+        \norm v^2$. By bilinearity and symmetry, and since
+        $\inner uv = t\norm v^2$,
         \[
           0\leq\norm{u - tv}^2 = \norm u^2 - 2t\inner uv + t^2\norm v^2
           = \norm u^2 - \frac{\inner uv^2}{\norm v^2} .
         \]
   \item \emph{The inequality.} Multiplying by $\norm v^2$, $\inner uv^2
         \leq\norm u^2\norm v^2$; take square roots.
-  \item \emph{Equality.} Equality holds if and only if $\norm{u - tv} =
-        0$, that is, $u = tv$. Conversely, if $u = sv$ (or $v = 0$),
-        both sides are $\abs s\norm v^2$. \qedhere
+  \item \emph{Equality.} If equality holds, then $\norm{u - tv} = 0$, that
+        is, $u = tv$, and $u$ and $v$ are collinear. Conversely, if $u$ and
+        $v$ are collinear, then $u = sv$ for some $s\in\R$, since $v\neq0$,
+        and both sides are equal to $\abs s\norm v^2$. \qedhere
 \end{enumerate}
 \end{proof}
+
+The vector $tv$ of this proof is the multiple of $v$ closest to $u$. Indeed,
+for every $s\in\R$,
+\[
+  \norm{u - sv}^2 = \norm u^2 - 2st\norm v^2 + s^2\norm v^2
+  = \norm{u - tv}^2 + (s - t)^2\norm v^2 ,
+\]
+because $\inner uv = t\norm v^2$ and
+$\norm{u - tv}^2 = \norm u^2 - t^2\norm v^2$; the right-hand side is smallest
+for $s = t$ only.
 
 \begin{example}[A numerical check]\label{inner-products:ex:cs}
 In $\R^2$ with the dot product, $u = (1, 2)$ and $v = (3, 1)$ give
@@ -181,8 +195,10 @@ $\norm{u + v}^2 = \norm u^2 + 2\inner uv + \norm v^2
 \end{proof}
 
 By \cref{inner-products:thm:cs}, for non-zero $u$ and $v$ the number
-$\inner uv/(\norm u\norm v)$ lies in $[-1, 1]$; it is the cosine of the
-\emph{angle} between $u$ and $v$. An inner product is recovered from its
+$\inner uv/(\norm u\norm v)$ lies in $[-1, 1]$; the \emph{angle} between $u$
+and $v$ is the number of $[0, \pi]$ whose cosine it is.
+
+An inner product is recovered from its
 norm by the \emph{polarization identity}
 \begin{equation}\label{inner-products:eq:polarization}
   \inner uv = \tfrac12\bigl(\norm{u + v}^2 - \norm u^2 - \norm v^2\bigr) ,
@@ -203,13 +219,13 @@ is choosing which ellipsoid is called round.
   \draw[->, very thick, bookaccent] (0,0) -- (1,0);
   \draw[->, very thick, bookaccent] (0,0) -- (0,1);
   \fill (0,0) circle (1.3pt);
-  \node[anchor=north] at (0,-1.25) {$x^2 + y^2 = 1$};
+  \node[anchor=north] at (0,-1.25) {$x_1^2 + x_2^2 = 1$};
   \begin{scope}[xshift=5cm]
     \draw[bookpitfall, thick] (0,0) ellipse (2 and 1);
     \draw[->, very thick, bookpitfall] (0,0) -- (2,0);
     \draw[->, very thick, bookpitfall] (0,0) -- (0,1);
     \fill (0,0) circle (1.3pt);
-    \node[anchor=north] at (0,-1.25) {$\frac14x^2 + y^2 = 1$};
+    \node[anchor=north] at (0,-1.25) {$\frac14x_1^2 + x_2^2 = 1$};
   \end{scope}
 \end{tikzpicture}
 \caption{The unit balls of two inner products on $\R^2$: the dot product
@@ -307,8 +323,10 @@ $(v_1,\dots,v_{k-1})$ (for $k = 1$, the empty family and $U_0 = \{0\}$).
         $e_k\in\Span(v_1, \dots, v_k)$. Conversely, $v_k = \norm{u_k}e_k
         + \sum_{i<k}\inner{e_i}{v_k}e_i$ lies in $\Span(e_1, \dots,
         e_k)$. With the induction hypothesis, the two spans are equal.
-        \qedhere
 \end{enumerate}
+For $k = n$, the orthonormal family $(e_1,\dots,e_n)$ spans
+$\Span(v_1,\dots,v_n) = V$, and it is independent by
+\cref{inner-products:prop:onb}; hence it is an orthonormal basis of $V$.
 \end{proof}
 
 \begin{example}[Two vectors of the plane]\label{inner-products:ex:gs}
@@ -415,9 +433,9 @@ $R_V^{-1}$ is ``transpose the row into a column'': it is the inverse of
 the map $\Phi_e$ of \cref{duality:prop:identification}. In any other
 basis the transposed
 row must also be multiplied by $M^{-1}$. This is the precise content of the
-warning of Hubbard and Hubbard quoted in \cref{duality:sec:notation}: the
-transpose of a row matrix is the Riesz representative for the dot product,
-and for no other inner product.
+warning of Hubbard and Hubbard quoted in \cref{duality:sec:notation}: on
+$\R^n$, the rule ``transpose the row'' gives the Riesz representative of
+every covector for the dot product, and for no other inner product.
 \end{intuition}
 
 The vector $R_V^{-1}\phi$ has a geometric description, which does not
@@ -440,7 +458,7 @@ Let $\phi\in V^*$ be non-zero and $u = R_V^{-1}\phi$.
 (1) If $\phi(v) = 0$ then $\inner uv = 0$.
 
 For (2) and (3) we use the equality case of $\inner uv\leq\norm u\norm v$:
-it holds iff $v = su$ with $s\geq0$. Indeed, equality forces
+it holds if and only if $v = su$ with $s\geq0$. Indeed, equality forces
 $\abs{\inner uv} = \norm u\norm v$, so $v = su$ for some $s\in\R$ by
 \cref{inner-products:thm:cs} ($u\neq0$); then $\inner uv = s\norm u^2$ and
 $\norm u\norm v = \abs s\norm u^2$, so $s\geq0$. Conversely $v = su$ with
@@ -448,11 +466,13 @@ $s\geq0$ gives equality.
 
 (2) For $\norm v\leq1$,
 $\phi(v) = \inner uv\leq\norm u\norm v\leq\norm u$, with equality in the
-first inequality iff $v = su$, $s\geq0$, and in the second iff
-$\norm v = 1$; so the maximum $\norm u$ is attained exactly at
-$v = u/\norm u$. (3) If $\phi(v) = 1$ then
+first inequality if and only if $v = su$, $s\geq0$, and in the second if and
+only if $\norm v = 1$; so the maximum $\norm u$ is attained exactly at
+$v = u/\norm u$.
+
+(3) If $\phi(v) = 1$ then
 $1 = \inner uv\leq\norm u\norm v$, so $\norm v\geq1/\norm u$, with equality
-iff $v = su$ with $s\geq0$ and $\inner uv = 1$, that is,
+if and only if $v = su$ with $s\geq0$ and $\inner uv = 1$, that is,
 $v = u/\norm u^2$.
 \end{proof}
 
@@ -495,24 +515,33 @@ $V^*$ by \cref{inner-products:prop:dual-norm}.
 
 So $\norm\phi_* = \norm{R_V^{-1}\phi} = ([\phi]M^{-1}[\phi]^\top)^{1/2}$.
 This matches the picture of \cref{ch:duality}: a
-covector with tight level sets is a large covector. By
-\cref{inner-products:prop:riesz-geometry}~(3), the level set
-$\{\phi = 1\}$ lies at distance $1/\norm u = 1/\norm\phi_*$ from the level
-set $\{\phi = 0\}$, which contains $0$; so the distance between
-consecutive unit levels is $1/\norm\phi_*$.
+covector with tight level sets is a large covector.
+
+Indeed, let $\phi\neq0$. By \cref{inner-products:prop:riesz-geometry}~(3),
+the level set $\{\phi = 1\}$ lies at distance
+$1/\norm{R_V^{-1}\phi} = 1/\norm\phi_*$ from the vector $0$. Let $w$ be any
+vector and $c = \phi(w)$. The translation $v\mapsto v + w$ does not change
+the norm of a difference; it sends $0$ to $w$ and $\{\phi = 1\}$ onto
+$\{\phi = c + 1\}$. Therefore every point $w$ of the level set
+$\{\phi = c\}$ lies at distance $1/\norm\phi_*$ from the next one,
+$\{\phi = c + 1\}$.
 
 \begin{example}[One covector, two representatives]
 \label{inner-products:ex:two-reps}
 On $\R^2$ let $\phi$ have the row $[2\ \ 1]$. For the dot product,
 $R^{-1}\phi = (2, 1)$ and $\norm\phi_* = \sqrt5$. For
-$M = \diag(\frac14, 1)$, $R^{-1}\phi = M^{-1}(2, 1) = (8, 1)$ and
+$M = \diag(\frac14, 1)$, $R^{-1}\phi = (8, 1)$, since
+$M^{-1}[\phi]^\top = \begin{bsmallmatrix}4 & 0\\0 & 1\end{bsmallmatrix}
+\begin{bsmallmatrix}2\\1\end{bsmallmatrix}
+= \begin{bsmallmatrix}8\\1\end{bsmallmatrix}$, and
+$\norm\phi_*^2 = [\phi]M^{-1}[\phi]^\top = 2\cdot8 + 1\cdot1 = 17$, so
 $\norm\phi_* = \sqrt{17}$. The two vectors point in different directions.
 Each one is orthogonal to the level sets of $\phi$ for its own inner
 product, and each one points to where its own unit ball touches the
 highest level set of $\phi$ (\cref{inner-products:fig:riesz}). The second
-one is the step $(8, 1)$ found in \cref{duality:ex:sign} for gradient
-descent computed in the basis $e' = (2e_1, e_2)$: that basis is
-orthonormal for $M$.
+one is the vector $(8, 1)$ of the step $-\eta(8, 1)$ found in
+\cref{duality:ex:sign} for gradient descent computed in the basis
+$\tilde e = (2e_1, e_2)$: that basis is orthonormal for $M$.
 \end{example}
 
 \begin{figure}[ht]
@@ -532,7 +561,7 @@ orthonormal for $M$.
   \draw[->, very thick, bookpitfall] (0,0) -- ({8/sqrt(17)},{1/sqrt(17)});
   \fill (0,0) circle (1.2pt);
 \end{tikzpicture}
-\caption{The covector $\phi = [2\ \ 1]$ and its unit representatives
+\caption{The covector $\phi$ with row $[2\ \ 1]$ and its unit representatives
 $u/\norm u$ for the two inner products of \cref{inner-products:fig:balls}.
 Each arrow ends where its unit ball touches the highest level set of
 $\phi$: the direction of ``steepest increase of $\phi$ per unit length''
@@ -552,17 +581,25 @@ can be turned into a vector before it is added:
 
 \begin{proposition}[The metric update passes the basis test]
 \label{inner-products:prop:basis-test}
-Under a change of basis $P$, the three arrays of
-\eqref{inner-products:eq:metric-gd} become $x' = P^{-1}x$,
-$\gamma' = P^\top\gamma$ and $M' = P^\top MP$, and
+Under a change of basis $P$, with the same origin, the three arrays of
+\eqref{inner-products:eq:metric-gd} become $\tilde x = P^{-1}x$,
+$\tilde\gamma = P^\top\gamma$ and $\tilde M = P^\top MP$, and
 \[
-  x' - \eta\,M'^{-1}\gamma' = P^{-1}\bigl(x - \eta\,M^{-1}\gamma\bigr) .
+  \tilde x - \eta\,\tilde M^{-1}\tilde\gamma
+  = P^{-1}\bigl(x - \eta\,M^{-1}\gamma\bigr) .
 \]
 The update computed in the new basis is the same point.
 \end{proposition}
 
 \begin{proof}
-$M'^{-1}\gamma' = P^{-1}M^{-1}P^{-\top}P^\top\gamma = P^{-1}M^{-1}\gamma$.
+The three rules are those of \cref{duality:prop:vector-change} for the vector
+from the origin to the point, \cref{duality:prop:covector-change} for the
+column $\gamma = [\phi]^\top$, and \cref{duality:prop:three} for the Gram
+matrix. Then
+\[
+  \tilde M^{-1}\tilde\gamma = P^{-1}M^{-1}P^{-\top}P^\top\gamma
+  = P^{-1}M^{-1}\gamma . \qedhere
+\]
 \end{proof}
 
 \begin{keyidea}
@@ -571,29 +608,42 @@ $a_+ = a - \eta R_V^{-1}\phi$: a point, a covector and an inner product,
 with no basis in sight. The update $x - \eta\gamma$ of \cref{ch:duality} is
 the special case where $M = I$ in the basis of the computation, that is,
 where the inner product is the one for which \emph{that} basis is
-orthonormal. Computing it in two bases compares two different inner
-products, and this is why it failed the basis test.
+orthonormal. Computing it in two bases uses two different inner products,
+unless $P^\top P = I$, and this is why it failed the basis test.
 \end{keyidea}
 
 \begin{mlthread}[Machine learning: preconditioning is a choice of inner
 product]
 Methods of the form $x_+ = x - \eta\,M^{-1}\gamma$ with $M$ symmetric
 positive definite are called \emph{preconditioned}. Each of them is plain
-gradient descent for another inner product.
+gradient descent for the inner product with Gram matrix $M$.
 \begin{itemize}
-  \item $M = \diag(m_1,\dots,m_n)$: one learning rate $\eta/m_i$ per
-        coordinate. Standardizing the features before training has the
-        same effect as choosing such an $M$.
+  \item $M = \diag(m_1,\dots,m_n)$ with all $m_i > 0$: one learning rate
+        $\eta/m_i$ per coordinate.
+
+        Dividing the $i$th feature of a linear model by a scale $s_i > 0$
+        before training has the effect of $M = \diag(s_1^2,\dots,s_n^2)$ on
+        the weights: the weight of the rescaled feature is $s_ix_i$, and
+        these numbers are the components of the weight vector in the basis
+        $(e_1/s_1,\dots,e_n/s_n)$, which is orthonormal for that $M$.
+
+        Subtracting the means $\mu_i$ as well replaces the intercept $\beta$
+        by $\beta + \sum_ix_i\mu_i$, which mixes the coordinates: the matrix
+        $M$ of the full standardization is not diagonal, unless all $\mu_i$
+        vanish.
   \item $M$ equal to the Hessian of the loss, when it is positive
-        definite: Newton's method (\cref{ch:gradient-hessian}).
-  \item $M$ equal to the Fisher information matrix: the natural gradient
-        (\cref{ch:natural-gradient}).
+        definite, and $\eta = 1$: Newton's method
+        (\cref{ch:gradient-hessian}).
+  \item $M$ equal to the Fisher information matrix, when it is invertible:
+        the natural gradient (\cref{ch:natural-gradient}).
 \end{itemize}
-In the last two cases $M$ depends on the current point: the inner product
-varies from point to point, which is the definition of a Riemannian metric
-(\cref{ch:riemannian-optimization}). Adaptive methods such as Adam can be
-read as estimating a diagonal $M$ from past gradients; being diagonal in a
-fixed basis is what ties them to that basis.
+In the last two cases $M$ depends in general on the current point: the inner
+product varies from point to point. When it varies smoothly, this is a
+Riemannian metric (\cref{ch:riemannian-optimization}).
+
+Adaptive methods such as Adam can be read as estimating a diagonal $M$ from
+past gradients; being diagonal in a fixed basis is what ties them to that
+basis.
 \end{mlthread}
 
 \section{The adjoint}\label{inner-products:sec:adjoint}
@@ -679,10 +729,10 @@ $[A]^\top$ whatever the inner products.
 \end{example}
 
 \begin{proposition}[Rules for the adjoint]\label{inner-products:prop:rules}
-For linear maps $A, A':V\to W$ and $B:W\to X$ between inner product spaces,
+For linear maps $A, C:V\to W$ and $B:W\to X$ between inner product spaces,
 and $c\in\R$:
 \begin{enumerate}
-  \item $\adj{(A + A')} = \adj A + \adj{A'}$ and $\adj{(cA)} = c\,\adj A$;
+  \item $\adj{(A + C)} = \adj A + \adj C$ and $\adj{(cA)} = c\,\adj A$;
   \item $\adj{(BA)} = \adj A\,\adj B$;
   \item $\adj{(\adj A)} = A$;
   \item $\norm{Av}^2 = \inner v{\adj AAv}$ for all $v$, so
@@ -692,15 +742,19 @@ and $c\in\R$:
 
 \begin{proof}
 (1) and (2) follow from \cref{duality:prop:rules} and the formula
-$\adj A = R_V^{-1}\dual AR_W$. For (1), $R_V^{-1}\dual{(A + cA')}R_W =
-R_V^{-1}(\dual A + c\,\dual{A'})R_W = \adj A + c\,\adj{A'}$, since
+$\adj A = R_V^{-1}\dual AR_W$. For (1), $R_V^{-1}\dual{(A + C)}R_W =
+R_V^{-1}(\dual A + \dual C)R_W = \adj A + \adj C$ and
+$R_V^{-1}\dual{(cA)}R_W = R_V^{-1}(c\,\dual A)R_W = c\,\adj A$, since
 $R_V^{-1}$ is linear. For (2), $\dual{(BA)} = \dual A\,\dual B$, and
 inserting $R_WR_W^{-1} = \id$ between the two factors,
 $R_V^{-1}\dual A\,\dual BR_X = (R_V^{-1}\dual AR_W)(R_W^{-1}\dual BR_X)
 = \adj A\,\adj B$.
+
 (3) By symmetry, \eqref{inner-products:eq:adjoint} reads
 $\inner{\adj Aw}v = \inner w{Av}$, which says that $A$ satisfies the
-defining property of the adjoint of $\adj A$. (4) Take $w = Av$ in
+defining property of the adjoint of $\adj A$.
+
+(4) Take $w = Av$ in
 \eqref{inner-products:eq:adjoint}. If $\adj AAv = 0$ then
 $\norm{Av}^2 = 0$, so $Av = 0$; conversely, if $Av = 0$ then $\adj
 AAv = \adj A0 = 0$.
@@ -722,7 +776,7 @@ Definition & $(\dual A\psi)(v) = \psi(Av)$
 Needs & nothing & an inner product on $V$ and on $W$ \\
 Matrix & $[A]^\top$, in the dual bases
   & $M^{-1}[A]^\top N$; $[A]^\top$ in orthonormal bases \\
-If the inner products change & unchanged & changes \\
+If the inner products change & unchanged & changes in general \\
 Over $\C$ & transpose, no conjugation & conjugate transpose (orthonormal
   bases) \\
 Typical use & backpropagation, pull-back of forms
@@ -739,7 +793,10 @@ Relation & \multicolumn{2}{l}{$\adj A = R_V^{-1}\circ\dual A\circ R_W$} \\
 \begin{remark}[The complex case]
 On a complex vector space an inner product is linear in one argument and
 conjugate-linear in the other, with $\inner uv = \overline{\inner vu}$. The
-Riesz map is then conjugate-linear, and in orthonormal bases the matrix of
+Riesz map then sends $u$ to the linear form obtained by placing $u$ in the
+conjugate-linear argument: with the convention of \linalgbook{} (linear in
+the first argument), it is $v\mapsto\inner vu$. The Riesz map is therefore
+conjugate-linear, and in orthonormal bases the matrix of
 the adjoint is the conjugate transpose $\overline{[A]}^\top$, while the
 matrix of the dual operator remains the plain transpose
 (\cref{duality:thm:transpose}). This book works over $\R$.
@@ -807,7 +864,38 @@ surjective, $\im\adj A = R_V^{-1}(\im\dual A) = R_V^{-1}\bigl((\ker
 A)^\circ\bigr) = (\ker A)^\perp$.
 \end{proof}
 
-\begin{figure}[ht]
+\begin{corollary}[What a linear map does between the subspaces]
+\label{inner-products:cor:restriction}
+Let $A:V\to W$ be a linear map between inner product spaces. The restriction
+of $A$ to $(\ker A)^\perp$ is an isomorphism from $(\ker A)^\perp$ onto
+$\im A$, and the restriction of $\adj A$ to $\im A$ is an isomorphism from
+$\im A$ onto $(\ker A)^\perp$.
+\end{corollary}
+
+\begin{proof}
+By \cref{inner-products:prop:perp}, every $v\in V$ is $k + w$ with
+$k\in\ker A$ and $w\in(\ker A)^\perp$, and then $Av = Aw$. So the
+restriction of $A$ to $(\ker A)^\perp$ already reaches all of $\im A$. It is
+injective, since its kernel is $\ker A\cap(\ker A)^\perp = \{0\}$.
+
+Now apply this to $\adj A:W\to V$. By \cref{inner-products:thm:four},
+$\im\adj A = (\ker A)^\perp$ and $\ker\adj A = (\im A)^\perp$; hence
+$(\ker\adj A)^\perp = \im A$ by \cref{inner-products:prop:perp}. Therefore
+$\adj A$ restricts to an isomorphism from $\im A$ onto $(\ker A)^\perp$.
+\end{proof}
+
+These two isomorphisms are in general not inverse to each other: for
+$V = W = \R$ and $Av = 2v$, one has $\adj Aw = 2w$ and $\adj AAv = 4v$.
+
+\Needspace{29\baselineskip}
+\Cref{inner-products:fig:four} shows the theorem and its corollary. The Riesz
+maps bring the annihilators into $V$ and $W$
+(\cref{inner-products:prop:perp}), at positions that depend on the inner
+products: with another inner product on $V$, the subspace $\ker A$ stays
+where it is, and $(\ker A)^\perp$ is in general another complement of
+$\ker A$.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
   \def\px{0.7071}
@@ -862,9 +950,9 @@ A)^\circ\bigr) = (\ker A)^\perp$.
 \caption{The four subspaces of a linear map $A:V\to W$ of rank $r$
 between inner product spaces of dimensions $n$ and $m$. In each space
 the two subspaces are orthogonal complements of each other. $A$ sends
-$\ker A$ to $0$ and is one-to-one from $(\ker A)^\perp$ onto $\im A$,
-because $(\ker A)^\perp$ is a complement of $\ker A$; the adjoint does
-the same in the other direction. The right angles are those of the
+$\ker A$ to $0$ and is one-to-one from $(\ker A)^\perp$ onto $\im A$
+(\cref{inner-products:cor:restriction}); the adjoint sends $\ker\adj A$ to
+$0$ and is one-to-one from $\im A$ onto $(\ker A)^\perp$. The right angles are those of the
 chosen inner products. Without inner products, $\ker A$ and $\im A$
 are still defined, but their partners are the annihilators
 $(\ker A)^\circ\subset V^*$ and $(\im A)^\circ\subset W^*$
@@ -873,21 +961,13 @@ drawn at an angle with them.}
 \label{inner-products:fig:four}
 \end{figure}
 
-\Cref{inner-products:fig:four} shows the theorem. The Riesz maps bring
-the annihilators into $V$ and $W$ (\cref{inner-products:prop:perp}), at
-positions that depend on the inner products: with another inner product
-on $V$, the subspace $\ker A$ stays where it is and $(\ker A)^\perp$
-turns around it. The caption's claim that $A$ is one-to-one from
-$(\ker A)^\perp$ onto $\im A$ follows from the theorem: the kernel of the
-restriction is $\ker A\cap(\ker A)^\perp = \{0\}$, and since every $v$ is
-$k + w$ with $k\in\ker A$ and $w\in(\ker A)^\perp$, $Av = Aw$, so the
-restriction already reaches all of $\im A$.
-
 \begin{pitfall}[Self-adjoint is not ``symmetric matrix'']
 An operator $A:V\to V$ is \emph{self-adjoint} if $\adj A = A$. By
 \cref{inner-products:thm:matrix} this means $M[A] = [A]^\top M$: the array
-$M[A]$ is symmetric. It reduces to $[A] = [A]^\top$ only in an orthonormal
-basis. The same operator can be self-adjoint for one inner product and not
+$M[A]$ is symmetric. In an orthonormal basis this is $[A] = [A]^\top$; in
+other bases the two conditions differ in general.
+
+The same operator can be self-adjoint for one inner product and not
 for another: the operator of $\R^2$ with matrix
 $A = \begin{bsmallmatrix}1&1\\0&2\end{bsmallmatrix}$ in the standard basis
 is not self-adjoint for the dot product ($A$ is not symmetric), but it is
@@ -899,6 +979,7 @@ $MA = \begin{bsmallmatrix}1&-1\\-1&3\end{bsmallmatrix}$ is symmetric
 subject of \cref{ch:spectral-svd}.
 \end{pitfall}
 
+\Needspace{16\baselineskip}
 \section{Orthogonal projection and least squares}
 \label{inner-products:sec:projection}
 
@@ -919,13 +1000,22 @@ $\Pi_Uv = \sum_{i\leq k}\inner{e_i}v\,e_i$.
 \leavevmode
 \begin{enumerate}
   \item \emph{The decomposition.} It exists and is unique because $V =
-        U\oplus U^\perp$ (\cref{inner-products:prop:perp}). So $\Pi_U$ is
-        the projection onto $U$ along $U^\perp$, which is linear, and
-        $\Pi_U^2 = \Pi_U$ since $\Pi_Up = p$ for $p\in U$.
-  \item \emph{Self-adjoint.} For $v = p + q$ and $v' = p' + q'$,
-        $\inner{\Pi_Uv}{v'} = \inner p{p' + q'} = \inner p{p'}$, since
-        $\inner p{q'} = 0$. This is symmetric in $v$ and $v'$, so
-        $\inner{\Pi_Uv}{v'} = \inner v{\Pi_Uv'}$.
+        U\oplus U^\perp$ (\cref{inner-products:prop:perp}).
+  \item \emph{Linear, and $\Pi_U^2 = \Pi_U$.} Let $v = p + q$ and
+        $\tilde v = \tilde p + \tilde q$ be the decompositions of two
+        vectors, and $c\in\R$. Then
+        $v + c\tilde v = (p + c\tilde p) + (q + c\tilde q)$ with
+        $p + c\tilde p\in U$ and $q + c\tilde q\in U^\perp$; by uniqueness,
+        $\Pi_U(v + c\tilde v) = p + c\tilde p = \Pi_Uv + c\,\Pi_U\tilde v$.
+        A vector $p\in U$ has the decomposition $p + 0$, so $\Pi_Up = p$;
+        therefore $\Pi_U^2 = \Pi_U$.
+  \item \emph{Self-adjoint.} With the same notation,
+        $\inner{\Pi_Uv}{\tilde v} = \inner p{\tilde p + \tilde q}
+        = \inner p{\tilde p}$, since $\inner p{\tilde q} = 0$. In the same
+        way $\inner v{\Pi_U\tilde v} = \inner{p + q}{\tilde p}
+        = \inner p{\tilde p}$, since $\inner q{\tilde p} = 0$. So
+        $\inner{\Pi_Uv}{\tilde v} = \inner v{\Pi_U\tilde v}$ for all $v$ and
+        $\tilde v$, that is, $\adj{\Pi_U} = \Pi_U$.
   \item \emph{The closest point.} For $u\in U$, write $v - u = (v - p) +
         (p - u)$, with $v - p = q\in U^\perp$ and $p - u\in U$. The two
         are orthogonal, so by the Pythagorean identity
@@ -934,10 +1024,11 @@ $\Pi_Uv = \sum_{i\leq k}\inner{e_i}v\,e_i$.
         statement. Since $\norm{p - u}^2\geq0$, with equality only for
         $u = p$, the distance $\norm{v - u}$ is smallest exactly when
         $u = p$.
-  \item \emph{The formula.} Let $p' = \sum_{i\leq k}\inner{e_i}v\,e_i\in
-        U$. For each $j\leq k$, $\inner{e_j}{v - p'} = \inner{e_j}v -
-        \inner{e_j}v = 0$, so $v - p'$ is orthogonal to $U$. By the
-        uniqueness of step~1, $p' = \Pi_Uv$. \qedhere
+  \item \emph{The formula.} Let $\hat p = \sum_{i\leq k}\inner{e_i}v\,e_i\in
+        U$. For each $j\leq k$, $\inner{e_j}{v - \hat p} = \inner{e_j}v -
+        \inner{e_j}v = 0$, so $v - \hat p$ is orthogonal to every vector of
+        the basis of $U$, hence to $U$. By the uniqueness of step~1,
+        $\hat p = \Pi_Uv$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1051,8 +1142,12 @@ $\ker A\cap(\ker A)^\perp = \{0\}$.
 
 \begin{mlthread}[Machine learning: which interpolating model does
 gradient descent find?]
-Consider least squares with more parameters than data, so that many
-parameter vectors fit the data exactly. The update
+Consider least squares with more parameters than data: $\dim V > \dim W$, so
+that $\ker A\neq\{0\}$ and there are infinitely many least-squares solutions
+(\cref{inner-products:thm:ls}). When $A$ is surjective, all of them fit the
+data exactly.
+
+The update
 \eqref{inner-products:eq:metric-gd} for the loss $\frac12\norm{Ax - b}^2$
 is
 \[
@@ -1064,18 +1159,23 @@ $\frac12([A]x - b)^\top N([A]x - b)$ in the coordinates $x_i$, with $N$
 the Gram matrix of $W$; differentiate it in $x_i$, using the symmetry of
 $N$), and $M^{-1}\gamma$ is the column of $\adj A(Ax - b)$ by
 \cref{inner-products:thm:matrix}. Every step adds an element of $\im\adj A$, so
-all
-iterates stay in the affine subspace $x_0 + \im\adj A$. If they converge
-to a solution (conditions on $\eta$ are given in \cref{ch:spectral-svd}),
+all iterates stay in the affine subspace
+$x_0 + \im\adj A = x_0 + (\ker A)^\perp$.
+
+Suppose that they converge to a solution $\hat x$ (conditions on $\eta$ are
+given in \cref{ch:spectral-svd}). The limit is in the same affine subspace:
+for every $v\in\ker A$, $\inner{x_k - x_0}v = 0$, so
+$\abs{\inner{\hat x - x_0}v} = \abs{\inner{\hat x - x_k}v}
+\leq\norm{\hat x - x_k}\norm v\to0$. Therefore
 \cref{inner-products:thm:min-norm} identifies the limit: it is the
 solution \emph{closest to the starting point, for the inner product of
-parameter space}. Two choices that the normal equations do not see, the
-origin $x_0$ (\cref{ch:affine-spaces}) and the metric $M$, decide which
-model is learned (\cref{inner-products:fig:interpolators}).
-\end{mlthread}
+parameter space}.
 
-\begin{figure}[ht]
-\centering
+\begin{keeptogether}
+Two choices that the normal equations do not see, the starting point $x_0$
+and the metric $M$, decide which model is learned
+(\cref{inner-products:fig:interpolators}).
+\begin{center}
 \begin{tikzpicture}[>=Stealth, scale=1.25]
   \draw[thick, gray] (-0.3,2.3) -- (3.0,-1.0)
     node[right, black] {$S:\ \theta_1 + \theta_2 = 2$};
@@ -1088,13 +1188,15 @@ model is learned (\cref{inner-products:fig:interpolators}).
   \node[bookpitfall, anchor=south west] at (2.15,-0.1)
     {$M = \diag(1, 4)$};
 \end{tikzpicture}
-\caption{One equation, two unknowns: $\theta_1 + \theta_2 = 2$. Starting
-from $x_0 = (0.5, -0.5)$, gradient descent for the dot product converges
-to $(1.5, 0.5)$ and gradient descent for $M = \diag(1, 4)$ to
-$(2.1, -0.1)$. Each limit is the solution closest to $x_0$ for its own
+\captionof{figure}{One equation, two unknowns: $\theta_1 + \theta_2 = 2$. Starting
+from $x_0 = (0.5, -0.5)$, gradient descent with a small enough step converges
+to $(1.5, 0.5)$ for the dot product and to $(2.1, -0.1)$ for
+$M = \diag(1, 4)$. Each limit is the solution closest to $x_0$ for its own
 inner product.}
 \label{inner-products:fig:interpolators}
-\end{figure}
+\end{center}
+\end{keeptogether}
+\end{mlthread}
 
 \section{Euclidean affine spaces}\label{inner-products:sec:euclidean}
 
@@ -1113,8 +1215,9 @@ test of \cref{ch:affine-spaces}, and by
 \cref{inner-products:cor:norm} it satisfies $d(a, b) > 0$ for $a\neq b$,
 $d(a, b) = d(b, a)$ and $d(a, c)\leq d(a, b) + d(b, c)$. A Euclidean affine
 space has points, displacements, covectors, lengths and angles, and no
-preferred origin or basis. It is the setting of gradient descent, and of
-\cref{ch:differential,ch:gradient-hessian}.
+preferred origin or basis. It is the setting of gradient descent and of
+\cref{ch:gradient-hessian}. The differential of \cref{ch:differential} needs
+less: a norm is enough, and it need not come from an inner product.
 
 \begin{proposition}[Isometries]\label{inner-products:prop:isometry}
 An affine map $f:\Aff\to\Bff$ between Euclidean affine spaces preserves
@@ -1145,10 +1248,11 @@ $\adj{(\lin f)}\lin f = \id_V$.
 The map $f(x) = Qx + \beta$ of $\R^2$ with $Q = \begin{bsmallmatrix}
 \cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{bsmallmatrix}$
 preserves distances: $Q^\top Q = I$, the adjoint for the dot product
-being the transpose (\cref{inner-products:thm:matrix}). The shear $S =
-\begin{bsmallmatrix}1 & 1\\ 0 & 1\end{bsmallmatrix}$ does not: $S^\top S
-= \begin{bsmallmatrix}1 & 1\\ 1 & 2\end{bsmallmatrix}$, and indeed
-$\norm{S(0, 1)} = \sqrt2$.
+being the transpose (\cref{inner-products:thm:matrix}). The shear with matrix
+$S = \begin{bsmallmatrix}1 & 1\\ 0 & 1\end{bsmallmatrix}$ does not:
+$S^\top S = \begin{bsmallmatrix}1 & 1\\ 1 & 2\end{bsmallmatrix}\neq I$, and
+indeed it sends the vector $(0, 1)$, of norm $1$, to $(1, 1)$, of norm
+$\sqrt2$.
 \end{example}
 
 \begin{proposition}[Distance to a hyperplane]\label{inner-products:prop:margin}
@@ -1180,7 +1284,7 @@ R_V^{-1}\phi$.
 \begin{example*}[The distance from a point to a line]\pagelabel{inner-products:exs:distance}
 In $\R^2$ with the dot product, take
 $\ell(x_1, x_2) = 3x_1 + 4x_2$, $c = 5$ and $a = (3, 4)$. Then
-$\phi = [3\ \ 4]$, $R_V^{-1}\phi = (3, 4)$, $\norm\phi_* = 5$ and
+$[\phi] = [3\ \ 4]$, $R_V^{-1}\phi = (3, 4)$, $\norm\phi_* = 5$ and
 $\ell(a) = 25$, so the distance from $a$ to the line $3x_1 + 4x_2 = 5$ is
 $\abs{25 - 5}/5 = 4$, and the closest point is
 $(3, 4) - \frac{25 - 5}{25}(3, 4) = (0.6, 0.8)$, which is on the line:
@@ -1194,10 +1298,13 @@ whitening]
   \item A linear classifier decides by the sign of an affine form
         $\ell(x) = wx + \beta$. By \cref{inner-products:prop:margin} the
         distance of a data point to the decision boundary, its
-        \emph{margin}, is $\abs{\ell(x)}/\norm w_*$. The norm in the
-        denominator is a dual norm: the weights are a covector. For the
-        dot product it is the familiar $\norm w$, and support vector
-        machines maximize the margin by minimizing it.
+        \emph{margin}, is $\abs{\ell(x)}/\norm w_*$ when $w\neq0$. The norm
+        in the denominator is a dual norm: the weights are a covector. For
+        the dot product it is the square root of the sum of the squares of
+        the weights. When the classes can be separated, support vector
+        machines scale $w$ and $\beta$ so that
+        $\abs{\ell(x)}\geq1$ on the training points, with the correct signs,
+        and then maximize the smallest margin by minimizing this norm.
   \item For $M = \Sigma^{-1}$, the Euclidean distance is the Mahalanobis
         distance $\sqrt{(x - \mu)^\top\Sigma^{-1}(x - \mu)}$. Writing
         $\Sigma = LL^\top$ (\cref{inner-products:cor:cholesky}), the
@@ -1253,13 +1360,14 @@ with PyTorch in \notebook{03-inner-products.ipynb}.
   \item The update $x - \eta M^{-1}\gamma$ passes the basis test.
         Preconditioning is a choice of inner product.
   \item The adjoint is $\adj A = R_V^{-1}\circ\dual A\circ R_W$, with
-        matrix $M^{-1}[A]^\top N$. It is the transpose only in orthonormal
-        bases; the dual operator's matrix is always the transpose.
+        matrix $M^{-1}[A]^\top N$. In orthonormal bases this is the
+        transpose, in other bases it is not in general; the matrix of the
+        dual operator is always the transpose.
   \item $\ker\adj A = (\im A)^\perp$ and $\im\adj A = (\ker A)^\perp$.
   \item Least squares: $\adj AAx = \adj Ab$. The inner product of the
         target space weights the equations; that of the source space
-        selects among solutions. Gradient descent converges to the
-        solution closest to its starting point.
+        selects among solutions: when gradient descent converges to a
+        solution, it is the one closest to the starting point.
   \item In a Euclidean affine space, $d(a, b) = \norm{b - a}$, and the
         distance from a point to the hyperplane $\{\ell = c\}$ is
         $\abs{\ell(a) - c}/\norm\phi_*$.
@@ -1331,8 +1439,8 @@ point.
 \begin{exercise}\label{inner-products:exr:7}
 Let $\gamma = (2, 1)$ and suppose the inner product has $M = I$ in the
 basis $e$. For $P = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}$,
-compute $M'$, $\gamma'$ and the step $-\eta M'^{-1}\gamma'$ in the basis
-$e'$, and express it in the basis $e$. Compare with
+compute $\tilde M$, $\tilde\gamma$ and the step
+$-\eta\tilde M^{-1}\tilde\gamma$ in the basis $\tilde e$, and express it in the basis $e$. Compare with
 \cref{duality:ex:sign}.
 \solutionlink{inner-products:exr:7}
 \end{exercise}
