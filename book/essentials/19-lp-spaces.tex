@@ -1,254 +1,703 @@
 % Essentials of Chapter 19: L^p Spaces
-\esschapter{ch:lp-spaces}{$L^p$ Spaces}{Jensen's, H\"older's and
-Minkowski's inequalities make $\norm f_p$ a norm on classes of functions
-equal almost everywhere, and $L^p$ is complete; for $p<\infty$ the simple
-functions are dense, and on $\R^n$ the continuous functions too. On a probability space $L^2$ is a Hilbert
-space, and conditional expectation is an orthogonal projection: the
-regression function. Radon--Nikodym gives densities, conditional
-expectations in $L^1$ and the Kullback--Leibler divergence, which is
-invariant under changes of variable. Convolution with a narrowing kernel
-approximates in $L^p$.}
+\esschapter{ch:lp-spaces}{$L^p$ Spaces}{Jensen's, H\"older's and Minkowski's
+inequalities make $\norm f_p$ a norm on classes of functions equal almost
+everywhere, and $L^p$ is complete; for $p<\infty$ the simple functions are
+dense, and on $\R^n$ the continuous functions that vanish outside a bounded set
+too. On a probability space $L^2$ is a Hilbert space, and the conditional
+expectation is an orthogonal projection: the regression function. The
+Radon--Nikodym theorem gives densities, conditional expectations in $L^1$ and
+the Kullback--Leibler divergence, which does not change under a measurable
+bijection. Convolution with a narrowing kernel approximates in $L^p$.}
 
-\esssection{Inequalities and norms}
+\esssection{Three inequalities}
 
 \begin{essthm}[3]{Jensen's inequality}{lp-spaces:thm:jensen}
-Let $Z$ be an integrable random variable with values in an open interval
-$I$ and $\phi\colon I\to\R$ convex and differentiable. Then
-$\mathbb E[Z]\in I$, $\phi(Z)^-$ is integrable and
-$\phi(\mathbb E[Z])\le\mathbb E[\phi(Z)]\in(-\infty,\infty]$. If $\phi$ is
-strictly convex, equality holds if and only if $Z=\mathbb E[Z]$ almost
-surely.
+Let $Z$ be an integrable random variable with values in an open interval $I$,
+and $\phi\colon I\to\R$ a convex differentiable function. Then $\E[Z]\in I$, the
+negative part of $\phi(Z)$ is integrable, and
+\[
+  \phi\bigl(\E[Z]\bigr)\le\E\bigl[\phi(Z)\bigr]\in(-\infty,\infty] .
+\]
+If $\phi$ is strictly convex, equality holds if and only if $Z=\E[Z]$ almost
+surely. For a concave function the inequality is reversed.
+
+\emph{Example.} Let $Z$ be $1$ with probability $\frac23$ and $4$ with
+probability $\frac13$, and $\phi(z)=z^2$. Then $\phi(\E[Z])=2^2=4$ and
+$\E[\phi(Z)]=\frac23+\frac{16}3=6$.
 \end{essthm}
 
-\begin{essproof}[3]{the tangent line at the mean}{lp-spaces:thm:jensen}
-The setting is that of \bk{lp-spaces:thm:jensen}.
-\emph{Step 1.} $m=\E[Z]$ lies in $I$: if $a$ is a finite left endpoint,
-$\E[Z-a]>0$ since $Z-a>0$, so $m>a$; likewise on the right.
-\emph{Step 2.} The convex $\phi$ lies above its tangent
-$L(z)=\phi(m)+\phi'(m)(z-m)$, and $L(Z)$ is integrable, so $\phi(Z)^-$ is
-integrable.
-\emph{Step 3.} $\E[\phi(Z)]\ge\E[L(Z)]=\phi(m)$.
-\emph{Step 4.} If $\phi$ is strictly convex, $\phi>L$ away from $m$; at
-equality $\phi(Z)-L(Z)\ge0$ has integral $0$, so $Z=m$ almost surely.
+\begin{essproof}[2]{the tangent at the mean}{lp-spaces:thm:jensen}
+Let $Z$ be integrable with values in an open interval $I$, and $\phi\colon
+I\to\R$ convex and differentiable. We show $\phi(\E[Z])\le\E[\phi(Z)]$.
+
+\emph{Step 1: $m=\E[Z]$ lies in $I$.} If $a$ is a finite left endpoint of $I$,
+the positive function $Z-a$ has a positive integral, so $m>a$. For a finite
+right endpoint $b$ use $b-Z$.
+
+\emph{Step 2: the tangent.} The convex function $\phi$ lies above its tangent at
+$m$:
+\[
+  \phi(z)\ge L(z)=\phi(m)+\phi'(m)(z-m)\qquad(z\in I) .
+\]
+Since $L(Z)$ is integrable, so is the negative part of $\phi(Z)$.
+
+\emph{Step 3: average.}
+$\E[\phi(Z)]\ge\E[L(Z)]=\phi(m)+\phi'(m)(\E[Z]-m)=\phi(m)$.
+
+\emph{Step 4: equality.} If $\phi$ is strictly convex, $\phi>L$ except at $m$.
+If the two sides are equal, $\phi(Z)-L(Z)\ge0$ has the integral $0$, so it is
+$0$ almost surely; therefore $Z=m$ almost surely.
 \end{essproof}
 
-\begin{essdef}[3]{$p$-norms, $L^p$}{lp-spaces:def:norm}
-On a measure space, for measurable $f$ and $1\le p<\infty$,
-$\norm f_p=(\int\abs f^p\dd\mu)^{1/p}$, and $\norm f_\infty$ is the
-infimum of the $c\ge0$ with $\abs f\le c$ almost everywhere; $p$ and $q$ are
-conjugate if $\frac1p+\frac1q=1$. $L^p(\mu)$ is the set of measurable $f$
-with $\norm f_p<\infty$, functions equal almost everywhere being
-identified (\bk{lp-spaces:def:lp}).
+\Needspace{13\baselineskip}
+\begin{essex}[2]{Squares and logarithms}{lp-spaces:ex:jensen}
+Let $Z$ be an integrable random variable.
+\begin{itemize}
+  \item With $\phi(z)=z^2$: $(\E Z)^2\le\E[Z^2]$. The variance is $0$ only for
+        an almost surely constant $Z$.
+  \item With $\phi=-\log$ and $Z>0$: $\E[\log Z]\le\log\E[Z]$. If $Z$ takes the
+        values $a_i>0$ with the probabilities $w_i$, this gives
+        \[
+          \prod_ia_i^{w_i}\le\sum_iw_ia_i :
+        \]
+        the geometric mean is at most the arithmetic mean. For $1$ and $4$ with
+        the weights $\frac12$: $2\le2.5$.
+\end{itemize}
+\end{essex}
+
+\begin{essdef}[3]{$p$-norms, conjugate exponents}{lp-spaces:def:norm}
+Let $(X,\mathcal M,\mu)$ be a measure space and $f\colon X\to\R$ measurable. For
+$1\le p<\infty$,
+\[
+  \norm f_p=\Bigl(\int\abs f^p\dd\mu\Bigr)^{1/p}\in[0,\infty] ,\qquad
+  \norm f_\infty=\inf\bigl\{c\ge0:\abs f\le c\text{ almost everywhere}\bigr\} .
+\]
+If $\norm f_\infty$ is finite, $\abs f\le\norm f_\infty$ almost everywhere.
+
+Two exponents $p,q\in[1,\infty]$ are \emph{conjugate} if $\frac1p+\frac1q=1$,
+with $\frac1\infty=0$.
+
+\emph{Example.} For $f=c1_A$ with $c\ge0$ and $0<\mu(A)<\infty$, $\norm
+f_p=c\,\mu(A)^{1/p}$ and $\norm f_\infty=c$: small exponents measure mass, large
+ones measure peaks.
 \end{essdef}
 
-\begin{essthm}[3]{H\"older and Minkowski}{lp-spaces:thm:holder}
-On a measure space $(X,\mathcal M,\mu)$, for conjugate $p$, $q$ and measurable
-$f$, $g$, $\int\abs{fg}\dd\mu\le\norm
-f_p\norm g_q$; and $\norm{f+g}_p\le\norm f_p+\norm g_p$ for $1\le p\le\infty$
-(\bk{lp-spaces:thm:minkowski}). So $L^p(\mu)$ is a normed space
-(\bk{lp-spaces:prop:normed}).
+\begin{essthm}[3]{H\"older's inequality}{lp-spaces:thm:holder}
+Let $f$ and $g$ be measurable real functions on a measure space $(X,\mathcal
+M,\mu)$, and $p,q\in[1,\infty]$ with $\frac1p+\frac1q=1$. Then
+\[
+  \int\abs{fg}\dd\mu\le\norm f_p\,\norm g_q .
+\]
+For $p=q=2$ this is the Cauchy--Schwarz inequality.
+
+\emph{Example} (\bk{lp-spaces:ex:holder}). For the counting measure on two
+points and the values $1,2$ and $3,1$, $1\cdot3+2\cdot1=5$ is at most
+$\sqrt5\sqrt{10}\approx7.07$, and at most $(1+2)\cdot3=9$ with $p=1$,
+$q=\infty$.
+\end{essthm}
+
+\begin{essproof}[2]{divide by the norms, then compare
+numbers}{lp-spaces:thm:holder}
+Let $f$, $g$ be measurable on a measure space and $\frac1p+\frac1q=1$. We show
+$\int\abs{fg}\dd\mu\le\norm f_p\norm g_q$.
+
+\emph{Step 1: easy cases.} If one of the norms is $0$, $fg=0$ almost everywhere.
+If neither is $0$ and one is infinite, the right side is $\infty$. For $p=1$,
+integrate $\abs{fg}\le\abs f\,\norm g_\infty$.
+
+\emph{Step 2: numbers.} Let $1<p<\infty$. For $a,b\ge0$,
+\[
+  ab\le\frac{a^p}p+\frac{b^q}q ,
+\]
+since for $a,b>0$ the convexity of $\exp$ gives $\exp(\frac1p\log
+a^p+\frac1q\log b^q)\le\frac1pa^p+\frac1qb^q$.
+
+\emph{Step 3: normalize.} Take $a=\abs{f(x)}/\norm f_p$ and $b=\abs{g(x)}/\norm
+g_q$ and integrate. The right side becomes $\frac1p+\frac1q=1$; therefore
+$\int\abs{fg}\dd\mu\le\norm f_p\norm g_q$.
+\end{essproof}
+
+\begin{essthm}[2]{Minkowski's inequality}{lp-spaces:thm:minkowski}
+Let $f$ and $g$ be measurable real functions on a measure space and $1\le
+p\le\infty$. Then
+\[
+  \norm{f+g}_p\le\norm f_p+\norm g_p .
+\]
+The hypothesis $p\ge1$ is needed. For the counting measure on two points and
+$p=\frac12$, the indicators of the two points have $(\int\abs
+f^{1/2}\dd\mu)^2=1$ each, but $(\int\abs{f+g}^{1/2}\dd\mu)^2=4$.
 \end{essthm}
 
 \begin{essthm}[2]{Comparing exponents}{lp-spaces:prop:inclusion}
-Let $1\le p\le r\le\infty$. If $0<\mu(X)<\infty$, $\norm
-f_p\le\mu(X)^{1/p-1/r}\norm f_r$, and on a probability space $p\mapsto\norm
-f_p$ is increasing: mean absolute error $\le$ root mean squared error
-$\le$ worst error. For the counting measure on a countable set, $\norm
-a_r\le\norm a_p$.
+Let $1\le p\le r\le\infty$.
+\begin{enumerate}
+  \item If $0<\mu(X)<\infty$, then $\norm f_p\le\mu(X)^{\frac1p-\frac1r}\norm
+        f_r$ for every measurable $f$ on $X$. So on a probability space
+        $p\mapsto\norm f_p$ is increasing.
+  \item For the counting measure on a countable set the order is the opposite:
+        $\norm a_r\le\norm a_p$ for every family $a=(a_n)$ of real numbers.
+\end{enumerate}
+\emph{Example} (\bk{lp-spaces:ex:inclusion}). For the errors $1,-1,0,4$ of a
+predictor on four examples of weight $\frac14$, the mean absolute error, the
+root mean squared error and the worst error are $1.5\le2.12\le4$. For the
+counting measure, $\norm\cdot_\infty\le\norm\cdot_2\le\norm\cdot_1$ reads
+$4\le4.24\le6$.
 \end{essthm}
 
-\begin{essthm}[3]{Riesz--Fischer}{lp-spaces:thm:complete}
-For $1\le p\le\infty$, $L^p(\mu)$ is complete, and a sequence converging
-in $L^p$ has a subsequence converging almost everywhere.
+\begin{essex}[1]{Which function is larger?}{lp-spaces:ex:larger}
+For Lebesgue measure on $\R$ let $f=1_{[0,1]}$ and $g=4\cdot1_{[0,1/8]}$. Then
+$\norm f_p=1$ for every $p$, and $\norm g_p=4\cdot8^{-1/p}$:
+\[
+  \norm g_1=\tfrac12,\qquad\norm g_{3/2}=1,\qquad\norm g_2=\sqrt2,\qquad
+  \norm g_\infty=4 .
+\]
+For $p<\frac32$ the wide function is the larger one, for $p>\frac32$ the peak
+is.
+\end{essex}
+
+\esssection{The spaces $L^p$}
+
+\begin{essdef}[3]{$L^p$}{lp-spaces:def:lp}
+Let $(X,\mathcal M,\mu)$ be a measure space and $1\le p\le\infty$. The space
+$L^p(\mu)$, also written $L^p(X)$, is the set of the measurable functions
+$f\colon X\to\R$ with $\norm f_p<\infty$, two functions being identified when
+they are equal almost everywhere.
+
+An element of $L^p$ is a class of functions: its integrals have a meaning, but
+its value at one point has none when points are null sets.
+\end{essdef}
+
+\Needspace{15\baselineskip}
+\begin{essthm}[2]{The norm of $L^p$, the inner product of
+$L^2$}{lp-spaces:prop:normed} Let $(X,\mathcal M,\mu)$ be a measure space. For
+$1\le p\le\infty$, $L^p(\mu)$ is a vector space and $\norm\cdot_p$ is a norm on
+it. The triangle inequality is Minkowski's inequality, and $\norm f_p=0$ means
+that $f=0$ almost everywhere.
+
+On $L^2(\mu)$,
+\[
+  \inner fg=\int fg\dd\mu
+\]
+is an inner product with the norm $\norm\cdot_2$, and $L^2(\mu)$ is a Hilbert
+space (Section~\bk{lp-spaces:sec:l2}).
+
+\emph{Examples} (\bk{lp-spaces:ex:finite}). For the counting measure on
+$\{1,\dots,n\}$, $L^p$ is $\R^n$ with the norm $\norm x_p$. For the counting
+measure on $\N$ it is the sequence space $\ell^p$; $(\frac1n)_{n\ge1}$ is in
+$\ell^2$ and not in $\ell^1$.
 \end{essthm}
 
-\begin{essthm}[3]{Dense subspaces}{lp-spaces:thm:dense}
-Let $1\le p<\infty$. Linear combinations of indicators of sets of finite
-measure are dense in $L^p(\mu)$. For a measure on $\mathcal B(\R^n)$ finite
-on bounded sets, linear combinations of indicators of dyadic boxes, and
-continuous functions vanishing outside a bounded set, are dense in
-$L^p(\mu)$.
+\begin{essthm}[3]{Riesz--Fischer theorem}{lp-spaces:thm:complete}
+Let $\mu$ be a measure and $1\le p\le\infty$. The normed space $L^p(\mu)$ is
+complete: every Cauchy sequence for $\norm\cdot_p$ converges in $L^p(\mu)$.
+
+If $f_k\to f$ in $L^p(\mu)$, then some subsequence of $(f_k)$ converges to $f$
+almost everywhere.
+\end{essthm}
+
+\begin{essproof}[2]{a fast subsequence}{lp-spaces:thm:complete}
+Let $1\le p<\infty$ and let $(f_k)$ be a Cauchy sequence in $L^p(\mu)$. We find
+its limit in $L^p(\mu)$.
+
+\emph{Step 1: a subsequence.} Choose $k_1<k_2<\cdots$ such that $g_j=f_{k_j}$
+satisfies $\norm{g_{j+1}-g_j}_p\le2^{-j}$.
+
+\emph{Step 2: the sum of the jumps.} Let $G=\sum_j\abs{g_{j+1}-g_j}$, with
+values in $[0,\infty]$. By Minkowski's inequality and monotone convergence
+$\norm G_p\le1$; hence $G<\infty$ almost everywhere.
+
+\emph{Step 3: the limit.} Where $G<\infty$ the series $g_1+\sum_j(g_{j+1}-g_j)$
+converges absolutely; its partial sums are the $g_j$. So $g_j\to f$ almost
+everywhere.
+
+\emph{Step 4: convergence in $L^p$.} $\abs{f-g_j}^p\le G^p$, which is
+integrable. By dominated convergence $\norm{f-g_j}_p\to0$.
+
+\emph{Step 5: the whole sequence.} A Cauchy sequence with a convergent
+subsequence converges to the same limit.
+\end{essproof}
+
+\begin{essex}[2]{Convergence in $L^p$ is not convergence at
+points}{lp-spaces:exr:4} On $[0,1]$ with Lebesgue measure list the intervals
+$[j2^{-n},(j+1)2^{-n}]$, $0\le j<2^n$, for $n=0$, then $n=1$, and so on, and let
+$f_k$ be the indicator of the $k$-th one: a bump that sweeps the interval again
+and again, narrower each time.
+
+An interval of level $n$ has the length $2^{-n}$, so $\norm{f_k}_p\to0$ for
+every $p<\infty$.
+
+At every point $x$, $f_k(x)=1$ for infinitely many $k$ and $f_k(x)=0$ for
+infinitely many $k$: the sequence converges at no point. The subsequence
+$1_{[0,2^{-n}]}$ converges to $0$ almost everywhere.
+\end{essex}
+
+\Needspace{15\baselineskip}
+\begin{essthm}[2]{Dense subspaces}{lp-spaces:thm:dense}
+Let $1\le p<\infty$.
+\begin{enumerate}
+  \item For every measure $\mu$ the linear combinations of indicators of sets of
+        finite measure are dense in $L^p(\mu)$.
+  \item Let $\mu$ be a measure on $\mathcal B(\R^n)$ that is finite on bounded
+        sets, such as Lebesgue measure or a finite measure. The linear
+        combinations of indicators of dyadic boxes $\prod_i[a_i,b_i)$ (the
+        $a_i$, $b_i$ are multiples of one $2^{-m}$) are dense in $L^p(\mu)$, and
+        so are the continuous functions that vanish outside a bounded set.
+\end{enumerate}
+\inwords{to prove an estimate on $L^p$, prove it for simple, step or continuous
+functions and pass to the limit.}
 \end{essthm}
 
 \esssection{Conditional expectation}
 
 \begin{essthm}[3]{Conditional expectation in $L^2$}{lp-spaces:thm:condexp}
-Let $(\Omega,\mathcal F,P)$ be a probability space, $\mathcal G\subset
-\mathcal F$ a $\sigma$-algebra and $L^2(\mathcal G)$ the complete subspace of
-classes with a $\mathcal G$-measurable representative. For $Z\in L^2(P)$,
-$\mathbb E[Z\mid\mathcal G]$ is the orthogonal projection of $Z$ on
-$L^2(\mathcal G)$: the only $W\in L^2(\mathcal G)$ with $\mathbb E[WV]=\mathbb
-E[ZV]$ for all $V\in L^2(\mathcal G)$, so $\mathbb E[\mathbb E[Z\mid\mathcal
-G]]=\mathbb E[Z]$. It is linear, $\mathbb E[UZ\mid\mathcal G]=U\mathbb
-E[Z\mid\mathcal G]$ for bounded $\mathcal G$-measurable $U$, and $\mathbb
-E[(Z-V)^2]=\mathbb E[(Z-W)^2]+\mathbb E[(W-V)^2]$ for $V\in L^2(\mathcal G)$.
-If $\mathcal G$ is generated by blocks of positive probability, $W$ is the
-average of $Z$ on each block (\bk{lp-spaces:ex:blocks}).
+Let $(\Omega,\mathcal F,P)$ be a probability space and $\mathcal
+G\subset\mathcal F$ a $\sigma$-algebra, the available information. Let
+$L^2(\mathcal G)$ be the subspace of $L^2(P)$ of the classes that have a
+$\mathcal G$-measurable representative; it is complete. For $Z\in L^2(P)$ let
+\[
+  W=\E[Z\mid\mathcal G]
+\]
+be the orthogonal projection of $Z$ on $L^2(\mathcal G)$.
+\begin{enumerate}
+  \item $W$ is the only element of $L^2(\mathcal G)$ with $\E[WV]=\E[ZV]$ for
+        all $V\in L^2(\mathcal G)$. In particular $\E[W1_G]=\E[Z1_G]$ for
+        $G\in\mathcal G$, and $\E[W]=\E[Z]$.
+  \item $W$ is linear in $Z$, and $\E[UZ\mid\mathcal G]=U\,\E[Z\mid\mathcal G]$
+        for every bounded $\mathcal G$-measurable $U$.
+  \item For every $V\in L^2(\mathcal G)$,
+        \[
+          \E\bigl[(Z-V)^2\bigr]=\E\bigl[(Z-W)^2\bigr]+\E\bigl[(W-V)^2\bigr] .
+        \]
+        With $V=\E[Z]$: $\Var(Z)=\E[(Z-W)^2]+\Var(W)$.
+\end{enumerate}
+\inwords{$W$ is the best prediction of $Z$, for the squared error, that uses
+only the information $\mathcal G$.}
 \end{essthm}
 
-\begin{essproof}[3]{an orthogonal projection}{lp-spaces:thm:condexp}
-The setting is that of \bk{lp-spaces:thm:condexp}.
-\emph{Step 1.} $L^2(\mathcal G)$ is a complete subspace of $L^2(P)$, so $Z$
-has a closest point $W$ there, with $Z-W$ orthogonal to it:
-$\E[WV]=\E[ZV]$ for all $V\in L^2(\mathcal G)$
-(\bk{norms-banach:thm:projection}).
-\emph{Step 2.} Two such $W$, $\tilde W$ give $\E[(W-\tilde W)^2]=0$ with
-$V=W-\tilde W$; take $V=1_G$ and $V=1$ for the special cases.
-\emph{Step 3.} Linearity and $\E[UZ\mid\mathcal G]=UW$ follow from the
-uniqueness, since $UW$ satisfies the characterization for $UZ$.
-\emph{Step 4.} Pythagoras: $Z-W$ is orthogonal to $W-V\in L^2(\mathcal
-G)$.
+\begin{essproof}[2]{an orthogonal projection}{lp-spaces:thm:condexp}
+Let $Z\in L^2(P)$ on a probability space and $L^2(\mathcal G)$ the subspace of
+the classes with a $\mathcal G$-measurable representative, for a
+$\sigma$-algebra $\mathcal G$. We show that $W$, the projection of $Z$, has the
+properties of a conditional expectation.
+
+\emph{Step 1: existence.} $L^2(\mathcal G)$ is complete, by the Riesz--Fischer
+theorem. So $Z$ has a closest point $W$ in it, and $Z-W$ is orthogonal to
+$L^2(\mathcal G)$ (\bk{norms-banach:thm:projection}): $\E[WV]=\E[ZV]$ for all
+$V\in L^2(\mathcal G)$.
+
+\emph{Step 2: uniqueness.} If $\tilde W$ has the same property, take $V=W-\tilde
+W$: $\E[(W-\tilde W)^2]=0$.
+
+\emph{Step 3: rules.} For bounded $\mathcal G$-measurable $U$ and $V\in
+L^2(\mathcal G)$, $UV\in L^2(\mathcal G)$, so
+$\E[(UW)V]=\E[W(UV)]=\E[Z(UV)]=\E[(UZ)V]$. By uniqueness $UW=\E[UZ\mid\mathcal
+G]$. Linearity is proved in the same way.
+
+\emph{Step 4: Pythagoras.} $Z-V=(Z-W)+(W-V)$ with $W-V\in L^2(\mathcal G)$
+orthogonal to $Z-W$.
 \end{essproof}
 
-\begin{essthm}[2]{Doob--Dynkin}{lp-spaces:lem:doob}
-For a random variable $X$ with values in a measurable space $S$,
-$W\colon\Omega\to\R$ is $\sigma(X)$-measurable if and only if $W=h\circ X$
-for a
-measurable $h\colon S\to\R$. Hence, for $Z\in L^2(P)$,
-$\mathbb E[Z\mid X]=m(X)$ for a measurable $m\in L^2(P_X)$, unique up to a
-$P_X$-null set, the regression function, which minimizes
-$\mathbb E[(Z-h(X))^2]$ over the measurable $h$ with $h(X)\in L^2$
-(\bk{lp-spaces:cor:regression}).
-\end{essthm}
-
-\begin{essmethod}[3]{compute a conditional expectation given blocks}
-Let $Z\in L^2(P)$ and let $\mathcal G$ be generated by a finite
-partition of $\Omega$ into measurable blocks of positive
-probability.
+\begin{essmethod}[2]{compute a conditional expectation given blocks}
+Input: $Z\in L^2(P)$ and the $\sigma$-algebra $\mathcal G$ generated by a finite
+partition of $\Omega$ into events $B_1,\dots,B_m$ of positive probability.
+Output: $\E[Z\mid\mathcal G]$ (\bk{lp-spaces:ex:blocks}).
 \begin{steps}
-  \item List the blocks that generate $\mathcal G$.
-  \item On each block $B$, set $W=\mathbb E[Z1_B]/P(B)$, the average of $Z$
-        on $B$; then $W=\mathbb E[Z\mid\mathcal G]$
-        (\bk{lp-spaces:ex:blocks}).
-  \item Check: $Z-W$ has mean zero on each block, which is its orthogonality
-        to the indicators, and $\Var(Z)=\mathbb E[(Z-W)^2]+\Var(W)$
-        (\bk{lp-spaces:thm:condexp}).
+  \item A $\mathcal G$-measurable function is constant on each block: look for
+        the values $w_1,\dots,w_m$.
+  \item On $B_i$ take the average of $Z$ over the block:
+        $w_i=\E[Z1_{B_i}]/P(B_i)$.
+  \item Check: $\sum_iw_iP(B_i)=\E[Z]$.
 \end{steps}
-For a fair die $Z$ and the blocks $\{1,2\}$, $\{3\}$, $\{4,5,6\}$,
-$W=\frac32$, $3$, $5$ on the blocks, and $\frac{35}{12}=\frac5{12}+\frac52$
-(\exr{lp-spaces:exr:5}).
+\emph{Example} (\bk{lp-spaces:ex:die}). For the face $Z$ of a fair die and the
+information ``odd or even'', $\E[Z\mid\mathcal G]$ is $\frac{1+3+5}3=3$ on the
+odd faces and $\frac{2+4+6}3=4$ on the even ones. Its mean is
+$\frac12\cdot3+\frac12\cdot4=\frac72 =\E[Z]$.
 \end{essmethod}
 
-\Needspace{16\baselineskip}
-\esssection{Densities and divergence}
-
-\begin{essthm}[3]{Radon--Nikodym}{lp-spaces:thm:rn}
-Let $\mu$, $\nu$ be $\sigma$-finite measures with $\nu\ll\mu$ (every
-$\mu$-null set is $\nu$-null, \bk{lp-spaces:def:ac}). There is a measurable
-$f\ge0$, unique up to a $\mu$-null set, with $\nu(A)=\int_Af\dd\mu$ for all
-$A$: the density $\frac{\dd\nu}{\dd\mu}$. Consequently, on a probability space
-$(\Omega,\mathcal F,P)$ with a $\sigma$-algebra $\mathcal G\subset\mathcal F$,
-for integrable $Z$ there is an integrable $\mathcal G$-measurable $W$,
-unique up to a null set, with $\mathbb E[W1_G]=\mathbb E[Z1_G]$ for
-$G\in\mathcal G$: the conditional expectation $\mathbb E[Z\mid\mathcal G]$,
-which for $Z\in L^2(P)$ is the orthogonal projection
-(\bk{lp-spaces:cor:condexp}).
-\end{essthm}
-
-\begin{essthm}[2]{Ratio and chain rule}{lp-spaces:prop:ratio}
-Let $P$ and $Q$ be probability measures with finite densities $p$, $q$ with
-respect to a measure $\mu$. Then $Q\ll P$ if and only if $q=0$
-$\mu$-almost everywhere on $\{p=0\}$, and in this case
+\begin{essthm}[1]{Doob--Dynkin lemma}{lp-spaces:lem:doob}
+Let $X\colon\Omega\to S$ be a measurable map into a measurable space $S$, and
+$\sigma(X)=\{X^{-1}(A):A\subset S\text{ measurable}\}$ the information that $X$
+gives. A function $W\colon\Omega\to\R$ is $\sigma(X)$-measurable if and only if
 \[
-  \frac{\dd Q}{\dd P}=\frac qp1_{\{p>0\}}\quad P\text{-almost everywhere.}
+  W=h\circ X\qquad\text{for a measurable function }h\colon S\to\R .
 \]
-
-For $\sigma$-finite measures $\nu\ll\mu\ll\rho$ on the same measurable
-space,
-$\frac{\dd\nu}{\dd\rho}=\frac{\dd\nu}{\dd\mu}\frac{\dd\mu}{\dd\rho}$,
-$\rho$-almost everywhere (\bk{lp-spaces:prop:chain}).
 \end{essthm}
 
-\begin{essdef}[3]{Kullback--Leibler divergence}{lp-spaces:def:kl}
-For probability measures, $D(Q\,\|\,P)=\int\log\frac{\dd Q}{\dd P}\dd Q$ if
-$Q\ll P$, and $\infty$ otherwise.
+\begin{essthm}[2]{The regression function is a
+projection}{lp-spaces:cor:regression} Let $(\Omega,\mathcal F,P)$ be a
+probability space, $Z\in L^2(P)$ and $X$ a random variable with values in a
+measurable space $S$ and law $P_X$. Write $\E[Z\mid X]$ for the conditional
+expectation given $\sigma(X)$, the $\sigma$-algebra generated by $X$.
+\begin{enumerate}
+  \item $\E[Z\mid X]=m(X)$ for a measurable $m\colon S\to\R$, $m\in L^2(P_X)$,
+        unique up to a $P_X$-null set: the \emph{regression function}.
+  \item For every measurable $h\colon S\to\R$ with $h(X)\in L^2(P)$,
+        \[
+          \E\bigl[(Z-h(X))^2\bigr]=\E\bigl[(Z-m(X))^2\bigr]
+          +\E\bigl[(m(X)-h(X))^2\bigr] .
+        \]
+        So $m$ minimizes the squared risk. No density is needed.
+\end{enumerate}
+\emph{Example} (\bk{lp-spaces:ex:triangle}). If $(X,Z)$ is uniform in the
+triangle $0\le z\le x\le1$, $\E[Z\mid X]=\frac X2$. The best constant $\frac13$
+has the risk $\frac1{18}$, the best function of $X$ the risk $\frac1{24}$, and
+$\frac1{18}-\frac1{24}=\frac1{72}=\E[(\frac X2-\frac13)^2]$.
+\end{essthm}
+
+\esssection{Densities}
+
+\begin{essdef}[2]{Absolute continuity}{lp-spaces:def:ac}
+Let $\mu$ and $\nu$ be measures on the same $\sigma$-algebra. The measure $\nu$
+is \emph{absolutely continuous} with respect to $\mu$, written $\nu\ll\mu$, if
+every $\mu$-null set is a $\nu$-null set.
+
+\emph{Examples.} A measure with a density, $\nu(A)=\int_Af\dd\mu$, satisfies
+$\nu\ll\mu$. The Dirac measure $\delta_0$ on $\R$ is not absolutely continuous
+with respect to Lebesgue measure: $\lambda(\{0\})=0$ and $\delta_0(\{0\})=1$.
 \end{essdef}
 
+\Needspace{13\baselineskip}
+\begin{essthm}[3]{Radon--Nikodym theorem}{lp-spaces:thm:rn}
+Let $\mu$ and $\nu$ be $\sigma$-finite measures on a measurable space
+$(X,\mathcal M)$ such that every $\mu$-null set is $\nu$-null ($\nu\ll\mu$).
+There is a measurable $f\colon X\to[0,\infty)$ with
+\[
+  \nu(A)=\int_Af\dd\mu\qquad\text{for all }A\in\mathcal M ,
+\]
+and it is unique up to a $\mu$-null set. It is the \emph{density} of $\nu$ with
+respect to $\mu$, written $\frac{\dd\nu}{\dd\mu}$.
+
+Conversely, a measure with a density with respect to $\mu$ is absolutely
+continuous. For every measurable $g\ge0$, $\int g\dd\nu=\int
+g\,\frac{\dd\nu}{\dd\mu}\dd\mu$.
+\end{essthm}
+
+\begin{essproof}[1]{compare both measures with their sum}{lp-spaces:thm:rn}
+Let $\mu$ and $\nu$ be finite measures on $(X,\mathcal M)$ with $\nu\ll\mu$, and
+$\rho=\mu+\nu$. We find a density of $\nu$ with respect to $\mu$. (For
+$\sigma$-finite measures, cut $X$ into countably many sets where both are
+finite.)
+
+\emph{Step 1: a bounded linear form.} On the Hilbert space $L^2(\rho)$ the
+linear form $g\mapsto\int g\dd\nu$ is bounded, because $\int\abs
+g\dd\nu\le\int\abs g\dd\rho\le \rho(X)^{1/2}\norm g_{L^2(\rho)}$.
+
+\emph{Step 2: Riesz.} So there is $u\in L^2(\rho)$ with $\int g\dd\nu=\int
+gu\dd\rho$ for all $g\in L^2(\rho)$. Since $\nu(A)=\int_Au\dd\rho\ge0$ and
+$\mu(A)=\int_A(1-u)\dd\rho\ge0$ for all $A$, one may choose $0\le u\le1$.
+
+\emph{Step 3: separate $\mu$ and $\nu$.} For every measurable $g\ge0$, $\int
+g(1-u)\dd\nu=\int gu\dd\mu$.
+
+\emph{Step 4: where $u=1$.} For $N=\{u=1\}$ and $g=1_N$: $\mu(N)=0$, so
+$\nu(N)=0$ by absolute continuity.
+
+\emph{Step 5: divide.} With $g=1_{A\setminus N}/(1-u)$ in Step 3,
+$\nu(A)=\int_{A\setminus N}\frac u{1-u}\dd\mu$: the density is $f=\frac u{1-u}$
+outside $N$, and $0$ on $N$.
+\end{essproof}
+
+\begin{essex}[2]{Densities on a finite set}{lp-spaces:ex:finite-density}
+On $\{1,2,3\}$ let $\mu$ have the masses $1,2,0$ and $\nu$ the masses $3,1,0$. A
+density $f$ must satisfy $\nu\{i\}=f(i)\,\mu\{i\}$ for each $i$:
+\[
+  f(1)=3,\qquad f(2)=\tfrac12,\qquad f(3)\text{ is arbitrary} .
+\]
+It is unique up to the $\mu$-null set $\{3\}$. If $\nu\{3\}$ were $1$, the
+equation $1=f(3)\cdot0$ would have no solution: $\nu\not\ll\mu$, and there is no
+density.
+\end{essex}
+
+\begin{essthm}[2]{Chain rule for densities}{lp-spaces:prop:chain}
+Let $\nu$, $\mu$, $\rho$ be $\sigma$-finite measures on the same measurable
+space, with $\nu\ll\mu$ and $\mu\ll\rho$. Then $\nu\ll\rho$, and
+\[
+  \frac{\dd\nu}{\dd\rho}=\frac{\dd\nu}{\dd\mu}\,\frac{\dd\mu}{\dd\rho}
+  \qquad\rho\text{-almost everywhere.}
+\]
+\end{essthm}
+
+\Needspace{13\baselineskip}
+\begin{essthm}[2]{Conditional expectation in $L^1$}{lp-spaces:cor:condexp}
+Let $(\Omega,\mathcal F,P)$ be a probability space, $\mathcal G\subset\mathcal
+F$ a $\sigma$-algebra and $Z$ an integrable random variable. There is an
+integrable $\mathcal G$-measurable $W$ with
+\[
+  \E[W1_G]=\E[Z1_G]\qquad\text{for all }G\in\mathcal G ,
+\]
+unique up to a null set: the conditional expectation $\E[Z\mid\mathcal G]$. If
+$Z\ge0$, then $W\ge0$ almost surely. If $Z\in L^2(P)$, $W$ is the orthogonal
+projection of $Z$ on the $\mathcal G$-measurable elements of $L^2(P)$.
+
+\emph{Why.} For $Z\ge0$, $G\mapsto\E[Z1_G]$ is a finite measure on $\mathcal G$,
+absolutely continuous with respect to $P$; $W$ is its density.
+\end{essthm}
+
+\esssection{Likelihood ratios and divergence}
+
+\begin{essthm}[2]{The density is a ratio}{lp-spaces:prop:ratio}
+Let $P$ and $Q$ be probability measures with densities $p,q\colon
+X\to[0,\infty)$ with respect to a measure $\mu$ on $X$. Then $Q\ll P$ if and
+only if $q=0$ $\mu$-almost everywhere on $\{p=0\}$. In this case the
+\emph{likelihood ratio} is
+\[
+  \frac{\dd Q}{\dd P}=\frac qp\,1_{\{p>0\}}\qquad P\text{-almost everywhere.}
+\]
+\end{essthm}
+
+\begin{essex}[2]{Importance weights}{lp-spaces:exr:9}
+Let $P$ and $Q$ be probability measures with $Q\ll P$ and $w=\frac{\dd Q}{\dd
+P}$. For every $Q$-integrable $g$,
+\[
+  \E_Q[g]=\E_P[g\,w] :
+\]
+an expectation under $Q$ is estimated from samples of $P$ with the weights $w$.
+The weights have the mean $1$ and the variance $\E_P[w^2]-1$, which can be huge
+or infinite.
+
+\emph{Coins.} For a fair coin $P$ and $Q\{1\}=\frac34$, $w(0)=\frac12$ and
+$w(1)=\frac32$; $\E_P[1_{\{1\}}w]=\frac12\cdot\frac32=\frac34$.
+
+\emph{Gaussians.} For $P=N(0,1)$ and $Q=N(\theta,1)$, $w(x)=e^{\theta
+x-\theta^2/2}$ has the variance $e^{\theta^2}-1$. For a mean weight of standard
+deviation $0.1$ one needs about $172$ samples for $\theta=1$ and $810\,000$ for
+$\theta=3$.
+\end{essex}
+
+\begin{essdef}[3]{Kullback--Leibler divergence}{lp-spaces:def:kl}
+Let $P$ and $Q$ be probability measures on the same measurable space. If $Q\ll
+P$,
+\[
+  D(Q\,\|\,P)=\int\log\frac{\dd Q}{\dd P}\dd Q
+  =\int\frac{\dd Q}{\dd P}\log\frac{\dd Q}{\dd P}\dd P ,
+\]
+with $0\log0=0$; otherwise $D(Q\,\|\,P)=\infty$. The negative part of the
+integrand is integrable, so the integral has a value in $(-\infty,\infty]$.
+
+\inwords{the mean of the logarithm of the likelihood ratio when the outcomes
+come from $Q$: how easily $Q$ can be told from $P$.}
+\end{essdef}
+
+\Needspace{15\baselineskip}
 \begin{essthm}[3]{Properties of the divergence}{lp-spaces:thm:kl}
-For probability measures $P$, $Q$ on the same measurable space,
-$D(Q\,\|\,P)\in[0,\infty]$, with equality to $0$ if and only if $Q=P$; if $P$
-and $Q$ have finite densities $p$, $q$ with respect to a measure $\mu$ and
-$Q\ll P$,
-$D(Q\,\|\,P)=\int q\log\frac qp\dd\mu$; and $D(T_\#Q\,\|\,T_\#P)=D(Q\,\|\,P)$
-for a measurable bijection $T$ with measurable inverse. For $P=N(m_1,s^2)$ and
-$Q=N(m_2,s^2)$, $D(Q\,\|\,P)=(m_1-m_2)^2/(2s^2)$ (\exr{lp-spaces:exr:8}).
+Let $P$ and $Q$ be probability measures on the same measurable space $X$.
+\begin{enumerate}
+  \item $D(Q\,\|\,P)\in[0,\infty]$, and $D(Q\,\|\,P)=0$ if and only if $Q=P$.
+  \item If $P$ and $Q$ have densities $p,q\colon X\to[0,\infty)$ with respect to
+        a measure $\mu$, and $Q\ll P$, then
+        \[
+          D(Q\,\|\,P)=\int q\log\frac qp\dd\mu ,
+        \]
+        the integrand being $0$ where $q=0$.
+  \item If $T$ is a measurable bijection of $X$ onto a measurable space, with a
+        measurable inverse, then $D(T_\#Q\,\|\,T_\#P)=D(Q\,\|\,P)$.
+\end{enumerate}
 \end{essthm}
 
-\esssection{Convolution}
+\begin{essproof}[2]{$t\log t$ lies above its tangent at $1$}{lp-spaces:thm:kl}
+Let $P$, $Q$ be probability measures with $Q\ll P$, and $f=\frac{\dd Q}{\dd P}$.
+We show $D(Q\,\|\,P)=\int f\log f\dd P\ge0$, with equality only for $Q=P$.
 
-\begin{essthm}[2]{Young's inequality}{lp-spaces:thm:young}
-For $f\in L^1(\R^n)$ and $g\in L^p(\R^n)$, $1\le p\le\infty$, the
-convolution $(f*g)(z)=\int f(y)g(z-y)\dd y$ is defined for almost every $z$
-and $\norm{f*g}_p\le\norm f_1\norm g_p$.
+\emph{Step 1: numbers.} For $t\ge0$, $t\log t\ge t-1$, with equality only at
+$t=1$: the function $t\log t-(t-1)$ has the derivative $\log t$, so it is
+smallest at $t=1$, where it is $0$.
+
+\emph{Step 2: integrate.} $\int f\log f\dd P\ge\int(f-1)\dd P=Q(X)-P(X)=0$.
+
+\emph{Step 3: equality.} If the integral is $0$, the function $f\log
+f-(f-1)\ge0$ has the integral $0$, so it is $0$ $P$-almost everywhere. By Step
+1, $f=1$ almost everywhere, that is, $Q=P$.
+\end{essproof}
+
+\begin{essex}[2]{Two coins, two Gaussians}{lp-spaces:ex:kl}
+\emph{Coins.} For $P\{1\}=p$ and $Q\{1\}=q$ with $0<p<1$,
+\[
+  D(Q\,\|\,P)=q\log\frac qp+(1-q)\log\frac{1-q}{1-p} .
+\]
+For $p=\frac12$ and $q=\frac34$, $D(Q\,\|\,P)\approx0.131$ and
+$D(P\,\|\,Q)\approx0.144$: the divergence is not symmetric, and it is not a
+distance. For $p=\frac12$ and $q=1$, $D(Q\,\|\,P)=\log2$ and
+$D(P\,\|\,Q)=\infty$.
+
+\emph{Gaussians.} For $P=N(m_1,s^2)$ and $Q=N(m_2,s^2)$ on $\R$,
+$D(Q\,\|\,P)=\dfrac{(m_1-m_2)^2}{2s^2}$ (\exr{lp-spaces:exr:8}).
+\end{essex}
+
+\begin{essthm}[2]{Maximum likelihood minimizes a divergence}{lp-spaces:sec:kl}
+Let the data distribution $P_\star$ and the models $P_\theta$ have densities
+$p_\star$ and $p_\theta$ with respect to the same measure. When the two terms
+are finite,
+\[
+  D(P_\star\,\|\,P_\theta)=\E_{P_\star}[\log p_\star]-\E_{P_\star}[\log p_\theta] .
+\]
+The first term does not depend on $\theta$. So to minimize the expected negative
+log-likelihood is to minimize the divergence from the data to the model.
+
+If $P_\star\not\ll P_\theta$ for every $\theta$, as when the data have a density
+on $\R^n$ and each model gives probability $1$ to a null set, the divergence is
+$\infty$ for every $\theta$ and gives no gradient.
 \end{essthm}
 
-\begin{essthm}[3]{Smoothing by a narrowing kernel}{lp-spaces:thm:mollifier}
-Let $k\ge0$ be integrable on $\R^n$ with $\int k\dd\lambda=1$ and
-$k_\sigma(x)=\sigma^{-n}k(x/\sigma)$. For $1\le p<\infty$ and $g\in
-L^p(\R^n)$, $\norm{k_\sigma*g-g}_p\to0$ as $\sigma\to0$; this rests on the
-continuity of translation in $L^p$, $\norm{\tau_vg-g}_p\to0$
-(\bk{lp-spaces:lem:translation}).
+\begin{essthm}[2]{The evidence lower bound and its gap}{lp-spaces:sec:kl}
+Let $p(x,z)>0$ be the joint density of an observation $x$ and a latent variable
+$z$, let $p(x)=\int p(x,z)\dd\nu(z)$ with $0<p(x)<\infty$, let $p(z\mid
+x)=p(x,z)/p(x)$ be the posterior density, and let $q>0$ be any density of $z$.
+By Jensen's inequality for $\log$,
+\[
+  \log p(x)\ge\E_{z\sim q}\Bigl[\log\frac{p(x,z)}{q(z)}\Bigr] .
+\]
+When the right side is finite, the gap is a divergence:
+\[
+  \log p(x)-\E_{z\sim q}\Bigl[\log\frac{p(x,z)}{q(z)}\Bigr]
+  =D\bigl(q\,\|\,p(\cdot\mid x)\bigr) .
+\]
+So to maximize the bound over $q$ is to bring $q$ close to the posterior
+density.
 \end{essthm}
 
-\Needspace{17\baselineskip}
+\esssection{Convolution in $L^p$}
+
+\begin{essthm}[2]{Young's inequality for convolutions}{lp-spaces:thm:young}
+Let $f\in L^1(\R^n)$ and $g\in L^p(\R^n)$ for Lebesgue measure, $1\le
+p\le\infty$. For almost every $z$ the function $y\mapsto f(y)g(z-y)$ is
+integrable, and the \emph{convolution}
+\[
+  (f*g)(z)=\int f(y)\,g(z-y)\dd y\qquad\text{satisfies}\qquad
+  \norm{f*g}_p\le\norm f_1\,\norm g_p .
+\]
+\inwords{for a probability density $f$, $f*g$ is an average of translates of
+$g$, and averaging increases no norm.}
+
+The same holds for sequences on $\Z^n$, with sums. So a convolution layer with
+one input channel, one filter $f$ and stride $1$ is Lipschitz from $\ell^p$ to
+$\ell^p$ with a constant at most $\norm f_1$, the sum of the absolute values of
+the weights.
+\end{essthm}
+
+\begin{essex}[1]{Convolving two sequences}{lp-spaces:ex:sequences}
+On $\Z$ let $f$ be $\frac12$ at $0$ and $1$, and $0$ elsewhere: $(f*g)(k)$ is
+the mean of $g(k)$ and $g(k-1)$. For $g(0)=1$, $g(1)=-1$ and $g=0$ elsewhere,
+$f*g$ has the values $\frac12,0,-\frac12$ at $0,1,2$.
+
+Here $\norm f_1=1$, and $\norm{f*g}_1=1\le2=\norm g_1$,
+$\norm{f*g}_2=\frac1{\sqrt2}\le\sqrt2=\norm g_2$: values of opposite signs
+cancel in the mean.
+\end{essex}
+
+\begin{essthm}[1]{Translation is continuous in $L^p$}{lp-spaces:lem:translation}
+Let $1\le p<\infty$ and $g\in L^p(\R^n)$, and let $(\tau_vg)(x)=g(x-v)$ for
+$v\in\R^n$. Then
+\[
+  \norm{\tau_vg-g}_p\to0\qquad\text{as }v\to0 .
+\]
+\emph{Example.} For $g=1_{[0,1]}$ on $\R$ and $0<v\le1$,
+$\norm{\tau_vg-g}_p=(2v)^{1/p}$. For $p=\infty$ the statement is false:
+$\norm{\tau_vg-g}_\infty=1$ for every $v\ne0$.
+\end{essthm}
+
+\Needspace{13\baselineskip}
+\begin{essthm}[2]{Smoothing by a narrowing kernel}{lp-spaces:thm:mollifier}
+Let $k\ge0$ be an integrable function on $\R^n$ with $\int k\dd\lambda=1$, and
+$k_\sigma(x)=\sigma^{-n}k(x/\sigma)$ for $\sigma>0$. If $1\le p<\infty$ and
+$g\in L^p(\R^n)$, then
+\[
+  \norm{k_\sigma*g-g}_p\to0\qquad\text{as }\sigma\to0 .
+\]
+\inwords{$k_\sigma*g$ is a mean of translates of $g$ by small vectors.}
+
+\emph{Small noise.} If the data have the density $g$ and the independent noise
+the density $k$, the data plus $\sigma$ times the noise have the density
+$k_\sigma*g$, which tends to $g$ in $L^1$.
+\end{essthm}
+
+\begin{essproof}[1]{a mean of small translations}{lp-spaces:thm:mollifier}
+Let $k\ge0$ on $\R^n$ have the integral $1$,
+$k_\sigma(x)=\sigma^{-n}k(x/\sigma)$, $1\le p<\infty$ and $g\in L^p(\R^n)$. We
+show $\norm{k_\sigma*g-g}_p\to0$ as $\sigma\to0$.
+
+\emph{Step 1: the error as a mean.} With the substitution $y=\sigma u$, and
+since $\int k\dd\lambda=1$,
+\[
+  \abs{(k_\sigma*g)(z)-g(z)}\le\int k(u)\,\abs{g(z-\sigma u)-g(z)}\dd u .
+\]
+
+\emph{Step 2: H\"older and Tonelli.} H\"older's inequality for
+$k=k^{1/q}k^{1/p}$, with $\frac1p+\frac1q=1$, then an integration in $z$ and an
+exchange of the integrals give, with $(\tau_vg)(x)=g(x-v)$,
+\[
+  \norm{k_\sigma*g-g}_p^p\le\int k(u)\,\norm{\tau_{\sigma u}g-g}_p^p\dd u .
+\]
+
+\emph{Step 3: dominated convergence.} For each $u$ the integrand tends to $0$,
+because translation is continuous in $L^p$ (\bk{lp-spaces:lem:translation}), and
+it is at most $k(u)(2\norm g_p)^p$, which is integrable.
+\end{essproof}
+
+\esssection{Pitfalls and exercises}
+
 \begin{esspitfall}
 \begin{tight}
-  \item No inclusion in general: on $\R$, $x^{-1/2}1_{(0,1)}$ is in $L^1$
-        and not in $L^2$, $x^{-1}1_{(1,\infty)}$ the opposite; on a
-        probability space $L^2\subset L^1$, for sequences
-        $\ell^1\subset\ell^2$.
-  \item Convergence in $L^p$ is not convergence at points: on $[0,1]$ with
-        Lebesgue measure, the indicators of the dyadic intervals
-        $[j2^{-n},(j+1)2^{-n}]$, listed by decreasing length, tend to $0$ in
-        every $L^p$, $p<\infty$, and converge at no point
-        (\exr{lp-spaces:exr:4}).
-  \item Differential entropy $-\int q\log q\dd\lambda$ is not a divergence:
-        it compares $Q$ with Lebesgue measure, can be negative, and changes
-        by $\log\abs{\det A}$ under a linear change of variables
-        (\exr{lp-spaces:exr:8}).
-  \item Smoothing fails in $L^\infty$: for $g=1_{[0,1]}$ and the box
-        kernel $k_\sigma=\frac1{2\sigma}1_{[-\sigma,\sigma]}$,
-        $0<\sigma\le\frac12$, $\norm{k_\sigma*g-g}_\infty=\frac12$ for every
-        $\sigma$, while the $L^1$ and $L^2$ errors are $\sigma$ and
-        $\sqrt{\sigma/3}$ (\exr{lp-spaces:exr:10}).
+  \item \emph{Jensen's inequality needs total mass $1$.} For $f=1$ on $[0,2]$
+        with Lebesgue measure and $\phi(z)=z^2$, $\phi(\int f)=4$ is larger than
+        $\int\phi(f)=2$. Divide the measure by its total mass first.
+  \item \emph{Neither of $L^1(\R)$, $L^2(\R)$ contains the other.}
+        $x^{-1/2}1_{(0,1)}$ is in $L^1$ and not in $L^2$, $x^{-1}1_{(1,\infty)}$
+        is in $L^2$ and not in $L^1$. On a probability space $L^2\subset L^1$;
+        for sequences $\ell^1\subset\ell^2$.
+  \item \emph{Absolute continuity gives a density only for $\sigma$-finite
+        measures.} On the Borel sets of $[0,1]$ let $\mu$ be the counting
+        measure. Then $\lambda\ll\mu$, but a density $f$ would satisfy
+        $0=\lambda(\{x\})=f(x)$ for every $x$, so $\lambda=0$.
+  \item \emph{Differential entropy is not a divergence.} The number $-\int q\log
+        q\dd\lambda$ depends on the unit. For a length uniform between $0$ and
+        one metre it is $\log1=0$ in metres, $\log100\approx4.6$ in centimetres
+        and $\log\frac1{1000}\approx-6.9$ in kilometres. A linear change of
+        variables $A$ adds $\log\abs{\det A}$ to it.
+  \item \emph{Smoothing does not converge in $L^\infty$.} For $g=1_{[0,1]}$ and
+        $k_\sigma=\frac1{2\sigma}1_{[-\sigma,\sigma]}$, $0<\sigma\le\frac12$,
+        $\norm{k_\sigma*g-g}_\infty=\frac12$ for every $\sigma$.
 \end{tight}
 \end{esspitfall}
 
-\Needspace{34\baselineskip}
-\esssection{Exercises}
-
+\Needspace{30\baselineskip}
 \begin{essexercises}
 \begin{tight}
-  \item \exr{lp-spaces:exr:1}: $x^{-a}$ is in $L^p((0,1))$ for $p<1/a$ and in
-        $L^p((1,\infty))$ for $p>1/a$;
-        $x^{-2/5}1_{(0,1)}+x^{-3/4}1_{(1,\infty)}$ is in $L^2$ but not in
-        $L^1$ or $L^3$ (\stars{2}).
-  \item \exr{lp-spaces:exr:2}: on a probability space
-        $\norm f_p\to\norm f_\infty$; for $x^2$ on $[0,1]$,
+  \item \exr{lp-spaces:exr:1}: for $a>0$ and $1\le p<\infty$, $x^{-a}$ is in
+        $L^p((0,1))$ if and only if $p<\frac1a$, and in $L^p((1,\infty))$ if and
+        only if $p>\frac1a$. So $x^{-2/5}1_{(0,1)}+x^{-3/4}1_{(1,\infty)}$ is in
+        $L^2$, but not in $L^1$ or $L^3$ (\stars{2}).
+  \item \exr{lp-spaces:exr:2}: on a probability space $\norm f_p\to\norm
+        f_\infty$ as $p\to\infty$ for $f\in L^\infty$; for $x^2$ on $[0,1]$,
         $\norm f_p=(2p+1)^{-1/p}\to1$ (\stars{2}).
-  \item \exr{lp-spaces:exr:3}: for $1<p<\infty$, the form
-        $g\mapsto\int fg$ on $L^p$ has dual norm $\norm f_q$, attained by
-        $\mathrm{sign}(f)\abs f^{q-1}/\norm f_q^{q-1}$
-        (\stars{3}).
-  \item \exr{lp-spaces:exr:4}: the typewriter sequence tends to $0$ in
-        $L^p$ with $\limsup=1$ and $\liminf=0$ at every point (\stars{2}).
-  \item \exr{lp-spaces:exr:5}: for a die and the blocks $\{1,2\}$, $\{3\}$,
-        $\{4,5,6\}$, $W=\frac32,3,5$ on the blocks, and
-        $\Var(Z)=\frac{35}{12}=\frac5{12}+\frac52$ (\stars{3}).
-  \item \exr{lp-spaces:exr:6}: $(\mathbb E\abs Z)^2\le\mathbb E[Z^2]$ and the
-        geometric--arithmetic mean inequality from Jensen (\stars{2}).
-  \item \exr{lp-spaces:exr:7}: $u=\frac{2x}{1+2x}$ with $u/(1-u)=2x$;
-        for the masses $\frac12,\frac12,0$ of $P$ and
-        $\frac14,\frac14,\frac12$ of $Q$ on three points: $P\ll Q$
-        but not $Q\ll P$, $\frac{\dd P}{\dd Q}$ has the values $2,2,0$,
-        $D(P\|Q)=\log2$, $D(Q\|P)=\infty$ (\stars{2}).
-  \item \exr{lp-spaces:exr:8}: $D=(m_1-m_2)^2/(2s^2)$ is invariant under
-        $x\mapsto ax+b$, the differential entropy $\frac12\log(2\pi es^2)$ is
-        not (\stars{3}).
-  \item \exr{lp-spaces:exr:9}: importance weights $e^{\theta x-\theta^2/2}$
-        have mean $1$ and second moment $e^{\theta^2}$, so the number of
-        samples needed grows like $e^{\theta^2}$ (\stars{2}).
-  \item \exr{lp-spaces:exr:10}: smoothing an indicator with a box kernel
-        converges in $L^1$ and $L^2$, not in $L^\infty$ (\stars{2}).
+  \item \exr{lp-spaces:exr:3}: for $1<p<\infty$, $q$ conjugate to $p$ and $f\in
+        L^q$, the linear form $g\mapsto\int fg\dd\mu$ on $L^p$ has the dual norm
+        $\norm f_q$, attained at $\sign(f)\abs f^{q-1}/\norm f_q^{q-1}$ if
+        $f\ne0$ (\stars{3}).
+  \item \exr{lp-spaces:exr:4}: the indicators of the dyadic intervals of
+        $[0,1]$, level after level, tend to $0$ in $L^p$ for $p<\infty$, with
+        $\limsup_kf_k(x)=1$ and $\liminf_kf_k(x)=0$ at every $x$ (\stars{2}).
+  \item \exr{lp-spaces:exr:5}: for a fair die $Z$ and the blocks $\{1,2\}$,
+        $\{3\}$, $\{4,5,6\}$, $\E[Z\mid\mathcal G]=\frac32,3,5$ on the blocks,
+        and $\Var(Z)=\frac{35}{12}=\frac5{12}+\frac52$ (\stars{3}).
+  \item \exr{lp-spaces:exr:6}: from Jensen's inequality, $(\E\abs
+        Z)^2\le\E[Z^2]$ with equality only if $\abs Z$ is almost surely
+        constant, the inequality between the geometric and the arithmetic mean,
+        and $\E[Z]\le\log\E[e^Z]$ (\stars{2}).
+  \item \exr{lp-spaces:exr:7}: for $\mu=\lambda$ on $[0,1]$ and $\nu$ of density
+        $2x$, the density of $\nu$ with respect to $\mu+\nu$ is
+        $u=\frac{2x}{1+2x}$, and $\frac u{1-u}=2x$. For the masses
+        $\frac12,\frac12,0$ of $P$ and $\frac14,\frac14,\frac12$ of $Q$ on three
+        points, $D(P\,\|\,Q)=\log2$ and $D(Q\,\|\,P)=\infty$ (\stars{2}).
+  \item \exr{lp-spaces:exr:8}: $D\bigl(N(m_2,s^2)\,\|\,N(m_1,s^2)\bigr)
+        =\frac{(m_1-m_2)^2}{2s^2}$ does not change under $x\mapsto ax+b$,
+        $a\ne0$; the differential entropy $\frac12\log(2\pi es^2)$ changes by
+        $\log\abs a$ (\stars{3}).
+  \item \exr{lp-spaces:exr:9}: for $P=N(0,1)$ and $Q=N(\theta,1)$ the weights
+        $e^{\theta x-\theta^2/2}$ have under $P$ the mean $1$ and the second
+        moment $e^{\theta^2}$ (\stars{2}).
+  \item \exr{lp-spaces:exr:10}: for $g=1_{[0,1]}$ and the moving average over
+        $[x-\sigma,x+\sigma]$, $0<\sigma\le\frac12$, the errors of $k_\sigma*g$
+        in $L^1$, $L^2$ and $L^\infty$ are $\sigma$, $\sqrt{\sigma/3}$ and
+        $\frac12$ (\stars{2}).
 \end{tight}
 \end{essexercises}
