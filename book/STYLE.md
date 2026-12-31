@@ -61,7 +61,7 @@ result of the book, `\exr{label}` an exercise. Rules:
   it is longer.
 - A pitfall gives the counterexample itself, taken from the book or its
   solutions; an exercise line says what the exercise shows.
-- Stars: 3 core (at most about a quarter of the boxes), 2 working knowledge, 1 recognise, 0 reference. They are
+- Stars: 3 core (at most about a quarter of the boxes), 2 working knowledge, 1 recognize, 0 reference. They are
   proposed from how often a result is cited later in the book, then
   checked against the share of standard textbooks of the same level,
   English and French, that treat it (`math-series/tools/standard_terms.py
@@ -102,13 +102,22 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $(3, 2)$ versus $\begin{bsmallmatrix}3\\2\end{bsmallmatrix}$ | | a tuple (vector or point of $\R^n$): round brackets and commas; a matrix: square brackets, no commas. A vector has a column, it is not one; a tuple is never transposed; a column of numbers appears only as $[v]$ or in a product of matrices |
 | $[v]$, $[\phi]$, $[A]$ | | column of components of a vector, row of components of a covector, matrix of a map, in bases named in words |
 | $P$ | | change of basis matrix, for a second basis $\tilde e$: $\tilde e_j = \sum_i P_{ij} e_i$, so $[v]_{\tilde e} = P^{-1}[v]_e$ and $[\phi]_{\tilde e} = [\phi]_e P$ |
-| $V^*$ | | dual space; its elements are covectors |
+| $V^*$, $e^*$ | | dual space, whose elements are covectors; dual basis $(e_1^*,\dots,e_n^*)$ of $e$ |
 | $A^\top$ | `\dual{A}` | **dual operator** $W^*\to V^*$ (no inner product) |
 | $A^*$ | `\adj{A}` | **adjoint** $W\to V$ (needs inner products) |
 | $A^*\omega$, $F^*\omega$ | | **pull-back** of a form (Part V); the star applied to a form is never the adjoint |
-| $\mathrm d f_a$, $Df(a)$ | `\dd f_a` | differential at $a$ (a covector if $f$ is scalar) |
-| $\nabla f(a)$ | | gradient: the vector representing $\mathrm d f_a$ for an inner product |
-| $L$, $m$ | | constants of smoothness and of strong convexity: $m\|h\|^2\le D^2f(a)(h,h)\le L\|h\|^2$ |
+| $\mathrm d f(a)$, $Df(a)$ | `\dd f(a)` | differential at $a$ (a covector if $f$ is scalar) |
+| $\nabla f(a)$ | | gradient: the vector representing $\mathrm d f(a)$ for an inner product |
+| $x_\star$, $a_\star$, $f_\star$ | `x_\star` | a distinguished point (minimizer, fixed point, zero) and a value attached to it; the star is always an index |
+| $\|\cdot\|_*$ | `\norm\cdot_*` | dual norm |
+| $R_V$ | | Riesz map $V\to V^*$ of an inner product |
+| $(n_+, n_-)$, $n_0$ | | signature of a quadratic form: numbers of positive and of negative squares; number of zero squares |
+| $L$, $m$ | | constants of smoothness and of strong convexity: $m\|h\|^2\le D^2f(a)(h,h)\le L\|h\|^2$; $L$ is also a loss as a function of the parameters |
+| $\eta$, $\kappa(\eta)$ | | step size; Lipschitz constant of one gradient step. $\kappa < 1$ is the constant of a contraction |
+| $\operatorname{cond}S$ | | condition number (never $\kappa$) |
+| $H$, $\gamma$ | | Hessian matrix; column $[\mathrm d f(a)]^\top$ of the partial derivatives |
+| $s(a)$, $N(a) = a + s(a)$ | | Newton step, Newton map |
+| $N$, $n$ | | number of data or of layers; dimension of the space |
 | $\lambda$, $\mu_j$ | | multipliers of equality and of inequality constraints; $\mu$, $\nu$ are otherwise measures |
 
 The transpose symbol is reserved for the dual operator and for the
@@ -134,6 +143,11 @@ translation table.
   shorten a text.
 - A prime denotes a derivative only; a second object gets another letter, an
   index or a tilde.
+- Conventions on words and signs (positive, increasing, minimizer, $\log$,
+  the index $\star$) are those of the paragraph "Words and signs" of the
+  preface.
+- A part of a result is cited with a tie: `\cref{slug:thm:name}~(2)`. The
+  differential in an integral is upright, after a thin space: `\,\dd t`.
 - "if and only if" is written out; "endpoint" is one word; spelling with
   -ize, British otherwise (neighbourhood, colour, centre).
 - The parts of a statement are numbered (1), (2), (3), as they are cited.
