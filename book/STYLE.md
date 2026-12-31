@@ -37,9 +37,6 @@ links back to the statement).
 Labels are prefixed with the chapter slug: `slug:sec:...`, `slug:thm:...`,
 `slug:eq:...`, `slug:fig:...`. Cross-references use `\cref`.
 
-A chapter that is not written yet contains only its title, subtitle and a
-`chapterplan` box listing its planned contents.
-
 ## Structure of a chapter of the Essentials
 
 One file per chapter of the book (and Appendix A) in `book/essentials/`,
@@ -53,17 +50,18 @@ they restate: `\begin{essthm}[stars]{Title}{label}`. `essdef`, `essthm`,
 result of the book, `\exr{label}` an exercise. Rules:
 
 - Every box is readable on its own, in full sentences: it states its
-  setting and all its hypotheses (or refers to the setting of another box
-  with `\bk`). The book reference in the corner is a pointer, never a
-  prerequisite. A proof box opens with its setting, or with "The setting
-  is that of `\bk{label}`." for the result it proves.
+  setting and all its hypotheses, also in a proof box. The book reference in
+  the corner is a pointer, never a prerequisite.
+- A box is not packed: one statement per box, one idea per paragraph, each
+  step of a proof in a paragraph of its own, conditions as a list, the main
+  formula displayed. A box is not cut by a page break.
 - A definition box only defines; a result it needs is cited with `\bk`
   or given its own box.
 - A proof box follows the book's proof, cut into `\emph{Step k.}` when
   it is longer.
 - A pitfall gives the counterexample itself, taken from the book or its
   solutions; an exercise line says what the exercise shows.
-- Stars: 3 core, 2 working knowledge, 1 recognise, 0 reference. They are
+- Stars: 3 core (at most about a quarter of the boxes), 2 working knowledge, 1 recognise, 0 reference. They are
   proposed from how often a result is cited later in the book, then
   checked against the share of standard textbooks of the same level,
   English and French, that treat it (`math-series/tools/standard_terms.py
@@ -86,7 +84,6 @@ result of the book, `\exr{label}` an exercise. Rules:
 | `pitfall` | common mistakes and misreadings | red titled box |
 | `mlthread` | where the mathematics shows up in machine learning | teal titled box |
 | `chapterintro`, `chaptersummary` | chapter frame | shaded / grey box |
-| `chapterplan` | planned contents of an unwritten chapter | grey box |
 | `exercise` (+ `\hint`, `\solutionlink{label}`) | exercises, numbered per chapter | plain |
 
 Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
@@ -104,7 +101,7 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $\vec f$ | `\lin{f}` | linear part of an affine map $f$ |
 | $(3, 2)$ versus $\begin{bsmallmatrix}3\\2\end{bsmallmatrix}$ | | a tuple (vector or point of $\R^n$): round brackets and commas; a matrix: square brackets, no commas. A vector has a column, it is not one; a tuple is never transposed; a column of numbers appears only as $[v]$ or in a product of matrices |
 | $[v]$, $[\phi]$, $[A]$ | | column of components of a vector, row of components of a covector, matrix of a map, in bases named in words |
-| $P$ | | change of basis matrix: $e'_j = \sum_i P_{ij} e_i$, so $[v]' = P^{-1}[v]$ and $[\phi]' = [\phi]P$ |
+| $P$ | | change of basis matrix, for a second basis $\tilde e$: $\tilde e_j = \sum_i P_{ij} e_i$, so $[v]_{\tilde e} = P^{-1}[v]_e$ and $[\phi]_{\tilde e} = [\phi]_e P$ |
 | $V^*$ | | dual space; its elements are covectors |
 | $A^\top$ | `\dual{A}` | **dual operator** $W^*\to V^*$ (no inner product) |
 | $A^*$ | `\adj{A}` | **adjoint** $W\to V$ (needs inner products) |
@@ -130,12 +127,24 @@ translation table.
   longer, explicit one are both available, use the explicit one (the
   short one may follow, as a remark). Rigour is never traded for brevity
   or for readability: the explicit argument is a complete proof.
+- The page is not packed: short paragraphs, one idea each; a new step, a new
+  case or a new line of argument starts a new paragraph; a formula that
+  carries the argument is displayed. The space between paragraphs is set in
+  the preamble; no `\medskip` by hand. A longer page count is no reason to
+  shorten a text.
+- A prime denotes a derivative only; a second object gets another letter, an
+  index or a tilde.
+- "if and only if" is written out; "endpoint" is one word; spelling with
+  -ize, British otherwise (neighbourhood, colour, centre).
+- The parts of a statement are numbered (1), (2), (3), as they are cited.
+- A proof separated from its theorem by an example or a figure says whose
+  proof it is: `\begin{proof}[Proof of \cref{...}]`.
 - Explain before formalizing: motivation, then definition, then result and
   proof, then a worked example with numbers.
 - A definition only defines. When a definition relies on a fact (the
   defined object is a measure, a quantity does not depend on a choice),
   the fact is stated and proved separately.
-- Every result that is stated is proved; results that are only quoted are
+- A result that is stated is proved; a result that is only quoted is
   attributed to a reference.
 - After a definition or a proof, say in words what it means (`intuition`).
 - Three distinctions are never blurred: points and vectors; differential
@@ -148,7 +157,7 @@ translation table.
 - An unnumbered box, example or titled paragraph that later text cites
   gets a title and `\pagelabel{slug:box:name}` (`slug:exs:name` for an
   `example*`, `slug:par:name` for a `\paragraph`); it is cited as
-  "*title* (p.~`\pageref{...}`)", never by its position ("the pitfall
+  "``Title'' (p.~`\pageref{...}`)", never by its position ("the pitfall
   above", "the remark after Definition ...").
 - Prose over bullet lists; lists only for genuinely parallel items.
 - Figures are drawn in TikZ/pgfplots wherever a picture helps; data for
@@ -164,7 +173,8 @@ translation table.
   goes between paragraphs, never inside a box. When the citing sentence
   is inside a long box or a list (a `pitfall`, an `example`, an item),
   where a float cannot go, the picture is set inside the box, right
-  after that sentence, in a `minipage` with `\captionof{figure}{...}`;
+  after that sentence, in a `keeptogether` environment (never split between
+  two pages) or a `minipage`, with `\captionof{figure}{...}`;
   there the soft form `\needspace{...}` before the paragraph or item is
   only a hint to the box's own page breaking. Chapters define no
   placement macros of their own and use no raw `\penalty`/`\vskip`

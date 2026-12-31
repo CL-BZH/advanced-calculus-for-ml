@@ -37,17 +37,20 @@
 % \bk{label}: the number of a result of the book (prefix book- added).
 \newcommand{\bk}[1]{\ref*{book-#1}}
 % \bkp{label}: number and page, for the corner of a box. A box that
-% summarises a section of the book (label prefix:sec:name), or points to
-% an unnumbered paragraph or pitfall (prefix:par:name, prefix:pit:name,
-% whose \ref is the number of the section they sit in), shows
-% "Section 7.1, p. 86", and a label prefix:eq:name shows "Eq. (2.3)", so that the section number is not read as the
-% number of a result.
+% summarises a section of the book (label prefix:sec:name), or points to an
+% unnumbered item (prefix:par:name, prefix:pit:name, prefix:pitfall:name,
+% prefix:box:name, whose \ref is the number of the section they sit in),
+% shows "Section 7.1, p. 86", so that the section number is not read as the
+% number of a result. A label prefix:eq:name shows "Eq. (2.3)", a label
+% prefix:exr:name "Ex. 2.3".
 \makeatletter
 \newcommand{\bkp}[1]{\ifblank{#1}{}{%
   \in@{:sec:}{#1}\ifin@\else\in@{:par:}{#1}\ifin@\else
-  \in@{:pit:}{#1}\fi\fi
+  \in@{:pit:}{#1}\ifin@\else\in@{:pitfall:}{#1}\ifin@\else
+  \in@{:box:}{#1}\fi\fi\fi\fi
   \ifin@ Section~\ref*{book-#1}\else
-    \in@{:eq:}{#1}\ifin@ Eq.~(\ref*{book-#1})\else\ref*{book-#1}\fi
+    \in@{:eq:}{#1}\ifin@ Eq.~(\ref*{book-#1})\else
+    \in@{:exr:}{#1}\ifin@ Ex.~\ref*{book-#1}\else\ref*{book-#1}\fi\fi
   \fi, p.~\pageref*{book-#1}}}
 \makeatother
 % \exr{label}: an exercise of the book.
@@ -60,7 +63,9 @@
   boxrule=0.5pt, colframe=#1, colback=#1!4!white, coltitle=white,
   colbacktitle=#1, fonttitle=\bfseries\small, left=3pt, right=3pt,
   top=2pt, bottom=2pt, toptitle=1pt, bottomtitle=1pt,
-  before skip=6pt, after skip=6pt}}
+  before skip=6pt, after skip=6pt,
+  % space between the paragraphs of a box
+  before upper app={\setlength{\parskip}{6pt plus 1pt minus 2pt}}}}
 \newcommand{\esstitle}[3]{#2\ifnum#1>0\ \colorbox{white}{\stars{#1}}\fi
   \hfill\normalfont\footnotesize\bkp{#3}}
 \newtcolorbox{essdef}[3][0]{essbox=bookdef, title={\esstitle{#1}{#2}{#3}}}
@@ -108,7 +113,7 @@
   \noindent{\small\itshape #3}\par\medskip}
 
 % a list with little vertical space
-\newenvironment{tight}{\begin{itemize}[nosep,leftmargin=1.1em]}
+\newenvironment{tight}{\begin{itemize}[nosep,itemsep=3pt,leftmargin=1.1em]}
   {\end{itemize}}
-\newenvironment{steps}{\begin{enumerate}[nosep,leftmargin=1.3em,
+\newenvironment{steps}{\begin{enumerate}[nosep,itemsep=3pt,leftmargin=1.3em,
   label=\arabic*.]}{\end{enumerate}}

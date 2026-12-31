@@ -19,9 +19,6 @@ book keeps three such pairs apart from beginning to end:
 and it applies two tests to every formula and algorithm: does it change
 when the **origin** moves, and does it change when the **basis** changes?
 
-**Status.** The 26 chapters and Appendices A and B are complete. The text
-may still be revised.
-
 The PDF is rebuilt by GitHub Actions on every push to `main`:
 [PDF of the latest push](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning.pdf).
 Tagged versions (`v*`) also get a release of their own.
@@ -40,47 +37,47 @@ Each part adds one layer of structure.
 
 **Part I — Spaces**
 
-1. Affine Spaces *(drafted)*
-2. Vector Spaces and Duality *(drafted)*
-3. Inner Products and Euclidean Affine Spaces *(drafted)*
-4. Norms, Topology and Banach Spaces *(drafted)*
-5. Symmetric Operators and the SVD *(drafted)*
+1. Affine Spaces
+2. Vector Spaces and Duality
+3. Inner Products and Euclidean Affine Spaces
+4. Norms, Topology and Banach Spaces
+5. Symmetric Operators and the SVD
 
 **Part II — Differential Calculus**
 
-6. The Differential *(drafted)*
-7. The Chain Rule and Automatic Differentiation *(drafted)*
-8. Gradient, Hessian and Taylor's Formula *(drafted)*
-9. The Mean Value Inequality, Contractions and Newton's Method *(drafted)*
-10. The Inverse and Implicit Function Theorems *(drafted)*
-11. Constrained Optimization *(drafted)*
+6. The Differential
+7. The Chain Rule and Automatic Differentiation
+8. Gradient, Hessian and Taylor's Formula
+9. The Mean Value Inequality, Contractions and Newton's Method
+10. The Inverse and Implicit Function Theorems
+11. Constrained Optimization
 
 **Part III — Manifolds**
 
-12. Submanifolds of an Affine Space *(drafted)*
-13. Abstract Manifolds, Tangent and Cotangent Bundles *(drafted)*
-14. Riemannian Metrics and Optimization on Manifolds *(drafted)*
-15. Information Geometry and the Natural Gradient *(drafted)*
+12. Submanifolds of an Affine Space
+13. Abstract Manifolds, Tangent and Cotangent Bundles
+14. Riemannian Metrics and Optimization on Manifolds
+15. Information Geometry and the Natural Gradient
 
 **Part IV — Measure and Integration**
 
-16. Measures *(drafted)*
-17. The Lebesgue Integral *(drafted)*
-18. Product Measures and the Fubini–Tonelli Theorem *(drafted)*
-19. *Lᵖ* Spaces *(drafted)*
-20. Change of Variables *(drafted)*
-21. Distributions and Weak Derivatives *(drafted)*
+16. Measures
+17. The Lebesgue Integral
+18. Product Measures and the Fubini–Tonelli Theorem
+19. *Lᵖ* Spaces
+20. Change of Variables
+21. Distributions and Weak Derivatives
 
 **Part V — Differential Forms and Flows**
 
-22. Multilinear Algebra *(drafted)*
-23. Differential Forms and the Exterior Derivative *(drafted)*
-24. Integration on Manifolds and Stokes' Theorem *(drafted)*
-25. Gradient, Curl and Divergence *(drafted)*
-26. Differential Equations and Flows *(drafted)*
+22. Multilinear Algebra
+23. Differential Forms and the Exterior Derivative
+24. Integration on Manifolds and Stokes' Theorem
+25. Gradient, Curl and Divergence
+26. Differential Equations and Flows
 
-**Appendices** — A. Construction of Lebesgue Measure *(drafted)*;
-B. Working with Sets and Maps *(drafted)*; C. Solutions to the Exercises
+**Appendices** — A. Construction of Lebesgue Measure;
+B. Working with Sets and Maps; C. Solutions to the Exercises
 
 ## Repository layout
 
@@ -134,7 +131,7 @@ jupyter notebook notebooks/01-affine-spaces.ipynb
 
 ## Conventions
 
-Every result that is stated is proved; definitions and proofs are followed
+A result that is stated is proved, or quoted with a reference to a proof; definitions and proofs are followed
 by an explanation in words; machine learning examples are set in their own
 boxes; every exercise has a complete solution at the end of the book. See
 [`book/STYLE.md`](book/STYLE.md).
