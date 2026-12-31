@@ -8,12 +8,16 @@
 \Cref{ch:measures} took one theorem for granted: there is a measure on
 the Borel sets of $\R^n$ that gives every box its volume. Everything
 after it, the integral, Fubini's theorem, densities, the change of
-variables, rests on that statement. This appendix proves it. The method
-is due to Carath\'eodory and has three steps: measure every set from
-outside, by the cheapest covering with boxes; keep the sets that cut
-every other set into two pieces whose sizes add up; check that boxes are
-among them. The same three steps build most measures of analysis. You
-will learn
+variables, rests on that statement. This appendix proves it.
+
+The method is due to Carath\'eodory and has three steps:
+\begin{enumerate}
+  \item measure every set from outside, by the cheapest covering with boxes;
+  \item keep the sets that cut every other set into two pieces whose sizes add
+        up;
+  \item check that boxes are among them.
+\end{enumerate}
+The same three steps build most measures of analysis. You will learn
 \begin{itemize}
   \item what an outer measure is, and why the outer measure of a box is
         its volume, which is where the completeness of $\R$ enters;
@@ -38,9 +42,14 @@ box of volume $0$.}
 
 \section{Outer measures}\label{caratheodory:sec:outer}
 
-A measure is asked to be additive, and for that it has to give up some
-sets. An outer measure makes the opposite choice: it is defined on
-every set, and is only subadditive.
+How large is a subset of the plane whose shape is arbitrary? The only areas we
+know are those of boxes. So cover the set with boxes and add their areas: the
+sum is an upper bound, and the lowest upper bound that can be reached in this
+way is a number attached to every set.
+
+This number is not always additive. A measure is asked to be additive, and for
+that it has to give up some sets. An outer measure makes the opposite choice:
+it is defined on every set, and is only subadditive.
 
 \begin{definition}[Outer measure]\label{caratheodory:def:outer}
 An \emph{outer measure} on a set $X$ is a map $\mu^*$ from the family of
@@ -52,6 +61,19 @@ all subsets of $X$ to $[0, \infty]$ such that
         sequence of subsets (\emph{countable subadditivity}).
 \end{enumerate}
 \end{definition}
+
+\begin{example}[An outer measure that is not additive]
+\label{caratheodory:ex:zero-one}
+On $X = \{1, 2\}$ let $\mu^*(\emptyset) = 0$ and $\mu^*(A) = 1$ for
+$A = \{1\}$, $\{2\}$ and $X$. Properties (1) and (2) hold. For (3), if the
+union of the $A_k$ is not empty, one $A_k$ is not empty, so
+$\sum_k\mu^*(A_k)\geq1 = \mu^*\bigl(\bigcup_kA_k\bigr)$. The outer measure
+$\mu^*$ is not additive: the disjoint sets $\{1\}$ and $\{2\}$ have the union
+$X$, and $\mu^*(X) = 1 < 1 + 1$.
+\end{example}
+
+The recipe ``cover and add'' gives an outer measure whatever the covering sets
+are, and whatever price each of them has.
 
 \begin{proposition}[Outer measure of a family of coverings]
 \label{caratheodory:prop:covering}
@@ -68,29 +90,33 @@ $C\in\mathcal C$.
 \end{proposition}
 
 \begin{proof}
-\leavevmode
-\begin{enumerate}
-  \item \emph{(1) and $\mu^*\leq\rho$ on $\mathcal C$.} The sequence
-        $\emptyset, \emptyset, \dots$ covers $\emptyset$, with sum $0$,
-        so $\mu^*(\emptyset) = 0$. The sequence $C, \emptyset,
-        \emptyset, \dots$ covers $C$, with sum $\rho(C)$, so $\mu^*(C)
-        \leq\rho(C)$.
-  \item \emph{(2).} If $A\subset B$, a covering of $B$ is a covering of
-        $A$: the infimum for $A$ is taken over a larger family, so it is
-        not larger.
-  \item \emph{(3), the trivial case.} If $\sum_j\mu^*(A_j) = \infty$
-        there is nothing to prove.
-  \item \emph{(3), an $\epsilon$ of room.} Otherwise let $\epsilon > 0$.
-        Each $\mu^*(A_j)$ is finite, so by the definition of an infimum
-        there is a covering $(C_{jk})_k$ of $A_j$ with $\sum_k\rho(C_{jk})
-        \leq\mu^*(A_j) + \epsilon2^{-j}$.
-  \item \emph{(3), conclusion.} The countable family of all the $C_{jk}$,
-        listed as one sequence, covers $\bigcup_jA_j$, and the sum of its
-        $\rho$ (of non-negative terms, so in any order) is at most
-        $\sum_j\mu^*(A_j) + \epsilon\sum_j2^{-j} = \sum_j\mu^*(A_j) +
-        \epsilon$. So $\mu^*(\bigcup_jA_j)\leq\sum_j\mu^*(A_j) + \epsilon$
-        for every $\epsilon > 0$. \qedhere
-\end{enumerate}
+\emph{Property (1), and $\mu^*\leq\rho$ on $\mathcal C$.} The sequence
+$\emptyset, \emptyset, \dots$ covers $\emptyset$, with sum $0$, so
+$\mu^*(\emptyset) = 0$. The sequence $C, \emptyset, \emptyset, \dots$ covers
+$C$, with sum $\rho(C)$, so $\mu^*(C)\leq\rho(C)$.
+
+\emph{Property (2).} If $A\subset B$, a covering of $B$ is a covering of $A$:
+the infimum for $A$ is taken over a larger family, so $\mu^*(A)\leq\mu^*(B)$.
+
+\emph{Property (3).} Let $A_1, A_2, \dots$ be subsets of $X$. If
+$\sum_j\mu^*(A_j) = \infty$ there is nothing to prove. Otherwise the idea is to
+cover each $A_j$ almost as cheaply as possible, with an excess so small that
+all the excesses add up to $\epsilon$.
+
+Let $\epsilon > 0$. Each $\mu^*(A_j)$ is finite, so by the definition of an
+infimum there is a covering $(C_{jk})_k$ of $A_j$ with
+\[
+  \sum_k\rho(C_{jk})\leq\mu^*(A_j) + \epsilon2^{-j} .
+\]
+The countable family of all the $C_{jk}$, listed as one sequence, covers
+$\bigcup_jA_j$. Its terms $\rho(C_{jk})$ are non-negative, so they can be added
+in any order, and their sum is at most
+\[
+  \sum_j\bigl(\mu^*(A_j) + \epsilon2^{-j}\bigr)
+  = \sum_j\mu^*(A_j) + \epsilon .
+\]
+So $\mu^*(\bigcup_jA_j)\leq\sum_j\mu^*(A_j) + \epsilon$ for every
+$\epsilon > 0$; therefore $\mu^*(\bigcup_jA_j)\leq\sum_j\mu^*(A_j)$.
 \end{proof}
 
 \begin{example}[Counting]\label{caratheodory:ex:counting}
@@ -98,10 +124,12 @@ Let $\mathcal C$ be the family of the sets with at most one point, with
 $\rho(\{x\}) = 1$ and $\rho(\emptyset) = 0$. A covering of $A$ by such
 sets needs at least one non-empty set per point of $A$, so $\mu^*(A)$
 is the number of points of $A$ (possibly $\infty$): the counting
-measure, defined on all subsets. Here $\mu^* = \rho$ on $\mathcal C$;
-the inequality $\mu^*(C)\leq\rho(C)$ can be strict for other choices of
-$\rho$, for instance if $\mathcal C$ also contains a two-point set with
-$\rho = 5$.
+measure, defined on all subsets.
+
+Here $\mu^* = \rho$ on $\mathcal C$. The inequality $\mu^*(C)\leq\rho(C)$ can
+be strict for other choices: if $\mathcal C$ also contains the set
+$\{x, y\}$, $x\neq y$, with the price $\rho = 5$, it is cheaper to cover this
+set by $\{x\}$ and $\{y\}$, and $\mu^*(\{x, y\}) = 2$.
 \end{example}
 
 \begin{definition}[Lebesgue outer measure]
@@ -122,15 +150,57 @@ translates of the coverings of $A$:
   \qquad\text{for all }A\subset\R^n,\ v\in\R^n .
 \end{equation}
 
+\Needspace{27\baselineskip}
+\begin{example}[Covering a triangle]\label{caratheodory:ex:triangle}
+Let $T = \{(x, y)\in\R^2 : 0\leq y\leq x < 1\}$. Cut $[0, 1)$ into $N$
+intervals of length $\frac1N$. A point of $T$ with
+$\frac{i-1}N\leq x < \frac iN$ has $0\leq y < \frac iN$, so $T$ is covered by
+the $N$ boxes $[\frac{i-1}N, \frac iN)\times[0, \frac iN)$
+(\cref{caratheodory:fig:triangle}). Their total area is
+\[
+  \sum_{i=1}^N\frac1N\cdot\frac iN = \frac{N + 1}{2N} :
+  \qquad 0.625\text{ for }N = 4 , \quad 0.531\text{ for }N = 16 .
+\]
+Let $N\to\infty$: $\lambda^*(T)\leq\frac12$. That no covering does better will
+follow from \cref{caratheodory:thm:box}.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=4.2]
+  \foreach \i in {1,...,4}
+    \draw[bookdef, fill=bookdef!15] ({(\i-1)/4},0) rectangle ({\i/4},{\i/4});
+  \fill[bookaccent, opacity=0.35] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \draw[bookaccent, thick] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \node[bookaccent] at (0.62,0.25) {$T$};
+  \node at (0.5,-0.14) {$N = 4$, total area $0.625$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=4.2]
+  \foreach \i in {1,...,16}
+    \draw[bookdef, fill=bookdef!15] ({(\i-1)/16},0) rectangle ({\i/16},{\i/16});
+  \fill[bookaccent, opacity=0.35] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \draw[bookaccent, thick] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \node[bookaccent, fill=white, inner sep=1.5pt] at (0.75,0.25) {$T$};
+  \node at (0.5,-0.14) {$N = 16$, total area $0.531$};
+\end{tikzpicture}
+\caption{Two coverings of the triangle $T$ (blue) by boxes (green). The part of
+the boxes outside $T$ is made of $N$ small triangles of area $\frac1{2N^2}$
+each, of total area $\frac1{2N}$.}
+\label{caratheodory:fig:triangle}
+\end{figure}
+
 \Needspace{25\baselineskip}
 \begin{example}[The rational numbers]\label{caratheodory:ex:rationals}
 A point $x$ lies in the box $\prod_i[x_i, x_i + \delta)$ of volume
 $\delta^n$, so $\lambda^*(\{x\}) = 0$, and by subadditivity every
-countable set has outer measure $0$. For the rational numbers of
+countable set has outer measure $0$.
+
+For the rational numbers of
 $[0, 1]$ the covering can be seen: list them as
 $q_1, q_2, \dots$ and put $q_k$ in the middle of an interval of length
 $\epsilon2^{-k}$ (\cref{caratheodory:fig:rationals}). The total length
-is $\epsilon$. The intervals reach every rational number, hence come
+is $\epsilon\sum_k2^{-k} = \epsilon$. The intervals reach every rational number,
+hence come
 arbitrarily close to every point of $[0, 1]$, however small $\epsilon$ is.
 \end{example}
 
@@ -168,7 +238,12 @@ Is the outer measure of a box its volume? The box covers itself, so
 $\lambda^*(R)\leq\abs R$. The other inequality says that a box cannot
 be covered by boxes of smaller total volume, and it is the one place
 in the construction where something has to be proved about real
-numbers. Finite coverings are settled by counting.
+numbers.
+
+Even for finitely many boxes the inequality needs an argument, since the boxes
+overlap and their sides are not aligned. Instead of cutting them into smaller
+pieces, we count the points of a fine grid: counting is easy to compare, and
+the number of points in a box is nearly proportional to its volume.
 
 \begin{lemma}[Finite families of boxes]\label{caratheodory:lem:finite}
 Let $R, R_1, \dots, R_m$ be boxes.
@@ -183,7 +258,9 @@ Let $R, R_1, \dots, R_m$ be boxes.
 \begin{proof}
 \emph{Step 1: counting grid points.} For an integer $N\geq1$ and a bounded
 set $S$ let $c_N(S)$ be the
-number of points of the grid $\frac1N\Z^n$ that lie in $S$. For $a\leq b$
+number of points of the grid $\frac1N\Z^n$ that lie in $S$.
+
+In dimension $1$, for $a\leq b$
 the integers $j$ with $a\leq\frac jN < b$ are those from $\lceil Na\rceil$
 to $\lceil Nb\rceil - 1$; their number
 $\lceil Nb\rceil - \lceil Na\rceil$ differs from $N(b - a)$ by less
@@ -209,14 +286,52 @@ and let $N\to\infty$; the sums are finite, so the limits can be taken
 term by term.
 \end{proof}
 
+\Needspace{26\baselineskip}
 \begin{example}[Counting grid points]\label{caratheodory:ex:grid}
-For $R = [0, 1)\times[0, \frac12)$ and $N = 10$, the grid points are
-$(\frac i{10}, \frac j{10})$ with $0\leq i\leq9$ and $0\leq j\leq4$:
-$c_{10}(R) = 10\cdot5 = 50$ and $50/10^2 = \frac12 = \abs R$. For
-$R = [0, \frac13)$ in dimension $1$, $c_N(R) = \lceil N/3\rceil$, so
+For $R = [0, \frac13)$ in dimension $1$, $c_N(R) = \lceil N/3\rceil$, so
 $c_{10}(R)/10 = 0.4$ and $c_{100}(R)/100 = 0.34$, tending to
 $\frac13$.
+
+For $R = [0.15, 0.85)\times[0.1, 0.65)$, of area $0.7\cdot0.55 = 0.385$
+(\cref{caratheodory:fig:grid}):
+\begin{itemize}
+  \item with $N = 10$ the points are $(\frac i{10}, \frac j{10})$,
+        $2\leq i\leq8$ and $1\leq j\leq6$, so $c_{10}(R) = 7\cdot6 = 42$ and
+        $c_{10}(R)/10^2 = 0.42$;
+  \item with $N = 30$ they are $(\frac i{30}, \frac j{30})$,
+        $5\leq i\leq25$ and $3\leq j\leq19$, so
+        $c_{30}(R) = 21\cdot17 = 357$ and $c_{30}(R)/30^2\approx0.397$.
+\end{itemize}
 \end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=5.2]
+  \foreach \i in {0,...,10} \foreach \j in {0,...,8}
+    \fill[black!35] ({\i/10},{\j/10}) circle (0.22pt);
+  \fill[bookaccent!12] (0.15,0.1) rectangle (0.85,0.65);
+  \draw[bookaccent, thick] (0.15,0.65) -- (0.15,0.1) -- (0.85,0.1);
+  \draw[bookaccent, thick, dashed] (0.15,0.65) -- (0.85,0.65) -- (0.85,0.1);
+  \foreach \i in {2,...,8} \foreach \j in {1,...,6}
+    \fill[bookaccent] ({\i/10},{\j/10}) circle (0.35pt);
+  \node at (0.5,-0.13) {$N = 10$: $42$ points, $0.42$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=5.2]
+  \foreach \i in {0,...,30} \foreach \j in {0,...,24}
+    \fill[black!35] ({\i/30},{\j/30}) circle (0.12pt);
+  \fill[bookaccent!12] (0.15,0.1) rectangle (0.85,0.65);
+  \draw[bookaccent, thick] (0.15,0.65) -- (0.15,0.1) -- (0.85,0.1);
+  \draw[bookaccent, thick, dashed] (0.15,0.65) -- (0.85,0.65) -- (0.85,0.1);
+  \foreach \i in {5,...,25} \foreach \j in {3,...,19}
+    \fill[bookaccent] ({\i/30},{\j/30}) circle (0.2pt);
+  \node at (0.5,-0.13) {$N = 30$: $357$ points, $0.397$};
+\end{tikzpicture}
+\caption{Grid points in the box $R = [0.15, 0.85)\times[0.1, 0.65)$ of area
+$0.385$. The blue points are those of $R$; the grey ones are outside. The
+points on the solid sides belong to $R$, those on the dashed sides do not. Each
+point stands for the area $\frac1{N^2}$.}
+\label{caratheodory:fig:grid}
+\end{figure}
 
 \begin{theorem}[Countable coverings of a box]
 \label{caratheodory:thm:box}
@@ -224,46 +339,56 @@ If a box $R$ is contained in the union of a sequence of boxes $R_k$,
 then $\abs R\leq\sum_k\abs{R_k}$. Hence $\lambda^*(R) = \abs R$.
 \end{theorem}
 
+Infinitely many boxes cannot be counted in this way, because the limit
+$N\to\infty$ and the infinite sum would have to be exchanged. The proof reduces
+to finitely many boxes by compactness: a compact set covered by open sets is
+covered by finitely many of them. A box is not compact and boxes are not open,
+so $R$ is first shrunk and the $R_k$ enlarged, at the cost of $\epsilon$ each.
+
 \begin{proof}
-If $R$ is empty, $\abs R = 0$ and there is nothing to prove. An empty $R_k$
+\emph{Preparation.} If $R$ is empty, $\abs R = 0$ and there is nothing to
+prove. An empty $R_k$
 covers nothing and has volume $0$: it can be left out. So let
 $R = \prod_i[a_i, b_i)$ and the remaining $R_k = \prod_i[a_i^k, b_i^k)$,
 finitely or infinitely many, have sides of
-positive length. Let $\epsilon > 0$.
+positive length. Let $\epsilon > 0$. The two changes made below are drawn in
+\cref{caratheodory:fig:box}.
 
-\emph{Shrink $R$ to a compact set.} For $\delta > 0$ small, the box
+\emph{Step 1: shrink $R$ to a compact set.} For $\delta > 0$ small, the box
 $R^\delta = \prod_i[a_i, b_i - \delta)$ has
 $\lvert R^\delta\rvert\geq\abs R - \epsilon$, because the volume is a
 continuous function of the sides. The set
 $K = \prod_i[a_i, b_i - \delta]$ is closed and bounded, hence compact
 (\cref{norms-banach:thm:bw}), and $R^\delta\subset K\subset R$.
 
-\emph{Enlarge each $R_k$ to an open set.} Choose $\delta_k > 0$ such
+\emph{Step 2: enlarge each $R_k$ to an open set.} Choose $\delta_k > 0$ such
 that the box $\tilde R_k = \prod_i[a_i^k - \delta_k, b_i^k)$ has
 $\lvert\tilde R_k\rvert\leq\abs{R_k} + \epsilon2^{-k}$. The set
 $U_k = \prod_i(a_i^k - \delta_k, b_i^k)$ is open and
 $R_k\subset U_k\subset\tilde R_k$.
 
-\emph{Finitely many $U_k$ cover $K$.} All of them together do, since
+\emph{Step 3: finitely many $U_k$ cover $K$.} All of them together do, since
 $K\subset R$. If no finite number did, choose for each $m$ a
 point $x_m\in K$ outside $U_1\cup\dots\cup U_m$. A subsequence
 converges to some $x\in K$, which lies in some $U_j$. Since $U_j$ is
 open it contains $x_m$ for infinitely many $m\geq j$, which contradicts
 the choice of $x_m$.
 
-So $K\subset U_1\cup\dots\cup U_m$ for some $m$, and therefore
-$R^\delta\subset K\subset U_1\cup\dots\cup U_m\subset
-\tilde R_1\cup\dots\cup\tilde R_m$. By
-\cref{caratheodory:lem:finite}
+\emph{Step 4: finite coverings.} So $K\subset U_1\cup\dots\cup U_m$ for some
+$m$, and
+\[
+  R^\delta\subset K\subset U_1\cup\dots\cup U_m\subset
+  \tilde R_1\cup\dots\cup\tilde R_m .
+\]
+By \cref{caratheodory:lem:finite}~(1)
 \[
   \abs R - \epsilon\leq\lvert R^\delta\rvert
   \leq\sum_{k\leq m}\lvert\tilde R_k\rvert
   \leq\sum_k\abs{R_k} + \epsilon .
 \]
-Since $\epsilon$ is arbitrary, $\abs R\leq\sum_k\abs{R_k}$. The
-two changes are drawn in \cref{caratheodory:fig:box}.
+Since $\epsilon$ is arbitrary, $\abs R\leq\sum_k\abs{R_k}$.
 
-Taking the
+\emph{Step 5: the outer measure.} Taking the
 infimum over the coverings of $R$ gives $\abs R\leq\lambda^*(R)$. The box $R$
 covers itself, so $\lambda^*(R)\leq\abs R$; therefore
 $\lambda^*(R) = \abs R$.
@@ -307,21 +432,42 @@ most $2\epsilon$ in volume.}
 \label{caratheodory:fig:box}
 \end{figure}
 
+The triangle $T$ of \cref{caratheodory:ex:triangle} can now be finished. Let
+$\tilde T = \{(x, y) : 0\leq x\leq y < 1\}$ be its mirror image. Exchanging the
+two coordinates sends boxes to boxes of the same area, so
+$\lambda^*(\tilde T) = \lambda^*(T)$. The two triangles cover $[0, 1)^2$;
+therefore, by the theorem and by subadditivity,
+\[
+  1 = \lambda^*\bigl([0, 1)^2\bigr)
+  \leq\lambda^*(T) + \lambda^*(\tilde T) = 2\lambda^*(T) .
+\]
+With $\lambda^*(T)\leq\frac12$ this gives $\lambda^*(T) = \frac12$, the area of
+elementary geometry.
+
 \begin{pitfall}[The rational line has no length]
 The proof used a convergent subsequence, that is, the completeness of
 $\R$. On the set of rational numbers the theorem is false: by
 \cref{caratheodory:ex:rationals} the rational numbers of $[0, 1)$ are
 covered by intervals of total length $\epsilon$, and $\epsilon$ can be less
-than the length $1$ of $[0, 1)$. No measure on the rational line gives every
+than the length $1$ of $[0, 1)$.
+
+No measure on the rational line gives every
 interval $[a, b)$ of rational numbers the length $b - a$: single points would
 have measure $0$, and so would the whole line, which is countable.
 \end{pitfall}
 
 \section{Carath\'eodory's theorem}\label{caratheodory:sec:caratheodory}
 
-An outer measure is in general not additive, even on two disjoint sets
-(\cref{caratheodory:thm:vitali}). Carath\'eodory's idea is to keep the
-sets across which it \emph{is} additive.
+An outer measure is in general not additive, even on two disjoint sets: see
+\cref{caratheodory:ex:zero-one}, and \cref{caratheodory:thm:vitali} for
+$\lambda^*$ itself. Which sets must be given up?
+
+Look at a set $A$ inside a box $E$. The size of $A$ can be measured in two
+ways: from outside, by $\lambda^*(A)$, and from inside, by what the rest of the
+box leaves, $\abs E - \lambda^*(E\setminus A)$. The two agree exactly when
+$\lambda^*(E) = \lambda^*(A) + \lambda^*(E\setminus A)$. Carath\'eodory's idea
+is to ask for this equality for \emph{every} set $E$, not only for boxes, and
+to keep the sets $A$ that pass the test.
 
 \begin{definition}[Measurable set]\label{caratheodory:def:measurable}
 Let $\mu^*$ be an outer measure on $X$. A set $A\subset X$ is
@@ -333,15 +479,23 @@ Let $\mu^*$ be an outer measure on $X$. A set $A\subset X$ is
 \end{definition}
 
 By subadditivity the left-hand side is never larger than the right-hand
-side. So only the inequality $\geq$ has to be checked, and only for the
+side, since $E = (E\cap A)\cup(E\setminus A)$. So only the inequality $\geq$
+has to be checked, and only for the
 sets $E$ with $\mu^*(E) < \infty$.
+
+In \cref{caratheodory:ex:zero-one} the set $A = \{1\}$ fails the test with
+$E = X$: $\mu^*(X) = 1$, while $\mu^*(\{1\}) + \mu^*(\{2\}) = 2$. In the same
+example $\emptyset$ and $X$ pass, as they always do, because one of the two
+pieces is empty.
 
 \Needspace{25\baselineskip}
 \begin{intuition}
 A set $A$ is measurable if it cuts every set $E$ cleanly
 (\cref{caratheodory:fig:test}): the two pieces $E\cap A$ and
 $E\setminus A$ can be covered separately at no extra cost. The test set
-$E$ is arbitrary, and need not be measurable itself. A set fails the
+$E$ is arbitrary, and need not be measurable itself.
+
+A set fails the
 test when it is so entangled with some $E$ that covering the two pieces
 separately costs more than covering $E$.
 \end{intuition}
@@ -394,35 +548,48 @@ $\mu^*$-measurable sets.
 \end{theorem}
 
 \begin{proof}
-The definition is symmetric in $A$ and $X\setminus A$, and $X$
-satisfies it. So $\mathcal M$ contains $X$ and is stable by
-complements.
+A $\sigma$-algebra is stable by complements and countable unions. We treat
+complements, then the union of two sets, then a disjoint sequence, where the
+additivity of $\mu^*$ comes out at the same time, and finally an arbitrary
+sequence.
 
-\emph{Finite unions.} Let $A, B\in\mathcal M$ and $E\subset X$. Testing
+\emph{Step 1: complements.} The definition is symmetric in $A$ and
+$X\setminus A$, and $X$ satisfies it. So $\mathcal M$ contains $X$ and is
+stable by complements.
+
+\emph{Step 2: finite unions.} Let $A, B\in\mathcal M$ and $E\subset X$. Testing
 $E$ with $A$, then $E\setminus A$ with $B$,
 \[
   \mu^*(E) = \mu^*(E\cap A) + \mu^*\bigl((E\setminus A)\cap B\bigr)
   + \mu^*\bigl((E\setminus A)\setminus B\bigr) .
 \]
 The first two sets have union $E\cap(A\cup B)$, and the third is
-$E\setminus(A\cup B)$. By subadditivity
-$\mu^*(E)\geq\mu^*(E\cap(A\cup B)) + \mu^*(E\setminus(A\cup B))$: so
-$A\cup B\in\mathcal M$. With complements, $\mathcal M$ is stable by
+$E\setminus(A\cup B)$. By subadditivity the sum of the first two terms is at
+least $\mu^*(E\cap(A\cup B))$, so
+\[
+  \mu^*(E)\geq\mu^*\bigl(E\cap(A\cup B)\bigr)
+  + \mu^*\bigl(E\setminus(A\cup B)\bigr) ;
+\]
+therefore $A\cup B\in\mathcal M$. With complements, $\mathcal M$ is stable by
 finite unions, finite intersections and differences.
 
-\emph{Disjoint sequences.} Let $A_1, A_2, \dots\in\mathcal M$ be
-pairwise disjoint, $S_0 = \emptyset$, $S_m = A_1\cup\dots\cup A_m$ for
+\emph{Step 3: finitely many disjoint sets.} Let $A_1, A_2, \dots\in\mathcal M$
+be pairwise disjoint, $S_0 = \emptyset$, $S_m = A_1\cup\dots\cup A_m$ for
 $m\geq1$, and $S = \bigcup_kA_k$.
 For every $E$, test the set $E\cap S_m$ with $A_m$. Since the $A_k$
 are pairwise disjoint, $(E\cap S_m)\cap A_m = E\cap A_m$ and
 $(E\cap S_m)\setminus A_m = E\cap S_{m-1}$, so the measurability of
 $A_m$ gives
-$\mu^*(E\cap S_m) = \mu^*(E\cap A_m) + \mu^*(E\cap S_{m-1})$, and by
-induction on $m$, starting from $\mu^*(E\cap S_0) = 0$,
+\[
+  \mu^*(E\cap S_m) = \mu^*(E\cap A_m) + \mu^*(E\cap S_{m-1}) .
+\]
+By induction on $m$, starting from $\mu^*(E\cap S_0) = 0$,
 \[
   \mu^*(E\cap S_m) = \sum_{k\leq m}\mu^*(E\cap A_k) .
 \]
-Since $S_m\in\mathcal M$ and $E\setminus S\subset E\setminus S_m$,
+
+\emph{Step 4: a disjoint sequence.} Since $S_m\in\mathcal M$ by step 2, and
+$E\setminus S\subset E\setminus S_m$,
 \[
   \mu^*(E) = \mu^*(E\cap S_m) + \mu^*(E\setminus S_m)
   \geq\sum_{k\leq m}\mu^*(E\cap A_k) + \mu^*(E\setminus S) .
@@ -432,26 +599,40 @@ Let $m\to\infty$ and use subadditivity:
   \mu^*(E)\geq\sum_k\mu^*(E\cap A_k) + \mu^*(E\setminus S)
   \geq\mu^*(E\cap S) + \mu^*(E\setminus S) .
 \end{equation}
-So $S\in\mathcal M$. With $E = S$, \eqref{caratheodory:eq:chain} reads
+So $S\in\mathcal M$.
+
+With $E = S$, \eqref{caratheodory:eq:chain} reads
 $\mu^*(S)\geq\sum_k\mu^*(A_k)$, and the other inequality is
-subadditivity: $\mu^*$ is countably additive on $\mathcal M$.
+subadditivity; therefore $\mu^*(S) = \sum_k\mu^*(A_k)$, and $\mu^*$ is
+countably additive on $\mathcal M$.
 
-\emph{Arbitrary sequences.} If $A_1, A_2, \dots\in\mathcal M$, the
+\emph{Step 5: an arbitrary sequence.} If $A_1, A_2, \dots\in\mathcal M$, the
 sets $A_k\setminus(A_1\cup\dots\cup A_{k-1})$ are in $\mathcal M$,
-pairwise disjoint, with the same union. This proves (1) and (2).
+pairwise disjoint, with the same union, which is in $\mathcal M$ by step 4.
+This proves (1) and (2).
 
-(3) If $\mu^*(A) = 0$ then $\mu^*(E\cap A) = 0$ and
-$\mu^*(E\setminus A)\leq\mu^*(E)$ for every $E$. A subset of a null set
+\emph{Step 6: sets of outer measure $0$.} If $\mu^*(A) = 0$, then for every
+$E$, by monotonicity,
+\[
+  \mu^*(E\cap A) + \mu^*(E\setminus A)\leq0 + \mu^*(E) ,
+\]
+so $A\in\mathcal M$. A subset of a null set
 has outer measure $0$, so it is measurable.
 \end{proof}
 
 The theorem holds for every outer measure. Apart from the sets of outer
 measure $0$ and their complements, it does not say
 which sets are measurable. For some outer measures only $\emptyset$ and
-$X$ are (\cref{caratheodory:exr:2}). The content of the next section is
+$X$ are, as in \cref{caratheodory:ex:zero-one} and
+\cref{caratheodory:exr:2}. The content of the next section is
 that for $\lambda^*$ the boxes are.
 
 \section{Lebesgue measure}\label{caratheodory:sec:lebesgue}
+
+We have to show that a box passes the test of
+\cref{caratheodory:def:measurable} for every set $E\subset\R^n$. A box is an
+intersection of half-spaces, and for a half-space the test is easy: it cuts
+each box of a covering into two boxes.
 
 \begin{lemma}[Half-spaces]\label{caratheodory:lem:halfspace}
 For every $i$ and every real number $c$, the half-space
@@ -465,7 +646,9 @@ are obtained from $R$ by replacing its $i$th side by $[a_i, d)$ and
 by $[d, b_i)$. (If $c\leq a_i$, then $d = a_i$ and $R\cap H$ is empty; if
 $c\geq b_i$, then $d = b_i$ and $R\setminus H$ is empty.) The two lengths add
 up to $b_i - a_i$, so
-$\abs{R\cap H} + \abs{R\setminus H} = \abs R$.
+$\abs{R\cap H} + \abs{R\setminus H} = \abs R$. For instance $H = \{x_1 < 1\}$
+cuts $[0, 3)\times[0, 2)$, of area $6$, into $[0, 1)\times[0, 2)$ and
+$[1, 3)\times[0, 2)$, of areas $2$ and $4$.
 
 Let $E\subset\R^n$ with $\lambda^*(E) < \infty$ and $\epsilon > 0$.
 Choose boxes $R_k$ covering $E$ with
@@ -475,8 +658,11 @@ so
 \[
   \lambda^*(E\cap H) + \lambda^*(E\setminus H)
   \leq\sum_k\abs{R_k\cap H} + \sum_k\abs{R_k\setminus H}
-  = \sum_k\abs{R_k}\leq\lambda^*(E) + \epsilon . \qedhere
+  = \sum_k\abs{R_k}\leq\lambda^*(E) + \epsilon .
 \]
+Since $\epsilon$ is arbitrary,
+$\lambda^*(E\cap H) + \lambda^*(E\setminus H)\leq\lambda^*(E)$; therefore $H$
+is $\lambda^*$-measurable.
 \end{proof}
 
 \begin{theorem}[Existence of Lebesgue measure]
@@ -491,13 +677,16 @@ of $\lambda$ to $\mathcal B(\R^n)$ is the measure of
 
 \begin{proof}
 By \cref{caratheodory:thm:caratheodory}, $\mathcal L(\R^n)$ is a
-$\sigma$-algebra and $\lambda$ a complete measure on it. It contains
-the half-spaces (\cref{caratheodory:lem:halfspace}), hence every box,
-since
-$\prod_i[a_i, b_i)
-= \bigcap_i\bigl(\{x_i < b_i\}\setminus\{x_i < a_i\}\bigr)$, hence
-the $\sigma$-algebra generated by the boxes, which is
-$\mathcal B(\R^n)$ (\cref{measures:prop:boxes}).
+$\sigma$-algebra and $\lambda$ a complete measure on it.
+
+By \cref{caratheodory:lem:halfspace} the half-spaces belong to
+$\mathcal L(\R^n)$. So does every box, since
+\[
+  \prod_i[a_i, b_i)
+  = \bigcap_i\bigl(\{x_i < b_i\}\setminus\{x_i < a_i\}\bigr) .
+\]
+Therefore $\mathcal L(\R^n)$ contains the $\sigma$-algebra generated by the
+boxes, which is $\mathcal B(\R^n)$ (\cref{measures:prop:boxes}).
 
 Finally
 $\lambda(R) = \lambda^*(R) = \abs R$ by \cref{caratheodory:thm:box}. The
@@ -523,8 +712,11 @@ by hand, as for the rational numbers in
 \section{Open sets outside, compact sets inside}
 \label{caratheodory:sec:regularity}
 
-The outer measure was defined with boxes. It can be computed with open
-sets, and this describes the measurable sets completely.
+The $\sigma$-algebra $\mathcal L(\R^n)$ was defined by a test on all sets $E$.
+What do its elements look like? The outer measure was defined with boxes; it
+can also be computed with open sets, and this describes the measurable sets
+completely: a set is measurable if it can be squeezed between Borel sets that
+differ by a null set.
 
 \begin{theorem}[Regularity]\label{caratheodory:thm:regularity}
 \begin{enumerate}
@@ -546,7 +738,8 @@ sets, and this describes the measurable sets completely.
 \end{theorem}
 
 \begin{proof}
-(1) If $U\supset A$ is open, $\lambda(U) = \lambda^*(U)\geq\lambda^*(A)$.
+(1) \emph{Open sets.} If $U\supset A$ is open,
+$\lambda(U) = \lambda^*(U)\geq\lambda^*(A)$.
 For the converse suppose $\lambda^*(A) < \infty$, let $\epsilon > 0$,
 and cover $A$ by boxes $R_k$ with
 $\sum_k\abs{R_k}\leq\lambda^*(A) + \epsilon$. Enlarge the non-empty ones as in
@@ -556,18 +749,24 @@ $\lvert\tilde R_k\rvert\leq\abs{R_k} + \epsilon2^{-k}$. The
 open set $U = \bigcup_kU_k$ contains $A$ and
 $\lambda(U)\leq\sum_k\lvert\tilde R_k\rvert\leq\lambda^*(A) + 2\epsilon$.
 
-Now choose open sets $U_m\supset A$ with
-$\lambda(U_m)\leq\lambda^*(A) + \frac1m$ and let $G = \bigcap_mU_m$:
-then $\lambda^*(A)\leq\lambda(G)\leq\lambda(U_m)$ for all $m$. If
-$\lambda^*(A) = \infty$, take $U = G = \R^n$.
+\emph{A Borel set.} Now choose open sets $U_m\supset A$ with
+$\lambda(U_m)\leq\lambda^*(A) + \frac1m$ and let $G = \bigcap_mU_m$, a Borel
+set that contains $A$. Then
+$\lambda^*(A)\leq\lambda(G)\leq\lambda(U_m)\leq\lambda^*(A) + \frac1m$ for all
+$m$; therefore $\lambda(G) = \lambda^*(A)$.
+
+If $\lambda^*(A) = \infty$, take $U = G = \R^n$.
 
 (2) \emph{(a) implies (b).} If $\lambda(A) < \infty$, take $U$ open
 with $\lambda(U)\leq\lambda(A) + \epsilon$; then
-$\lambda(U\setminus A) = \lambda(U) - \lambda(A)\leq\epsilon$. In
-general let $A_j = A\cap[-j, j)^n$ and choose open sets
-$U_j\supset A_j$ with $\lambda(U_j\setminus A_j)\leq\epsilon2^{-j}$.
+$\lambda(U\setminus A) = \lambda(U) - \lambda(A)\leq\epsilon$.
+
+If $\lambda(A) = \infty$ the difference has no meaning, so we cut $A$ into
+bounded parts. Let $A_j = A\cap[-j, j)^n$, $j = 1, 2, \dots$, and choose open
+sets $U_j\supset A_j$ with $\lambda(U_j\setminus A_j)\leq\epsilon2^{-j}$.
 Then $U = \bigcup_jU_j$ is open, contains $A$, and
-$U\setminus A\subset\bigcup_j(U_j\setminus A_j)$.
+$U\setminus A\subset\bigcup_j(U_j\setminus A_j)$, because $A_j\subset A$; so
+$\lambda(U\setminus A)\leq\sum_j\epsilon2^{-j} = \epsilon$.
 
 \emph{(b) implies (a), with a set $G$.} Choose open sets
 $U_m\supset A$ with $\lambda^*(U_m\setminus A)\leq\frac1m$ and let
@@ -577,27 +776,49 @@ $\lambda^*(G\setminus A) = 0$: the set $G\setminus A$ is measurable
 (\cref{caratheodory:thm:caratheodory}), and so is
 $A = G\setminus(G\setminus A)$.
 
-\emph{(a) implies (c).} Let $G$ be as above. The complement of $A$ is
-measurable too, so there is, for the same reason, a Borel set
-$\tilde G\supset\R^n\setminus A$
+\emph{(a) implies (c).} Since (a) implies (b), there is a Borel set
+$G\supset A$ with $\lambda(G\setminus A) = 0$, as in the previous paragraph.
+The complement of $A$ is measurable too, and the same construction gives a
+Borel set $\tilde G\supset\R^n\setminus A$
 with $\lambda(\tilde G\cap A) = 0$. Then $F = \R^n\setminus\tilde G$ is a
 Borel set contained in $A$, $A\setminus F = \tilde G\cap A$, and
 $G\setminus F = (G\setminus A)\cup(A\setminus F)$ is a null set.
 
-\emph{(c) implies (a).} $A = F\cup(A\setminus F)$ and
-$A\setminus F\subset G\setminus F$ has outer measure $0$.
+\emph{(c) implies (a).} We have $A = F\cup(A\setminus F)$. The set $F$ is a
+Borel set, and $A\setminus F\subset G\setminus F$ has outer measure $0$, so both
+are measurable; therefore $A$ is.
 
-(3) Let $\epsilon > 0$. By (b) for the complement of $A$ there is an
-open set $U\supset\R^n\setminus A$ with $\lambda(U\cap A)\leq\epsilon$.
+(3) A closed set inside $A$ is the complement of an open set around
+$\R^n\setminus A$. Let $\epsilon > 0$. By (b) for the complement of $A$ there
+is an open set $U\supset\R^n\setminus A$ with $\lambda(U\cap A)\leq\epsilon$.
 Its complement $C$ is closed, $C\subset A$ and
-$\lambda(A\setminus C) = \lambda(U\cap A)\leq\epsilon$. The sets
+$\lambda(A\setminus C) = \lambda(U\cap A)\leq\epsilon$.
+
+The sets
 $K_j = C\cap[-j, j]^n$ are compact and increase to $C$, so
 $\lambda(K_j)\to\lambda(C)$ (\cref{measures:thm:continuity}), and
 $\lambda(A) = \lambda(C) + \lambda(A\setminus C)\leq\lambda(C) + \epsilon$.
-So $\sup_K\lambda(K)\geq\lambda(C)\geq\lambda(A) - \epsilon$ for every
-$\epsilon > 0$, all three being infinite if $\lambda(A)$ is. The inequality
+So
+\[
+  \sup_K\lambda(K)\geq\lambda(C)\geq\lambda(A) - \epsilon
+  \qquad\text{for every }\epsilon > 0 ,
+\]
+all three being infinite if $\lambda(A)$ is. The inequality
 $\lambda(K)\leq\lambda(A)$ for $K\subset A$ is monotonicity.
 \end{proof}
+
+\begin{example}[The irrational numbers of $\lbrack0, 1\rbrack$]
+\label{caratheodory:ex:irrationals}
+Let $A$ be the set of the irrational numbers of $[0, 1]$. The rational numbers
+form a null set, so $\lambda(A) = 1$. By (3) there are compact sets $K\subset A$
+of measure as close to $1$ as we want, although $A$ contains no interval of
+positive length.
+
+One can be written down. Let $U$ be the union of open intervals of total length
+$\epsilon$ that covers the rational numbers of $[0, 1]$, as in
+\cref{caratheodory:ex:rationals}. Then $K = [0, 1]\setminus U$ is compact,
+contains only irrational numbers, and $\lambda(K)\geq1 - \epsilon$.
+\end{example}
 
 \begin{corollary}[The Lebesgue measurable sets]
 \label{caratheodory:cor:completion}
@@ -617,17 +838,22 @@ $\lambda(K)\leq\lambda(A)$ for $K\subset A$ is monotonicity.
 
 \begin{proof}
 (1) If $A$ is measurable, take $F\subset A\subset G$ as in (2)(c) of
-\cref{caratheodory:thm:regularity}:
-$A = F\cup(A\setminus F)$ and $A\setminus F$ is contained in the Borel
-null set $G\setminus F$. Conversely $N$ has outer measure $0$, so
+\cref{caratheodory:thm:regularity}. Then
+$A = F\cup(A\setminus F)$, and $A\setminus F$ is contained in the Borel
+null set $G\setminus F$.
+
+Conversely $N$ has outer measure $0$, so
 $B\cup N$ is measurable, and
 $\lambda(B)\leq\lambda(B\cup N)\leq\lambda(B) + \lambda(N)$.
 
 (2) Another such measure $\mu$ agrees with $\lambda$ on the Borel sets,
-by the uniqueness in \cref{measures:thm:lebesgue}. With
-$F\subset A\subset G$ as in (c),
-$\mu(F)\leq\mu(A)\leq\mu(G)$ and
-$\mu(F) = \lambda(F) = \lambda(G) = \mu(G)$, so
+by the uniqueness in \cref{measures:thm:lebesgue}. Let $A$ be Lebesgue
+measurable and $F\subset A\subset G$ as in (2)(c) of
+\cref{caratheodory:thm:regularity}. Then
+\[
+  \lambda(F) = \mu(F)\leq\mu(A)\leq\mu(G) = \lambda(G) = \lambda(F) ,
+\]
+and also $\lambda(F)\leq\lambda(A)\leq\lambda(G) = \lambda(F)$; therefore
 $\mu(A) = \lambda(A)$.
 
 (3) Write $A = B\cup N$ with $N\subset Z$, where $Z$ is a Borel null set.
@@ -644,8 +870,9 @@ measurable and $\lambda(T(A)) = 0$.
 \end{proof}
 
 \begin{keyidea}
-Lebesgue measurable means Borel, up to a subset of a null set. The
-completion measures nothing new. What it gives is that every subset of
+Lebesgue measurable means Borel, up to a subset of a null set.
+
+The completion measures nothing new. What it gives is that every subset of
 a null set is measurable, so a statement that holds almost everywhere
 never raises a question of measurability.
 \end{keyidea}
@@ -687,30 +914,43 @@ multiplied by $\frac23$ and the number of intervals by $2$.}
 \begin{example}[The Cantor set]\label{caratheodory:ex:cantor}
 Let $C_0 = [0, 1]$, and let $C_{k+1}$ be obtained by removing from each
 interval of $C_k$ its open middle third
-(\cref{caratheodory:fig:cantor}). Then $C_k$ is the union of $2^k$
+(\cref{caratheodory:fig:cantor}). The \emph{Cantor set} is
+$C = \bigcap_kC_k$.
+
+\emph{The intervals of $C_k$.} The set $C_k$ is the union of $2^k$
 disjoint closed intervals of length $3^{-k}$, whose left ends are the
 numbers $\sum_{j\leq k}2\varepsilon_j3^{-j}$ with $\varepsilon_j\in
-\{0, 1\}$: by induction on $k$, removing the open middle third of
+\{0, 1\}$. For $k = 1$ the left ends are $0$ and $\frac23$; for $k = 2$ they are
+$0$, $\frac29$, $\frac23$ and $\frac23 + \frac29 = \frac89$.
+
+This is proved by induction on $k$: removing the open middle third of
 $[c, c + 3^{-k}]$ leaves the disjoint intervals
 $[c, c + 3^{-k-1}]$ and $[c + 2\cdot3^{-k-1}, c + 3^{-k}]$, of length
 $3^{-k-1}$, with left ends $c$ and $c + 2\cdot3^{-(k+1)}$; and intervals
 coming from different intervals of $C_k$ stay disjoint.
 
-The \emph{Cantor set}
-$C = \bigcap_kC_k$ is compact with
-$\lambda(C)\leq\lambda(C_k) = (\frac23)^k$ for all $k$: it is a null
-set.
+\emph{A null set.} $C$ is compact, and
+$\lambda(C)\leq\lambda(C_k) = (\frac23)^k$ for all $k$; therefore
+$\lambda(C) = 0$.
 
-The Cantor set is not countable. To a sequence
+\emph{The Cantor set is not countable.} To a sequence
 $\varepsilon = (\varepsilon_1, \varepsilon_2, \dots)$ of $0$ and $1$
 associate $x_\varepsilon = \sum_k2\varepsilon_k3^{-k}$. The first $k$
 terms give the left end of one of the intervals of $C_k$, and the
-remaining terms add at most $3^{-k}$: so $x_\varepsilon\in C$. If two
-sequences first differ at the index $k$, the corresponding points
+remaining terms add at most $\sum_{j>k}2\cdot3^{-j} = 3^{-k}$, the length of
+this interval: so $x_\varepsilon\in C_k$ for every $k$, that is,
+$x_\varepsilon\in C$. For instance $\varepsilon = (0, 1, 0, 1, \dots)$ gives
+$x_\varepsilon = \sum_{i\geq1}2\cdot9^{-i} = \frac14$, a point of $C$ that is
+not an end of any interval of any $C_k$, since these ends are integers divided
+by powers of $3$.
+
+If two sequences first differ at the index $k$, the corresponding points
 differ by at least
 $2\cdot3^{-k} - \sum_{j>k}2\cdot3^{-j} = 3^{-k}$. So the sequences of
-$0$ and $1$ are mapped injectively into $C$, and they are not countable,
-by Cantor's diagonal argument: for any sequence of them
+$0$ and $1$ are mapped injectively into $C$.
+
+These sequences are not countable, by Cantor's diagonal argument: for any
+sequence of them
 $\varepsilon^{(1)}, \varepsilon^{(2)}, \dots$, the sequence $\delta$ with
 $\delta_k = 1 - \varepsilon^{(k)}_k$ differs from each
 $\varepsilon^{(k)}$ at the index $k$, so it is not in the list.
@@ -723,8 +963,10 @@ Let $U$ be the union of the intervals of
 with the same endpoints, so the total length is still at most
 $\epsilon$. Then $U$ is open, it contains every rational number of
 $[0, 1]$ --- each at the middle of its interval --- and
-$\lambda(U)\leq\epsilon$. Its
-complement $K = [0, 1]\setminus U$ is compact, contains no interval of
+$\lambda(U)\leq\epsilon$.
+
+Its complement $K = [0, 1]\setminus U$ is the compact set of
+\cref{caratheodory:ex:irrationals}. It contains no interval of
 positive length, since such an interval contains a rational number, and
 $\lambda(K)\geq1 - \epsilon$. So, for a small $\epsilon$, $U\cap[0, 1]$ is
 large for topology (open and
@@ -732,7 +974,9 @@ dense in $[0, 1]$) and small for measure, and $K$ is the opposite.
 
 The function $1_U$ on $[0, 1]$ shows again what the Riemann integral
 lacks (step functions and Riemann integrability are recalled in
-\cref{caratheodory:sec:riemann}). A step function $t\geq1_U$ is at least $1$ at
+\cref{caratheodory:sec:riemann}).
+
+A step function $t\geq1_U$ is at least $1$ at
 a rational point
 of each interval of its subdivision, hence on each of these intervals:
 its integral is at least $1$. A step function $s\leq1_U$ has integral
@@ -744,38 +988,75 @@ $\lambda(U\cap[0, 1])$.
 
 \section{Riemann integrable functions}\label{caratheodory:sec:riemann}
 
+The reader knows the Riemann integral of a function of one variable. Does the
+Lebesgue integral give the same number? First we recall the definition, in the
+form due to Darboux.
+
 A \emph{step function} on $[a, b]$ is a function that is constant on
 each open interval $(x_{j-1}, x_j)$ of a subdivision
 $a = x_0 < \dots < x_m = b$. It is a simple Borel function, and since
 points are null sets its integral for $\lambda$ is
 $\sum_jc_j(x_j - x_{j-1})$, where $c_j$ is its value on the $j$th
-interval. A bounded function $f$ on $[a, b]$ is \emph{Riemann
+interval. We write this integral $\int s$.
+
+\begin{definition}[Riemann integrable function]
+\label{caratheodory:def:riemann}
+A bounded function $f$ on $[a, b]$ is \emph{Riemann
 integrable} if for every $\epsilon > 0$ there are step functions
-$s\leq f\leq t$ with $\int(t - s)\leq\epsilon$; its Riemann integral
-is the only number $I$ with $\int s\leq I\leq\int t$ for all step
-functions $s\leq f\leq t$. Such a number exists, since $s\leq t$ gives
-$\int s\leq\int t$, so that $\sup_s\int s\leq\inf_t\int t$; and it is
-unique, since two such numbers differ by at most $\int(t - s)$, which
-can be made smaller than any $\epsilon > 0$. This is Darboux's form of the
-definition
-recalled in \cref{measures:sec:why}; the equivalence of the two is
+$s\leq f\leq t$ with $\int(t - s)\leq\epsilon$. Its \emph{Riemann integral}
+is the only number $I$ with
+\[
+  \int s\leq I\leq\int t
+  \qquad\text{for all step functions }s\leq f\leq t .
+\]
+\end{definition}
+
+Such a number exists: $s\leq f\leq t$ gives $\int s\leq\int t$, so
+$\sup_s\int s\leq\inf_t\int t$, and every number between these two has the
+property. The number is unique, since two such numbers differ by at most
+$\int t - \int s = \int(t - s)$, which can be made smaller than any
+$\epsilon > 0$.
+
+This is Darboux's form of the definition recalled in
+\cref{measures:sec:why}. The equivalence of the two is
 proved in the \realanbook{} volume of this series (Theorem~8.22,
 integrals as limits of Riemann sums), and we take it from there.
 
-\begin{proposition}\label{caratheodory:prop:riemann}
+\begin{example}[The function $x$ on $\lbrack0, 1\rbrack$]
+\label{caratheodory:ex:darboux}
+Let $f(x) = x$ on $[0, 1]$, and cut $[0, 1]$ into $N$ intervals of length
+$\frac1N$. On the $j$th open interval let $s = \frac{j-1}N$ and
+$t = \frac jN$, and at the points $\frac jN$ of the subdivision let $s = t = f$.
+Then $s\leq f\leq t$ and
+\[
+  \int s = \sum_{j=1}^N\frac{j-1}{N^2} = \frac{N-1}{2N} , \qquad
+  \int t = \sum_{j=1}^N\frac j{N^2} = \frac{N+1}{2N} , \qquad
+  \int(t - s) = \frac1N .
+\]
+So $f$ is Riemann integrable, and its integral, which lies between
+$\frac{N-1}{2N}$ and $\frac{N+1}{2N}$ for every $N$, is $\frac12$.
+\end{example}
+
+\begin{proposition}[Riemann integrable functions are integrable]
+\label{caratheodory:prop:riemann}
 A Riemann integrable function $f$ on $[a, b]$ is measurable for the
 $\sigma$-algebra of Lebesgue measurable sets and integrable for
 $\lambda$, and $\int_{[a, b]}f\,\dd\lambda$ is its Riemann integral.
 \end{proposition}
 
 \begin{proof}
-\emph{Step 1: Borel functions below and above $f$.} Choose step
-functions $s_k\leq f\leq t_k$ with
+The step functions squeeze $f$ between two Borel functions, which are equal
+almost everywhere; so $f$ is equal to a Borel function outside a null set.
+
+\emph{Step 1: Borel functions below and above $f$.} For $k = 1, 2, \dots$
+choose step functions $s_k\leq f\leq t_k$ with
 $\int(t_k - s_k)\leq\frac1k$, and let $s = \sup_ks_k$ and
 $t = \inf_kt_k$. These are bounded Borel functions
 (\cref{measures:thm:limits}) with $s\leq f\leq t$, and
 $0\leq\int(t - s)\,\dd\lambda\leq\int(t_k - s_k)\,\dd\lambda
-\leq\frac1k$ for all $k$. So $\int(t - s)\,\dd\lambda = 0$, and
+\leq\frac1k$ for all $k$.
+
+So $\int(t - s)\,\dd\lambda = 0$, and
 $N = \{s < t\}$ is a Borel null set
 (\cref{lebesgue-integral:prop:markov}). Outside $N$, $s = t$, and $s\leq
 f\leq t$ forces $f = s$.
@@ -818,6 +1099,11 @@ Could the construction have been avoided by measuring all subsets? Not
 if the length is to be invariant under translations and the axiom of choice
 is accepted.
 
+The idea is to cut $[0, 1)$, up to translations, into infinitely many copies of
+one set $V$. The copies have the same measure, and infinitely many equal
+non-negative numbers have the sum $0$ or $\infty$, never $1$.
+
+\Needspace{10\baselineskip}
 \begin{theorem}[Vitali]\label{caratheodory:thm:vitali}
 \begin{enumerate}
   \item There is no measure defined on all subsets of $\R$ that is
@@ -831,11 +1117,17 @@ is accepted.
 \end{theorem}
 
 \begin{proof}
-Call two points of $[0, 1)$ equivalent if their difference is a
-rational number. This is an equivalence relation, and $[0, 1)$ is the
-disjoint union of its classes. Let $V$ be a set that contains exactly
+\emph{The set $V$.} Call two points of $[0, 1)$ equivalent if their difference
+is a rational number. This is an equivalence relation, and $[0, 1)$ is the
+disjoint union of its classes. For instance the rational numbers of $[0, 1)$
+form one class, and the points of $[0, 1)$ of the form $\sqrt2 + q$, $q$
+rational, form another one.
+
+Let $V$ be a set that contains exactly
 one point of each class; choosing these points all at once uses the
-axiom of choice. Let $Q$ be the set of rational numbers of $(-1, 1)$,
+axiom of choice.
+
+Let $Q$ be the set of rational numbers of $(-1, 1)$,
 which is countable.
 
 \emph{The sets $V + q$, $q\in Q$, are pairwise disjoint.} If
@@ -845,14 +1137,18 @@ $q = r$.
 
 \emph{They cover $[0, 1)$ and lie in $[-1, 2)$.} For $x\in[0, 1)$ let
 $v$ be the point of $V$ in the class of $x$; then $q = x - v$ is
-rational, $\abs q < 1$ and $x\in V + q$. For the second claim, a point
+rational, $\abs q < 1$ and $x\in V + q$.
+
+For the second claim, a point
 of $V + q$ is $v + q$ with $v\in[0, 1)$ and $q\in(-1, 1)$, so it lies in
 $(-1, 2)\subset[-1, 2)$ (\cref{caratheodory:fig:vitali}).
 
-(1) Let $\mu$ be such a measure and $c = \mu([0, 1))$. By invariance
-$\mu(V + q) = \mu(V)$ for all $q$, and $\mu([-1, 2)) = 3c$, the
+(1) Suppose that such a measure $\mu$ exists, and let $c = \mu([0, 1))$. By
+invariance $\mu(V + q) = \mu(V)$ for all $q$. Also $\mu([-1, 2)) = 3c$, the
 interval $[-1, 2)$ being the disjoint union of the translates
-$[-1, 0)$, $[0, 1)$ and $[1, 2)$ of $[0, 1)$. The union $W$ of the
+$[-1, 0)$, $[0, 1)$ and $[1, 2)$ of $[0, 1)$.
+
+The union $W$ of the
 disjoint sets $V + q$, $q\in Q$, has $\mu(W) = \sum_{q\in Q}\mu(V)$ by
 countable additivity, and $[0, 1)\subset W\subset[-1, 2)$; so by
 monotonicity
@@ -871,7 +1167,7 @@ if $\lambda(V) = 0$ and infinite if $\lambda(V) > 0$.
 
 (3) Since $V$ is not measurable, there is a set $E$ with
 $\lambda^*(E) < \lambda^*(E\cap V) + \lambda^*(E\setminus V)$. Take
-$A = E\cap V$ and $B = E\setminus V$.
+$A = E\cap V$ and $B = E\setminus V$: they are disjoint, and $A\cup B = E$.
 \end{proof}
 
 \begin{figure}[ht]
@@ -905,8 +1201,9 @@ between $1$ and $3$. The dots only suggest $V$, which cannot be drawn.}
 \end{figure}
 
 \begin{remark}[The axiom of choice]\label{caratheodory:rem:choice}
-The proof shows that a set $V$ exists and gives no way to compute one. A
-theorem of Solovay shows, under a
+The proof shows that a set $V$ exists and gives no way to compute one.
+
+A theorem of Solovay shows, under a
 hypothesis of set theory that we do not state, that the axiom of
 choice cannot be removed from the proof: without it, one cannot prove
 that a set which is not Lebesgue measurable exists. We quote this
@@ -925,8 +1222,10 @@ respect.
         null set $\R\times\{0\}$ of $\R^2$, so it belongs to
         $\mathcal L(\R^2)$. It does not belong to
         $\mathcal L(\R)\otimes\mathcal L(\R)$, whose elements have
-        measurable sections (\cref{fubini:lem:sections}). So
-        $\mathcal L(\R^2)$ is not the product of two copies of
+        measurable sections (\cref{fubini:lem:sections}): its horizontal
+        section at the height $0$ is $V$.
+
+        So $\mathcal L(\R^2)$ is not the product of two copies of
         $\mathcal L(\R)$, whereas
         $\mathcal B(\R^2) = \mathcal B(\R)\otimes\mathcal B(\R)$
         (\cref{fubini:prop:components}).
@@ -939,31 +1238,66 @@ respect.
 Borel sets and Borel functions are preserved by countable operations,
 preimages, compositions, products and sections. They are not preserved by
 images: the projection on $\R$ of a Borel set of $\R^2$ need not be a Borel
-set (a theorem of Suslin, which we do not prove). The completion is brought in
+set (a theorem of Suslin, which we do not prove).
+
+The completion is brought in
 when a subset of a null set has to be
 measured, as in \cref{caratheodory:prop:riemann}.
 \end{pitfall}
 
 \section{Where the construction leads}\label{caratheodory:sec:outlook}
 
+Probability needs a space on which a coin can be tossed infinitely often
+(\cref{measures:sec:why}). The interval $[0, 1)$ is one.
+
+\Needspace{26\baselineskip}
 \begin{example}[Coin flips]\label{caratheodory:ex:coins}
 For $x\in[0, 1)$ let $d_k(x)\in\{0, 1\}$ be the $k$th binary digit of
-$x$, that is, the integer part of $2^kx$ modulo $2$. The points whose
+$x$, that is, the integer part of $2^kx$ modulo $2$. For
+$x = \frac58 = \frac12 + \frac18$ the digits are $1, 0, 1, 0, 0, \dots$ The
+sets $\{d_k = 1\}$ are drawn in \cref{caratheodory:fig:digits}.
+
+The points whose
 first $k$ digits are $\varepsilon_1, \dots, \varepsilon_k$ form the
 interval $[m2^{-k}, (m + 1)2^{-k})$ with
-$m = \sum_j\varepsilon_j2^{k-j}$, of measure $2^{-k}$. So on the
+$m = \sum_j\varepsilon_j2^{k-j}$, of measure $2^{-k}$: for the digits
+$1, 0, 1$, $m = 4 + 1 = 5$ and the interval is $[\frac58, \frac68)$.
+
+So on the
 probability space $[0, 1)$ with Lebesgue measure, $(d_1, \dots, d_k)$
 is uniform on the $2^k$ sequences for every $k$: any finite number of the
 digits are
 independent, and each digit is $0$ or $1$ with probability $\frac12$
 (\cref{fubini:def:independent}). So the digits $d_1, d_2, \dots$ are an
-infinite sequence of fair coin flips. This gives the space
-that \cref{measures:sec:why} asked for.
+infinite sequence of fair coin flips.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=11cm, y=0.75cm]
+  \fill[bookexample!25] (0.625,-0.25) rectangle (0.75,2.75);
+  \foreach \k/\y/\n in {1/2.2/1, 2/1.2/2, 3/0.2/4} {
+    \draw[thick] (0,\y) -- (1,\y);
+    \node[left] at (-0.01,\y) {$d_\k$};
+    \foreach \i in {1,...,\n}
+      \fill[bookaccent] ({(2*\i-1)/(2*\n)},{\y-0.1}) rectangle
+        ({2*\i/(2*\n)},{\y+0.1});
+  }
+  \draw (0,-0.35) -- (1,-0.35);
+  \foreach \i/\l in {0/0, 1/\frac18, 2/\frac14, 3/\frac38, 4/\frac12,
+      5/\frac58, 6/\frac34, 7/\frac78, 8/1}
+    \draw ({\i/8},-0.28) -- ({\i/8},-0.42) node[below] {\small$\l$};
+\end{tikzpicture}
+\caption{The first three binary digits of $x\in[0, 1)$. On each line the digit
+is $1$ on the blue intervals and $0$ elsewhere. Every combination of three
+digits holds on one interval of length $\frac18$: the orange strip is the one of
+the digits $1, 0, 1$.}
+\label{caratheodory:fig:digits}
+\end{figure}
 
 Read in the other direction, a number whose binary digits are drawn by fair
 coin flips has the uniform law on $[0, 1)$: this is how random bits are
 turned into a uniform random number.
-\end{example}
 
 The digits also settle a question that the completion raises: are
 there Lebesgue measurable sets that are not Borel sets? There are.
@@ -982,11 +1316,17 @@ $d_k$ of \cref{caratheodory:ex:coins}, and let $V$ be the set of
 \end{enumerate}
 \end{proposition}
 
+For $x = \frac58$, with the digits $1, 0, 1, 0, \dots$, this is
+$f(x) = \frac23 + \frac2{27} = \frac{20}{27}$: the binary digits of $x$ are read
+in base $3$, with $2$ in place of $1$.
+
 \begin{proof}
-(1) Each $d_k$ is constant on the intervals
+(1) \emph{Borel function.} Each $d_k$ is constant on the intervals
 $[m2^{-k}, (m + 1)2^{-k})$, so it is a Borel function, and $f$ is the
 limit of the Borel functions $\sum_{k\leq K}2d_k3^{-k}$
-(\cref{measures:thm:limits}). In the notation of
+(\cref{measures:thm:limits}).
+
+\emph{Injective, with values in $C$.} In the notation of
 \cref{caratheodory:ex:cantor}, $f(x)$ is the point $x_\varepsilon$ of
 $C$ for the sequence $\varepsilon_k = d_k(x)$, and different sequences
 give different points. A point is determined by its digits, because
@@ -1006,7 +1346,8 @@ set, and $V$ is not even Lebesgue measurable.
         differentiable outside a null set (Rademacher's theorem, which
         we do not prove; L.~C.~Evans and R.~F.~Gariepy, \emph{Measure
         Theory and Fine Properties of Functions}, Section~3.1). If the law
-        of a random point has a density, the point avoids any given null set with probability $1$,
+        of a random point has a density, the point avoids any given null set
+        with probability $1$,
         since the integral of the density over a null set is $0$.
   \item \emph{What it does not promise.} Not every law has a density
         (\cref{measures:sec:ml}). After a ReLU layer an activation can
@@ -1023,29 +1364,36 @@ set, and $V$ is not even Lebesgue measurable.
         measures null sets more finely: the Cantor set is covered by
         $2^k$ intervals of length $\delta = 3^{-k}$ and by no fewer
         than half as many, a number that grows like $\delta^{-d}$
-        with $d = \log2/\log3$. Counts of this kind are
+        with $d = \log2/\log3\approx0.63$.
+
+        Counts of this kind are
         the covering numbers used to estimate the dimension of a data
         set and to bound the capacity of a class of functions. They
         are not developed in this book.
 \end{itemize}
 \end{mlthread}
 
-Carath\'eodory's theorem was applied here to one outer measure. Applied
-to coverings of the line by intervals $[a, b)$ with the price
-$F(b) - F(a)$, for a non-decreasing function $F$ that is continuous
-from the left, it gives a measure with
-$\mu([a, b)) = F(b) - F(a)$: this is how the law of a real random
-variable $Z$ is recovered from the function $F(x) = P(Z < x)$. Applied
-to coverings by sets of diameter at most $\delta$ with the price
-$(\text{diameter})^k$, in the limit $\delta\to0$, it gives the
-Hausdorff measures (up to a constant factor), which measure
-$k$-dimensional sets of $\R^n$
-without charts. Neither is proved in this book.
+Carath\'eodory's theorem was applied here to one outer measure. Other prices
+for the covering sets give other measures. Two of them are often used; neither
+is proved in this book.
+\begin{itemize}
+  \item \emph{Laws of random variables.} Cover sets of the line by intervals
+        $[a, b)$ with the price $F(b) - F(a)$, for a non-decreasing function
+        $F$ that is continuous from the left. The result is a measure with
+        $\mu([a, b)) = F(b) - F(a)$: this is how the law of a real random
+        variable $Z$ is recovered from the function $F(x) = P(Z < x)$.
+  \item \emph{Hausdorff measures.} Cover by sets of diameter at most $\delta$
+        with the price $(\text{diameter})^k$, and let $\delta\to0$. The result,
+        up to a constant factor, measures $k$-dimensional sets of $\R^n$
+        without charts.
+\end{itemize}
 
 \paragraph{Sources.} Loomis and Sternberg stay with the content in
 their Chapter~8, where the inner and outer content of a bounded set
 are defined (Definition~6.2), and do not construct Lebesgue measure
-there. Hubbard and
+there.
+
+Hubbard and
 Hubbard define sets of measure $0$ by coverings with boxes
 (Definition~4.4.1), give the covering of the rational numbers of
 \cref{caratheodory:ex:rationals} (Example~4.4.3) and prove Lebesgue's criterion
@@ -1054,7 +1402,9 @@ through the integral (Definition~A21.5, Theorem~A21.6) and gives the
 set of \cref{caratheodory:thm:vitali} with the translates in
 $[-1, 2]$ that we used (Example~A21.7). The proof of
 \cref{caratheodory:lem:finite} by counting grid points is in the
-spirit of their dyadic pavings. The construction through outer
+spirit of their dyadic pavings.
+
+The construction through outer
 measures is the standard one. M.~Capi\'nski and E.~Kopp,
 \emph{Measure, Integral and Probability}, 2nd ed., Springer, 2004,
 carry it out on the line in their Chapter~2, in the same order: null
@@ -1064,14 +1414,19 @@ measurable sets defined by the condition of
 \cref{caratheodory:def:measurable} (Definition~2.3), the
 $\sigma$-field and countable additivity (Theorem~2.8), open sets
 outside (Theorem~2.12) and the completion of the Borel sets
-(Theorem~2.18). Their Theorem~4.23 contains both
+(Theorem~2.18).
+
+Their Theorem~4.23 contains both
 \cref{caratheodory:prop:riemann} and Lebesgue's criterion, and their
 Appendix gives the set of \cref{caratheodory:thm:vitali}, again with
 translates in $[-1, 2]$, and the argument of
 \cref{caratheodory:prop:nonborel}. They construct the measures
 $\mu((a, b]) = F(b) - F(a)$, for $F$ continuous from the right, in
-\S7.3.1. In P.~Billingsley, \emph{Probability and Measure}, 3rd ed.,
+\S7.3.1.
+
+In P.~Billingsley, \emph{Probability and Measure}, 3rd ed.,
 Wiley, 1995, \cref{caratheodory:thm:caratheodory} is Theorem~11.1.
+
 The theorem is due to C.~Carath\'eodory, \"Uber das lineare Ma\ss\ von
 Punktmengen --- eine Verallgemeinerung des L\"angenbegriffs,
 \emph{Nachrichten von der Gesellschaft der Wissenschaften zu
@@ -1114,6 +1469,9 @@ claims of this appendix with PyTorch.
 \begin{exercise}\label{caratheodory:exr:1}
 Show that $\lambda^*$ does not change if the coverings are made of
 closed boxes $\prod_i[a_i, b_i]$, with the same volumes.
+\hint{Each closed box lies in a half-open box that is a little larger; share an
+$\epsilon$ among the boxes, as in the proof of
+\cref{caratheodory:prop:covering}.}
 \solutionlink{caratheodory:exr:1}
 \end{exercise}
 
@@ -1137,6 +1495,9 @@ $\mu^*(A) = \inf\{\mu(B) : B\in\mathcal M,\ B\supset A\}$.
         measure, equal to $\mu$ on $\mathcal M$.
   \item Show that every element of $\mathcal M$ is $\mu^*$-measurable.
 \end{enumerate}
+\hint{In (1), intersect a sequence of sets $B_m$ with
+$\mu(B_m)\leq\mu^*(A) + \frac1m$. In (2), replace $E$ by a set of $\mathcal M$
+that contains it and has the same measure.}
 \solutionlink{caratheodory:exr:3}
 \end{exercise}
 
@@ -1156,6 +1517,8 @@ of length $4^{-k}$. Let $F$ be what remains after all the steps.
 \begin{exercise}\label{caratheodory:exr:5}
 Let $f:[0, 1)\to\R$ be $L$-Lipschitz. Show by a covering with boxes
 that its graph is a null set of $\R^2$.
+\hint{Cut $[0, 1)$ into $N$ intervals; on each one $f$ varies by at most
+$L/N$.}
 \solutionlink{caratheodory:exr:5}
 \end{exercise}
 
@@ -1164,6 +1527,8 @@ Let $A$ be a Lebesgue measurable set with $\lambda(A) < \infty$ and
 $\epsilon > 0$. Show that there is a finite union $B$ of boxes such
 that
 $\lambda(A\setminus B) + \lambda(B\setminus A)\leq\epsilon$.
+\hint{Take a covering of $A$ by boxes of total volume close to $\lambda(A)$,
+and keep the first $m$ of them.}
 \solutionlink{caratheodory:exr:6}
 \end{exercise}
 
@@ -1180,6 +1545,7 @@ $\lambda(A\setminus B) + \lambda(B\setminus A)\leq\epsilon$.
 \solutionlink{caratheodory:exr:7}
 \end{exercise}
 
+\Needspace{12\baselineskip}
 \begin{exercise}\label{caratheodory:exr:8}
 Let $V$ and $Q$ be as in the proof of \cref{caratheodory:thm:vitali}.
 \begin{enumerate}
@@ -1188,6 +1554,9 @@ Let $V$ and $Q$ be as in the proof of \cref{caratheodory:thm:vitali}.
         $\lambda(A) > 0$ contains a subset that is not Lebesgue
         measurable.
 \end{enumerate}
+\hint{In (1), look at the translates $M + q$, $q\in Q$, of a measurable subset
+$M$ of $V$. In (2), cut $A$ into the sets $A\cap[k, k + 1)$ and use the
+translates $V + q$.}
 \solutionlink{caratheodory:exr:8}
 \end{exercise}
 \end{notechapter}
