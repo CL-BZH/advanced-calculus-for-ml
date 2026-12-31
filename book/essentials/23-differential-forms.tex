@@ -5,9 +5,10 @@ tangent space. Forms are pulled back by every smooth map, by substitution; in
 top degree the pull-back multiplies by the Jacobian determinant, with its sign.
 The exterior derivative $\dd$ needs no metric, no orientation and no choice of
 coordinates: it extends the differential of functions, obeys a product rule with
-a sign, satisfies $\dd\circ\dd=0$ and commutes with pull-backs. It measures the
-circulation around small parallelograms. A form $\dd\eta$ is closed; the
-converse holds on star-shaped domains (Poincar\'e lemma) and fails around a
+a sign, satisfies $\dd\circ\dd=0$ and commutes with pull-backs. For a $1$-form
+it measures the circulation around small parallelograms. An exact form $\dd\eta$
+is closed; the converse holds on star-shaped domains (Poincar\'e lemma) and fails
+around a
 hole, as the angle form shows. Manifolds, maps, functions and forms are smooth,
 that is, of class $C^\infty$.}
 
@@ -16,7 +17,8 @@ that is, of class $C^\infty$.}
 \begin{essdef}[3]{Differential form}{differential-forms:def:form}
 Let $M$ be a manifold. A \emph{differential form of degree $k$}, or
 \emph{$k$-form}, on $M$ assigns to each $p\in M$ an alternating $k$-linear form
-$\omega(p)$ on the tangent space $T_pM$, smoothly: in every chart $x$
+$\omega(p)$ on the tangent space $T_pM$, smoothly: in every chart
+$x=(x_1,\dots,x_n)$ of $M$
 \[
   \omega=\sum_I\omega_I\,\dd x_I,\qquad
   \dd x_I=\dd x_{i_1}\wedge\dots\wedge\dd x_{i_k} ,
@@ -89,7 +91,7 @@ and $\alpha=x\,\dd y$: $x=t$ and $\dd y=2t\,\dd t$, so
 $c^*\alpha=2t^2\,\dd t$.
 \end{essmethod}
 
-\begin{essthm}[3]{Pull-back in top degree}{differential-forms:thm:top}
+\begin{essthm}[2]{Pull-back in top degree}{differential-forms:thm:top}
 Let $M$ and $N$ be manifolds of the same dimension $n$, with charts $x$ and $y$
 of domains $U$ and $\tilde U$, and $F\colon M\to N$ smooth, with $F_i=y_i\circ
 F$. On $U\cap F^{-1}(\tilde U)$
@@ -160,7 +162,8 @@ $\dd_x(\dd f)=\sum_{i,j}\partial_j\partial_if\,\dd x_j\wedge\dd x_i=0$: the
 second derivatives are symmetric in $i$, $j$, the products antisymmetric. The
 product rule carries this to all forms.
 
-\emph{Step 3: uniqueness in one chart.} The rules force $\dd(\dd x_i)=0$, then
+\emph{Step 3: uniqueness in one chart.} Since $\dd x_i$ is the differential of
+the function $x_i$, the rules force $\dd(\dd x_i)=0$, then
 $\dd(\dd x_I)=0$, and so $\dd(f\,\dd x_I)=\dd f\wedge\dd x_I$.
 
 \emph{Step 4: two charts agree.} On the common part of two charts $x$ and
@@ -177,8 +180,10 @@ Then
   \dd\alpha=\sum_{i<j}\bigl(\partial_i\alpha_j-\partial_j\alpha_i\bigr)\,
   \dd x_i\wedge\dd x_j .
 \]
-With the Jacobian matrix $J=[\partial_j\alpha_i]$ of the components, the array
-of $\dd\alpha$ is $J^\top-J$. It is $0$ if and only if $J$ is symmetric.
+Let $J=[\partial_j\alpha_i]$ be the Jacobian matrix of the components, with
+$\partial_j\alpha_i$ in row $i$ and column $j$. The array
+$[\dd\alpha(\partial_i,\partial_j)]$ is $J^\top-J$. It is $0$ if and only if $J$
+is symmetric.
 
 \emph{Example.} For $\alpha=y\,\dd x+x^2\,\dd y$ on $\R^2$,
 $\dd\alpha=(2x-1)\,\dd x\wedge\dd y$.
@@ -452,13 +457,14 @@ $H^k$.
 
 \begin{essthm}[2]{Is an update the differential of a
 loss?}{differential-forms:sec:ml}
-Let an algorithm follow the $1$-form $\xi=\sum_i\xi_i\,\dd z_i$ on $\R^d$. There
-is a function $L$ with $\xi=\dd L$ if and only if $\dd\xi=0$, that is, if and
-only if the Jacobian matrix of the components $\xi_i$ is symmetric at every
-point.
+Let an algorithm follow the smooth $1$-form $\xi=\sum_i\xi_i\,\dd z_i$ on $\R^d$,
+which is star-shaped. There is a function $L$ with $\xi=\dd L$ if and only if
+$\dd\xi=0$, that is, if and only if the Jacobian matrix of the components
+$\xi_i$ is symmetric at every point.
 
 \emph{Two players.} One decreases $f(x,y)$ by moving $x\in\R^m$, the other
-$g(x,y)$ by moving $y\in\R^n$. Simultaneous gradient descent follows
+$g(x,y)$ by moving $y\in\R^n$, with $f$ and $g$ smooth. Simultaneous gradient
+descent follows
 $\xi=\sum_i\partial_{x_i}f\,\dd x_i+\sum_j\partial_{y_j}g\,\dd y_j$, and
 \[
   \dd\xi=\sum_{i,j}\frac{\partial^2(g-f)}{\partial x_i\,\partial y_j}\,
@@ -467,7 +473,8 @@ $\xi=\sum_i\partial_{x_i}f\,\dd x_i+\sum_j\partial_{y_j}g\,\dd y_j$, and
 In a zero-sum game, $g=-f$, this is $0$ only if $f$ is a function of $x$ plus a
 function of $y$.
 
-\emph{Scores.} A network $s\colon\R^n\to\R^n$ trained to approximate the partial
+\emph{Scores.} A smooth network $s\colon\R^n\to\R^n$ trained to approximate the
+partial
 derivatives of the logarithm of a density gives the $1$-form
 $\sum_is_i\,\dd x_i$. Nothing in the usual architectures makes its Jacobian
 matrix symmetric, so this form need not be the differential of a function.
@@ -482,10 +489,11 @@ matrix symmetric, so this form need not be the differential of a function.
   \item \emph{The derivatives of the components of a covector field are not the
         components of a tensor.} In the chart $x$ of the line the component of
         $\dd x$ is $1$, with derivative $0$. In the chart $s$ with $x=e^s$, for
-        $x>0$, it is $e^s$, with derivative $e^s$. Only the antisymmetric part
-        of the array $[\partial_j\alpha_i]$, which is $-\frac12$ times the array
-        of $\dd\alpha$, does not depend on the chart; the whole array is a
-        bilinear form at the points where $\alpha=0$.
+        $x>0$, it is $e^s$, with derivative $e^s$. For a $1$-form $\alpha$, the
+        antisymmetric part of the array $[\partial_j\alpha_i]$ is $-\frac12$
+        times the array of the $2$-form $\dd\alpha$, in every chart. The whole
+        array represents a bilinear form, the same in every chart, only at the
+        points where $\alpha=0$.
   \item \emph{The product rule has a sign.} For a $1$-form $\alpha$,
         $\dd(\alpha\wedge\gamma)
         =\dd\alpha\wedge\gamma-\alpha\wedge\dd\gamma$. For
@@ -535,7 +543,8 @@ matrix symmetric, so this form need not be the differential of a function.
         $\omega=z\,\dd x\wedge\dd y$, which is not closed, both terms of the
         identity $\omega=\dd(K\omega)+K(\dd\omega)$ of the Poincar\'e lemma are
         needed (\stars{3}).
-  \item \exr{differential-forms:exr:8}: the loop $(\cos mt,\sin mt)$ pulls the
+  \item \exr{differential-forms:exr:8}: for an integer $m$ the loop
+        $(\cos mt,\sin mt)$ pulls the
         angle form $(x\,\dd y-y\,\dd x)/(x^2+y^2)$ back to $m\,\dd t$; on the
         plane without the half-line $\{(x,0):x\le0\}$ the segment formula from
         $(1,0)$ gives the polar angle (\stars{2}).
