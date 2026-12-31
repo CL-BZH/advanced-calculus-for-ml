@@ -10,13 +10,17 @@ ambient space or chosen, silently, by a chart. When the points of the
 manifold are probability distributions there is a third possibility: the
 distributions themselves say how far apart they are. Two parameter values
 are close when the distributions they define are hard to tell apart from
-samples. This gives every statistical model a bilinear form on its tangent
+samples.
+
+This gives every statistical model a bilinear form on its tangent
 spaces, the Fisher information, defined without any chart. Where it is
 positive definite, it is a Riemannian metric.
 
 The Riemannian gradient for this metric is the \emph{natural gradient}; to
 first order, the descent step it defines does not depend on how the model
-is parametrized. Expectations are sums over a finite set, or infinite sums
+is parametrized.
+
+Expectations are sums over a finite set, or infinite sums
 and integrals in the elementary sense, until Part~IV makes them rigorous in
 general. You will learn
 \begin{itemize}
@@ -37,14 +41,18 @@ general. You will learn
 \end{itemize}
 \prerequisites{\cref{ch:tangent-bundles} and
 \cref{ch:riemannian-optimization}; \cref{ch:gradient-hessian} for
-convexity and Newton's method.}
+convexity and Newton's method. All vector spaces are finite-dimensional.}
 \end{chapterintro}
 
 \section{Statistical models}\label{natural-gradient:sec:models}
 
 Training a probabilistic classifier or a density model moves a
 probability distribution, and the parameters are only a way of naming
-it. Two parametrizations of the same family should lead to the same
+it. A coin that falls on heads with probability $\frac14$ is named by
+$\theta = \frac14$, or by its logit
+$z = \log\frac\theta{1 - \theta} = -\log3$: two numbers, one distribution.
+
+Two parametrizations of the same family should lead to the same
 updates. This calls for treating the set of distributions as a manifold,
 with the parameters as one chart among others.
 
@@ -64,15 +72,19 @@ a function $h$ on $\mathcal Y$ is
 \end{definition}
 
 \emph{Standing assumptions.} If $\mathcal Y$ is finite, nothing more is
-assumed. Otherwise we assume that the sums and integrals that appear
+assumed.
+
+Otherwise we assume that the sums and integrals that appear
 converge, that those which depend on a point of $M$ are of class $C^2$ and
 may be differentiated twice under the sum or integral sign, and that the
 entries of the Fisher matrix defined below are smooth functions of the
 parameters. \Cref{ch:lebesgue-integral} gives conditions for this.
 
 A point of $M$ names a distribution, and two points may name the same one.
+
 The coordinates of a chart on $M$ are what statistics calls the parameters
-of the model; they are written $\theta = (\theta_1,\dots,\theta_d)$. In a
+of the model; they are written $\theta = (\theta_1,\dots,\theta_d)$, where
+$d$ is the dimension of $M$. In a
 chart we write $\rho(y; \theta)$, $\ell_y(\theta)$ and $\mathbb E_\theta$
 for the density, the log-likelihood and the expectation at the point with
 coordinates $\theta$.
@@ -89,23 +101,31 @@ coordinates $\theta$.
         $\rho(y; \mu, \sigma)
         = (2\pi\sigma^2)^{-1/2}\exp\bigl(-(y - \mu)^2/2\sigma^2\bigr)$.
   \item \emph{A model with inputs.} A network that depends smoothly on
-        its parameters $\theta\in\R^d$ and maps an input $x$ to a
-        distribution $\rho(y\mid x; \theta)$ over labels defines, for
-        inputs drawn from a fixed positive distribution $q$, the joint
-        model $q(x)\rho(y\mid x; \theta)$ on pairs $(x, y)$, with
-        $M = \R^d$. Here several $\theta$ usually name the same
+        its parameters $\theta\in\R^d$ maps an input $x$ to a
+        distribution $\rho(y\mid x; \theta)$ over labels. Let the inputs be
+        drawn from a fixed distribution $q$, with $q(x) > 0$. An outcome of
+        the model is then a pair $(x, y)$, with the probability or density
+        $q(x)\rho(y\mid x; \theta)$, and $M = \R^d$.
+
+        Here several $\theta$ usually name the same
         distribution: permuting the hidden units changes $\theta$ and not
         the function computed.
 \end{enumerate}
 \end{example}
 
-Maximum likelihood follows the differential of $\ell_y$. This covector,
-for one outcome, has a name.
+An outcome $y$ is observed. In which direction should the parameters move to
+make this outcome more probable? Maximum likelihood answers with the
+differential of $\ell_y$: the number $\dd\ell_y(p)v$ is the rate at which
+the log-likelihood of $y$ grows when $p$ moves with velocity $v$. This
+covector, for one outcome, has a name.
 
 \begin{definition}[Score]\label{natural-gradient:def:score}
 The \emph{score} of the outcome $y$ at $p$ is the covector
 $\dd\ell_y(p)\in T_p^*M$.
 \end{definition}
+
+Each outcome pulls the parameters its own way. The next lemma says that, if
+the outcomes are drawn from the distribution $p$ itself, the pulls balance.
 
 \begin{lemma}[The score has mean zero]\label{natural-gradient:lem:score}
 For every $p\in M$ and $v\in T_pM$,
@@ -127,21 +147,65 @@ $1$ on $M$. With a density, replace the sum by an integral; exchanging
 the differential and the integral is one of the standing assumptions.
 \end{proof}
 
+\Needspace{30\baselineskip}
 \begin{example}[The Bernoulli score]\label{natural-gradient:ex:score}
 In the Bernoulli family with the chart $\theta = p_1$, $\ell_1 =
-\log\theta$ and $\ell_2 = \log(1 - \theta)$, so the scores are $1/\theta$
-and $-1/(1 - \theta)$ times $\dd\theta$. Their mean is $\theta\cdot
-\frac1\theta + (1 - \theta)\cdot\frac{-1}{1 - \theta} = 0$.
+\log\theta$ and $\ell_2 = \log(1 - \theta)$, so the scores are
+$\frac1\theta\,\dd\theta$ and $-\frac1{1 - \theta}\,\dd\theta$. Their mean is
+\[
+  \theta\cdot\frac1\theta
+  + (1 - \theta)\cdot\frac{-1}{1 - \theta} = 1 - 1 = 0 .
+\]
+At $\theta = \frac14$ the two scores are $4\,\dd\theta$ and
+$-\frac43\,\dd\theta$ (\cref{natural-gradient:fig:score}). The outcome $1$ is
+the rarer one and pulls harder; the outcome $2$ pulls three times less, three
+times as often: $\frac14\cdot4 - \frac34\cdot\frac43 = 0$.
 \end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6cm, xlabel={$\theta$},
+    xmin=0, xmax=1, ymin=-3.2, ymax=0.6,
+    xtick={0,0.25,0.5,0.75,1}, ytick={-3,-2,-1,0},
+    samples=101, clip=true]
+  \addplot[bookaccent, thick, domain=0.03:1] {ln(x)};
+  \addplot[bookpitfall, thick, dashed, domain=0:0.97] {ln(1-x)};
+  \addplot[black, domain=0.07:0.43, samples=2] {ln(0.25) + 4*(x-0.25)};
+  \addplot[black, domain=0.02:0.6, samples=2]
+    {ln(0.75) - 4/3*(x-0.25)};
+  \addplot[only marks, mark=*, mark size=1.7pt]
+    coordinates {(0.25,-1.38629) (0.25,-0.28768)};
+  \node[bookaccent] at (axis cs:0.82,0.25)
+    {$\ell_1 = \log\theta$};
+  \node[bookpitfall, anchor=east] at (axis cs:0.86,-2.3)
+    {$\ell_2 = \log(1 - \theta)$};
+  \node[anchor=west, font=\small] at (axis cs:0.27,-1.62) {slope $4$};
+  \node[anchor=west, font=\small] at (axis cs:0.28,-0.13)
+    {slope $-\frac43$};
+\end{axis}
+\end{tikzpicture}
+\caption{The two log-likelihoods of a coin, $\ell_1$ (blue, solid) and
+$\ell_2$ (red, dashed), with their tangents (black) at $\theta = \frac14$.
+The slopes $4$ and $-\frac43$ are the components of the two scores. Weighted
+by the probabilities $\frac14$ and $\frac34$ of the two outcomes, they cancel.}
+\label{natural-gradient:fig:score}
+\end{figure}
 
 \section{The Fisher metric}\label{natural-gradient:sec:fisher}
 
-The score has mean zero; its size, measured by its variance, says how
-much one observation tells about the parameter. This variance is a
-quadratic form on the tangent space, and it does not depend on the
-chart. When it is positive definite, it is a Riemannian metric that the
+Move a point $p$ of the model a little, in the direction $v$. How strongly do
+the observations react? The reaction of the outcome $y$ is the number
+$\dd\ell_y(p)v$. Its mean is zero, so its mean says nothing; its size is
+measured by its variance,
+\[
+  \mathbb E_p\bigl[(\dd\ell_y(p)v)^2\bigr] .
+\]
+This variance is a quadratic form in $v$ on the tangent space, and no chart
+enters it. When it is positive definite, it is a Riemannian metric that the
 model provides by itself.
 
+\Needspace{9\baselineskip}
 \begin{definition}[Fisher information]\label{natural-gradient:def:fisher}
 The \emph{Fisher information} of a statistical model at $p$ is the
 bilinear form on $T_pM$
@@ -152,6 +216,15 @@ In a chart $\theta$ its matrix is the \emph{Fisher matrix}
 $F(\theta) = \mathbb E_\theta\bigl[[\dd\ell_y]^\top[\dd\ell_y]\bigr]$,
 with entries $F_{ij} = \mathbb E_\theta[\partial_i\ell_y\,\partial_j\ell_y]$.
 \end{definition}
+
+Here $[\dd\ell_y]$ is the row of the partial derivatives of $\ell_y$, and
+$[\dd\ell_y]^\top[\dd\ell_y]$, a column times a row, is a $d\times d$ matrix.
+For the coin with $\theta = \frac14$ there is one parameter, and the scores of
+\cref{natural-gradient:ex:score} give the number
+\[
+  F(\tfrac14) = \tfrac14\cdot4^2 + \tfrac34\cdot\bigl(\tfrac43\bigr)^2
+  = 4 + \tfrac43 = \tfrac{16}3 .
+\]
 
 \begin{theorem}\label{natural-gradient:thm:fisher}
 \begin{enumerate}
@@ -183,7 +256,9 @@ $\dd\ell_y(p)v = 0$ for almost every $y$. So $g_p$ is positive definite
 exactly when this happens only for $v = 0$.
 
 (2) The definition uses the covectors $\dd\ell_y(p)$ and the expectation
-at $p$, nothing else. In the second chart the rows of the scores are
+at $p$, and neither depends on a chart.
+
+In the second chart the rows of the scores are
 $[\dd\ell_y]_{\tilde\theta} = [\dd\ell_y]J^{-1}$
 (\cref{tangent-bundles:thm:change}), and $J$ does not depend on $y$, so
 \[
@@ -194,7 +269,9 @@ $[\dd\ell_y]_{\tilde\theta} = [\dd\ell_y]J^{-1}$
   = J^{-\top}FJ^{-1} .
 \]
 
-(3) From $\partial_j\ell = \partial_j\rho/\rho$ and the quotient rule,
+(3) The idea is that the second derivatives of $\ell = \log\rho$ are those of
+$\rho$, whose sum over $y$ vanishes, corrected by a product of scores. From
+$\partial_j\ell = \partial_j\rho/\rho$ and the quotient rule,
 \[
   \partial_i\partial_j\ell
   = \frac{\partial_i\partial_j\rho}\rho
@@ -203,8 +280,12 @@ $[\dd\ell_y]_{\tilde\theta} = [\dd\ell_y]J^{-1}$
   - \partial_i\ell\,\partial_j\ell .
 \]
 Take the expectation at $\theta$. The first term gives
-$\mathbb E_\theta[\partial_i\partial_j\rho/\rho]
-= \sum_y\partial_i\partial_j\rho = \partial_i\partial_j\sum_y\rho = 0$,
+\[
+  \mathbb E_\theta\Bigl[\frac{\partial_i\partial_j\rho}\rho\Bigr]
+  = \sum_y\rho\,\frac{\partial_i\partial_j\rho}\rho
+  = \sum_y\partial_i\partial_j\rho
+  = \partial_i\partial_j\sum_y\rho = \partial_i\partial_j1 = 0 ,
+\]
 and the second gives $-F_{ij}$. Hence
 $\mathbb E_\theta[\partial_i\partial_j\ell_y] = -F_{ij}$.
 
@@ -217,9 +298,13 @@ Riemannian metric.
 
 \begin{intuition}
 The score says how much the log-likelihood of an observed outcome reacts
-to a move $v$ of the parameters. If the scores of all outcomes ignore
+to a move $v$ of the parameters.
+
+If the scores of all outcomes ignore
 $v$, moving along $v$ does not change the distribution to first order:
-$v$ has length zero. A direction is long when typical outcomes react
+$v$ has length zero.
+
+A direction is long when typical outcomes react
 strongly to it, that is, when a few samples suffice to detect the move.
 \end{intuition}
 
@@ -244,14 +329,6 @@ strongly to it, that is, when a few samples suffice to detect the move.
 \end{enumerate}
 \end{example}
 
-Item (3) of \cref{natural-gradient:thm:fisher} is remarkable in view of
-\cref{tangent-bundles:prop:hessian}. In general $p$ is not a critical point
-of a single $\ell_y$, and then the matrix of second partial derivatives of
-$\ell_y$ at $p$ is not the matrix of a bilinear form on $T_pM$. But $p$ is a
-critical point of the average $q\mapsto\mathbb E_p[\ell_y(q)]$, taken with
-the weights $\rho(y; p)$ kept fixed (\cref{natural-gradient:lem:score}), and
-the Hessian of this average at $p$ is $-g_p$.
-
 \begin{example}[Bernoulli, categorical, Gaussian]
 \label{natural-gradient:ex:fisher}
 \begin{enumerate}
@@ -262,21 +339,32 @@ the Hessian of this average at $p$ is $-g_p$.
           + (1 - \theta)\cdot\frac1{(1 - \theta)^2}
           = \frac1{\theta(1 - \theta)} .
         \]
+        For $\theta = \frac14$ this is $\frac{16}3$, as before. Item~(3) of
+        the theorem gives the same function: the second derivatives of the
+        two log-likelihoods are $-1/\theta^2$ and $-1/(1 - \theta)^2$, and
+        minus their mean is $\frac1\theta + \frac1{1 - \theta}$.
+
         In the chart of the logit $z = \log\frac\theta{1 - \theta}$, where
-        $J = \dd z/\dd\theta = 1/(\theta(1 - \theta))$, the rule gives
-        $\tilde F = F/J^2 = \theta(1 - \theta)$.
+        $J = \dd z/\dd\theta = 1/(\theta(1 - \theta))$, the rule of item~(2)
+        gives $\tilde F = F/J^2 = \theta(1 - \theta)$.
   \item \emph{Categorical.} A tangent vector is a $v\in\R^n$ with
-        $\sum_iv_i = 0$, and $\dd\ell_y(p)v = v_y/p_y$. Hence
+        $\sum_iv_i = 0$. Since $\ell_y(p) = \log p_y$,
+        $\dd\ell_y(p)v = v_y/p_y$. Hence
         \[
           g_p(v, w) = \sum_{y=1}^np_y\,\frac{v_y}{p_y}\frac{w_y}{p_y}
           = \sum_{i=1}^n\frac{v_iw_i}{p_i} .
         \]
+        At $p = (\frac12, \frac14, \frac14)$ the vector $v = (1, -1, 0)$ has
+        $g_p(v, v) = 2 + 4 = 6$, and $w = (0, 1, -1)$ has
+        $g_p(w, w) = 4 + 4 = 8$: moving probability between the two rarer
+        outcomes counts for more, although $v$ and $w$ have the same
+        Euclidean norm.
   \item \emph{Gaussian}, chart $(\mu, \sigma)$. The scores are
         $\partial_\mu\ell = (y - \mu)/\sigma^2$ and
-        $\partial_\sigma\ell = -1/\sigma + (y - \mu)^2/\sigma^3$. With
-        $\mathbb E[(y - \mu)^2] = \sigma^2$,
-        $\mathbb E[(y - \mu)^3] = 0$ and
-        $\mathbb E[(y - \mu)^4] = 3\sigma^4$, and writing $u = y - \mu$,
+        $\partial_\sigma\ell = -1/\sigma + (y - \mu)^2/\sigma^3$. Write
+        $u = y - \mu$. The moments of a Gaussian distribution are
+        $\mathbb E[u] = 0$, $\mathbb E[u^2] = \sigma^2$,
+        $\mathbb E[u^3] = 0$ and $\mathbb E[u^4] = 3\sigma^4$, so
         \begin{align*}
           F_{\mu\mu} &= \mathbb E\Bigl[\frac{u^2}{\sigma^4}\Bigr]
             = \frac1{\sigma^2} , \qquad
@@ -286,7 +374,7 @@ the Hessian of this average at $p$ is $-g_p$.
             - \frac{2u^2}{\sigma^4} + \frac{u^4}{\sigma^6}\Bigr]
             = \frac{1 - 2 + 3}{\sigma^2} = \frac2{\sigma^2} ,
         \end{align*}
-        so
+        that is,
         \[
           F(\mu, \sigma) = \frac1{\sigma^2}
           \begin{bmatrix}1 & 0\\ 0 & 2\end{bmatrix} .
@@ -295,6 +383,44 @@ the Hessian of this average at $p$ is $-g_p$.
         $\sigma$ is small and hard when it is large.
 \end{enumerate}
 \end{example}
+
+Item~(3) of \cref{natural-gradient:thm:fisher} is remarkable in view of
+\cref{tangent-bundles:prop:hessian}: a function has a Hessian at $p$, a
+bilinear form on $T_pM$ whose matrix is that of the second partial derivatives
+in every chart, when $p$ is a critical point of the function. In general $p$
+is not a critical point of a single $\ell_y$, and then its second partial
+derivatives do not change with the chart as a bilinear form does.
+
+But $p$ is a critical point of the average
+$q\mapsto\mathbb E_p[\ell_y(q)]$, taken with the weights $\rho(y; p)$ kept
+fixed (\cref{natural-gradient:lem:score}), and the Hessian of this average at
+$p$ is $-g_p$.
+
+\begin{example}[One outcome against the average]
+\label{natural-gradient:ex:average}
+Take the coin at $\theta = \frac14$ and the logit chart, with
+$J = \dd z/\dd\theta = \frac{16}3$. The matrix $[b]$ of a bilinear form would
+become $[b]/J^2 = \frac9{256}[b]$ in the chart $z$.
+\begin{itemize}
+  \item \emph{The outcome $1$ alone.} In the chart $\theta$,
+        $\ell_1'' = -1/\theta^2 = -16$, and the rule would give
+        $-16\cdot\frac9{256} = -\frac9{16}$. In the chart $z$,
+        $\ell_1 = \log\theta = -\log(1 + e^{-z})$, whose second derivative is
+        $-\theta(1 - \theta) = -\frac3{16}$. The two numbers differ: the
+        second derivative of $\ell_1$ is not a bilinear form.
+  \item \emph{The average.} In the chart $\theta$ it is
+        $-F = -\frac{16}3$, and the rule gives
+        $-\frac{16}3\cdot\frac9{256} = -\frac3{16}$. In the chart $z$,
+        $\ell_2 = -\log(1 + e^z)$ also has the second derivative
+        $-\theta(1 - \theta) = -\frac3{16}$, so the average is $-\frac3{16}$:
+        the two numbers agree.
+\end{itemize}
+\end{example}
+
+The quadratic form $\sum_iv_i^2/p_i$ of the categorical family looks
+complicated. A change of variables makes it the squared Euclidean norm: if
+$x_i = 2\sqrt{p_i}$, a velocity $v_i$ of $p_i$ gives $x_i$ the velocity
+$v_i/\sqrt{p_i}$, whose square is $v_i^2/p_i$.
 
 \begin{proposition}[The simplex is a piece of a sphere]
 \label{natural-gradient:prop:sphere}
@@ -318,38 +444,53 @@ Fisher metric is
         the $p_i$ are positive.
   \item \emph{Lengths.} For a tangent vector $v$,
         $DS(p)v = (v_1/\sqrt{p_1},\dots,v_n/\sqrt{p_n})$, whose squared
-        norm $\sum_iv_i^2/p_i$ is $g_p(v, v)$. By polarization
-        $\inner{DS(p)v}{DS(p)w} = g_p(v, w)$: the Fisher metric is the
-        pull-back. So $S$ preserves the lengths of curves.
+        norm $\sum_iv_i^2/p_i$ is $g_p(v, v)$. In the same way
+        \[
+          \inner{DS(p)v}{DS(p)w}
+          = \sum_i\frac{v_i}{\sqrt{p_i}}\frac{w_i}{\sqrt{p_i}}
+          = g_p(v, w) ,
+        \]
+        so the Fisher metric is the pull-back. Therefore $S$ preserves the
+        lengths of curves.
   \item \emph{The distance.} The map $x\mapsto x/2$ sends the sphere of
         radius $2$ onto the unit sphere and halves the lengths. By
         \cref{riemannian-optimization:prop:sphere} the distance on the
         sphere of radius $2$ between $S(p)$ and $S(q)$ is therefore twice
         their angle, whose cosine is
-        $\frac14\inner{S(p)}{S(q)} = \sum_i\sqrt{p_iq_i}$.
+        \[
+          \inner{\tfrac12S(p)}{\tfrac12S(q)}
+          = \tfrac14\inner{S(p)}{S(q)} = \sum_i\sqrt{p_iq_i} .
+        \]
 
         The distance in the family is the infimum of the lengths over the
         curves with positive coordinates only, so it is at least this.
 
-        It is equal, because the shorter arc of great circle from $S(p)$
+        The two are equal, because the shorter arc of great circle from $S(p)$
         to $S(q)$ has positive coordinates: its points are combinations
         $sS(p) + tS(q)$ with $s, t\geq0$ not both zero, and the
         coordinates of $S(p)$ and $S(q)$ are positive. \qedhere
 \end{enumerate}
 \end{proof}
 
-For two coins with the parameters $\frac12$ and $\frac14$, that is,
-$p = (\frac12, \frac12)$ and $q = (\frac14, \frac34)$:
-$\sum_i\sqrt{p_iq_i} = \sqrt{1/8} + \sqrt{3/8}\approx0.354 + 0.612
-= 0.966$, which is $\cos\frac\pi{12}$, so
-$d(p, q) = \frac\pi6\approx0.524$.
+\begin{example}[The distance between two coins]
+\label{natural-gradient:ex:coins-distance}
+For the parameters $\frac12$ and $\frac14$, that is,
+$p = (\frac12, \frac12)$ and $q = (\frac14, \frac34)$,
+\[
+  \sum_i\sqrt{p_iq_i} = \sqrt{\tfrac18} + \sqrt{\tfrac38}
+  \approx0.354 + 0.612 = 0.966 ,
+\]
+which is $\cos\frac\pi{12}$, so $d(p, q) = \frac\pi6\approx0.524$.
+
+The coins with the parameters $0.26$ and $0.01$ have the same difference
+$0.25$ of parameters. Their distance is
+$2\arccos\bigl(\sqrt{0.0026} + \sqrt{0.7326}\bigr)\approx0.870$: they are
+easier to tell apart, since the second one almost never shows the outcome $1$.
+\end{example}
 
 \Needspace{20\baselineskip}
-So, for $n\geq3$, the geometry of the categorical family is not that of the
-flat simplex: it is that of a sphere of radius $2$, which is curved. All its
-distances are less than $\pi$, since $\sum_i\sqrt{p_iq_i} > 0$. The Bernoulli
-family, $n = 2$, is a curve, and a curve has no curvature of its own; for the
-Fisher metric the interval $(0, 1)$ has the length $\pi$
+The Bernoulli family, $n = 2$, is a curve. For the Fisher metric the interval
+$(0, 1)$ has the length $\pi$, a quarter of a circle of radius $2$
 (\cref{natural-gradient:fig:arc}).
 
 \begin{figure}[H]
@@ -391,6 +532,84 @@ $2$, of length $\pi$.}
 \label{natural-gradient:fig:arc}
 \end{figure}
 
+\Needspace{26\baselineskip}
+A curve has no curvature of its own. For $n\geq3$ the difference shows: the
+geometry of the categorical family is not that of the flat simplex, it is that
+of a sphere of radius $2$, which is curved
+(\cref{natural-gradient:fig:octant}). All the distances are less than $\pi$,
+since $\sum_i\sqrt{p_iq_i} > 0$.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[scale=3.0]
+  % x -> ((x2 - x1)/sqrt 2, (2 x3 - x1 - x2)/sqrt 6)
+  \draw[thick] (-0.7071,-0.4082) -- (0.7071,-0.4082) -- (0,0.8165) -- cycle;
+  \node[below] at (-0.7071,-0.4082) {$(1, 0, 0)$};
+  \node[below] at (0.7071,-0.4082) {$(0, 1, 0)$};
+  \node[above] at (0,0.8165) {$(0, 0, 1)$};
+  % circles of Fisher radius 0.3: u = cos(0.15) s + sin(0.15) (...) on the
+  % unit sphere, p = (u1^2, u2^2, u3^2); s, e1, e2 are orthonormal
+  \foreach \sa/\sb/\sc/\ea/\eb/\ec/\fa/\fb/\fc in {%
+    0.5774/0.5774/0.5774/0.7071/-0.7071/0.0000/0.4082/0.4082/-0.8165,
+    0.2449/0.2449/0.9381/0.7071/-0.7071/0.0000/0.6633/0.6633/-0.3464,
+    0.2449/0.9381/0.2449/0.9676/-0.2526/0.0000/0.0619/0.2370/-0.9695,
+    0.9381/0.2449/0.2449/0.2526/-0.9676/0.0000/0.2370/0.0619/-0.9695,
+    0.3162/0.5477/0.7746/0.8660/-0.5000/0.0000/0.3873/0.6708/-0.6325,
+    0.3162/0.7746/0.5477/0.9258/-0.3780/0.0000/0.2070/0.5071/-0.8367,
+    0.5477/0.3162/0.7746/0.5000/-0.8660/0.0000/0.6708/0.3873/-0.6325,
+    0.5477/0.7746/0.3162/0.8165/-0.5774/0.0000/0.1826/0.2582/-0.9487,
+    0.7746/0.3162/0.5477/0.3780/-0.9258/0.0000/0.5071/0.2070/-0.8367,
+    0.7746/0.5477/0.3162/0.5774/-0.8165/0.0000/0.2582/0.1826/-0.9487} {
+    \fill ({(\sb*\sb-\sa*\sa)/sqrt(2)},
+      {(2*\sc*\sc-\sa*\sa-\sb*\sb)/sqrt(6)}) circle (0.35pt);
+    \draw[bookaccent, thick] plot[domain=0:360, samples=37, variable=\t]
+      ({((0.98877*\sb+0.14944*(cos(\t)*\eb+sin(\t)*\fb))^2
+        -(0.98877*\sa+0.14944*(cos(\t)*\ea+sin(\t)*\fa))^2)/sqrt(2)},
+       {(2*(0.98877*\sc+0.14944*(cos(\t)*\ec+sin(\t)*\fc))^2
+        -(0.98877*\sa+0.14944*(cos(\t)*\ea+sin(\t)*\fa))^2
+        -(0.98877*\sb+0.14944*(cos(\t)*\eb+sin(\t)*\fb))^2)/sqrt(6)});
+  }
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=3.0]
+  \draw[thick] plot[domain=0:90, samples=31, variable=\t]
+    ({(sin(\t)-cos(\t))/sqrt(2)},{(-sin(\t)-cos(\t))/sqrt(6)});
+  \draw[thick] plot[domain=0:90, samples=31, variable=\t]
+    ({cos(\t)/sqrt(2)},{(2*sin(\t)-cos(\t))/sqrt(6)});
+  \draw[thick] plot[domain=0:90, samples=31, variable=\t]
+    ({-cos(\t)/sqrt(2)},{(2*sin(\t)-cos(\t))/sqrt(6)});
+  \node[below left, inner sep=2pt] at (-0.65,-0.45) {$(2, 0, 0)$};
+  \node[below right, inner sep=2pt] at (0.65,-0.45) {$(0, 2, 0)$};
+  \node[above] at (0,0.8165) {$(0, 0, 2)$};
+  \foreach \sa/\sb/\sc/\ea/\eb/\ec/\fa/\fb/\fc in {%
+    0.5774/0.5774/0.5774/0.7071/-0.7071/0.0000/0.4082/0.4082/-0.8165,
+    0.2449/0.2449/0.9381/0.7071/-0.7071/0.0000/0.6633/0.6633/-0.3464,
+    0.2449/0.9381/0.2449/0.9676/-0.2526/0.0000/0.0619/0.2370/-0.9695,
+    0.9381/0.2449/0.2449/0.2526/-0.9676/0.0000/0.2370/0.0619/-0.9695,
+    0.3162/0.5477/0.7746/0.8660/-0.5000/0.0000/0.3873/0.6708/-0.6325,
+    0.3162/0.7746/0.5477/0.9258/-0.3780/0.0000/0.2070/0.5071/-0.8367,
+    0.5477/0.3162/0.7746/0.5000/-0.8660/0.0000/0.6708/0.3873/-0.6325,
+    0.5477/0.7746/0.3162/0.8165/-0.5774/0.0000/0.1826/0.2582/-0.9487,
+    0.7746/0.3162/0.5477/0.3780/-0.9258/0.0000/0.5071/0.2070/-0.8367,
+    0.7746/0.5477/0.3162/0.5774/-0.8165/0.0000/0.2582/0.1826/-0.9487} {
+    \fill ({(\sb-\sa)/sqrt(2)},{(2*\sc-\sa-\sb)/sqrt(6)}) circle (0.35pt);
+    \draw[bookaccent, thick] plot[domain=0:360, samples=37, variable=\t]
+      ({((0.98877*\sb+0.14944*(cos(\t)*\eb+sin(\t)*\fb))
+        -(0.98877*\sa+0.14944*(cos(\t)*\ea+sin(\t)*\fa)))/sqrt(2)},
+       {(2*(0.98877*\sc+0.14944*(cos(\t)*\ec+sin(\t)*\fc))
+        -(0.98877*\sa+0.14944*(cos(\t)*\ea+sin(\t)*\fa))
+        -(0.98877*\sb+0.14944*(cos(\t)*\eb+sin(\t)*\fb)))/sqrt(6)});
+  }
+\end{tikzpicture}
+\caption{The categorical family with three outcomes. Left: the simplex, with
+ten distributions (dots) and around each of them the distributions at the
+Fisher distance $0.3$ (blue). Right: the images by $S$, on the sphere of radius
+$2$ seen from the direction $(1, 1, 1)$. There the ten blue curves are circles
+of the same size; those near the edge look flatter because they are seen at an
+angle. In the simplex they have different shapes and sizes, and the smallest
+ones are near the vertices.}
+\label{natural-gradient:fig:octant}
+\end{figure}
+
 The Gaussian family is at the
 other extreme: its metric $(\dd\mu^2 + 2\,\dd\sigma^2)/\sigma^2$ is,
 after rescaling $\mu$ and up to a constant factor, the metric of the
@@ -413,12 +632,10 @@ embeddings.
 
 \section{The Kullback--Leibler divergence}\label{natural-gradient:sec:kl}
 
-To compare two distributions without reference to any chart, one can
-compare the log-likelihoods they give to the same outcomes, averaged
-under the first. When the first is the distribution of the data and the
-second the model, this quantity differs from the expected negative
-log-likelihood, the cross-entropy, by a term that does not depend on the
-model: decreasing one is decreasing the other.
+The Fisher metric compares a distribution with those next to it. How can two
+distributions $p$ and $q$ that are not close be compared, still without a
+chart? One can compare the log-likelihoods they give to the same outcomes,
+averaged under the first.
 
 \begin{definition}\label{natural-gradient:def:kl}
 The \emph{Kullback--Leibler divergence} from $p$ to $q$ in $M$ is
@@ -428,6 +645,16 @@ The \emph{Kullback--Leibler divergence} from $p$ to $q$ in $M$ is
 \]
 with an integral in place of the sum in the case of densities.
 \end{definition}
+
+Training decreases a divergence. Write
+\[
+  D(p\,\|\,q)
+  = \bigl(-\mathbb E_p[\ell_y(q)]\bigr) - \bigl(-\mathbb E_p[\ell_y(p)]\bigr) .
+\]
+If $p$ is the distribution of the data and $q$ the model, the first term is
+the expected negative log-likelihood, called the \emph{cross-entropy}, and the
+second does not depend on the model: decreasing the cross-entropy is
+decreasing $D(p\,\|\,q)$.
 
 \begin{proposition}\label{natural-gradient:prop:kl}
 $D(p\,\|\,q)\geq0$, with equality if and only if $p$ and $q$ define the
@@ -440,34 +667,63 @@ Since $\log t\leq t - 1$ for $t > 0$, with equality only at $t = 1$,
   -D(p\,\|\,q) = \sum_y\rho(y; p)\log\frac{\rho(y; q)}{\rho(y; p)}
   \leq\sum_y\rho(y; p)\Bigl(\frac{\rho(y; q)}{\rho(y; p)} - 1\Bigr) = 0 ,
 \]
-because both total masses are $1$. All the weights $\rho(y; p)$ are
+because both total masses are $1$: the last sum is
+$\sum_y\rho(y; q) - \sum_y\rho(y; p) = 1 - 1$.
+
+All the weights $\rho(y; p)$ are
 positive, so there is equality exactly when $\rho(y; q) = \rho(y; p)$ for all
 $y$, or for almost every $y$ in the case of densities, that is, when $p$ and
 $q$ define the same distribution.
 \end{proof}
 
-\begin{example}[Two coins]\label{natural-gradient:ex:kl}
-For the Bernoulli distributions of parameters $\frac12$ and $\frac14$, in
-this order, $D = \frac12\log\frac{1/2}{1/4} + \frac12\log\frac{1/2}{3/4} =
-\frac12\log\frac43\approx0.144$, while in the other order $D =
-\frac14\log\frac12 + \frac34\log\frac32\approx0.131$. The divergence is
-positive and not symmetric.
+\begin{example}[Coins and Gaussians]\label{natural-gradient:ex:kl}
+\begin{enumerate}
+  \item \emph{Two coins.} Write $D(\theta\,\|\,\vartheta)$ for the divergence
+        between the Bernoulli distributions of parameters $\theta$ and
+        $\vartheta$. Then
+        \begin{align*}
+          D(\tfrac12\,\|\,\tfrac14)
+          &= \tfrac12\log\frac{1/2}{1/4} + \tfrac12\log\frac{1/2}{3/4}
+          = \tfrac12\log\tfrac43\approx0.144 , \\
+          D(\tfrac14\,\|\,\tfrac12)
+          &= \tfrac14\log\frac{1/4}{1/2} + \tfrac34\log\frac{3/4}{1/2}
+          = \tfrac14\log\tfrac12 + \tfrac34\log\tfrac32\approx0.131 .
+        \end{align*}
+        The divergence is positive and not symmetric.
+  \item \emph{Two Gaussians with the same $\sigma$}, of means $\mu$ and $\nu$.
+        The normalizing factors cancel, and with
+        $y - \nu = (y - \mu) + (\mu - \nu)$,
+        \[
+          \ell_y(\mu) - \ell_y(\nu)
+          = \frac{(y - \nu)^2 - (y - \mu)^2}{2\sigma^2}
+          = \frac{2(y - \mu)(\mu - \nu) + (\mu - \nu)^2}{2\sigma^2} .
+        \]
+        Under the first distribution $y - \mu$ has mean $0$, so the divergence
+        is $(\mu - \nu)^2/(2\sigma^2)$. A shift of the mean by $1$ gives
+        $\frac12$ if $\sigma = 1$ and $\frac18$ if $\sigma = 2$.
+\end{enumerate}
 \end{example}
 
-The divergence is not symmetric and does not satisfy the triangle
-inequality: for the Bernoulli distributions of parameters $\frac12$,
-$\frac14$, $\frac1{10}$, $D(\frac12\,\|\,\frac14) = \frac12\log\frac43
-\approx0.144$ and
-$D(\frac14\,\|\,\frac1{10}) = \frac14\log\frac52 + \frac34\log\frac56
-\approx0.092$, while
-$D(\frac12\,\|\,\frac1{10}) = \frac12\log5 + \frac12\log\frac59
-= \log\frac53\approx0.511$, which is more than the sum
-$0.144 + 0.092 = 0.236$ of the two steps. It is not a distance. Its
-second-order part is symmetric, and it is the same for the two orders
-of the arguments (\cref{natural-gradient:fig:kl}); the next theorem
-identifies it.
+The divergence is not a distance: it is not symmetric, and it does not satisfy
+the triangle inequality. For the coins of parameters $\frac12$, $\frac14$ and
+$\frac1{10}$, the two steps are
+\[
+  D(\tfrac12\,\|\,\tfrac14)\approx0.144 , \qquad
+  D(\tfrac14\,\|\,\tfrac1{10})
+  = \tfrac14\log\tfrac52 + \tfrac34\log\tfrac56\approx0.092 ,
+\]
+with the sum $0.236$, while going directly costs more:
+\[
+  D(\tfrac12\,\|\,\tfrac1{10}) = \tfrac12\log5 + \tfrac12\log\tfrac59
+  = \tfrac12\log\tfrac{25}9 = \log\tfrac53\approx0.511 .
+\]
 
-\begin{figure}[ht]
+\Needspace{24\baselineskip}
+The second-order part of the divergence is symmetric, and it is the same for
+the two orders of the arguments (\cref{natural-gradient:fig:kl}); the next
+theorem identifies it.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=10cm, height=5.4cm, xlabel={$\vartheta$},
@@ -508,39 +764,48 @@ of each at that point is the Fisher form $g_p$. In a chart,
 \begin{proof}
 Both functions have a minimum at $q = p$
 (\cref{natural-gradient:prop:kl}), so $p$ is a critical point and the
-Hessian is defined (\cref{tangent-bundles:prop:hessian}). Work in a
-chart, with $\theta$ the coordinates of $p$ and $\vartheta$ those of $q$.
+Hessian is defined (\cref{tangent-bundles:prop:hessian}). Its matrix in a
+chart is that of the second partial derivatives, which we compute for each
+function in turn; Taylor's formula then gives the expansions.
+
+Work in a chart, with $\theta$ the coordinates of $p$, which are fixed, and
+$\vartheta$ those of $q$, which vary. All the partial derivatives below are
+with respect to $\vartheta$.
 
 \emph{Step 1: the first function.} Here
 $D(\theta\,\|\,\vartheta)
 = \sum_y\rho(y; \theta)\bigl(\ell_y(\theta) - \ell_y(\vartheta)\bigr)$,
-in which only $\ell_y(\vartheta)$ depends on $\vartheta$. So its second
-partial derivatives with respect to $\vartheta$ are
-$-\sum_y\rho(y; \theta)\,\partial_i\partial_j\ell_y(\vartheta)$, and at
-$\vartheta = \theta$ they are
+in which only $\ell_y(\vartheta)$ depends on $\vartheta$. So
+\[
+  \partial_i\partial_jD(\theta\,\|\,\vartheta)
+  = -\sum_y\rho(y; \theta)\,\partial_i\partial_j\ell_y(\vartheta) .
+\]
+At $\vartheta = \theta$ this is
 $-\mathbb E_\theta[\partial_i\partial_j\ell_y(\theta)] = F_{ij}$
 (\cref{natural-gradient:thm:fisher}~(3)).
 
-\emph{Step 2: the second function.}
-$D = \sum_y\rho(y; \vartheta)\bigl(\ell_y(\vartheta) - \ell_y(\theta)\bigr)$
-and
+\emph{Step 2: the second function.} In
+$D(\vartheta\,\|\,\theta)
+= \sum_y\rho(y; \vartheta)\bigl(\ell_y(\vartheta) - \ell_y(\theta)\bigr)$
+both factors depend on $\vartheta$. By the product rule
 \[
-  \partial_iD
+  \partial_iD(\vartheta\,\|\,\theta)
   = \sum_y\partial_i\rho(y; \vartheta)
     \bigl(\ell_y(\vartheta) - \ell_y(\theta)\bigr)
   + \sum_y\rho(y; \vartheta)\,\partial_i\ell_y(\vartheta) ,
 \]
 where the last sum is zero for every $\vartheta$, by
-\cref{natural-gradient:lem:score}. So $\partial_iD$ is the first sum
-alone. Differentiating it with respect to $\vartheta_j$,
+\cref{natural-gradient:lem:score}. So $\partial_iD(\vartheta\,\|\,\theta)$ is
+the first sum alone. Differentiating this sum with respect to $\vartheta_j$,
 \[
-  \partial_j\partial_iD
+  \partial_j\partial_iD(\vartheta\,\|\,\theta)
   = \sum_y\partial_j\partial_i\rho(y; \vartheta)
     \bigl(\ell_y(\vartheta) - \ell_y(\theta)\bigr)
   + \sum_y\partial_i\rho(y; \vartheta)\,\partial_j\ell_y(\vartheta) .
 \]
-At $\vartheta = \theta$ the first sum vanishes, and with $\partial_i\rho
-= \rho\,\partial_i\ell$ the second is
+At $\vartheta = \theta$ the first sum vanishes, because
+$\ell_y(\vartheta) - \ell_y(\theta) = 0$ for every $y$; and with
+$\partial_i\rho = \rho\,\partial_i\ell_y$ the second is
 \[
   \sum_y\rho\,\partial_i\ell_y\,\partial_j\ell_y
   = \mathbb E_\theta[\partial_i\ell_y\,\partial_j\ell_y] = F_{ij} .
@@ -560,17 +825,51 @@ close to the two divergences $0.144$ and $0.131$, which differ from it
 and from each other by terms of higher order
 (\cref{natural-gradient:fig:kl}).
 
+For two Gaussians with the same $\sigma$, the divergence
+$(\mu - \nu)^2/(2\sigma^2)$ of \cref{natural-gradient:ex:kl} is equal to
+$\frac12F_{\mu\mu}(\nu - \mu)^2$, with no term of higher order.
+
+The divergence also gives a meaning to the numbers of the Fisher matrix, in
+terms of samples.
+
+\begin{example}[How many tosses to tell two coins apart]
+\label{natural-gradient:ex:tosses}
+A coin of parameter $\theta$ is tossed $N$ times, independently. The
+probability of the observed sequence is a product of $N$ factors, so the
+logarithm of the quotient of its probabilities for the parameters $\theta$ and
+$\vartheta$ is a sum of $N$ terms $\ell_y(\theta) - \ell_y(\vartheta)$. Each
+term has the mean $D(\theta\,\|\,\vartheta)$, and their sum has the mean
+$N\,D(\theta\,\|\,\vartheta)$. The evidence for $\theta$ against $\vartheta$
+grows in proportion to $N$, and its mean reaches the value $1$ for
+\[
+  N = \frac1{D(\theta\,\|\,\vartheta)}
+  \approx\frac2{F(\theta)(\vartheta - \theta)^2} .
+\]
+Take the same difference $0.01$ of parameters at two places.
+\begin{itemize}
+  \item $\theta = 0.5$, $\vartheta = 0.51$: $F(\theta) = 4$ and
+        $D\approx0.00020$, so $N\approx5000$.
+  \item $\theta = 0.05$, $\vartheta = 0.06$: $F(\theta)\approx21$ and
+        $D\approx0.00094$, so $N\approx1070$ (the approximation by the Fisher
+        matrix gives $950$).
+\end{itemize}
+Where the Fisher matrix is large, few samples are enough.
+\end{example}
 
 \begin{keyidea}
 Among nearby distributions, those at a given small divergence
 $\epsilon$ from $p$ form, to second order, the sphere
-$\{h : h^\top F(\theta)h = 2\epsilon\}$ of the Fisher metric. The
-divergence compares distributions, so it cannot depend on the
-parametrization, and neither can its Hessian
-(\cref{natural-gradient:fig:ellipses}).
+$\{h : h^\top F(\theta)h = 2\epsilon\}$ of the Fisher metric.
+
+The divergence compares distributions, so it cannot depend on the
+parametrization, and neither can its Hessian.
 \end{keyidea}
 
-\begin{figure}[ht]
+\Needspace{24\baselineskip}
+In the chart $(\mu, \sigma)$ of the Gaussian family these spheres are ellipses,
+with sizes and shapes given by $F$ (\cref{natural-gradient:fig:ellipses}).
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.7]
   \draw[->] (-1.1,0) -- (2.9,0) node[right] {$\mu$};
@@ -603,10 +902,11 @@ distribution less than a narrow one.}
 
 \section{The natural gradient}\label{natural-gradient:sec:ngd}
 
-Ordinary gradient descent depends on the chart, because the gradient
-depends on the inner product used to turn $\dd L$ into a vector, and the
-Euclidean inner product of the parameters is an accident of the
-parametrization. The Fisher metric is not.
+A loss $L$ on a statistical model has a differential, a covector. To move the
+parameters we need a vector, hence an inner product (\cref{ch:gradient-hessian}).
+Ordinary gradient descent uses the Euclidean inner product of the parameters,
+which is an accident of the parametrization. The Fisher metric is not: the
+model provides it.
 
 \begin{definition}[Natural gradient]\label{natural-gradient:def:natural}
 Let $L:M\to\R$ be a smooth function on a statistical model whose Fisher
@@ -624,6 +924,33 @@ Riemannian gradient descent with the retraction of the chart
 new point stays in the image of the chart.
 \end{definition}
 
+\begin{example}[Fitting a coin]\label{natural-gradient:ex:fit}
+Four tosses of a coin gave the outcome $1$ three times. In the chart
+$\theta = p_1$ the average negative log-likelihood and its derivative are
+\[
+  L(\theta) = -\tfrac34\log\theta - \tfrac14\log(1 - \theta) , \qquad
+  L'(\theta) = -\frac3{4\theta} + \frac1{4(1 - \theta)}
+  = \frac{\theta - \frac34}{\theta(1 - \theta)} ,
+\]
+with the minimum at $\theta = \frac34$. Since
+$F(\theta)^{-1} = \theta(1 - \theta)$, the natural gradient is
+$\theta - \frac34$, and
+\[
+  \theta_{k+1} = \theta_k - \eta\bigl(\theta_k - \tfrac34\bigr) :
+\]
+for $0 < \eta\leq1$ each step covers the fraction $\eta$ of the way to the
+minimum, wherever it starts.
+
+From $\theta_0 = 0.01$ with $\eta = 0.1$, one step gives
+$0.01 + 0.1\cdot0.74 = 0.084$. Gradient descent has
+$L'(0.01) = -0.74/0.0099\approx-74.7$ and goes to
+$0.01 + 7.47 = 7.48$, which is not a probability.
+\end{example}
+
+Why this direction and not another? The next proposition says what the natural
+gradient step optimizes: it decreases the loss most, among the steps whose
+Fisher length is bounded.
+
 \begin{proposition}[Steepest descent for the divergence]
 \label{natural-gradient:prop:steepest}
 Let $F(\theta)$ be positive definite, $\epsilon > 0$ and
@@ -637,16 +964,28 @@ the linearized loss $[\dd L]h$ is smallest for exactly one:
 \end{proposition}
 
 \begin{proof}
-Write $\inner h k_F = h^\top Fk$ and $g = F^{-1}[\dd L]^\top$, the
-column of the natural gradient, so that $[\dd L]h = \inner gh_F$ and
-$\norm g_F^2 = [\dd L]F^{-1}FF^{-1}[\dd L]^\top
-= [\dd L]F^{-1}[\dd L]^\top > 0$, as $F^{-1}$ is positive definite and
-$\dd L\neq0$. The constraint says $\norm h_F\leq\sqrt{2\epsilon}$. By the
-Cauchy--Schwarz inequality (\cref{inner-products:thm:cs}),
-$[\dd L]h\geq-\norm g_F\norm h_F\geq-\sqrt{2\epsilon}\,\norm g_F$, with
-equality in both steps exactly when $h$ is a non-positive multiple of $g$
-with $\norm h_F = \sqrt{2\epsilon}$, that is, for
-$h = -\sqrt{2\epsilon}\,g/\norm g_F$, the stated vector.
+The idea is to write the loss and the constraint with one inner product, and to
+use the Cauchy--Schwarz inequality.
+
+Let $\inner h k_F = h^\top Fk$, and let $g = F^{-1}[\dd L]^\top$ be the column
+of the natural gradient. Since $F$ is symmetric,
+\[
+  \inner gh_F = [\dd L]F^{-1}Fh = [\dd L]h , \qquad
+  \norm g_F^2 = [\dd L]F^{-1}FF^{-1}[\dd L]^\top
+  = [\dd L]F^{-1}[\dd L]^\top ,
+\]
+and $\norm g_F > 0$, because $F^{-1}$ is positive definite and $\dd L\neq0$.
+The constraint $\frac12h^\top Fh\leq\epsilon$ says
+$\norm h_F\leq\sqrt{2\epsilon}$.
+
+By the Cauchy--Schwarz inequality (\cref{inner-products:thm:cs}),
+\[
+  [\dd L]h = \inner gh_F\geq-\norm g_F\norm h_F
+  \geq-\sqrt{2\epsilon}\,\norm g_F .
+\]
+The first inequality is an equality exactly when $h$ is a non-positive multiple
+of $g$, the second exactly when $\norm h_F = \sqrt{2\epsilon}$. Both hold for
+one vector only, $h = -\sqrt{2\epsilon}\,g/\norm g_F$, which is the stated one.
 \end{proof}
 
 \begin{example}[One parameter]\label{natural-gradient:ex:steepest}
@@ -657,6 +996,56 @@ distribution a lot, the factor $\theta(1 - \theta)$ is small: for the same
 derivative $L'(\theta)$, the step in $\theta$ is shorter there than near
 $\theta = \frac12$.
 \end{example}
+
+\Needspace{29\baselineskip}
+\begin{example}[Two parameters]\label{natural-gradient:ex:two-parameters}
+Take the Gaussian family at $(\mu, \sigma) = (1, 2)$, where
+$F = \bigl[\begin{smallmatrix}1/4&0\\0&1/2\end{smallmatrix}\bigr]$, and a loss
+with $[\dd L] = [\,\frac14\ \ \frac14\,]$ there. The gradient of the chart is
+$(\frac14, \frac14)$, along $(1, 1)$. The natural gradient is
+$(4\cdot\frac14, 2\cdot\frac14) = (1, \frac12)$.
+
+For $\epsilon = 0.08$ the allowed displacements fill the ellipse
+$\frac14h_1^2 + \frac12h_2^2\leq0.16$ of
+\cref{natural-gradient:fig:steepest}. Here
+$[\dd L]F^{-1}[\dd L]^\top = \frac14 + \frac18 = \frac38$, so the natural step
+is
+\[
+  h = -\sqrt{\frac{0.16}{3/8}}\,\bigl(1, \tfrac12\bigr)
+  \approx(-0.653, -0.327) , \qquad [\dd L]h\approx-0.245 .
+\]
+In the direction $-(1, 1)$ one can go to $(-0.462, -0.462)$, where
+$[\dd L]h\approx-0.231$: the decrease is smaller.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=4.2]
+  \draw[gray!70, thin] (-0.75,0.75) -- (0.6,-0.6);
+  \draw[gray!70, thin] (-1.1,0.6101) -- (0.1,-0.5899);
+  \draw[bookpitfall, thick] (-1.1,0.1202) -- (-0.25,-0.7298);
+  \draw[->] (-1.1,0) -- (1.0,0) node[right] {$h_1$};
+  \draw[->] (0,-0.75) -- (0,0.75) node[above] {$h_2$};
+  \draw[bookaccent, thick] (0,0) ellipse [x radius=0.8, y radius=0.5657];
+  \draw[->, very thick, bookaccent] (0,0) -- (-0.6532,-0.3266);
+  \draw[->, thick, black!60] (0,0) -- (-0.4619,-0.4619);
+  \node[gray, font=\small, anchor=west] at (0.6,-0.6) {$[\dd L]h = 0$};
+  \node[bookpitfall, font=\small, anchor=east] at (-0.42,-0.69)
+    {$[\dd L]h = -0.245$};
+  \node[bookaccent, anchor=east, font=\small] at (-0.72,-0.4) {natural step};
+  \node[black!60, font=\small] at (-0.2,-0.45) {$-(1, 1)$};
+  \node[bookaccent, anchor=south west] at (0.5,0.45)
+    {$\frac12h^\top Fh = 0.08$};
+\end{tikzpicture}
+\caption{The proposition in the case of
+\cref{natural-gradient:ex:two-parameters}. The allowed displacements are those
+inside the blue ellipse. The linearized loss is constant on each of the
+parallel lines and decreases towards the lower left. The lowest line that meets
+the ellipse (red) touches it at one point, the end of the natural gradient step
+(blue arrow). The step along $-(1, 1)$, the opposite of the gradient of the
+chart (grey arrow), ends on a line where the loss is higher.}
+\label{natural-gradient:fig:steepest}
+\end{figure}
 
 By \cref{natural-gradient:thm:kl}, $\frac12h^\top F(\theta)h$ is the
 divergence between the old and the new distribution, up to terms of higher
@@ -709,7 +1098,8 @@ with the natural gradient, and the next theorem explains what it shows.
 $\eta = 0.4$: one step from the Gaussian distribution $(1, 2)$ computed
 in the charts $(\mu, \sigma)$, $(\mu, \log\sigma)$ and $(\mu, \sigma^2)$.
 The three gradient descent steps (grey) end at $\mu = 0.9$ and
-$\sigma = 1.900$, $1.637$ and $1.994$: they differ at first order. The three natural gradient steps (blue) end at $\mu = 0.6$ and
+$\sigma = 1.900$, $1.637$ and $1.994$: they differ at first order. The three
+natural gradient steps (blue) end at $\mu = 0.6$ and
 $\sigma = \pgfmathprintnumber[fixed, zerofill, precision=3]{\na}$,
 $\pgfmathprintnumber[fixed, zerofill, precision=3]{\nb}$ and
 $\pgfmathprintnumber[fixed, zerofill, precision=3]{\nc}$: they
@@ -735,29 +1125,36 @@ and only if $J^\top J = I$.
 \end{theorem}
 
 \begin{proof}
-Let $g = F^{-1}[\dd L]^\top$ be the column of the natural gradient in
-the chart $\theta$, so that $\theta^+ = \theta - \eta g$. The step
-computed in the chart $\tilde\theta$ starts from $\tau(\theta)$ and uses the
-column $\tilde F^{-1}[\dd L]_{\tilde\theta}^\top$, which is $Jg$ by
+We write the two new points in the same chart $\tilde\theta$ and compare them.
+
+\emph{Natural gradient.} Let $g = F^{-1}[\dd L]^\top$ be the column of the
+natural gradient in the chart $\theta$, so that $\theta^+ = \theta - \eta g$.
+The step computed in the chart $\tilde\theta$ starts from $\tau(\theta)$ and
+uses the column $\tilde F^{-1}[\dd L]_{\tilde\theta}^\top$, which is $Jg$ by
 \cref{riemannian-optimization:prop:gradient}\,(1):
-$\tilde\theta^+ = \tau(\theta) - \eta Jg$. On the other hand, Taylor's
-formula for $\tau$ at $\theta$, whose differential has the matrix $J$,
-gives
+\[
+  \tilde\theta^+ = \tau(\theta) - \eta Jg .
+\]
+On the other hand, Taylor's formula for $\tau$ at $\theta$, whose
+differential has the matrix $J$, gives
 \[
   \tau(\theta^+) = \tau(\theta - \eta g)
   = \tau(\theta) - \eta Jg + O(\eta^2) .
 \]
 Subtracting, $\tau(\theta^+) - \tilde\theta^+ = O(\eta^2)$.
 
-For gradient descent the column used in the chart $\theta$ is
+\emph{Gradient descent.} The column used in the chart $\theta$ is
 $[\dd L]^\top$, and the column used in the chart $\tilde\theta$ is
 $[\dd L]_{\tilde\theta}^\top = J^{-\top}[\dd L]^\top$
 (\cref{tangent-bundles:thm:change}). So
-$\tilde\theta^+ = \tau(\theta) - \eta J^{-\top}[\dd L]^\top$
-and $\tau(\theta^+) = \tau(\theta) - \eta J[\dd L]^\top + O(\eta^2)$,
-whose difference is the stated one.
+\[
+  \tilde\theta^+ = \tau(\theta) - \eta J^{-\top}[\dd L]^\top , \qquad
+  \tau(\theta^+) = \tau(\theta) - \eta J[\dd L]^\top + O(\eta^2) ,
+\]
+whose difference $\tau(\theta^+) - \tilde\theta^+$ is the stated one.
 
-Finally, every row is the row $[\dd L]$ of some $L$, for instance of a
+\emph{Equality for every $L$.} Every row is the row $[\dd L]$ of some $L$, for
+instance of a
 function that is linear in the coordinates $\theta$. So the equality
 for every $L$ says that $(J - J^{-\top})w = 0$ for every column $w$, that is,
 $J = J^{-\top}$, or $J^\top J = I$.
@@ -769,8 +1166,41 @@ follow it with two different retractions, which agree to first order
 trajectories coincide: the curves with velocity
 $-\operatorname{grad}L$ are the same in every chart.
 
+\begin{example}[First and second order]\label{natural-gradient:ex:orders}
+Take the coin and the loss of \cref{natural-gradient:ex:fit}, at
+$\theta = \frac14$, and compute one step in the chart $\theta$ and one in the
+logit chart $z = \log\frac\theta{1 - \theta}$. At this point
+$\theta - \frac34 = -\frac12$ and $\theta(1 - \theta) = \frac3{16}$, so
+\[
+  \frac{\dd L}{\dd\theta} = -\frac83 , \qquad
+  \frac{\dd L}{\dd z} = \theta(1 - \theta)\,\frac{\dd L}{\dd\theta}
+  = -\frac12 .
+\]
+The Fisher matrices are $\frac{16}3$ and $\frac3{16}$, and the natural
+gradients are $-\frac12$ in the chart $\theta$ and $-\frac83$ in the chart
+$z$. The table gives the parameter $\theta$ of the new coin.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & step size & computed in $\theta$ & computed in $z$ & difference \\
+\midrule
+natural gradient & $\eta = 0.1$ & $0.30000$ & $0.30323$ & $-0.00323$ \\
+                 & $\eta = 0.01$ & $0.25500$ & $0.25503$ & $-0.00003$ \\
+\midrule
+gradient descent & $\eta = 0.1$ & $0.51667$ & $0.25949$ & $0.25718$ \\
+                 & $\eta = 0.01$ & $0.27667$ & $0.25094$ & $0.02573$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+When $\eta$ is divided by $10$, the difference between the two natural gradient
+steps is divided by about $100$, and the difference between the two gradient
+descent steps by about $10$.
+\end{example}
 
 \subsection*{Exponential families}
+
+The inverse of the Fisher matrix is what makes the natural gradient expensive.
+Is there a chart in which no inversion is needed?
 
 Many families used in practice, Bernoulli, categorical, Gaussian,
 Poisson, have log-likelihoods that are affine in suitable parameters,
@@ -791,6 +1221,48 @@ condition that the total mass is $1$, is the \emph{log-partition
 function}.
 \end{definition}
 
+The parameter and the outcome meet only in the product
+$\theta^\top T(y) = \sum_i\theta_iT_i(y)$. To find the natural parameters of a
+family, take the logarithm of the density and look for this product.
+
+\begin{example}[Three exponential families]
+\label{natural-gradient:ex:three-families}
+\begin{enumerate}
+  \item \emph{Bernoulli.} Let $\pi$ be the probability of the outcome $1$, and
+        let $T(y) = 1$ if $y = 1$ and $0$ if $y = 2$. Then
+        \[
+          \rho(y) = \pi^{T(y)}(1 - \pi)^{1 - T(y)}
+          = \exp\Bigl(T(y)\log\frac\pi{1 - \pi} + \log(1 - \pi)\Bigr) .
+        \]
+        The natural parameter is the logit
+        $\theta = \log\frac\pi{1 - \pi}$, which takes all the values of $\R$,
+        and $h = 1$. Since $\pi = e^\theta/(1 + e^\theta)$ and
+        $1 - \pi = 1/(1 + e^\theta)$,
+        \[
+          A(\theta) = -\log(1 - \pi) = \log(1 + e^\theta) .
+        \]
+  \item \emph{Categorical}, with $n$ outcomes. The natural parameters are the
+        logits $\theta_i = \log(p_i/p_n)$, $i < n$, with $T_i(y) = 1$ if
+        $y = i$ and $0$ otherwise. Indeed
+        $\log p_y = \sum_{i<n}\theta_iT_i(y) + \log p_n$, for $y < n$ and also
+        for $y = n$. From $p_i = p_ne^{\theta_i}$ and $\sum_ip_i = 1$,
+        \[
+          A(\theta) = -\log p_n
+          = \log\Bigl(1 + \sum_{i<n}e^{\theta_i}\Bigr) .
+        \]
+  \item \emph{Gaussian with a fixed variance $\sigma^2$} and mean $\mu$.
+        Expanding the square,
+        \[
+          -\frac{(y - \mu)^2}{2\sigma^2}
+          = \frac\mu{\sigma^2}\,y - \frac{\mu^2}{2\sigma^2}
+          - \frac{y^2}{2\sigma^2} .
+        \]
+        The natural parameter is $\theta = \mu/\sigma^2$, with $T(y) = y$ and
+        $A(\theta) = \mu^2/(2\sigma^2) = \sigma^2\theta^2/2$; the factors
+        without $\mu$ form $h(y)$.
+\end{enumerate}
+\end{example}
+
 The next lemma is used twice: for the function $A$ now, and for the
 potentials of mirror descent in \cref{natural-gradient:sec:mirror}.
 
@@ -802,8 +1274,13 @@ definite at every point of $U$. Then the image $\dd\psi(U)$ is open in $V^*$,
 and $\dd\psi:U\to\dd\psi(U)$ is a smooth bijection with a smooth inverse.
 \end{lemma}
 
+In one variable the lemma is familiar: $\psi'' > 0$ makes $\psi'$ increasing,
+hence injective, and its image is an open interval. The image need not be the
+whole dual space: for $\psi(a) = e^a$ on $\R$ it is $(0, \infty)$.
+
 \begin{proof}
-\emph{Injective.} Let $a\neq b$ in $U$ and $w = b - a$. The segment from $a$
+\emph{Injective.} We reduce to one variable, on a segment. Let $a\neq b$ in $U$
+and $w = b - a$. The segment from $a$
 to $b$ lies in the convex set $U$, so $u(t) = \dd\psi(a + tw)(w)$ is defined
 on $[0, 1]$, and
 \[
@@ -812,17 +1289,25 @@ on $[0, 1]$, and
 Hence $u(0) < u(1)$, that is, $\dd\psi(a)(w) < \dd\psi(b)(w)$; therefore
 $\dd\psi(a)\neq\dd\psi(b)$.
 
-\emph{Open image, smooth inverse.} In a basis of $V$ and the dual basis of
+\emph{Open image, inverse of class $C^1$.} In a basis of $V$ and the dual basis of
 $V^*$, the Jacobian matrix of $a\mapsto\dd\psi(a)$ is $[D^2\psi(a)]$, which is
 positive definite, hence invertible. By \cref{inverse-implicit:cor:open} the
-image is open and the inverse is of class $C^1$. By
+image is open and the inverse is of class $C^1$.
+
+\emph{Smooth inverse.} By
 \cref{inverse-implicit:thm:inverse} the differential of the inverse at $\xi$
 is $D(\dd\psi)(a)^{-1}$ with $a = (\dd\psi)^{-1}(\xi)$. If the inverse is of
-class $C^k$, this formula is of class $C^k$ in $\xi$, so the inverse is of
-class $C^{k+1}$. By induction on $k$ it is smooth.
+class $C^k$, this formula is of class $C^k$ in $\xi$, because $D(\dd\psi)$ is
+smooth and so is the inversion of matrices; then the inverse is of
+class $C^{k+1}$. By induction on $k$ the inverse is smooth.
 \end{proof}
 
-\begin{theorem}\label{natural-gradient:thm:expfam}
+One function contains all the geometry of the family: the first derivatives of
+$A$ are means, the second ones are covariances and form the Fisher matrix, and
+$A$ minus its tangent is the divergence.
+
+\begin{theorem}[Geometry of an exponential family]
+\label{natural-gradient:thm:expfam}
 In an exponential family, let $\mu = \mathbb E_\theta[T]\in\R^d$, and let
 $\theta$ and $\vartheta$ be two values of the natural parameters.
 \begin{enumerate}
@@ -855,12 +1340,19 @@ is of class $C^\infty$.
 
 \emph{(1).} Here $\ell_y(\theta) = \theta^\top T(y) - A(\theta) + \log h(y)$,
 so
-$[\dd\ell_y]^\top = [T(y)] - [\dd A]^\top$, and
-\cref{natural-gradient:lem:score} gives $[\dd A]^\top = [\mu]$. Then $F$ is
-the expectation of $(T - \mu)(T - \mu)^\top$; and the second derivatives
-of $\ell_y$ are those of $-A$, which do not depend on $y$, so
-$F = [D^2A]$ by \cref{natural-gradient:thm:fisher}\,(3). A function with
-positive semidefinite second differential on a convex set is convex
+\[
+  \partial_i\ell_y(\theta) = T_i(y) - \partial_iA(\theta) .
+\]
+The score has mean zero (\cref{natural-gradient:lem:score}); therefore
+$\partial_iA(\theta) = \mathbb E_\theta[T_i] = \mu_i$.
+
+The score then has the components $T_i(y) - \mu_i$, and the definition of the
+Fisher matrix reads
+$F = \mathbb E_\theta\bigl[(T - \mu)(T - \mu)^\top\bigr]$.
+
+The second derivatives of $\ell_y$ are those of $-A$, which do not depend on
+$y$, so $F = [D^2A]$ by \cref{natural-gradient:thm:fisher}\,(3). Since $F$ is
+positive semidefinite, $A$ is convex on its convex domain
 (\cref{gradient-hessian:thm:convex}).
 
 \emph{(2).} The terms $\log h(y)$ cancel, and
@@ -879,45 +1371,96 @@ subset of $\R^d$: it is a chart of $M$. Its Jacobian matrix is
 $J = [D^2A] = F$, which is symmetric.
 
 By \cref{natural-gradient:thm:fisher}\,(2) the Fisher matrix in the chart
-$\mu$ is $J^{-\top}FJ^{-1} = F^{-1}FF^{-1} = F^{-1}$. By
-\cref{tangent-bundles:thm:change},
-$[\dd_\theta L] = [\dd_\mu L]J = [\dd_\mu L]F$; transposing, and since
-$F^\top = F$, $F^{-1}[\dd_\theta L]^\top = [\dd_\mu L]^\top$.
+$\mu$ is $J^{-\top}FJ^{-1} = F^{-1}FF^{-1} = F^{-1}$.
+
+By \cref{tangent-bundles:thm:change},
+$[\dd_\theta L] = [\dd_\mu L]J = [\dd_\mu L]F$. Transpose, with
+$F^\top = F$, and multiply by $F^{-1}$:
+\[
+  [\dd_\theta L]^\top = F[\dd_\mu L]^\top ; \qquad\text{hence}\qquad
+  F^{-1}[\dd_\theta L]^\top = [\dd_\mu L]^\top . \qedhere
+\]
 \end{proof}
 
-\begin{example}\label{natural-gradient:ex:expfam}
-The Bernoulli family is exponential with $T(y) = 1$ if $y = 1$ and $0$
-otherwise, $\theta$ the logit, $A(\theta) = \log(1 + e^\theta)$, and
-$\mu = e^\theta/(1 + e^\theta)$ the probability of the outcome $1$:
-$A'' = \mu(1 - \mu)$, as in \cref{natural-gradient:ex:fisher}.
+\begin{example}[The three families again]\label{natural-gradient:ex:expfam}
+\begin{enumerate}
+  \item \emph{Bernoulli.} With $A(\theta) = \log(1 + e^\theta)$ the mean
+        parameter is $\mu = A'(\theta) = e^\theta/(1 + e^\theta)$, the
+        probability of the outcome $1$, and $F = A''(\theta) = \mu(1 - \mu)$,
+        as in \cref{natural-gradient:ex:fisher}.
 
-Item (3)
-of the theorem can be seen at work here: for a loss $L$, the chain rule
-gives $\partial L/\partial\theta
-= (\partial L/\partial\mu)\,\dd\mu/\dd\theta
-= \mu(1 - \mu)\,\partial L/\partial\mu$, and dividing by
-$F = \mu(1 - \mu)$ leaves $\partial L/\partial\mu$: the natural gradient
-in the logit is the plain derivative in the probability.
+        Item (3) of the theorem can be seen at work here. For a loss $L$, the
+        chain rule gives
+        \[
+          \frac{\partial L}{\partial\theta}
+          = \frac{\partial L}{\partial\mu}\,\frac{\dd\mu}{\dd\theta}
+          = \mu(1 - \mu)\,\frac{\partial L}{\partial\mu} ,
+        \]
+        and dividing by $F = \mu(1 - \mu)$ leaves $\partial L/\partial\mu$: the
+        natural gradient in the logit is the plain derivative in the
+        probability.
+  \item \emph{Categorical.} The mean parameters are
+        \[
+          \mu_i = \partial_iA(\theta)
+          = \frac{e^{\theta_i}}{1 + \sum_{j<n}e^{\theta_j}} = p_i ,
+          \qquad i < n ,
+        \]
+        the first $n - 1$ components of the softmax map for the logits
+        $\theta_1,\dots,\theta_{n-1}, 0$.
 
-The categorical family is exponential with the logits
-$\theta_1,\dots,\theta_{n-1}$ as natural parameters, the last logit being
-fixed at $\theta_n = 0$. Here $T_i(y) = 1$ if $y = i$ and $0$ otherwise,
-$A = \log\bigl(1 + \sum_{i<n}e^{\theta_i}\bigr)$, and the mean parameters are
-$p_i = \partial_iA = e^{\theta_i}/\bigl(1 + \sum_{j<n}e^{\theta_j}\bigr)$,
-$i < n$: the first $n - 1$ components of the softmax map.
-
-If all $n$ logits were kept as parameters, the Fisher matrix would be
-singular: adding the same number to all of them does not change the
-distribution.
-
-Gaussian distributions with a fixed variance $\sigma^2$ form an
-exponential family with $\theta = \mu/\sigma^2$ and
-$A = \sigma^2\theta^2/2$.
+        If all $n$ logits were kept as parameters, the Fisher matrix would be
+        singular: adding the same number to all of them does not change the
+        distribution.
+  \item \emph{Gaussian with a fixed variance.} $A(\theta) = \sigma^2\theta^2/2$
+        gives the mean $A'(\theta) = \sigma^2\theta = \mu$ and the Fisher
+        matrix $\sigma^2$ in the chart $\theta$. In the chart $\mu$ it is
+        $1/\sigma^2$, as in \cref{natural-gradient:ex:fisher}.
+\end{enumerate}
 \end{example}
+
+\Needspace{22\baselineskip}
+Item (2) of the theorem can be drawn. For the coin, let $\theta = 0$, that is,
+$\mu = \frac12$, and $\vartheta = 2$, that is, $\mu\approx0.881$. The tangent
+of $A$ at $0$ is $\log2 + \frac12\vartheta$, and the divergence is the gap
+between the curve and this line at $\vartheta = 2$
+(\cref{natural-gradient:fig:gap}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm, height=6cm, xlabel={$\vartheta$},
+    xmin=-3, xmax=3.6, ymin=-0.9, ymax=3.4,
+    xtick={-2,0,2}, ytick={0,1,2,3}, samples=101]
+  \addplot[bookaccent, thick, domain=-3:3.3] {ln(1+exp(x))};
+  \addplot[black, thick, dashed, domain=-3:3.3, samples=2] {0.693147+0.5*x};
+  \addplot[bookpitfall, very thick] coordinates {(2,1.693147) (2,2.126928)};
+  \addplot[only marks, mark=*, mark size=1.7pt] coordinates {(0,0.693147)};
+  \node[bookaccent, anchor=south east] at (axis cs:2.4,2.55)
+    {$A(\vartheta) = \log(1 + e^\vartheta)$};
+  \node[anchor=north west] at (axis cs:0.15,0.72)
+    {$\log2 + \frac12\vartheta$};
+  \node[bookpitfall, anchor=north west] at (axis cs:1.95,1.5)
+    {$D(0\,\|\,2)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The divergence in an exponential family, here the Bernoulli family in
+the logit chart. The log-partition function $A$ (blue) lies above its tangent
+at $\theta = 0$ (black, dashed). The gap at $\vartheta = 2$ (red) is
+$2.127 - 1.693\approx0.434$, the divergence from the coin of parameter
+$\frac12$ to the coin of parameter $0.881$.}
+\label{natural-gradient:fig:gap}
+\end{figure}
 
 \subsection*{Models with inputs and the Gauss--Newton matrix}
 
-\begin{proposition}\label{natural-gradient:prop:ggn}
+In a classifier the outcome $y$ is a label, and the natural parameters of its
+distribution, the logits, are not free: a network computes them from the input
+and from its weights $\theta$. What is the Fisher matrix in the weights? The
+answer uses two pieces that are known: the Fisher matrix $[D^2A]$ in the
+logits, and the Jacobian matrix of the network.
+
+\begin{proposition}[Fisher matrix of a model with inputs]
+\label{natural-gradient:prop:ggn}
 Let the label $y$ follow an exponential family whose natural parameters
 $z = f(x; \theta)\in\R^K$ are computed from the input $x$ and the parameters
 $\theta\in\R^d$ by a map $f$ that is smooth in $\theta$, with inputs
@@ -939,26 +1482,72 @@ and the matrix of second partial derivatives of $L$ is
 \end{proposition}
 
 \begin{proof}
-The score of the pair $(x_n, y)$ with respect to $\theta$ is the
-pull-back by $f(x_n; \cdot)$ of its score with respect to $z$:
-$[\dd_\theta\ell] = ([T(y)] - [\dd A(z_n)]^\top)^\top J_n$. The factor $q$ of
-the joint model does not depend on $\theta$ and does not contribute. The
-second moment of this score over $y$, at fixed $x_n$, is
-$J_n^\top[D^2A(z_n)]J_n$ by
-\cref{natural-gradient:thm:expfam}~(1), and $F$ is the average over $n$.
+\emph{The Fisher matrix.} An outcome of the model is a pair $(x_n, y)$, with
+the log-likelihood $\log q(x_n) + \ell_y\bigl(f(x_n; \theta)\bigr)$. The first
+term does not depend on $\theta$. By the chain rule the row of the score with
+respect to $\theta$ is
+\[
+  [\dd_\theta\ell] = [\dd_z\ell_y(z_n)]\,J_n = r^\top J_n ,
+\]
+where $r$ is the column with the entries $T_k(y) - \partial_kA(z_n)$, by the
+proof of \cref{natural-gradient:thm:expfam}~(1).
 
-For the second formula, differentiate
-$-\ell_{y_n}(f(x_n; \theta))
-= A(f) - f^\top T(y_n) - \log h(y_n)$ twice:
-the second derivative of a composition is
-$J_n^\top[D^2A]J_n + \sum_k\partial_k(A - z^\top T)[D^2f_k]$
-(\cref{gradient-hessian:prop:composition}, in coordinates).
+Keep $x_n$ fixed and take the expectation over $y$. The matrix $J_n$ does not
+depend on $y$, and $\mathbb E[rr^\top] = [D^2A(z_n)]$ by
+\cref{natural-gradient:thm:expfam}~(1), so
+\[
+  \mathbb E\bigl[[\dd_\theta\ell]^\top[\dd_\theta\ell]\bigr]
+  = \mathbb E\bigl[J_n^\top rr^\top J_n\bigr]
+  = J_n^\top\,[D^2A(z_n)]\,J_n .
+\]
+The average over the $N$ inputs is $F(\theta)$.
+
+\emph{The second derivatives of $L$.} The term of $L$ with the index $n$ is
+$\Psi_n\bigl(f(x_n; \theta)\bigr)$ with
+\[
+  \Psi_n(z) = A(z) - z^\top T(y_n) - \log h(y_n) , \qquad
+  \partial_k\Psi_n = \partial_kA - T_k(y_n) , \qquad
+  [D^2\Psi_n] = [D^2A] .
+\]
+By the formula for the second differential of a composition
+(\cref{gradient-hessian:prop:composition}), in coordinates, its matrix of
+second derivatives is
+\[
+  J_n^\top\,[D^2A(z_n)]\,J_n
+  + \sum_{k=1}^K\bigl(\partial_kA(z_n) - T_k(y_n)\bigr)[D^2f_k(x_n; \theta)] .
+\]
+The average over $n$ is the stated formula.
 \end{proof}
 
+\begin{example}[A network with two weights]\label{natural-gradient:ex:ggn}
+Take one input $x_1 = 1$, a label with two values, and the network
+$f(x; \theta) = \theta_1\theta_2x$, whose output is the logit of the value $1$.
+Then $N = K = 1$, $z_1 = \theta_1\theta_2$ and
+$J_1 = [\,\theta_2\ \ \theta_1\,]$. Suppose that the observed label is $1$, so
+$T(y_1) = 1$.
+
+At $\theta = (1, 0)$ the logit is $0$, so $A'(0) = \frac12$, $A''(0) = \frac14$
+and $J_1 = [\,0\ \ 1\,]$. The two matrices are
+\[
+  F = \begin{bmatrix}0\\1\end{bmatrix}\tfrac14
+      \begin{bmatrix}0 & 1\end{bmatrix}
+    = \begin{bmatrix}0 & 0\\ 0 & \frac14\end{bmatrix} , \qquad
+  [D^2L] = F - \bigl(1 - \tfrac12\bigr)
+      \begin{bmatrix}0 & 1\\ 1 & 0\end{bmatrix}
+    = \begin{bmatrix}0 & -\frac12\\ -\frac12 & \frac14\end{bmatrix} .
+\]
+The matrix $F$ is positive semidefinite and singular: since $\theta_2 = 0$,
+moving $\theta_1$ alone does not change the logit. The matrix $[D^2L]$ has the
+determinant $-\frac14 < 0$, hence one positive and one negative eigenvalue: the
+loss is not convex near this point.
+\end{example}
+
 The Fisher matrix is the part of the Hessian of the loss that does not
-involve the second derivatives of the network. It is the
-\emph{generalized Gauss--Newton matrix}; it is positive semidefinite
-whether or not $L$ is convex. When $f$ is affine in $\theta$, as in
+involve the second derivatives of the network. In this role it is called the
+\emph{generalized Gauss--Newton matrix}. It is positive semidefinite
+whether or not $L$ is convex.
+
+When $f$ is affine in $\theta$, as in
 linear and logistic regression, the correction vanishes: the Fisher
 matrix is the matrix of second derivatives of $L$, and, where it is
 invertible, natural gradient descent with $\eta = 1$ is
@@ -967,12 +1556,14 @@ Newton's method (\cref{gradient-hessian:def:newton}).
 Each term $J_n^\top[D^2A(z_n)]J_n$ has rank at most $K$, so $F(\theta)$ has
 rank at most $NK$. With more parameters than this, $d > NK$, the Fisher
 matrix of the proposition is singular: there is no Fisher metric, and the
-natural gradient of \cref{natural-gradient:def:natural} is not defined. The
-usual remedy is to add a multiple of the identity, that is, to use
+natural gradient of \cref{natural-gradient:def:natural} is not defined.
+
+The usual remedy is to add a multiple of the identity, that is, to use
 $(F + \lambda I)^{-1}[\dd L]^\top$ with $\lambda > 0$. The matrix $\lambda I$
 belongs to one chart, and the invariance is lost to that extent.
 
-\begin{pitfall}[The empirical Fisher matrix is another matrix]\pagelabel{natural-gradient:box:empirical}
+\begin{pitfall}[The empirical Fisher matrix is another matrix]%
+\pagelabel{natural-gradient:box:empirical}
 The Fisher matrix is an expectation over labels drawn from the
 \emph{model}. Replacing them by the observed labels gives
 $\frac1N\sum_n[\dd\ell_{y_n}]^\top[\dd\ell_{y_n}]$, with one row
@@ -988,9 +1579,17 @@ matrix is zero there, while the Fisher matrix is $\frac1NX^\top X$
 
 \section{Mirror descent}\label{natural-gradient:sec:mirror}
 
-Gradient descent turns the covector $\dd L$ into a vector and adds it to
-a point. \emph{Mirror descent} goes the other way: it turns the point
-into a covector, and adds covectors, which is always legitimate.
+The differential $\dd L(a)$ is a covector and $a$ is a point: they cannot be
+added. Gradient descent turns the covector into a vector, with an inner
+product, and adds the vector to the point. \emph{Mirror descent} goes the other
+way: it turns the point into a covector, adds two covectors, which needs no
+choice, and comes back.
+
+What turns points into covectors? The differential $\dd\psi$ of a function
+$\psi$ does, and \cref{natural-gradient:lem:potential} says when the way back
+exists. The same function $\psi$ gives a measure of how far two points are from
+each other: the gap between $\psi$ and its tangent, as in
+\cref{natural-gradient:fig:gap}.
 
 \begin{definition}[Mirror descent]\label{natural-gradient:def:mirror}
 Let $U$ be a non-empty open convex subset of a vector space $V$ and
@@ -1001,14 +1600,23 @@ is
   D_\psi(a, b) = \psi(a) - \psi(b) - \dd\psi(b)(a - b) .
 \]
 Let $L:U\to\R$ be differentiable and $\eta > 0$. A step of
-\emph{mirror descent} from $a_k\in U$
-(\cref{natural-gradient:fig:mirror}) is a minimizer over $U$ of
+\emph{mirror descent} from $a_k\in U$ is a minimizer over $U$ of
 \[
   a\mapsto\dd L(a_k)(a - a_k) + \frac1\eta D_\psi(a, a_k) .
 \]
 \end{definition}
 
-\begin{figure}[ht]
+The first term asks for a decrease of the linearized loss, the second for a
+point that is not far from $a_k$; a small $\eta$ makes the second term heavier,
+hence the step shorter. Since $\psi$ is convex
+(\cref{gradient-hessian:thm:convex}), its graph lies above its tangents, and
+$D_\psi\geq0$.
+
+\Needspace{19\baselineskip}
+In the dual space this step is the addition of two covectors
+(\cref{natural-gradient:fig:mirror}), as the next proposition shows.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
   \draw[thick, rounded corners=6pt] (0,0) rectangle (4.2,2.6);
@@ -1039,19 +1647,8 @@ dashed arrow is the gradient descent step.}
 \label{natural-gradient:fig:mirror}
 \end{figure}
 
-Since $\psi$ is convex (\cref{gradient-hessian:thm:convex}), the same
-theorem gives $D_\psi\geq0$.
-
-There is at most one minimizer: by \cref{natural-gradient:prop:mirror} below,
-$\dd\psi$ has the same value at two minimizers, and it is injective by
-\cref{natural-gradient:lem:potential}.
-
-A minimizer need not exist. On $U = (0, \infty)$ let $\psi(a) = \frac12a^2$,
-$L(a) = a$, $a_k = 1$ and $\eta = 2$. The function to minimize is
-$(a - 1) + \frac14(a - 1)^2$, with derivative $\frac12(a + 1) > 0$: it is
-increasing and has no minimum on $(0, \infty)$.
-
-\begin{proposition}\label{natural-gradient:prop:mirror}
+\begin{proposition}[The step in the dual space]
+\label{natural-gradient:prop:mirror}
 A point $a_{k+1}\in U$ is the step of mirror descent from $a_k$ if and
 only if
 \[
@@ -1065,69 +1662,113 @@ The function to minimize is
 $a\mapsto\dd L(a_k)(a - a_k)
 + \frac1\eta\bigl(\psi(a) - \psi(a_k) - \dd\psi(a_k)(a - a_k)\bigr)$:
 the sum of $\frac1\eta\psi$, which is convex, and of an affine function
-of $a$. So it is convex in $a$, with differential
-$\dd L(a_k) + \frac1\eta\bigl(\dd\psi(a) - \dd\psi(a_k)\bigr)$. A point
-of the open set $U$ is its minimizer if and only if this differential
-vanishes there (it vanishes at a minimizer by
-\cref{differential:thm:fermat}, and a critical point of a convex
-function is a minimizer by \cref{gradient-hessian:cor:global}), that is,
-if and only if $\dd\psi(a) = \dd\psi(a_k) - \eta\,\dd L(a_k)$.
+of $a$. So this function is convex, and its differential at $a$ is
+\[
+  \dd L(a_k) + \frac1\eta\bigl(\dd\psi(a) - \dd\psi(a_k)\bigr) .
+\]
+
+A point of the open set $U$ is a minimizer if and only if this differential
+vanishes there. Indeed, the differential vanishes at a minimizer
+(\cref{differential:thm:fermat}), and a critical point of a convex
+function is a minimizer (\cref{gradient-hessian:cor:global}).
+
+The differential vanishes at $a$ if and only if
+$\dd\psi(a) = \dd\psi(a_k) - \eta\,\dd L(a_k)$.
 \end{proof}
 
+\emph{There is at most one minimizer.} By the proposition, $\dd\psi$ has the
+same value at two minimizers, and $\dd\psi$ is injective by
+\cref{natural-gradient:lem:potential}.
 
-\begin{example}\label{natural-gradient:ex:mirror}
+\emph{A minimizer need not exist.} The covector
+$\dd\psi(a_k) - \eta\,\dd L(a_k)$ can lie outside the image of $\dd\psi$. On
+$U = (0, \infty)$ let $\psi(a) = \frac12a^2$, $L(a) = a$, $a_k = 1$ and
+$\eta = 2$. The image of $\psi'(a) = a$ is $(0, \infty)$, and
+$\psi'(1) - 2L'(1) = 1 - 2 = -1$ is not in it. The function to minimize,
+$(a - 1) + \frac14(a - 1)^2$, has the derivative $\frac12(a + 1) > 0$: it is
+increasing and has no minimum on $(0, \infty)$.
+
+\begin{example}[Two potentials]\label{natural-gradient:ex:mirror}
 \begin{enumerate}
-  \item For an inner product on $V$, $U = V$ and
-        $\psi(a) = \frac12\norm a^2$,
-        $\dd\psi(a) = \inner a\cdot$: $\dd\psi$ is
-        the Riesz map. Then
-        $D_\psi(a, b) = \frac12\norm a^2 - \frac12\norm b^2
-        - \inner b{a - b} = \frac12\norm a^2 - \inner ba
-        + \frac12\norm b^2 = \frac12\norm{a - b}^2$, and the condition
-        of \cref{natural-gradient:prop:mirror},
+  \item \emph{The squared norm.} Take an inner product on $V$, $U = V$ and
+        $\psi(a) = \frac12\norm a^2$. Then $\dd\psi(a) = \inner a\cdot$: the
+        map $\dd\psi$ is the Riesz map. The Bregman divergence is
+        \begin{align*}
+          D_\psi(a, b)
+          &= \tfrac12\norm a^2 - \tfrac12\norm b^2 - \inner b{a - b} \\
+          &= \tfrac12\norm a^2 - \inner ba + \tfrac12\norm b^2
+          = \tfrac12\norm{a - b}^2 .
+        \end{align*}
+        The condition of \cref{natural-gradient:prop:mirror},
         $\inner{a_{k+1}}\cdot = \inner{a_k}\cdot - \eta\,\dd L(a_k)$,
         reads $a_{k+1} = a_k - \eta\nabla L(a_k)$: mirror
         descent is gradient descent.
-  \item On the vectors with positive entries let
-        $\psi(p) = \sum_ip_i\log p_i$. Then
+  \item \emph{The entropy.} On the open set $U$ of the vectors with positive
+        entries let $\psi(p) = \sum_ip_i\log p_i$. Then
         $\partial_i\psi = 1 + \log p_i$, and $[D^2\psi]$ is diagonal with
-        the positive entries $1/p_i$. The step is
-        $p_i^+ = p_i\exp(-\eta\,\partial_iL)$: it satisfies
-        $1 + \log p_i^+ = 1 + \log p_i - \eta\,\partial_iL$, the condition
-        of \cref{natural-gradient:prop:mirror}.
-
-        If the minimization is
-        restricted to the open simplex, a multiplier $\lambda$ for the
-        constraint $\sum_ip_i = 1$ appears: the Lagrange condition
-        (\cref{constrained-optimization:thm:lagrange}) reads
-        $\eta\,\partial_iL + \log p_i^+ - \log p_i + \eta\lambda = 0$, so
-        $p_i^+$ is proportional to $p_i\exp(-\eta\,\partial_iL)$, and the
-        constraint fixes the factor:
+        the positive entries $1/p_i$. The condition of
+        \cref{natural-gradient:prop:mirror} is
         \[
-          p_i^+ = \frac{p_i\exp(-\eta\,\partial_iL)}
-                       {\sum_jp_j\exp(-\eta\,\partial_jL)} ,
+          1 + \log p_i^+ = 1 + \log p_i - \eta\,\partial_iL ,
+          \qquad\text{that is,}\qquad
+          p_i^+ = p_i\exp(-\eta\,\partial_iL) .
         \]
-        the \emph{exponentiated gradient} or multiplicative weights
-        update. This point is a minimizer: the function minimized is
-        convex and the constraint affine, so a point satisfying the
-        Lagrange condition is a global minimum
-        (\cref{constrained-optimization:thm:convex}). It is the only one,
-        since every minimizer satisfies the Lagrange condition and the
-        condition has this solution only.
-
-        On the simplex
-        $D_\psi$ is the Kullback--Leibler divergence:
-        \[
-          \begin{aligned}
-          D_\psi(p, q) &= \sum_ip_i\log p_i - \sum_iq_i\log q_i
-          - \sum_i(1 + \log q_i)(p_i - q_i)\\
-          &= \sum_ip_i\log\frac{p_i}{q_i} - \sum_ip_i + \sum_iq_i ,
-          \end{aligned}
-        \]
-        and the last two sums cancel when both are $1$. The entries stay
-        positive without any projection.
+        The step multiplies instead of adding, and the entries stay positive
+        without any projection. With one entry $p = 1$, $\partial L = 2$ and
+        $\eta = \frac12$, it gives $e^{-1}\approx0.368$, while the gradient
+        step gives $1 - \frac12\cdot2 = 0$, which is not in $U$.
 \end{enumerate}
 \end{example}
+
+The probabilities of $n$ outcomes have the sum $1$. If the minimization is
+restricted to the points of $U$ with this property, the open simplex, the step
+changes.
+
+\begin{example}[The exponentiated gradient]
+\label{natural-gradient:ex:exponentiated}
+Let $\psi(p) = \sum_ip_i\log p_i$, as in
+\cref{natural-gradient:ex:mirror}~(2), and minimize over the open simplex.
+
+\emph{The divergence.} For $p$ and $q$ in the simplex
+\[
+  \begin{aligned}
+  D_\psi(p, q) &= \sum_ip_i\log p_i - \sum_iq_i\log q_i
+  - \sum_i(1 + \log q_i)(p_i - q_i)\\
+  &= \sum_ip_i\log\frac{p_i}{q_i} - \sum_ip_i + \sum_iq_i
+  = \sum_ip_i\log\frac{p_i}{q_i} ,
+  \end{aligned}
+\]
+because the last two sums are both $1$: the Bregman divergence is the
+Kullback--Leibler divergence.
+
+\emph{The step.} The constraint $\sum_ip_i = 1$ brings a multiplier $\lambda$.
+The Lagrange condition (\cref{constrained-optimization:thm:lagrange}) for the
+minimizer $p^+$ is
+\[
+  \partial_iL + \frac1\eta\bigl(\log p_i^+ - \log p_i\bigr) + \lambda = 0
+  \quad\text{for every }i ,
+  \qquad\text{that is,}\qquad
+  p_i^+ = e^{-\eta\lambda}\,p_i\exp(-\eta\,\partial_iL) .
+\]
+The factor $e^{-\eta\lambda}$ is the same for all $i$, and the constraint fixes
+it:
+\[
+  p_i^+ = \frac{p_i\exp(-\eta\,\partial_iL)}
+               {\sum_jp_j\exp(-\eta\,\partial_jL)} .
+\]
+This is the \emph{exponentiated gradient}, or multiplicative weights, update.
+
+\emph{It is the minimizer.} The function minimized is convex and the constraint
+affine, so a point that satisfies the Lagrange condition is a global minimum
+(\cref{constrained-optimization:thm:convex}). It is the only one, since every
+minimizer satisfies the Lagrange condition and this condition has one solution
+only.
+\end{example}
+
+\Needspace{18\baselineskip}
+Mirror descent looks like a new method. It is a known one in another chart: the
+Riemannian gradient descent of \cref{ch:riemannian-optimization}, with a metric
+and a retraction that both come from $\psi$.
 
 \begin{theorem}[Mirror descent is a Riemannian gradient step]
 \label{natural-gradient:thm:mirror}
@@ -1147,16 +1788,25 @@ $m$.
 
 \begin{proof}
 The entries of $G$ are smooth and $G$ is positive definite at every point, so
-$D^2\psi$ is a Riemannian metric. By \cref{natural-gradient:lem:potential}
-the map $a\mapsto m$ is a diffeomorphism onto an open set, that is, a chart
-on $U$. Its Jacobian matrix is $J = [D^2\psi] = G$, and the Gram matrix in
+$D^2\psi$ is a Riemannian metric.
+
+By \cref{natural-gradient:lem:potential} the map $a\mapsto m$ is a
+diffeomorphism onto an open set, that is, a chart on $U$. Its Jacobian matrix
+is $J = [D^2\psi] = G$, and the Gram matrix in
 the chart $m$ is $J^{-\top}GJ^{-1} = G^{-1}$, because $G$ is symmetric.
 
-By \cref{natural-gradient:prop:mirror} the
-step is $m_{k+1} = m_k - \eta[\dd_aL]^\top$, and
-$[\dd_aL] = [\dd_mL]J$ gives $[\dd_aL]^\top = G[\dd_mL]^\top
-= \tilde G^{-1}[\dd_mL]^\top$.
+By \cref{natural-gradient:prop:mirror} the step is
+$m_{k+1} = m_k - \eta[\dd_aL]^\top$. By \cref{tangent-bundles:thm:change},
+$[\dd_aL] = [\dd_mL]J = [\dd_mL]G$; therefore
+\[
+  [\dd_aL]^\top = G[\dd_mL]^\top = \tilde G^{-1}[\dd_mL]^\top ,
+\]
+and the step has the stated form.
 \end{proof}
+
+In the entropy example, with one entry, $m = 1 + \log p$, the metric is
+$\dd p^2/p$, and the step is an ordinary subtraction in $m$: from $p = 1$,
+$m$ goes from $1$ to $1 - \frac12\cdot2 = 0$, and $\log p^+ = -1$.
 
 For an exponential family with positive definite $F$ and $\psi = A$ on the
 natural parameters, the
@@ -1165,14 +1815,17 @@ descent with the log-partition function as potential is natural gradient
 descent in the mean parameters, exactly and not only to first order.
 
 The exponentiated gradient update is the same statement read in the opposite
-direction. In the categorical family the logits
+direction, for the chart of the logits. In the categorical family the logits
 $\theta_i = \log(p_i/p_n)$, $i < n$, move by
 \[
   \theta_i^+ - \theta_i = -\eta\,(\partial_iL - \partial_nL) ,
 \]
-since the normalizing factor cancels in $p_i^+/p_n^+$. The right-hand side is
-$-\eta$ times the partial derivative of $L$ with respect to $p_i$ in the mean
-chart $(p_1,\dots,p_{n-1})$, where $p_n = 1 - \sum_{i<n}p_i$. By
+since the normalizing factor cancels in $p_i^+/p_n^+$.
+
+In the mean chart $(p_1,\dots,p_{n-1})$, where $p_n = 1 - \sum_{i<n}p_i$, a
+change of $p_i$ alone changes $p_n$ by the opposite amount, so the partial
+derivative of $L$ with respect to $p_i$ in this chart is
+$\partial_iL - \partial_nL$. By
 \cref{natural-gradient:thm:expfam}~(3) this is the step of natural gradient
 descent in the logits, exactly.
 
@@ -1180,11 +1833,15 @@ descent in the logits, exactly.
 
 For a model with $d$ parameters the Fisher matrix has $d^2$ entries, and
 solving a system with it by elimination costs of the order of $d^3$
-operations. Practical methods replace it by something cheaper. The
+operations. For a small network with $d = 10^6$ weights, that is $10^{12}$
+entries and of the order of $10^{18}$ operations for one step.
+
+\Needspace{19\baselineskip}
+Practical methods replace it by something cheaper. The
 replacements shown here give up part of the invariance
 (\cref{natural-gradient:tab:invariance}).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{@{}llcccc@{}}
@@ -1212,6 +1869,8 @@ method see \cref{contractions-newton:prop:invariance}.}
 The entries are checked as follows, for the steps that are defined. A
 rescaling is a linear change, and a linear change is a change of chart: in
 the last three columns, a failure in one is a failure in those to its right.
+In each case the step is computed in the new chart, then read back in the old
+one and compared with the step computed there.
 \begin{itemize}
   \item \emph{$L\to cL$.} The Fisher matrix does not involve $L$, so the
         steps of gradient descent, of the diagonal Fisher method and of
@@ -1220,12 +1879,15 @@ the last three columns, a failure in one is a failure in those to its right.
   \item \emph{Rescaling} $\tilde\theta_i = r_i\theta_i$, $r_i\neq0$. Then
         $\tilde\partial_iL = \partial_iL/r_i$ and
         $\tilde F_{ii} = F_{ii}/r_i^2$.
+
         Read back in $\theta$ (divide the $i$-th component by $r_i$), the
         gradient step becomes $-\eta\,\partial_iL/r_i^2$ and the sign
         step $-\eta\,(\partial_iL/\abs{\partial_iL})/\abs{r_i}$: changed
         unless $\abs{r_i} = 1$. The diagonal Fisher step becomes
         $-\eta\,r_i\partial_iL/F_{ii}$ in $\tilde\theta$, that is, the same
-        step. For Newton's method and the natural gradient, rescalings are
+        step.
+
+        For Newton's method and the natural gradient, rescalings are
         covered by the next item.
   \item \emph{Linear change} $\tilde\theta = B\theta$, with $B$ invertible.
         Newton's method is
@@ -1234,7 +1896,9 @@ the last three columns, a failure in one is a failure in those to its right.
         $\tilde F = B^{-\top}FB^{-1}$
         and $[\dd L]_{\tilde\theta} = [\dd L]B^{-1}$ give the step
         $-\eta BF^{-1}[\dd L]^\top$ in $\tilde\theta$, the image of the step
-        in $\theta$. The diagonal Fisher step is not invariant: with
+        in $\theta$.
+
+        The diagonal Fisher step is not invariant: with
         $F = I$ at the point, $[\dd L] = [\,1\ \ 0\,]$ and
         $B = \bigl[\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr]$,
         $\tilde F
@@ -1272,7 +1936,10 @@ the last three columns, a failure in one is a failure in those to its right.
 Consider one layer $s = Wa$ of a network, with input $a$ and output $s$.
 The partial derivatives of the log-likelihood with respect to $W$ form
 the matrix $\delta a^\top$, where $\delta = [\dd_s\ell]^\top$ is
-computed by backpropagation. For matrices $V$ and $Z$ of the size of $W$,
+computed by backpropagation: moving $W$ in the direction of a matrix $V$ moves
+$s$ by $Va$, so the score takes the value $\delta^\top Va$ on $V$.
+
+For matrices $V$ and $Z$ of the size of $W$,
 the Fisher form of this layer is
 \[
   \mathbb E\bigl[(\delta^\top Va)(\delta^\top Za)\bigr]
@@ -1282,13 +1949,17 @@ the Fisher form of this layer is
   \Gamma = \mathbb E[\delta\delta^\top] ,
 \]
 where the expectation is over the inputs of the network and over outputs
-drawn from the model. There is equality if $a$ and $\delta$ are independent.
-Indeed the product of the two numbers is
-$a^\top V^\top\delta\,\delta^\top Za
-= \tr\bigl(V^\top\delta\delta^\top Zaa^\top\bigr)$, a sum of terms
-$V_{ij}Z_{kl}\,\delta_i\delta_k\,a_la_j$, and the
-approximation replaces each $\mathbb E[\delta_i\delta_k\,a_la_j]$ by
-$\mathbb E[\delta_i\delta_k]\,\mathbb E[a_la_j]$.
+drawn from the model.
+
+To see what is neglected, write the product of the two numbers with indices:
+\[
+  (\delta^\top Va)(\delta^\top Za)
+  = \sum_{i,j,k,l}V_{ij}Z_{kl}\,\delta_i\delta_k\,a_la_j
+  = \tr\bigl(V^\top\delta\delta^\top Zaa^\top\bigr) .
+\]
+The approximation replaces each $\mathbb E[\delta_i\delta_k\,a_la_j]$ by
+$\mathbb E[\delta_i\delta_k]\,\mathbb E[a_la_j]$. There is equality if $a$ and
+$\delta$ are independent.
 
 When $\Gamma$ and $\mathcal A$ are invertible, the natural gradient $X$ for
 the approximate form solves $\Gamma X\mathcal A = [\partial L/\partial W]$:
@@ -1296,8 +1967,12 @@ the approximate form solves $\Gamma X\mathcal A = [\partial L/\partial W]$:
   X = \Gamma^{-1}\,[\partial L/\partial W]\,\mathcal A^{-1} .
 \]
 Two matrices of the sizes of the output and of the input are inverted,
-instead of one of the size of their product. This is the idea of the
-K-FAC method. In its simplest version it also neglects the entries of the
+instead of one of the size of their product: for a layer with $1000$ inputs and
+$1000$ outputs, two matrices $1000\times1000$ instead of one matrix
+$10^6\times10^6$.
+
+This is the idea of the K-FAC method. In its simplest version it also neglects
+the entries of the
 Fisher matrix between different layers.
 \end{mlthread}
 
@@ -1321,11 +1996,12 @@ separate it from the natural gradient.
         diagonal entry itself. With steady non-zero
         gradients, and the small constant neglected, the step is
         $-\eta\,\partial_iL/\abs{\partial_iL}$, of
-        size $\eta$ in every coordinate. This step does not change when the
-        loss is multiplied by a positive constant, which is convenient, but
-        it changes when a
-        parameter is rescaled, which a metric would compensate
-        (\cref{natural-gradient:exr:9}).
+        size $\eta$ in every coordinate.
+
+        This step does not change when the
+        loss is multiplied by a positive constant, which is convenient. But
+        the new point changes when a parameter is rescaled, which a metric
+        would compensate (\cref{natural-gradient:exr:9}).
 \end{itemize}
 \end{mlthread}
 
@@ -1334,7 +2010,9 @@ In reinforcement learning the model is a policy
 $\rho(\text{action}\mid\text{state}; \theta)$ and $L$ is minus the
 expected return. A step that is small in $\theta$ can change the policy
 a lot, and then the data collected with the old policy say little about
-the new one. Trust-region policy optimization limits the change of the policy
+the new one.
+
+Trust-region policy optimization limits the change of the policy
 itself:
 it maximizes the linearized improvement subject to an average
 Kullback--Leibler divergence of at most $\delta$ between the old and the
@@ -1342,20 +2020,26 @@ new policy. To second order this is the problem of
 \cref{natural-gradient:prop:steepest}, and the step is the natural
 gradient with the step size
 $\sqrt{2\delta/[\dd L]F^{-1}[\dd L]^\top}$, where $F$ is the Fisher
-matrix of the policy averaged over the visited states. The system
+matrix of the policy averaged over the visited states.
+
+The system
 $Fh = [\dd L]^\top$ is solved approximately by the conjugate gradient
 method, which only needs products of $F$ with vectors.
 \end{mlthread}
 
 \section{Where the chapter leads}\label{natural-gradient:sec:outlook}
 
-This closes Part~III. The ladder is complete: an affine space, where
-points move by vectors and one inner product serves everywhere; a
-submanifold, which borrows both from an ambient space; a manifold, where
-only tangent vectors and covectors remain; a Riemannian manifold, where
-an inner product at each point gives back gradients and a retraction
-gives back steps; a statistical model, where the distributions themselves
-provide the inner product.
+This closes Part~III. The ladder is complete:
+\begin{itemize}
+  \item an affine space, where points move by vectors and one inner product
+        serves everywhere;
+  \item a submanifold, which borrows both from an ambient space;
+  \item a manifold, where only tangent vectors and covectors remain;
+  \item a Riemannian manifold, where an inner product at each point gives back
+        gradients and a retraction gives back steps;
+  \item a statistical model, where the distributions themselves provide the
+        inner product.
+\end{itemize}
 
 Everything in this chapter rested on expectations: sums over finitely
 many outcomes, which are rigorous, and infinite sums and integrals of
@@ -1370,24 +2054,34 @@ variables in \cref{ch:change-of-variables}.
 gradient works efficiently in learning, \emph{Neural Computation}, 1998;
 the standard reference for the geometry is S.~Amari and H.~Nagaoka,
 \emph{Methods of Information Geometry}, American Mathematical Society,
-2000. The relation between the Fisher matrix, the generalized
+2000.
+
+The relation between the Fisher matrix, the generalized
 Gauss--Newton matrix and the empirical Fisher matrix follows
 J.~Martens, New insights and perspectives on the natural gradient
-method, \emph{Journal of Machine Learning Research}, 2020; the
-uniqueness theorem is Theorem~11.1 of N.~N.~Chentsov, \emph{Statistical
+method, \emph{Journal of Machine Learning Research}, 2020.
+
+The uniqueness theorem of \cref{natural-gradient:rem:invariance} is
+Theorem~11.1 of N.~N.~Chentsov, \emph{Statistical
 Decision Rules and Optimal Inference}, American Mathematical Society,
 1982: up to a constant factor, the Fisher field is the only continuous
 tensor field of type $(0,2)$ invariant under the congruent embeddings
 of the simplexes (his \S11, where (11.9) identifies it with the Fisher
-information matrix). Mirror descent goes back to Chapter~3 of
+information matrix).
+
+Mirror descent goes back to Chapter~3 of
 A.~S.~Nemirovsky and D.~B.~Yudin, \emph{Problem Complexity and Method
 Efficiency in Optimization}, Wiley, 1983; its
 identification with a natural gradient step is in G.~Raskutti and
 S.~Mukherjee, The information geometry of mirror descent, \emph{IEEE
-Transactions on Information Theory}, 2015. K-FAC: J.~Martens and
+Transactions on Information Theory}, 2015.
+
+K-FAC: J.~Martens and
 R.~Grosse, ICML, 2015. Adam: D.~P.~Kingma and J.~Ba, ICLR, 2015. Trust
 regions: J.~Schulman et al., Trust region policy optimization, ICML,
-2015, after S.~Kakade, A natural policy gradient, NeurIPS, 2001. Neither
+2015, after S.~Kakade, A natural policy gradient, NeurIPS, 2001.
+
+Neither
 Loomis and Sternberg nor Hubbard and Hubbard treat these topics.
 
 \paragraph{Notebook.} \notebook{15-natural-gradient.ipynb} checks numerical
@@ -1432,6 +2126,9 @@ For the Bernoulli family, let $\theta = \sin^2(\varphi/2)$ with
 $0 < \varphi < \pi$. Show that the Fisher matrix in the chart $\varphi$
 is the constant $1$, and deduce the distance between two Bernoulli
 distributions and the total length of the family.
+\hint{$\sin^2(\varphi/2)\bigl(1 - \sin^2(\varphi/2)\bigr)
+= \frac14\sin^2\varphi$. A metric with the matrix $1$ measures lengths as on
+the line $\R$.}
 \solutionlink{natural-gradient:exr:1}
 \end{exercise}
 
@@ -1465,6 +2162,9 @@ on $\mathcal Y = \{0, 1, 2, \dots\}$, $\lambda > 0$, form an exponential
 family. Find
 the natural parameter, $A$, the mean parameter, the Fisher matrix in
 both charts and $D(\lambda\,\|\,\kappa)$ for $\lambda, \kappa > 0$.
+\hint{Take the logarithm of $\rho$ and look for a product of a function of
+$\lambda$ and a function of $y$, as in
+\cref{natural-gradient:ex:three-families}.}
 \solutionlink{natural-gradient:exr:5}
 \end{exercise}
 
@@ -1479,13 +2179,16 @@ For the loss $L$ of \cref{tangent-bundles:exr:5} on the Gaussian family:
   \item show that for every starting point, one step with $\eta = 1$ in
         the chart $(\mu, \sigma)$ gives $\mu = 0$, the optimal mean.
 \end{enumerate}
+\hint{The loss is $L = \log\sigma + (1 + \mu^2)/(2\sigma^2)$. In (3), check
+also that the new $\sigma$ is positive.}
 \solutionlink{natural-gradient:exr:6}
 \end{exercise}
 
 \begin{exercise}\label{natural-gradient:exr:7}
 On the simplex with $n = 3$, let $L(p) = c^\top p$ with $c = (1, 2, 3)$.
 Compute one step of the exponentiated gradient update from the uniform
-distribution with $\eta = \log2$. Check that in logits it is
+distribution with $\eta = \log2$. Check that in the logits
+$z_i = \log p_i$, defined up to a common constant, the step is
 $z^+ = z - \eta c$.
 \solutionlink{natural-gradient:exr:7}
 \end{exercise}
@@ -1503,9 +2206,13 @@ negative log-likelihood.
   \item Write the empirical Fisher matrix and evaluate it at the
         solution when the data are fitted exactly.
 \end{enumerate}
+\hint{In (1), the score at $(x_n, y)$ has the row
+$(y - \theta^\top x_n)\,x_n^\top$; which labels enter $F$, and which enter
+$L$?}
 \solutionlink{natural-gradient:exr:8}
 \end{exercise}
 
+\Needspace{14\baselineskip}
 \begin{exercise}\label{natural-gradient:exr:9}
 Let $\tilde\theta = c\,\theta$ be a rescaling of a single parameter, with
 $c > 0$ and $c\neq1$. Suppose that $\partial L\neq0$ and $F > 0$.

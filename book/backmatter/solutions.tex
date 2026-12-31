@@ -2573,11 +2573,15 @@ $[v]^\top F[v] = v_1^2/p_1 + v_2^2/p_2 + (v_1 + v_2)^2/p_3
 From $(\mu, \sigma)$ to $(\mu, s)$, $J = \diag(1, 1/\sigma)$, so
 $\tilde F = J^{-\top}FJ^{-1}
 = \diag(1, \sigma)\,\frac1{\sigma^2}\diag(1, 2)\,\diag(1, \sigma)
-= \diag(e^{-2s}, 2)$. Directly,
+= \diag(1/\sigma^2, 2) = \diag(e^{-2s}, 2)$.
+
+Directly,
 $\ell = -s - \frac12(y - \mu)^2e^{-2s} + \text{constant}$, with
 $\partial_\mu^2\ell = -e^{-2s}$,
 $\partial_\mu\partial_s\ell = -2(y - \mu)e^{-2s}$ and
-$\partial_s^2\ell = -2(y - \mu)^2e^{-2s}$. Taking minus the expectations,
+$\partial_s^2\ell = -2(y - \mu)^2e^{-2s}$.
+
+Taking minus the expectations,
 with $\mathbb E[y - \mu] = 0$ and $\mathbb E[(y - \mu)^2] = e^{2s}$,
 gives the same matrix.
 
@@ -2588,19 +2592,28 @@ gives the same matrix.
 \]
 Then $D(0.5\,\|\,0.1) = \frac12\log5 + \frac12\log\frac59\approx0.511$
 and $D(0.1\,\|\,0.5) = 0.1\log0.2 + 0.9\log1.8\approx0.368$: the
-divergence is not symmetric. Since $F(0.5) = 4$, the quadratic approximation is
+divergence is not symmetric.
+
+Since $F(0.5) = 4$, the quadratic approximation is
 $2h^2$: $0.02$ against $D(0.5\,\|\,0.6)\approx0.02041$, and $0.0002$
 against $D(0.5\,\|\,0.51)\approx0.00020004$.
 
 \solution{natural-gradient:exr:5}
 $\rho(y; \lambda) = \frac1{y!}\exp(y\log\lambda - \lambda)$: the natural
 parameter is $\theta = \log\lambda$, with $T(y) = y$, $h(y) = 1/y!$ and
-$A(\theta) = e^\theta$. The mean parameter is $A'(\theta) = \lambda$.
-The Fisher matrix is $A''(\theta) = \lambda$ in the chart $\theta$ and
-its inverse $1/\lambda$ in the chart $\lambda$. By
+$A(\theta) = e^\theta$, since $\lambda = e^\theta$.
+
+The mean parameter is $A'(\theta) = e^\theta = \lambda$: the mean of $y$ is
+$\lambda$. The Fisher matrix is $A''(\theta) = e^\theta = \lambda$ in the chart
+$\theta$ and its inverse $1/\lambda$ in the chart $\lambda$.
+
+For the divergence, let $\theta = \log\lambda$ and $\vartheta = \log\kappa$. By
 \cref{natural-gradient:thm:expfam}~(2),
-$D(\lambda\,\|\,\kappa) = \kappa - \lambda
-- \lambda\log\frac\kappa\lambda$.
+\[
+  D(\lambda\,\|\,\kappa)
+  = A(\vartheta) - A(\theta) - A'(\theta)(\vartheta - \theta)
+  = \kappa - \lambda - \lambda\log\frac\kappa\lambda .
+\]
 
 \solution{natural-gradient:exr:6}
 \begin{enumerate}
@@ -2615,7 +2628,8 @@ $D(\lambda\,\|\,\kappa) = \kappa - \lambda
         to the same tangent vector.
   \item With $\eta = 0.4$. In $(\mu, \sigma)$:
         $(1, 2) - 0.4\,(1, \frac12) = (0.6, 1.8)$. In $(\mu, s)$:
-        $s = \log2 - 0.1$, so $\sigma = 2e^{-0.1}\approx1.810$. In
+        $s = \log2 - 0.4\cdot\frac14 = \log2 - 0.1$, so
+        $\sigma = 2e^{-0.1}\approx1.810$. In
         $(\mu, v)$, $v = \sigma^2$, the natural gradient has the components
         $1$ and $2\sigma\cdot\frac12 = 2$, so $v = 4 - 0.8 = 3.2$ and
         $\sigma\approx1.789$. In all three, $\mu = 0.6$.
@@ -2637,10 +2651,14 @@ Here $\partial_iL = c_i$, and the numbers $\exp(-\eta c_i)$ are $\frac12$,
 $\frac14$, $\frac18$.
 From the uniform distribution,
 $p^+\propto(\frac12, \frac14, \frac18)$, that is,
-$p^+ = (\frac47, \frac27, \frac17)$. With $z_i = \log p_i$ up to a common
-constant, $z_i^+ = z_i - \eta c_i$ up to a constant: the update is a
-plain gradient-like step on the logits, with the partial derivatives
-taken with respect to the probabilities.
+$p^+ = (\frac47, \frac27, \frac17)$, after division by
+$\frac12 + \frac14 + \frac18 = \frac78$.
+
+With $z_i = \log p_i$ up to a common constant, the logarithm of
+$p_i\exp(-\eta c_i)$ is $z_i - \eta c_i$, and the normalization subtracts the
+same number from all of them. So $z_i^+ = z_i - \eta c_i$ up to a constant: the
+update subtracts from the logits $\eta$ times the partial derivatives of $L$
+with respect to the probabilities.
 
 \solution{natural-gradient:exr:8}
 \begin{enumerate}
@@ -2655,10 +2673,14 @@ taken with respect to the probabilities.
         Up to a constant, $L = \frac1{2N}\norm{X\theta - y}^2$, whose matrix
         of second derivatives is also $\frac1NX^\top X$.
   \item $X$ has rank $d$, so $X^\top X$ is invertible. As
-        $[\dd L]^\top = \frac1NX^\top(X\theta - y)$,
-        $\theta - F^{-1}[\dd L]^\top
-        = \theta - (X^\top X)^{-1}X^\top(X\theta - y)
-        = (X^\top X)^{-1}X^\top y$.
+        $[\dd L]^\top = \frac1NX^\top(X\theta - y)$, the new point is
+        \[
+          \theta - F^{-1}[\dd L]^\top
+          = \theta - (X^\top X)^{-1}X^\top(X\theta - y)
+          = (X^\top X)^{-1}X^\top y .
+        \]
+        It does not depend on $\theta$, and it satisfies the normal equations
+        $X^\top X\theta = X^\top y$: it is the least-squares solution.
   \item $\frac1N\sum_nr_n^2\,x_nx_n^\top$ with the residuals
         $r_n = y_n - \theta^\top x_n$. At an exact fit all residuals
         vanish and the matrix is $0$, while $F = \frac1NX^\top X$ is
