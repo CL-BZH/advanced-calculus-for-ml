@@ -7,299 +7,856 @@ basis of eigenvectors. Their extremes govern the rate of gradient descent
 on a quadratic, through the condition number. Every linear map between
 inner product spaces is diagonal in a pair of orthonormal bases; the
 singular values give the norm, the pseudo-inverse, the best low-rank
-approximations, principal components and classical scaling.}
+approximations, principal components and classical scaling. All vector spaces
+are real and finite-dimensional.}
 
-\esssection{Quadratic forms and the spectral theorem}
+\esssection{Quadratic forms and their signature}
 
-\begin{essdef}[3]{Quadratic form, signature}{spectral-svd:def:signature}
-Let $V$ be a real vector space of dimension $n$. The quadratic form of a
-symmetric bilinear form $b$ is $q(v)=b(v,v)$
-(\bk{spectral-svd:def:quadratic}). In a suitable basis
-$q=x_1^2+\dots+x_{n_+}^2-x_{n_++1}^2-\dots-x_{n_++n_-}^2$
-(\bk{spectral-svd:thm:diagonal}); $(n_+,n_-)$ is the signature and
-$n_++n_-$ the rank.
-The form is positive definite if $n_+=n$, positive semidefinite if
-$n_-=0$, negative definite if $n_-=n$, negative semidefinite if $n_+=0$,
-indefinite if $n_+,n_->0$, non-degenerate if $n_++n_-=n$.
+\begin{essdef}[2]{Quadratic form}{spectral-svd:def:quadratic}
+Let $b$ be a symmetric bilinear form on a finite-dimensional real vector space
+$V$. Its \emph{quadratic form} is the function
+\[
+  q\colon V\to\R,\qquad q(v)=b(v,v) .
+\]
+The quadratic form determines $b$:
+$b(u,v)=\frac12\bigl(q(u+v)-q(u)-q(v)\bigr)$ for all $u,v\in V$.
 
-In terms of values (\bk{spectral-svd:prop:signs}): positive definite means
-$q(v)>0$ for all $v\ne0$, positive semidefinite $q(v)\ge0$ for all $v$, and
-indefinite that $q$ takes both signs.
+In a basis where $b$ has the Gram matrix $G$, $q(v)=[v]^\top G[v]$. In a second
+basis, with change of basis matrix $P$, the Gram matrix is $P^\top GP$.
+
+\emph{Example.} On $\R^2$, $q(x,y)=x^2+4xy+y^2$ has the Gram matrix
+$\begin{bsmallmatrix}1&2\\2&1\end{bsmallmatrix}$ in the standard basis: the
+coefficient of $xy$ is shared between the two entries off the diagonal.
 \end{essdef}
 
-\begin{essthm}[2]{Non-degenerate forms}{spectral-svd:prop:nondegenerate}
-A symmetric bilinear form $b$ on a finite-dimensional $V$ is
-non-degenerate if and only if $v\mapsto b(v,\cdot)$ is an isomorphism
-$V\to V^*$, if and only if its Gram matrix in one (or every) basis is
-invertible.
+\begin{essthm}[2]{Diagonal form}{spectral-svd:thm:diagonal}
+Let $b$ be a symmetric bilinear form on a real vector space $V$ of dimension
+$n$, with quadratic form $q(v)=b(v,v)$. There is a basis $(v_1,\dots,v_n)$ of
+$V$ with
+\[
+  b(v_i,v_j)=0\quad(i\ne j),\qquad q(v_i)\in\{1,-1,0\} .
+\]
+Let $n_+$, $n_-$, $n_0$ be the numbers of basis vectors with the value $1$,
+$-1$, $0$. When the basis vectors are ordered in this way,
+\[
+  q\Bigl(\sum_ix_iv_i\Bigr)
+  =x_1^2+\dots+x_{n_+}^2-x_{n_++1}^2-\dots-x_{n_++n_-}^2 .
+\]
+No inner product is needed.
 \end{essthm}
 
+\Needspace{16\baselineskip}
 \begin{essthm}[3]{Sylvester's law of inertia}{spectral-svd:thm:sylvester}
-For a quadratic form on a finite-dimensional real vector space, the numbers
-$n_+$ and $n_-$ of plus and minus signs in a diagonal form
-(\bk{spectral-svd:thm:diagonal}) do not depend on the basis: $n_+$ is the
-largest dimension of a subspace on
-which $q$ is positive definite, and $n_-$ the largest on which it is
-negative definite.
+Let $q$ be the quadratic form of a symmetric bilinear form $b$ on a
+finite-dimensional real vector space $V$. Take a basis $(v_i)$ of $V$ with
+$b(v_i,v_j)=0$ for $i\ne j$ and $q(v_i)\in\{1,-1,0\}$. The numbers $n_+$,
+$n_-$, $n_0$ of basis vectors with the value $1$, $-1$, $0$ do not depend on
+the basis:
+\begin{itemize}
+  \item $n_+$ is the largest dimension of a subspace on which $q$ is positive
+        definite, that is, $q(v)>0$ for every $v\ne0$ of the subspace;
+  \item $n_-$ is the largest dimension of a subspace on which $q$ is negative
+        definite, that is, $q(v)<0$ for every $v\ne0$ of the subspace;
+  \item $n_0=\dim V-n_+-n_-$.
+\end{itemize}
+
+In matrices: two symmetric matrices $G$ and $\tilde G$ of the same size satisfy
+$\tilde G=P^\top GP$ for some invertible $P$ if and only if they have the same
+$n_+$ and the same $n_-$.
 \end{essthm}
 
-\begin{essthm}[3]{Forms and self-adjoint operators}{spectral-svd:prop:form-operator}
-On a finite-dimensional inner product space $V$, every symmetric bilinear
-form $b$ is $b(u,v)=\inner u{Sv}$ for a unique operator $S$, which is
-self-adjoint; if the inner product has Gram matrix $M$ and $b$ has Gram
-matrix $G$, then $[S]=M^{-1}G$. Conversely every self-adjoint operator
-gives a symmetric bilinear form this way.
-\end{essthm}
+\begin{essproof}[2]{compare dimensions}{spectral-svd:thm:sylvester}
+Let $q$ be a quadratic form on a real vector space $V$ of dimension $n$, with
+symmetric bilinear form $b$, and $(v_i)$ a basis with $b(v_i,v_j)=0$ for
+$i\ne j$ and $q(v_i)\in\{1,-1,0\}$. Let $V_+$, $V_-$, $V_0$ be the spans of the
+$v_i$ with the value $1$, $-1$, $0$, of dimensions $n_+$, $n_-$, $n_0$.
 
-\begin{essthm}[3]{Spectral theorem}{spectral-svd:thm:spectral}
-Let $S$ be a self-adjoint operator on an $n$-dimensional inner product
-space. There is an orthonormal basis $(e_1,\dots,e_n)$ with $Se_i=\lambda_ie_i$,
-$\lambda_1\ge\dots\ge\lambda_n$ real. In matrices: for symmetric $G$ there
-is $Q$ with $Q^\top Q=I$ and $Q^\top GQ$ diagonal; and if $M$ is symmetric
-positive definite and $G$ symmetric, there is an invertible $P$ with
-$P^\top MP=I$ and $P^\top GP=\mathrm{diag}(\lambda_i)$, the $\lambda_i$
-being the eigenvalues of $M^{-1}G$ (\bk{spectral-svd:cor:matrix}).
+\emph{Step 1.} On $V_+$, $q(v)$ is the sum of the squares of the coordinates of
+$v$. So $q$ is positive definite on $V_+$, of dimension $n_+$.
 
-The list of the $\lambda_i$ depends only on $S$: a number $\lambda$ occurs
-$\dim\ker(S-\lambda\id)$ times (\bk{spectral-svd:prop:multiplicity}).
-\end{essthm}
+\emph{Step 2.} Let $W$ be any subspace on which $q$ is positive definite. On
+$V_-\oplus V_0$, $q\le0$; hence $W\cap(V_-\oplus V_0)=\{0\}$. Two subspaces that
+meet only in $0$ have dimensions adding up to at most $n$; therefore
+$\dim W\le n-n_--n_0=n_+$.
 
-\begin{essproof}[3]{maximize the Rayleigh quotient}{spectral-svd:thm:spectral}
-The setting is that of \bk{spectral-svd:thm:spectral}.
-\emph{Step 1.} The unit sphere is compact and $v\mapsto\inner v{Sv}$ is
-continuous, so it attains a largest value $\lambda_1$ at a unit vector
-$e_1$.
-\emph{Step 2.} For $u\perp e_1$ and all real $t$, maximality gives
-$\lambda_1+2t\inner u{Se_1}+t^2\inner u{Su}\le\lambda_1(1+t^2\norm u^2)$;
-dividing by $t>0$ and by $t<0$ and letting $t\to0$, $\inner u{Se_1}=0$. So
-$Se_1\perp\{e_1\}^\perp$, that is, $Se_1=\lambda_1e_1$.
-\emph{Step 3.} $S$ maps $U=\{e_1\}^\perp$ into itself, and is self-adjoint
-there; apply the induction hypothesis on the dimension to $U$.
+\emph{Step 3.} So $n_+$ is the largest dimension of a subspace on which $q$ is
+positive definite, a description without a basis. Steps 1 and 2 for $-q$ give
+$n_-$, and $n_0=n-n_+-n_-$.
 \end{essproof}
 
+\begin{essdef}[3]{Signature}{spectral-svd:def:signature}
+Let $q$ be the quadratic form of a symmetric bilinear form $b$ on a real vector
+space $V$ of dimension $n$. Take a basis $(v_i)$ with $b(v_i,v_j)=0$ for $i\ne
+j$ and $q(v_i)\in\{1,-1,0\}$ (\bk{spectral-svd:thm:diagonal}), and let $n_+$,
+$n_-$, $n_0$ be the numbers of basis vectors with the value $1$, $-1$, $0$. They
+do not depend on the basis (\bk{spectral-svd:thm:sylvester}).
+
+The \emph{signature} of $q$ is the pair $(n_+,n_-)$, and its \emph{rank} is
+$n_++n_-$. The form is
+\begin{itemize}
+  \item \emph{positive definite} if $n_+=n$, \emph{positive semidefinite} if
+        $n_-=0$;
+  \item \emph{negative definite} if $n_-=n$, \emph{negative semidefinite} if
+        $n_+=0$;
+  \item \emph{indefinite} if $n_+>0$ and $n_->0$;
+  \item \emph{non-degenerate} if $n_0=0$.
+\end{itemize}
+The same words are used for $b$.
+\end{essdef}
+
+\Needspace{14\baselineskip}
+\begin{essthm}[2]{Definite forms and the signs of the
+values}{spectral-svd:prop:signs}
+Let $q$ be a quadratic form on a finite-dimensional real vector space $V$. Then
+$q$ is
+\begin{itemize}
+  \item positive definite if and only if $q(v)>0$ for every $v\ne0$;
+  \item positive semidefinite if and only if $q(v)\ge0$ for every $v$;
+  \item negative definite if and only if $q(v)<0$ for every $v\ne0$;
+  \item negative semidefinite if and only if $q(v)\le0$ for every $v$;
+  \item indefinite if and only if it takes a positive and a negative value.
+\end{itemize}
+So an inner product is the same thing as a positive definite symmetric bilinear
+form.
+\end{essthm}
+
+\begin{essmethod}[2]{find a diagonal form and the signature of a quadratic form}
+Input: a quadratic form $q$ on a real vector space $V$ of dimension $n$, with
+symmetric bilinear form $b$. Output: a basis $(v_i)$ with $b(v_i,v_j)=0$ for
+$i\ne j$ and $q(v_i)\in\{1,-1,0\}$, and the signature $(n_+,n_-)$.
+\begin{steps}
+  \item If $q=0$, every basis is suitable: stop.
+  \item Otherwise choose $v$ with $q(v)\ne0$ and put
+        $v_1=v/\sqrt{\abs{q(v)}}$. Then $q(v_1)=\pm1$.
+  \item Compute the space $U$ of the vectors $v$ with $b(v_1,v)=0$. It has
+        dimension $n-1$ and does not contain $v_1$.
+  \item Start again with the restriction of $q$ to $U$.
+  \item At the end, $n_+$ and $n_-$ are the numbers of basis vectors with the
+        value $1$ and $-1$.
+\end{steps}
+On the polynomial $q(x)$ this is the completion of squares. When $q(x)$ contains
+no square but a term $x_1x_2$, first put $x_1=y_1+y_2$ and $x_2=y_1-y_2$:
+$x_1x_2=y_1^2-y_2^2$.
+\end{essmethod}
+
+\begin{essex}[2]{A form of the plane with positive entries and signature
+$(1,1)$}{spectral-svd:ex:sylvester}
+Let $q(x,y)=x^2+4xy+y^2$ on $\R^2$, with bilinear form $b$. Take $v_1=(1,0)$:
+$q(v_1)=1$. Since $b\bigl(v_1,(x,y)\bigr)=x+2y$, the vectors $v$ with
+$b(v_1,v)=0$ form the line spanned by $(-2,1)$, and $q(-2,1)=4-8+1=-3$. So
+$v_2=\frac1{\sqrt3}(-2,1)$ has $q(v_2)=-1$. In coordinates,
+\[
+  x^2+4xy+y^2=(x+2y)^2-3y^2 ,
+\]
+and the signature is $(1,1)$: the form is indefinite. Directly, $q(1,1)=6>0$ and
+$q(1,-1)=-2<0$. All the entries of its Gram matrix
+$\begin{bsmallmatrix}1&2\\2&1\end{bsmallmatrix}$ are positive, and yet $q$ takes
+negative values.
+\end{essex}
+
+\begin{essthm}[2]{Non-degenerate forms}{spectral-svd:prop:nondegenerate}
+Let $b$ be a symmetric bilinear form on a finite-dimensional real vector space
+$V$. The following are equivalent:
+\begin{itemize}
+  \item $b$ is non-degenerate, that is, a diagonal form of $b$ has no zero on
+        the diagonal ($n_0=0$);
+  \item the map $V\to V^*$, $v\mapsto b(v,\cdot)$, is an isomorphism;
+  \item the Gram matrix of $b$ in one basis is invertible;
+  \item the Gram matrix of $b$ in every basis is invertible.
+\end{itemize}
+\end{essthm}
+
+\Needspace{20\baselineskip}
+\esssection{Self-adjoint operators}
+
+\begin{essthm}[3]{Forms and self-adjoint
+operators}{spectral-svd:prop:form-operator}
+Let $V$ be a finite-dimensional inner product space. For every symmetric
+bilinear form $b$ on $V$ there is a unique operator $S\colon V\to V$ with
+\[
+  b(u,v)=\inner u{Sv}\qquad\text{for all }u,v\in V ,
+\]
+and $S$ is self-adjoint: $\inner{Su}v=\inner u{Sv}$ for all $u,v$. Conversely,
+every self-adjoint operator $S$ defines a symmetric bilinear form by this
+formula.
+
+In a basis where the inner product has the Gram matrix $M$ and $b$ the Gram
+matrix $G$, $S$ has the matrix
+\[
+  [S]=M^{-1}G .
+\]
+\inwords{the operator is the form measured with the inner product; another inner
+product gives another operator, in general with other eigenvalues.}
+\end{essthm}
+
+\begin{essex}[2]{One form, two operators}{spectral-svd:ex:two-operators}
+The form $q(x,y)=x^2+4xy+y^2$ on $\R^2$ has the Gram matrix
+$G=\begin{bsmallmatrix}1&2\\2&1\end{bsmallmatrix}$.
+
+\emph{Dot product.} The operator $S$ of the form has the matrix $G$. Its
+eigenvalues are $3$ and $-1$, with the eigenvectors $(1,1)$ and $(1,-1)$.
+
+\emph{Inner product with Gram matrix $M=\diag(6,1)$.} The operator $\tilde S$ of
+the same form has the matrix
+\[
+  [\tilde S]=M^{-1}G
+  =\begin{bmatrix}\frac16&\frac13\\2&1\end{bmatrix} .
+\]
+Its eigenvalues are $\frac32$ and $-\frac13$, with the eigenvectors $(1,4)$ and
+$(2,-3)$, which are orthogonal for $M$: $6\cdot1\cdot2+1\cdot4\cdot(-3)=0$.
+
+The eigenvalues and the eigenvectors have changed. One positive and one negative
+eigenvalue remain, as the signature $(1,1)$ requires. The matrix $[\tilde S]$ is
+not symmetric, because the standard basis is not orthonormal for $M$.
+\end{essex}
+
+\begin{essthm}[3]{Spectral theorem}{spectral-svd:thm:spectral}
+Let $S$ be a self-adjoint operator on an inner product space $V$ of dimension
+$n$, that is, $\inner{Su}v=\inner u{Sv}$ for all $u,v\in V$. There is an
+orthonormal basis $(e_1,\dots,e_n)$ of $V$ made of eigenvectors of $S$:
+\[
+  Se_i=\lambda_ie_i,\qquad\lambda_1\ge\dots\ge\lambda_n\ \text{real} .
+\]
+\emph{Example.} On $\R^2$ with the dot product,
+$S=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ has the eigenvalues $3$ and
+$1$, with $e_1=\frac1{\sqrt2}(1,1)$ and $e_2=\frac1{\sqrt2}(-1,1)$.
+\end{essthm}
+
+\Needspace{22\baselineskip}
+\begin{essproof}[2]{maximize $\inner v{Sv}$ on the unit
+sphere}{spectral-svd:thm:spectral}
+Let $S$ be a self-adjoint operator on an inner product space $V$ of dimension
+$n$. We look for an orthonormal basis of eigenvectors, by induction on $n$; for
+$n=0$ there is nothing to prove.
+
+\emph{Step 1: a largest value.} The unit sphere is non-empty and compact, and
+$v\mapsto\inner v{Sv}$ is continuous; so this function has a largest value
+$\lambda_1$ on the sphere, at a unit vector $e_1$. Hence
+$\inner v{Sv}\le\lambda_1\norm v^2$ for all $v\in V$.
+
+\emph{Step 2: $Se_1$ is orthogonal to every $u\perp e_1$.} Step 1 for the vector
+$e_1+tu$, $t\in\R$, reads
+\[
+  \lambda_1+2t\inner u{Se_1}+t^2\inner u{Su}
+  \le\lambda_1\bigl(1+t^2\norm u^2\bigr) .
+\]
+Subtract $\lambda_1$, divide by $t>0$ and let $t\to0$: $\inner u{Se_1}\le0$.
+Divide by $t<0$ instead: $\inner u{Se_1}\ge0$. Therefore $\inner u{Se_1}=0$.
+
+\emph{Step 3: $e_1$ is an eigenvector.} By Step 2, $Se_1$ is in the orthogonal
+complement of $\{e_1\}^\perp$, which is the line $\R e_1$. So $Se_1=ce_1$, and
+$c=\inner{e_1}{Se_1}=\lambda_1$.
+
+\emph{Step 4: induction.} Let $U=\{e_1\}^\perp$, of dimension $n-1$. For
+$u\in U$, $\inner{Su}{e_1}=\inner u{Se_1}=\lambda_1\inner u{e_1}=0$; so $S$ maps
+$U$ into itself, and is self-adjoint there. By the induction hypothesis $U$ has
+an orthonormal basis of eigenvectors of $S$; together with $e_1$ it is the basis
+wanted.
+\end{essproof}
+
+\begin{essthm}[1]{Eigenvalues counted with
+multiplicity}{spectral-svd:prop:multiplicity}
+Let $S$ be a self-adjoint operator on a finite-dimensional inner product space,
+and $(e_i)$ any orthonormal basis with $Se_i=\lambda_ie_i$ for all $i$. A real
+number $\lambda$ occurs
+\[
+  \dim\ker(S-\lambda\id)
+\]
+times in the list of the $\lambda_i$. So the list
+$\lambda_1\ge\dots\ge\lambda_n$ depends only on $S$, and it contains every
+eigenvalue of $S$. The basis is not unique in general: for $S=\diag(2,2,1)$ on
+$\R^3$ with the dot product, every orthonormal basis of the plane $x_3=0$ can be
+used for the eigenvalue $2$.
+\end{essthm}
+
+\begin{essthm}[2]{Matrix forms of the spectral
+theorem}{spectral-svd:cor:matrix}
+Let $G$ be a symmetric $n\times n$ matrix.
+\begin{enumerate}
+  \item There is a matrix $Q$ with $Q^\top Q=I$ such that $Q^\top GQ$ is
+        diagonal.
+  \item \emph{(Simultaneous diagonalization.)} If $M$ is a symmetric positive
+        definite $n\times n$ matrix, there is an invertible $P$ with
+        \[
+          P^\top MP=I,\qquad
+          P^\top GP=\diag(\lambda_1,\dots,\lambda_n) ,
+        \]
+        and the $\lambda_i$ are the eigenvalues of $M^{-1}G$. The columns of $P$
+        are those of eigenvectors of $M^{-1}G$ that are orthonormal for the
+        inner product with Gram matrix $M$.
+  \item For \emph{every} symmetric positive definite $M$, the signature of the
+        quadratic form with matrix $G$ is $(n_+,n_-)$, where $n_+$ and $n_-$ are
+        the numbers of positive and of negative eigenvalues of $M^{-1}G$,
+        counted with multiplicity.
+\end{enumerate}
+\end{essthm}
+
+\Needspace{15\baselineskip}
 \begin{essthm}[3]{Courant--Fischer}{spectral-svd:thm:minmax}
-Let $S$ be self-adjoint on an $n$-dimensional inner product space $V$,
+Let $S$ be a self-adjoint operator on an inner product space $V$ of dimension
 $n\ge1$, with eigenvalues $\lambda_1\ge\dots\ge\lambda_n$. For $k=1,\dots,n$,
 \[
   \lambda_k=\max_{\dim U=k}\ \min_{v\in U,\,\norm v=1}\inner v{Sv}
-  =\min_{\dim U=n-k+1}\ \max_{v\in U,\,\norm v=1}\inner v{Sv},
+  =\min_{\dim U=n-k+1}\ \max_{v\in U,\,\norm v=1}\inner v{Sv} ,
 \]
-so $\lambda_n\norm v^2\le\inner v{Sv}\le\lambda_1\norm v^2$, and the operator
-norm is $\norm S=\max(\abs{\lambda_1},\abs{\lambda_n})$
-(\bk{spectral-svd:cor:norm}).
+where $U$ ranges over the subspaces of $V$ of the stated dimension. In
+particular,
+\[
+  \lambda_n\norm v^2\le\inner v{Sv}\le\lambda_1\norm v^2
+  \qquad\text{for all }v\in V .
+\]
+\emph{Example.} For $S=\diag(3,2,1)$ on $\R^3$ with the dot product, the minimum
+of $\inner v{Sv}$ on the unit vectors of the plane $\Span(e_1,e_2)$ is
+$2=\lambda_2$, and no plane gives a larger minimum.
 \end{essthm}
+
+\begin{essthm}[2]{Norm of a self-adjoint operator}{spectral-svd:cor:norm}
+Let $S$ be a self-adjoint operator on a finite-dimensional inner product space
+$V\ne\{0\}$, with eigenvalues $\lambda_1\ge\dots\ge\lambda_n$. Its operator
+norm, for the norm of the inner product, is
+\[
+  \norm S=\max_i\abs{\lambda_i}=\max(\abs{\lambda_1},\abs{\lambda_n}) .
+\]
+\emph{Example.} For $S=\diag(1,-4)$ and the dot product, $\norm S=4$, although
+the largest eigenvalue is $1$.
+\end{essthm}
+
+\esssection{Gradient descent on a quadratic}
 
 \begin{essthm}[3]{Convergence rate on a quadratic}{spectral-svd:thm:gd}
-On a finite-dimensional Euclidean affine space, let
-$L(a)=\frac12\inner{a-a_\star}{S(a-a_\star)}$ (plus a constant) with $S$
-self-adjoint, eigenvalues $\lambda_1\ge\dots\ge\lambda_n>0$, and let
-$a_{k+1}=a_k-\eta S(a_k-a_\star)$ be gradient descent for this inner product.
-Then $\epsilon_k=a_k-a_\star$ satisfies $\epsilon_k=(\id-\eta S)^k\epsilon_0$
-and $\norm{\epsilon_k}\le \kappa(\eta)^k\norm{\epsilon_0}$, with
-$\kappa(\eta)=\max(\abs{1-\eta\lambda_1},\abs{1-\eta\lambda_n})$, an equality
-for all $k$ for a suitable $\epsilon_0\ne0$.
-
-The iterates converge from every start if and only if
-$0<\eta<2/\lambda_1$; the best step is $\eta=2/(\lambda_1+\lambda_n)$, with
-rate $(\lambda_1-\lambda_n)/(\lambda_1+\lambda_n)=(c-1)/(c+1)$, where
-$c=\operatorname{cond}S=\lambda_1/\lambda_n$ is the condition number of $S$.
+Let $\Aff$ be a Euclidean affine space with direction $V\ne\{0\}$,
+$a_\star\in\Aff$, and $L(a)=c+\frac12\inner{a-a_\star}{S(a-a_\star)}$ with
+$c\in\R$ and $S$ self-adjoint, with eigenvalues
+$\lambda_1\ge\dots\ge\lambda_n>0$. Gradient descent for this inner product, with
+step size $\eta\in\R$, is
+\[
+  a_{k+1}=a_k-\eta\,S(a_k-a_\star) .
+\]
+The error $\epsilon_k=a_k-a_\star$ satisfies
+$\epsilon_k=(\id-\eta S)^k\epsilon_0$ and
+\[
+  \norm{\epsilon_k}\le\kappa(\eta)^k\norm{\epsilon_0},\qquad
+  \kappa(\eta)=\max\bigl(\abs{1-\eta\lambda_1},\abs{1-\eta\lambda_n}\bigr) ,
+\]
+with equality for all $k$ for a suitable $\epsilon_0\ne0$.
+\begin{enumerate}
+  \item The iterates converge to $a_\star$ from every start if and only if
+        $0<\eta<2/\lambda_1$.
+  \item The factor $\kappa(\eta)$ is smallest for $\eta=2/(\lambda_1+\lambda_n)$
+        and for no other step size. Its value there is
+        \[
+          \frac{\lambda_1-\lambda_n}{\lambda_1+\lambda_n}
+          =\frac{\operatorname{cond}S-1}{\operatorname{cond}S+1} ,
+        \]
+        where $\operatorname{cond}S=\lambda_1/\lambda_n$ is the \emph{condition
+        number} of $S$.
+\end{enumerate}
+In coordinates, let $M$ be the Gram matrix of the inner product and $H$ the
+matrix of the quadratic form $v\mapsto\inner v{Sv}$. Then $[S]=M^{-1}H$: the
+rate depends on the eigenvalues of $M^{-1}H$, not on those of $H$ alone.
 \end{essthm}
 
-\begin{essex}[3]{The zig-zag and its cure}{spectral-svd:ex:zigzag}
-For $L(x)=x_1^2+4x_2^2$ and the dot product, the condition number is $4$, the
-best step is $\eta=0.2$ with rate $\frac35$, and the iterates cross the valley
-at every step since $x_2$ is multiplied by $-0.6$. For the inner product with
-Gram matrix $\mathrm{diag}(2,8)$ the operator is $\id$, of condition number $1$,
-and one step with $\eta=1$ reaches the minimum.
+\begin{essproof}[2]{one factor per eigenvector}{spectral-svd:thm:gd}
+Let $S$ be self-adjoint on $V\ne\{0\}$, with eigenvalues
+$\lambda_1\ge\dots\ge\lambda_n>0$, and let the errors of gradient descent
+satisfy $\epsilon_{k+1}=(\id-\eta S)\epsilon_k$.
+
+\emph{Step 1: the bound.} The operator $\id-\eta S$ is self-adjoint, with the
+eigenvectors of $S$ and the eigenvalues $1-\eta\lambda_i$, which lie between
+$1-\eta\lambda_1$ and $1-\eta\lambda_n$. Therefore
+$\norm{\id-\eta S}=\max_i\abs{1-\eta\lambda_i}=\kappa(\eta)$ and
+$\norm{\epsilon_k}\le\kappa(\eta)^k\norm{\epsilon_0}$. For $\epsilon_0$ an
+eigenvector for $\lambda_1$ or $\lambda_n$, whichever gives the maximum, this is
+an equality.
+
+\emph{Step 2: convergence.} In an orthonormal basis of eigenvectors, the $i$th
+component of $\epsilon_k$ is $(1-\eta\lambda_i)^k$ times that of $\epsilon_0$.
+All components tend to $0$ for every $\epsilon_0$ if and only if
+$\abs{1-\eta\lambda_i}<1$ for all $i$, that is, $0<\eta<2/\lambda_1$.
+
+\emph{Step 3: the best step.} For $\eta\le0$, $\kappa(\eta)\ge1$. For $\eta>0$,
+$\kappa(\eta)=\max(1-\eta\lambda_n,\ \eta\lambda_1-1)$, the maximum of a
+strictly decreasing and of a strictly increasing function. It is smallest where
+the two are equal, at $\eta=2/(\lambda_1+\lambda_n)$, and nowhere else.
+\end{essproof}
+
+\begin{essex}[2]{The zig-zag and its cure}{spectral-svd:ex:zigzag}
+Let $L(x)=x_1^2+4x_2^2=\frac12x^\top Hx$ on $\R^2$, with $H=\diag(2,8)$ and the
+minimizer $0$.
+
+\emph{Dot product.} The operator $S$ has the eigenvalues $8$ and $2$, and
+$\operatorname{cond}S=4$. The best step is $\eta=0.2$, with the factor
+$\frac35$. It multiplies $x_1$ by $0.6$ and $x_2$ by $-0.6$: the iterates cross
+the valley at every step.
+
+\emph{Inner product with Gram matrix $M=H$.} The operator is $M^{-1}H=\id$, with
+$\operatorname{cond}S=1$. With $\eta=1$, one step reaches the minimizer from
+every start: $x-M^{-1}Hx=0$. This is Newton's method.
 \end{essex}
 
 \esssection{Singular values}
 
 \begin{essthm}[3]{Singular value decomposition}{spectral-svd:thm:svd}
-Let $A\colon V\to W$ be linear of rank $r$ between inner product spaces of
-dimensions $n$ and $m$. There are orthonormal bases $(v_i)$ of $V$ and
-$(w_i)$ of $W$ and $\sigma_1\ge\dots\ge\sigma_r>0$ with $Av_i=\sigma_iw_i$
-and $\adj Aw_i=\sigma_iv_i$ for $i\le r$, and $Av_i=0$, $\adj Aw_i=0$ for
-$i>r$. The $\sigma_i^2$ are the non-zero eigenvalues of $\adj AA$, counted
-with multiplicity.
+Let $A\colon V\to W$ be a linear map of rank $r$ between inner product spaces of
+dimensions $n$ and $m$. There are orthonormal bases $(v_1,\dots,v_n)$ of $V$ and
+$(w_1,\dots,w_m)$ of $W$ and numbers $\sigma_1\ge\dots\ge\sigma_r>0$ such that
+\[
+  Av_i=\sigma_iw_i,\quad\adj Aw_i=\sigma_iv_i\quad(i\le r),\qquad
+  Av_i=0,\quad\adj Aw_i=0\quad(i>r) .
+\]
+Hence $Av=\sum_{i\le r}\sigma_i\inner{v_i}v\,w_i$ for every $v\in V$.
+
+The numbers $\sigma_i$, the \emph{singular values} of $A$, depend only on $A$
+and on the two inner products: the $\sigma_i^2$ are the non-zero eigenvalues of
+$\adj AA$, counted with multiplicity.
+
+For a matrix and the dot products this is the factorization $A=U\Sigma V^\top$:
+the columns of $U$ are those of the $w_i$, the columns of $V$ those of the
+$v_i$, and $\Sigma$, of the size of $A$, has the entries
+$\Sigma_{ii}=\sigma_i$ for $i\le r$ and zeros elsewhere.
 \end{essthm}
 
-\begin{essproof}[3]{the spectral theorem for $\adj AA$}{spectral-svd:thm:svd}
-The setting is that of \bk{spectral-svd:thm:svd}.
-\emph{Step 1.} $\adj AA$ is self-adjoint with $\inner v{\adj AAv}=\norm{Av}^2
-\ge0$ and $\ker\adj AA=\ker A$: the spectral theorem gives an orthonormal
-basis $(v_i)$ with $\adj AAv_i=\lambda_iv_i$, $\lambda_i\ge0$, and exactly
-$r$ of them positive, by rank--nullity.
-\emph{Step 2.} Put $\sigma_i=\sqrt{\lambda_i}$ and $w_i=Av_i/\sigma_i$ for
-$i\le r$; they are orthonormal since
-$\inner{Av_i}{Av_j}=\lambda_j\delta_{ij}$. Complete them into an orthonormal
-basis of $W$.
-\emph{Step 3.} $\adj Aw_i=\adj AAv_i/\sigma_i=\sigma_iv_i$; for $i>r$,
-$Av_i=0$ and $w_i\in(\im A)^\perp=\ker\adj A$.
-\emph{Step 4.} Any such bases give $\adj AAv_i=\sigma_i^2v_i$, so the
-$\sigma_i^2$ are the non-zero eigenvalues of $\adj AA$, with
+\Needspace{19\baselineskip}
+\begin{essproof}[2]{the spectral theorem for $\adj AA$}{spectral-svd:thm:svd}
+Let $A\colon V\to W$ be linear of rank $r$ between inner product spaces of
+dimensions $n$ and $m$. We look for orthonormal bases $(v_i)$ of $V$ and $(w_i)$
+of $W$ and numbers $\sigma_i>0$ with $Av_i=\sigma_iw_i$ and
+$\adj Aw_i=\sigma_iv_i$ for $i\le r$, $Av_i=0$ and $\adj Aw_i=0$ for $i>r$.
+
+\emph{Step 1.} The operator $\adj AA$ is self-adjoint,
+$\inner v{\adj AAv}=\norm{Av}^2\ge0$ and $\ker\adj AA=\ker A$. The spectral
+theorem gives an orthonormal basis $(v_i)$ of $V$ with $\adj AAv_i=\lambda_iv_i$
+and $\lambda_1\ge\dots\ge\lambda_n\ge0$.
+
+\emph{Step 2.} The $v_i$ with $\lambda_i=0$ span $\ker A$; so, by rank--nullity,
+exactly $r$ of the $\lambda_i$ are positive.
+
+\emph{Step 3.} For $i\le r$ put $\sigma_i=\sqrt{\lambda_i}$ and
+$w_i=Av_i/\sigma_i$. Since
+$\inner{Av_i}{Av_j}=\inner{v_i}{\adj AAv_j}=\lambda_j\delta_{ij}$, these vectors
+are orthonormal. Complete them into an orthonormal basis of $W$.
+
+\emph{Step 4.} For $i\le r$, $\adj Aw_i=\adj AAv_i/\sigma_i=\sigma_iv_i$. For
+$i>r$, $\norm{Av_i}^2=\lambda_i=0$, and $w_i$ is orthogonal to
+$\im A=\Span(w_1,\dots,w_r)$, so $w_i\in(\im A)^\perp=\ker\adj A$.
+
+\emph{Step 5.} The $\sigma_i$ are determined: any bases with these relations
+give $\adj AAv_i=\sigma_i^2v_i$ for $i\le r$ and $\adj AAv_i=0$ for $i>r$, so
+the $\sigma_i^2$ are the non-zero eigenvalues of $\adj AA$ with their
 multiplicities.
 \end{essproof}
 
+\begin{essmethod}[2]{compute a singular value decomposition by hand}
+Input: a linear map $A\colon V\to W$ of rank $r$ between inner product spaces of
+dimensions $n$ and $m$. Output: orthonormal bases $(v_i)$ of $V$ and $(w_i)$ of
+$W$ and $\sigma_1\ge\dots\ge\sigma_r>0$ with $Av_i=\sigma_iw_i$ for $i\le r$ and
+$Av_i=0$ for $i>r$.
+\begin{steps}
+  \item Form $\adj AA$; its matrix is $A^\top A$ for the dot products. Find its
+        eigenvalues $\lambda_1\ge\dots\ge\lambda_n\ge0$ and an orthonormal basis
+        of eigenvectors $(v_i)$.
+  \item The singular values are $\sigma_i=\sqrt{\lambda_i}$ for the $r$ positive
+        $\lambda_i$.
+  \item For $i\le r$, compute $w_i=Av_i/\sigma_i$. These vectors are
+        orthonormal.
+  \item If $r<m$, complete them into an orthonormal basis of $W$. Then
+        $\adj Aw_i=\sigma_iv_i$ for $i\le r$ and $\adj Aw_i=0$ for $i>r$.
+\end{steps}
+\end{essmethod}
+
+\begin{essex}[2]{A map from the plane to space}{spectral-svd:ex:svd-32}
+Let $A\colon\R^2\to\R^3$, $A(x,y)=(x+y,y,x)$, with the dot products. Then
+\[
+  A=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix},\qquad
+  A^\top A=\begin{bmatrix}2&1\\1&2\end{bmatrix} .
+\]
+The eigenvalues of $A^\top A$ are $3$ and $1$, so $\sigma_1=\sqrt3$ and
+$\sigma_2=1$, with $v_1=\frac1{\sqrt2}(1,1)$ and $v_2=\frac1{\sqrt2}(-1,1)$.
+Then
+\[
+  w_1=\tfrac1{\sqrt3}Av_1=\tfrac1{\sqrt6}(2,1,1),\qquad
+  w_2=Av_2=\tfrac1{\sqrt2}(0,1,-1) ,
+\]
+and $w_3=\frac1{\sqrt3}(1,-1,-1)$ completes the basis of $\R^3$; it spans
+$\ker\adj A$.
+
+The matrix of rank one closest to $A$ keeps only the first term
+(\bk{spectral-svd:ex:eckart-young}):
+\[
+  A_1=\sigma_1w_1v_1^\top
+  =\begin{bmatrix}1&1\\\frac12&\frac12\\\frac12&\frac12\end{bmatrix} ,
+  \qquad\norm{A-A_1}=\sigma_2=1 .
+\]
+\end{essex}
+
 \begin{essthm}[3]{What the singular values tell}{spectral-svd:cor:svd}
-In the setting of \bk{spectral-svd:thm:svd}: $\ker A$, $\im\adj A$,
-$\im A$, $\ker\adj A$ are spanned by the $v_i$ with $i>r$, the $v_i$ with
-$i\le r$, the $w_i$ with $i\le r$ and the $w_i$ with $i>r$; $\norm A=\sigma_1$
-if $A\ne0$ (spectral norm); and if $A$ is invertible and $n\ge1$,
-$\norm{A^{-1}}=1/\sigma_n$, so the condition number is $\sigma_1/\sigma_n$.
+Let $A\colon V\to W$ be a linear map of rank $r$ between inner product spaces of
+dimensions $n$ and $m$, with singular values $\sigma_1\ge\dots\ge\sigma_r>0$ and
+orthonormal bases $(v_i)$ of $V$ and $(w_i)$ of $W$ such that $Av_i=\sigma_iw_i$
+and $\adj Aw_i=\sigma_iv_i$ for $i\le r$, $Av_i=0$ and $\adj Aw_i=0$ for $i>r$.
+\begin{enumerate}
+  \item The four subspaces are
+        \[
+          \begin{aligned}
+          \ker A&=\Span(v_{r+1},\dots,v_n),
+          &\im\adj A&=\Span(v_1,\dots,v_r),\\
+          \im A&=\Span(w_1,\dots,w_r),
+          &\ker\adj A&=\Span(w_{r+1},\dots,w_m) .
+          \end{aligned}
+        \]
+  \item If $A\ne0$, the operator norm of $A$, called the \emph{spectral norm},
+        is $\norm A=\sigma_1$.
+  \item If $A$ is invertible and $V\ne\{0\}$, then
+        $\norm{A^{-1}}=1/\sigma_n$, and the \emph{condition number} of $A$ is
+        $\norm A\norm{A^{-1}}=\sigma_1/\sigma_n$.
+  \item $A$ and $\adj A$ have the same singular values.
+\end{enumerate}
 \end{essthm}
 
-\begin{essthm}[2]{Min--max for singular values}{spectral-svd:prop:minmax-sv}
-In the setting of \bk{spectral-svd:thm:svd}, put $\sigma_k=0$ for $k>r$. For
-$k=1,\dots,n$, $\sigma_k=\max_{\dim U=k}\min_{v\in U,\norm v=1} \norm{Av}$.
-Consequently, for linear $A,B\colon V\to W$,
-$\abs{\sigma_k(A)-\sigma_k(B)}\le\norm{A-B}$, and
-$\sigma_{k+j}(A)\le\sigma_k(A-B)$ when $B$ has rank at most $j$.
+\begin{essex}[2]{The condition number bounds the growth of relative
+errors}{spectral-svd:ex:svd}
+Let $A\colon V\to W$ be an invertible linear map between inner product spaces,
+$b\ne0$, $Ax=b$ and $A\tilde x=\tilde b$. Since
+$\tilde x-x=A^{-1}(\tilde b-b)$ and $\norm b\le\norm A\norm x$,
+\[
+  \frac{\norm{\tilde x-x}}{\norm x}
+  \le\norm A\norm{A^{-1}}\,\frac{\norm{\tilde b-b}}{\norm b} .
+\]
+\emph{A case of equality.} For $A=\diag(100,1)$ and the dot product, the
+condition number is $100$. For $b=(100,0)$, $x=(1,0)$; for $\tilde b=(100,1)$,
+$\tilde x=(1,1)$. A relative error of $1\%$ in $b$ has become an error of
+$100\%$ in $x$.
+\end{essex}
+
+\begin{essthm}[1]{Min--max for singular values}{spectral-svd:prop:minmax-sv}
+Let $A\colon V\to W$ be a linear map of rank $r$ between finite-dimensional
+inner product spaces, $\dim V=n$, with singular values
+$\sigma_1(A)\ge\dots\ge\sigma_r(A)>0$, and put $\sigma_k(A)=0$ for $k>r$. For
+$k=1,\dots,n$,
+\[
+  \sigma_k(A)=\max_{\dim U=k}\ \min_{v\in U,\,\norm v=1}\norm{Av}
+  =\min_{\dim U=n-k+1}\ \max_{v\in U,\,\norm v=1}\norm{Av} ,
+\]
+where $U$ ranges over the subspaces of $V$. Consequently, for a second linear
+map $B\colon V\to W$:
+\begin{enumerate}
+  \item $\abs{\sigma_k(A)-\sigma_k(B)}\le\norm{A-B}$ for all $k$: a small
+        perturbation moves the singular values little;
+  \item if $B$ has rank at most $j$, then
+        $\sigma_{k+j}(A)\le\sigma_k(A-B)$ for all $k\le n$.
+\end{enumerate}
 \end{essthm}
 
-\begin{essdef}[3]{Pseudo-inverse}{spectral-svd:def:pinv}
-In the setting of \bk{spectral-svd:thm:svd}, the pseudo-inverse
-$A^+\colon W\to V$ is the linear map with $A^+w_i=v_i/\sigma_i$ for $i\le r$
-and $A^+w_i=0$ for $i>r$. For every $b$, $A^+b$ is the least-squares
-solution of $Ax=b$ of smallest norm, and $A^+=(\adj AA)^{-1}\adj A$ when
-$A$ is injective (\bk{spectral-svd:prop:pinv}).
+\Needspace{16\baselineskip}
+\esssection{Pseudo-inverse and least squares}
+
+\begin{essdef}[2]{Pseudo-inverse}{spectral-svd:def:pinv}
+Let $A\colon V\to W$ be a linear map of rank $r$ between finite-dimensional
+inner product spaces. Take orthonormal bases $(v_i)$ of $V$ and $(w_i)$ of $W$
+and $\sigma_i>0$ with $Av_i=\sigma_iw_i$ for $i\le r$ and $Av_i=0$ for $i>r$ (a
+singular value decomposition of $A$). The \emph{pseudo-inverse} of $A$ is the
+linear map $A^+\colon W\to V$ with
+\[
+  A^+w_i=\frac1{\sigma_i}v_i\quad(i\le r),\qquad A^+w_i=0\quad(i>r) .
+\]
+It does not depend on the choice of the bases (\bk{spectral-svd:prop:pinv}). It
+depends in general on the two inner products.
 \end{essdef}
 
-\begin{essthm}[2]{Gradient descent for least squares}{spectral-svd:prop:ls-gd}
-In the setting of \bk{spectral-svd:thm:svd}, with $A\ne0$, and for $b\in W$, the
-iteration
-$x_{k+1}=x_k-\eta\adj A(Ax_k-b)$ converges to a least-squares solution for
-every $x_0$ if and only if $0<\eta<2/\sigma_1^2$; the limit $x_\star$ is the
-least-squares solution closest to $x_0$, and
-$\norm{x_k-x_\star}\le\max(\abs{1-\eta\sigma_1^2},\abs{1-\eta\sigma_r^2})^k
-\norm{x_0-x_\star}$.
+\begin{essthm}[2]{What the pseudo-inverse computes}{spectral-svd:prop:pinv}
+Let $A\colon V\to W$ be a linear map between finite-dimensional inner product
+spaces, with pseudo-inverse $A^+$, and $b\in W$. Then $A^+b$ is the
+\emph{least-squares solution of $Ax=b$ of smallest norm}: among the $x\in V$ for
+which $\norm{Ax-b}$ is smallest, it is the one closest to $0$.
+
+If $A$ is injective, $A^+=(\adj AA)^{-1}\adj A$.
 \end{essthm}
+
+\begin{essthm}[2]{Gradient descent for least squares}{spectral-svd:prop:ls-gd}
+Let $A\colon V\to W$ be a linear map between finite-dimensional inner product
+spaces, $A\ne0$, with singular values $\sigma_1\ge\dots\ge\sigma_r>0$, and let
+$b\in W$. Gradient descent for the loss $x\mapsto\frac12\norm{Ax-b}^2$ is
+\[
+  x_{k+1}=x_k-\eta\,\adj A(Ax_k-b) .
+\]
+It converges to a least-squares solution of $Ax=b$ for every $x_0\in V$ if and
+only if $0<\eta<2/\sigma_1^2$. In that case its limit is the least-squares
+solution $x_\star$ closest to $x_0$, and
+\[
+  \norm{x_k-x_\star}\le
+  \max\bigl(\abs{1-\eta\sigma_1^2},\abs{1-\eta\sigma_r^2}\bigr)^k
+  \norm{x_0-x_\star} .
+\]
+The kernel of $A$ does no harm: the error stays in $\im\adj A$, and the rate
+contains the smallest \emph{non-zero} singular value $\sigma_r$.
+\end{essthm}
+
+\begin{essex}[1]{A system without solution, two starting
+points}{spectral-svd:ex:ls-gd}
+Let $A=\begin{bsmallmatrix}1&1\\1&1\end{bsmallmatrix}$ on $\R^2$ with the dot
+products and $b=(1,3)$: the system asks for $x_1+x_2=1$ and $x_1+x_2=3$. Here
+$r=1$, $\sigma_1=2$ and $v_1=w_1=\frac1{\sqrt2}(1,1)$, so
+(\bk{spectral-svd:ex:pinv})
+\[
+  A^+b=\tfrac1{\sigma_1}\inner{w_1}b\,v_1=(1,1) .
+\]
+The least-squares solutions are the points of the line $x_1+x_2=2$, on which
+$Ax=(2,2)$, the projection of $b$ on $\im A$.
+
+Gradient descent with $\eta=1/\sigma_1^2=\frac14$ needs one step. From $(0,0)$
+it goes to $(1,1)=A^+b$; from $(1,-1)$ it goes to $(2,0)$, another least-squares
+solution: no step changes the component of the start along $\ker A$.
+\end{essex}
+
+\Needspace{17\baselineskip}
+\esssection{Low-rank approximation}
+
+\begin{essdef}[2]{Hilbert--Schmidt norm}{spectral-svd:def:hs}
+Let $A\colon V\to W$ be a linear map between finite-dimensional inner product
+spaces and $(e_i)$ an orthonormal basis of $V$. The \emph{Hilbert--Schmidt norm}
+of $A$ is given by
+\[
+  \norm A_{\mathrm{HS}}^2=\sum_i\norm{Ae_i}^2 ,
+\]
+which does not depend on the basis (\bk{spectral-svd:prop:hs}). It is the norm
+of the inner product $\inner AB=\sum_i\inner{Ae_i}{Be_i}$ on the space of linear
+maps $V\to W$.
+
+Two other expressions (\bk{spectral-svd:prop:hs}): $\norm A_{\mathrm{HS}}^2$ is
+the sum $\sum_i\sigma_i^2$ of the squares of the singular values of $A$, and the
+sum of the squares of the entries of the matrix of $A$ in orthonormal bases (its
+\emph{Frobenius norm}, squared).
+\end{essdef}
 
 \begin{essthm}[3]{Eckart--Young--Mirsky}{spectral-svd:thm:eckart-young}
-In the setting of \bk{spectral-svd:thm:svd}, for $k<r$ let $A_kv=\sum_{i\le
-k}\sigma_i\inner{v_i}vw_i$. For every $B$ of rank at most $k$,
-$\norm{A-B}\ge\sigma_{k+1}=\norm{A-A_k}$ and
-$\norm{A-B}_{\mathrm{HS}}^2\ge\sum_{i>k}\sigma_i^2
-=\norm{A-A_k}_{\mathrm{HS}}^2$, where $\norm
-A_{\mathrm{HS}}^2=\sum_i\norm{Ae_i}^2$ for an orthonormal basis $(e_i)$
-(\bk{spectral-svd:def:hs}).
-
-$A_k$ is a best approximation, not always the only one: for $A=\id$ on
-$\R^2$ and $k=1$, the orthogonal projection on any line is one.
+Let $A\colon V\to W$ be a linear map of rank $r$ between finite-dimensional
+inner product spaces, with a singular value decomposition $Av=\sum_{i\le
+r}\sigma_i\inner{v_i}v\,w_i$, $\sigma_1\ge\dots\ge\sigma_r>0$. For $0\le k<r$,
+keep the first $k$ terms:
+\[
+  A_kv=\sum_{i\le k}\sigma_i\inner{v_i}v\,w_i .
+\]
+Then $A_k$ has rank $k$, and for every linear map $B\colon V\to W$ of rank at
+most $k$,
+\[
+  \norm{A-B}\ge\sigma_{k+1}=\norm{A-A_k},\qquad
+  \norm{A-B}_{\mathrm{HS}}^2\ge\sum_{i>k}\sigma_i^2
+  =\norm{A-A_k}_{\mathrm{HS}}^2 .
+\]
+So $A_k$ is a best approximation of $A$ of rank at most $k$, for both norms. It
+is not always the only one: for $A=\id$ on $\R^2$ and $k=1$, the orthogonal
+projection on any line is one.
 \end{essthm}
 
-\begin{essthm}[3]{Principal component analysis}{spectral-svd:prop:pca}
-Let $u_1,\dots,u_N$ be centred data in a finite-dimensional inner product
-space and $C=\frac1N\sum_ju_j\inner{u_j}\cdot$ the covariance operator,
-self-adjoint and positive semidefinite. Let $(e_1,\dots,e_n)$ be an
-orthonormal basis of eigenvectors of $C$ with eigenvalues
-$\lambda_1\ge\dots\ge\lambda_n$.
+\begin{essproof}[1]{shift the index of the singular
+values}{spectral-svd:thm:eckart-young} Let $A\colon V\to W$ be a linear map of
+rank $r$ between finite-dimensional inner product spaces, with
+$Av_i=\sigma_iw_i$ for $i\le r$ and $Av_i=0$ for $i>r$. Let $A_kv_i=\sigma_iw_i$
+for $i\le k$ and $A_kv_i=0$ for $i>k$, where $k<r$. Put $\sigma_i=0$ for $i>r$.
 
-Among subspaces $U$ of dimension $k$,
-the mean squared distance $\frac1N\sum_j\norm{u_j-\Pi_Uu_j}^2$ is smallest
-for $\Span(e_1,\dots,e_k)$, where it is $\lambda_{k+1}+\dots+\lambda_n$.
-\end{essthm}
+\emph{Step 1: the errors of $A_k$.} The map $A-A_k$ sends $v_i$ to $\sigma_iw_i$
+for $k<i\le r$ and the other $v_i$ to $0$: its singular values are
+$\sigma_{k+1},\dots,\sigma_r$. Its operator norm is the largest of them, and its
+squared Hilbert--Schmidt norm is the sum of their squares.
 
-\begin{essthm}[2]{Distances determine a configuration}{spectral-svd:prop:distances}
-Let $p_1,\dots,p_N$ be points of a Euclidean affine space with squared
-distances $D_{ij}$, centroid $c$, Gram matrix $B_{ij}=\inner{p_i-c}{p_j-c}$
-and $J=I-\frac1N\mathbf 1\mathbf 1^\top$. Then $B=-\frac12JDJ$; two
-configurations with the same $D$ differ by an isometry between the affine
-subspaces that they span; and a symmetric
-$D$ with zero diagonal is such a matrix in dimension $k$ if and only if
-$-\frac12JDJ$ is positive semidefinite of rank at most $k$, the spectral decomposition
-giving the points (classical scaling).
-\end{essthm}
-
-\begin{essthm}[2]{Orthogonal Procrustes problem}{spectral-svd:prop:procrustes}
-For vectors $x_i,y_i$ of an $n$-dimensional inner product space, let
-$K=\sum_iy_i\inner{x_i}\cdot$ with singular value decomposition
-$Kv_a=\sigma_aw_a$. The orthogonal operator $Q$ ($\inner{Qu}{Qv}=\inner uv$)
-with $Qv_a=w_a$ minimizes $\sum_i\norm{Qx_i-y_i}^2$ over orthogonal operators.
-For $n\ge1$ it is the only minimizer if and only if $K$ is invertible.
-\end{essthm}
+\emph{Step 2: no $B$ of rank at most $k$ does better.} By the min--max formula,
+$\sigma_{i+k}\le\sigma_i(A-B)$ for all $i\ge1$
+(\bk{spectral-svd:prop:minmax-sv}). For $i=1$ this is
+$\sigma_{k+1}\le\norm{A-B}$. Summing the squares over $i$ gives
+$\sum_{i>k}\sigma_i^2\le\norm{A-B}_{\mathrm{HS}}^2$.
+\end{essproof}
 
 \Needspace{20\baselineskip}
-\begin{essmethod}[3]{compute a singular value decomposition by hand}
-Let $A\colon V\to W$ be linear of rank $r$ between inner product spaces of
-dimensions $n$ and $m$.
-\begin{steps}
-  \item Form $\adj AA$ ($A^\top A$ for the dot products) and find its
-        eigenvalues $\lambda_1\ge\dots\ge\lambda_n\ge0$ and an orthonormal
-        basis of eigenvectors $v_i$ (\bk{spectral-svd:thm:spectral}).
-  \item The singular values are $\sigma_i=\sqrt{\lambda_i}$ for the $r$
-        positive $\lambda_i$; the vectors $w_i=Av_i/\sigma_i$, $i\le r$, are
-        orthonormal, and are completed to an orthonormal basis of $W$.
-  \item Then $Av_i=\sigma_iw_i$ and $\adj Aw_i=\sigma_iv_i$ for $i\le r$
-        (\bk{spectral-svd:thm:svd}); for $k<r$, $A_kv=\sum_{i\le
-        k}\sigma_i\inner{v_i}vw_i$ is a best approximation of $A$ of rank at
-        most $k$ (\bk{spectral-svd:thm:eckart-young}).
-\end{steps}
-For $A=\begin{bsmallmatrix}3&0\\4&5\end{bsmallmatrix}$,
-$A^\top A=\begin{bsmallmatrix}25&20\\20&25\end{bsmallmatrix}$ has
-eigenvalues $45$ and $5$: $\sigma=3\sqrt5,\sqrt5$, condition number $3$,
-and $v_1=\frac1{\sqrt2}(1,1)$, $w_1=\frac1{\sqrt{10}}(1,3)$ give
-$A_1=\begin{bsmallmatrix}1.5&1.5\\4.5&4.5\end{bsmallmatrix}$
-(\exr{spectral-svd:exr:5}).
-\end{essmethod}
+\begin{essthm}[2]{Principal component analysis}{spectral-svd:prop:pca}
+Let $u_1,\dots,u_N$ be vectors of an inner product space $V$ of dimension $n$
+(data points minus their mean). Their \emph{covariance operator}
+\[
+  C\colon V\to V,\qquad Cv=\frac1N\sum_j\inner{u_j}v\,u_j ,
+\]
+is self-adjoint and positive semidefinite. Let $(e_1,\dots,e_n)$ be an
+orthonormal basis of eigenvectors of $C$, with eigenvalues
+$\lambda_1\ge\dots\ge\lambda_n\ge0$, and $0\le k\le n$.
+
+Among all subspaces $U$ of $V$ of dimension $k$, with orthogonal projection
+$\Pi_U$, the mean squared distance
+\[
+  \frac1N\sum_j\norm{u_j-\Pi_Uu_j}^2
+\]
+is smallest for $U=\Span(e_1,\dots,e_k)$, and its smallest value is
+$\lambda_{k+1}+\dots+\lambda_n$.
+
+\emph{In coordinates.} $C$ has the matrix $\hat CM$, where $M$ is the Gram
+matrix of the inner product and $\hat C=\frac1N\sum_j[u_j][u_j]^\top$ the
+covariance matrix: the principal components depend on the inner product.
+\end{essthm}
+
+\begin{essex}[2]{Units change the principal
+components}{spectral-svd:exr:8} Two features have the covariance matrix $\hat
+C=\begin{bsmallmatrix}1&0.5\\0.5&1\end{bsmallmatrix}$. For the dot product, its
+eigenvalues are $1.5$ and $0.5$: the first principal direction is
+$\frac1{\sqrt2}(1,1)$, with $1.5/2=75\%$ of the variance.
+
+Express the first feature in a unit ten times smaller: its values are multiplied
+by $10$, and the covariance matrix becomes
+$\begin{bsmallmatrix}100&5\\5&1\end{bsmallmatrix}$, with eigenvalues
+$\approx100.252$ and $0.748$. The first principal direction is now
+$\approx(0.9987,0.0503)$, almost the first feature alone, with about $99.3\%$ of
+the variance.
+\end{essex}
+
+\esssection{Positions from distances, and the best isometry}
+
+\begin{essthm}[1]{Distances determine a
+configuration}{spectral-svd:prop:distances} Let $p_1,\dots,p_N$ be points of a
+Euclidean affine space, $c$ their centroid, $D$ the matrix of their squared
+distances, $D_{ij}=\norm{p_i-p_j}^2$, and $B$ the Gram matrix of the centred
+points, $B_{ij}=\inner{p_i-c}{p_j-c}$. Let $J=I-\frac1N\mathbf 1\mathbf 1^\top$,
+where $\mathbf 1$ is the column of $N$ ones.
+\begin{enumerate}
+  \item The distances give the inner products: $B=-\frac12JDJ$.
+  \item If points $\tilde p_1,\dots,\tilde p_N$ of a Euclidean affine space,
+        with centroid $\tilde c$, have the same matrix $D$, there is a linear
+        map $Q$ from the span of the vectors $p_i-c$ onto the span of the
+        vectors $\tilde p_i-\tilde c$ that preserves the norm, with $\tilde
+        p_i=\tilde c+Q(p_i-c)$ for all $i$.
+  \item A symmetric $N\times N$ matrix $D$ with zero diagonal is the matrix of
+        squared distances of $N$ points of a Euclidean affine space of dimension
+        $k$ if and only if $-\frac12JDJ$ is positive semidefinite of rank at
+        most $k$.
+\end{enumerate}
+\emph{Classical scaling.} In (3), let $r\le k$ be the rank and
+$-\frac12JDJ=\sum_{a\le r}\lambda_au_au_a^\top$, with orthonormal $u_a\in\R^N$
+and $\lambda_a>0$. The points
+$x_i=\bigl(\sqrt{\lambda_1}\,(u_1)_i,\dots,\sqrt{\lambda_r}\,(u_r)_i\bigr)$ of
+$\R^r$ have these squared distances.
+\end{essthm}
+
+\begin{essex}[1]{Three points of a line}{spectral-svd:ex:line}
+Three points have the squared distances $D_{12}=1$, $D_{13}=9$ and $D_{23}=4$.
+With $J=I-\frac13\mathbf 1\mathbf 1^\top$, where $\mathbf 1$ is the column of
+three ones,
+\[
+  -\tfrac12JDJ
+  =\frac19\begin{bmatrix}16&4&-20\\4&1&-5\\-20&-5&25\end{bmatrix}
+  =\frac19\begin{bmatrix}-4\\-1\\5\end{bmatrix}
+   \begin{bmatrix}-4&-1&5\end{bmatrix} .
+\]
+This matrix is positive semidefinite of rank $1$: a line is enough. The points
+$x_1=-\frac43$, $x_2=-\frac13$, $x_3=\frac53$ have the distances $1$, $3$ and
+$2$. Their opposites have them too: distances do not distinguish a configuration
+from its mirror image.
+\end{essex}
+
+\begin{essthm}[1]{Orthogonal Procrustes
+problem}{spectral-svd:prop:procrustes} Let $x_1,\dots,x_N$ and $y_1,\dots,y_N$
+be vectors of an inner product space $V$ of dimension $n$. An operator $Q$ of
+$V$ is \emph{orthogonal} if $\inner{Qu}{Qv}=\inner uv$ for all $u,v$. To bring
+the $x_i$ onto the $y_i$, take the operator
+\[
+  K\colon V\to V,\qquad Kv=\sum_i\inner{x_i}v\,y_i ,
+\]
+and a singular value decomposition of $K$: orthonormal bases $(v_a)$ and $(w_a)$
+of $V$ and $\sigma_a\ge0$ with $Kv_a=\sigma_aw_a$ for $a=1,\dots,n$.
+
+The orthogonal operator $Q$ with $Qv_a=w_a$ for $a=1,\dots,n$ minimizes
+$\sum_i\norm{Qx_i-y_i}^2$ among the orthogonal operators. For $V\ne\{0\}$, it is
+the only minimizer if and only if $K$ is invertible.
+
+\emph{In matrices}, for the dot product: if the $i$th rows of $X$ and $Y$
+contain the components of $x_i$ and of $y_i$, then $K$ has the matrix $Y^\top
+X=W\Sigma V^\top$, and $Q=WV^\top$.
+\end{essthm}
+
+\begin{essex}[0]{Two pairs of vectors}{spectral-svd:ex:procrustes}
+On $\R^2$ with the dot product, let $x_1=(5,0)$, $x_2=(0,5)$, $y_1=(3,4)$ and
+$y_2=(0,5)$. The operator $Kv=\inner{x_1}vy_1+\inner{x_2}vy_2$ has the matrix
+$5\begin{bsmallmatrix}3&0\\4&5\end{bsmallmatrix}$, with
+$v_1=\frac1{\sqrt2}(1,1)$, $v_2=\frac1{\sqrt2}(1,-1)$,
+$w_1=\frac1{\sqrt{10}}(1,3)$ and $w_2=\frac1{\sqrt{10}}(3,-1)$. The best
+orthogonal operator has the matrix
+\[
+  w_1v_1^\top+w_2v_2^\top
+  =\frac1{\sqrt5}\begin{bmatrix}2&-1\\1&2\end{bmatrix} ,
+\]
+the rotation by about $26.6^\circ$. No orthogonal operator sends both $x_i$
+exactly to $y_i$, because $x_1$ and $x_2$ are orthogonal and $y_1$ and $y_2$ are
+not.
+\end{essex}
+
+\Needspace{22\baselineskip}
+\esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
 \begin{tight}
-  \item A quadratic form has no eigenvalues; a quadratic form and an inner
-        product do, those of $M^{-1}G$. Changing the inner product can change
-        them, but not how many are positive, negative and zero: $\begin{bsmallmatrix}2&1\\1&2
-        \end{bsmallmatrix}$ has condition number $3$ for the dot product and
-        about $6.2$ for $\mathrm{diag}(1,4)$ (\exr{spectral-svd:exr:2}).
-  \item Positive entries do not make a form positive:
-        $x_1^2+4x_1x_2+x_2^2=(x_1+2x_2)^2-3x_2^2$ has signature $(1,1)$.
-  \item $\norm S=\max\abs{\lambda_i}$ needs self-adjointness:
-        $\begin{bsmallmatrix}0&1\\0&0\end{bsmallmatrix}$ has only the
-        eigenvalue $0$ and norm $1$. And for $\mathrm{diag}(1,-4)$ the norm
-        is $4$, not the largest eigenvalue.
+  \item \emph{A quadratic form has no eigenvalues; a quadratic form and an inner
+        product do}, those of $M^{-1}G$. Changing the inner product can change
+        them, but not how many are positive, negative and zero: the form with
+        matrix $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ has the
+        condition number $3$ for the dot product and about $6.2$ for the inner
+        product with Gram matrix $\diag(1,4)$ (\exr{spectral-svd:exr:2}).
+  \item \emph{Positive entries do not make a form positive:}
+        $x_1^2+4x_1x_2+x_2^2=(x_1+2x_2)^2-3x_2^2$ has the signature $(1,1)$ and
+        the value $-2$ at $(1,-1)$ (\bk{spectral-svd:ex:sylvester}).
+  \item \emph{The formula $\norm S=\max_i\abs{\lambda_i}$ needs a self-adjoint
+        operator.} For the dot product,
+        $\begin{bsmallmatrix}0&1\\0&0\end{bsmallmatrix}$ has only the eigenvalue
+        $0$ and the norm $1$ (\bk{spectral-svd:ex:norm}).
+  \item \emph{So does the spectral theorem.} For the dot product, the
+        eigenvectors of $\begin{bsmallmatrix}1&1\\0&2\end{bsmallmatrix}$ are the
+        non-zero multiples of $(1,0)$ and of $(1,1)$, which are not orthogonal;
+        the rotation of the plane by a right angle has no eigenvector at all.
+  \item \emph{Counting independent directions of decrease does not give $n_-$.}
+        For $x_1^2-x_2^2$, $n_-=1$, and yet the form is negative at the two
+        independent vectors $(\frac12,1)$ and $(-\frac12,1)$: $n_-$ is the
+        dimension of a \emph{subspace} on which the form is negative definite.
 \end{tight}
 \end{esspitfall}
 
-\esssection{Exercises}
-
 \begin{essexercises}
 \begin{tight}
-  \item \exr{spectral-svd:exr:1}: $x_1x_2+x_2x_3+x_1x_3$ has signature
-        $(1,2)$ (\stars{2}).
-  \item \exr{spectral-svd:exr:2}: the form
-        $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ has eigenvalues
-        $3,1$ (condition number $3$) for the dot product and
-        $\approx2.151,0.349$ (condition number $\approx6.17$) for
-        $\mathrm{diag}(1,4)$; signature $(2,0)$ in both (\stars{3}).
-  \item \exr{spectral-svd:exr:3}: eigenvectors of a self-adjoint operator
-        for different eigenvalues are orthogonal, and $U^\perp$ is stable
-        when $U$ is (\stars{3}).
-  \item \exr{spectral-svd:exr:4}: on $x_1^2+4x_2^2$, $28$ steps divide the
-        error by $10^6$; $\eta=0.25$ oscillates and $\eta=0.3$ diverges
+  \item \exr{spectral-svd:exr:1}: $x_1x_2+x_2x_3+x_1x_3$ on $\R^3$ has the
+        signature $(1,2)$ (\stars{2}).
+  \item \exr{spectral-svd:exr:2}: the form with matrix
+        $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ gives an operator with
+        the eigenvalues $3$ and $1$ (condition number $3$) for the dot product,
+        $\approx2.151$ and $0.349$ (condition number $\approx6.17$) for the
+        inner product with Gram matrix $\diag(1,4)$; the signature is $(2,0)$ in
+        both cases (\stars{3}).
+  \item \exr{spectral-svd:exr:3}: eigenvectors of a self-adjoint operator $S$
+        for different eigenvalues are orthogonal, and if $S$ maps a subspace $U$
+        into itself, it maps $U^\perp$ into itself (\stars{3}).
+  \item \exr{spectral-svd:exr:4}: gradient descent on $x_1^2+4x_2^2$ for the dot
+        product, with the best step $\eta=0.2$: $28$ steps guarantee an error
+        divided by $10^6$; with $\eta=0.25$ the second coordinate changes sign
+        for ever, and with $\eta=0.3$ it grows by $40\%$ at each step
         (\stars{3}).
-  \item \exr{spectral-svd:exr:5}: the SVD of
-        $\begin{bsmallmatrix}3&0\\4&5\end{bsmallmatrix}$ has
-        $\sigma=3\sqrt5,\sqrt5$, condition number $3$, and best rank-one
-        approximation $A_1=\begin{bsmallmatrix}1.5&1.5\\4.5&4.5
-        \end{bsmallmatrix}$, with both errors $\sqrt5$ (\stars{3}).
-  \item \exr{spectral-svd:exr:6}: the pseudo-inverse of $[1\ \ 1]$ is
-        $b\mapsto b\,(\frac12,\frac12)$ for the dot product and
-        $b\mapsto b\,(0.8,0.2)$ for $\mathrm{diag}(1,4)$, giving the closest solutions of
-        \exr{inner-products:exr:8} (\stars{2}).
-  \item \exr{spectral-svd:exr:7}: $\norm A\le\norm A_{\mathrm{HS}}\le\sqrt
-        r\norm A$; a rank-$8$ update of a $1000\times1000$ matrix costs
-        $1.6\%$ of its entries (\stars{2}).
-  \item \exr{spectral-svd:exr:8}: the first principal direction of two
-        correlated features is $\frac1{\sqrt2}(1,1)$, with $75\%$ of the
-        variance; after multiplying the first feature by $10$ it is
-        $\approx(0.9987,0.0503)$, with $99.3\%$ (\stars{3}).
-  \item \exr{spectral-svd:exr:9}: with singular values $5,3,1$, the best
-        rank-one error is $3$ (spectral) and $\sqrt{10}$ (Hilbert--Schmidt),
-        and a perturbation of norm at most $0.1$ moves each singular value by
-        at most $0.1$ (\stars{2}).
-  \item \exr{spectral-svd:exr:10}: for the triangle $(0,0),(3,0),(0,4)$,
-        $B=-\frac12JDJ$ satisfies $B_{11}+B_{22}-2B_{12}=D_{12}=9$; the matrix
-        with $D_{12}=D_{13}=1$, $D_{23}=9$ is no matrix of squared distances
-        ($a^\top Bb=-\frac72$ violates Cauchy--Schwarz); for a fixed orthogonal
-        $Q$ the best translation is $t=\bar y-Q\bar x$ (\stars{1}).
+  \item \exr{spectral-svd:exr:5}: for
+        $A=\begin{bsmallmatrix}3&0\\4&5\end{bsmallmatrix}$ and the dot products,
+        $\sigma_1=3\sqrt5$, $\sigma_2=\sqrt5$, the condition number is $3$, the
+        best approximation of rank $1$ is
+        $A_1=\begin{bsmallmatrix}1.5&1.5\\4.5&4.5\end{bsmallmatrix}$, and both
+        errors are $\sqrt5$ (\stars{3}).
+  \item \exr{spectral-svd:exr:6}: the pseudo-inverse of $[1\ \
+        1]\colon\R^2\to\R$ is $b\mapsto b\,(\frac12,\frac12)$ for the dot
+        product and $b\mapsto b\,(0.8,0.2)$ for the inner product with Gram
+        matrix $\diag(1,4)$: the solution of smallest norm depends on the inner
+        product (\stars{2}).
+  \item \exr{spectral-svd:exr:7}: for a map of rank $r\ge1$,
+        $\norm A\le\norm A_{\mathrm{HS}}\le\sqrt r\,\norm A$; an update of rank
+        $8$ of a $1000\times1000$ matrix is stored in $16\,000$ numbers, $1.6\%$
+        of the full matrix (\stars{2}).
+  \item \exr{spectral-svd:exr:8}: multiplying one of two features by $10$ is
+        principal component analysis for the inner product with Gram matrix
+        $\diag(100,1)$ in the original coordinates; the share of the first
+        component goes from $75\%$ to about $99.3\%$ (\stars{2}).
+  \item \exr{spectral-svd:exr:9}: for a map with the singular values $5,3,1$,
+        the best error of rank at most $1$ is $3$ for the operator norm and
+        $\sqrt{10}$ for the Hilbert--Schmidt norm; a perturbation of norm at
+        most $0.1$ moves each singular value by at most $0.1$ (\stars{2}).
+  \item \exr{spectral-svd:exr:10}: the symmetric matrix with zero diagonal and
+        $D_{12}=D_{13}=1$, $D_{23}=9$ is not a matrix of squared distances (the
+        distances $1,1,3$ violate the triangle inequality); for a fixed
+        orthogonal $Q$, the best translation in $\sum_i\norm{Qx_i+t-y_i}^2$ is
+        $t=\bar y-Q\bar x$, which matches the centroids (\stars{1}).
 \end{tight}
 \end{essexercises}
