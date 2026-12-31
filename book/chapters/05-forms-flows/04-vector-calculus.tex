@@ -9,13 +9,18 @@ Classical vector calculus knows two kinds of objects, functions and
 vector fields, three differential operators and three integral
 theorems. The last two chapters had forms of every degree, one
 operator and one theorem. This chapter is the dictionary between the
-two languages. The translation uses an inner product, which turns
+two languages.
+
+The translation uses an inner product, which turns
 covectors into vectors, and an orientation, which with the inner
-product turns forms of degree $n - 1$ into vectors as well. Reading it
+product turns forms of degree $n - 1$ into vectors as well. Reading the
+translation
 carefully shows what each classical notion really depends on: the
 gradient on the inner product, the divergence on a notion of volume
 and nothing else, the curl on everything and on the dimension being
-three. You will learn
+three.
+
+You will learn
 \begin{itemize}
   \item the work form and the flux form of a vector field, and what
         their integrals are;
@@ -52,10 +57,12 @@ that $\int_Mh\operatorname{vol} = \int_Mh\,\dd\!\operatorname{vol}_M$
 for a function $h$.
 
 A vector field can be integrated in two different ways. Along a curve
-one adds its components along the curve, the work done by a force; across
-a surface one adds its components across the surface, the flux of a
-velocity. The first is the integral of a $1$-form and the second that of
-an $(n - 1)$-form, so a vector field must be turned into a form, in two
+one adds its components along the curve: the work done by a force. Across
+a surface one adds its components across the surface: the flux of a
+velocity.
+
+The first is the integral of a $1$-form and the second that of
+an $(n - 1)$-form. So a vector field must be turned into a form, in two
 ways.
 
 \begin{definition}[Work form, flux form]\label{vector-calculus:def:forms}
@@ -69,7 +76,139 @@ The \emph{mass form} of a function $f$ is the $n$-form
 $f\operatorname{vol}$.
 \end{definition}
 
-\begin{proposition}\label{vector-calculus:prop:star}
+\Needspace{18\baselineskip}
+What do the two forms measure? The work form takes one vector. On a unit
+vector $\tau$ it gives the component of $X$ along $\tau$
+(\cref{vector-calculus:fig:work}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.5]
+  \draw[bookintuition!70!black, very thick] (0,0) .. controls (1.5,1.6)
+    and (3.5,-0.6) .. (5.2,1.0)
+    node[right, black] {$c$};
+  \coordinate (P) at (2.525,0.5);
+  \draw[bookpitfall, dashed] ($(P)+(0.519,-0.087)$) -- ($(P)+(0.8,1.6)$);
+  \draw[->, thick] (P) -- ++(1.578,-0.263) node[below right=-2pt] {$\tau$};
+  \draw[->, very thick, bookaccent] (P) -- ++(0.8,1.6)
+    node[above] {$X$};
+  \draw[->, very thick, bookpitfall] (P) -- ++(0.519,-0.087);
+  \fill (P) circle (1.1pt);
+  \node[above left=1pt] at (P) {$c(t)$};
+  \node[bookpitfall, below=3pt] at ($(P)+(0.2,-0.05)$)
+    {\small $\inner X\tau\,\tau$};
+  \node[align=left] at (7.4,0.9)
+    {$(RX)(\tau) = \inner X\tau$\\[2pt]
+     $=$ component of $X$\\[2pt]
+     \phantom{$=$} along the curve};
+\end{tikzpicture}
+\caption{The work form of $X$, evaluated on the unit tangent $\tau$ of a
+curve at the point $c(t)$, is the component of $X$ along the curve; the
+component across the curve (dashed) does no work. In the picture
+$\inner X\tau\approx0.33$: the projection $\inner X\tau\,\tau$ is about
+a third of $\tau$.}
+\label{vector-calculus:fig:work}
+\end{figure}
+
+\Needspace{20\baselineskip}
+The flux form takes $n - 1$ vectors $v_2,\dots,v_n$. It gives
+$\operatorname{vol}(X, v_2,\dots,v_n)$, the signed volume of the
+parallelepiped that they span with $X$. For $n = 3$ this is the amount of
+fluid that crosses the parallelogram on $v_2$ and $v_3$ in a unit of time, when
+$X$ is the velocity of the fluid (\cref{vector-calculus:fig:flux}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \coordinate (A) at (0,0);
+  \coordinate (B) at (3.0,0.35);
+  \coordinate (C) at (4.1,1.45);
+  \coordinate (D) at (1.1,1.1);
+  \coordinate (X) at (1.3,2.3);
+  \fill[bookintuition!20] (A) -- (B) -- (C) -- (D) -- cycle;
+  \draw[bookintuition!70!black, thick] (A) -- (B) -- (C) -- (D) -- cycle;
+  \draw[black!45] ($(A)+(X)$) -- ($(B)+(X)$) -- ($(C)+(X)$)
+    -- ($(D)+(X)$) -- cycle;
+  \draw[black!45] (B) -- ($(B)+(X)$) (C) -- ($(C)+(X)$);
+  \draw[black!45, dashed] (D) -- ($(D)+(X)$);
+  \draw[->, very thick, bookaccent] (A) -- ($(A)+(X)$)
+    node[above left=-1pt] {$X$};
+  \draw[->, thick] (A) -- (B) node[below] {$v_2$};
+  \draw[->, thick] (A) -- node[pos=0.72, below right=-1pt] {$v_3$} (D);
+  \draw[->, very thick, bookpitfall] (A) -- (-0.25,2.1)
+    node[left] {$\inner X\nu\,\nu$};
+  \draw[bookpitfall, dashed] (-0.25,2.1) -- ($(A)+(X)$);
+  \node at (2.3,0.75) {$S$};
+  \node[align=left] at (8.3,1.5)
+    {$\operatorname{vol}(X, v_2, v_3)$\\[2pt]
+     $=$ volume of the slanted box\\[2pt]
+     $= \inner X\nu\,\times$ area of its base};
+\end{tikzpicture}
+\caption{The flux form of $X$, evaluated on two small vectors tangent
+to a surface, is the signed volume of the box that they span with $X$: what
+flows through the small parallelogram in a unit of time if $X$ is a
+velocity. Only the component of $X$ along the normal counts; sliding
+along the surface carries nothing through it.}
+\label{vector-calculus:fig:flux}
+\end{figure}
+
+\begin{example}[One vector, two forms]\label{vector-calculus:ex:numbers}
+In $\R^3$ with its usual inner product and orientation, let $X = (1, 2, 3)$ at
+some point. The work form is
+$RX = \dd x_1 + 2\,\dd x_2 + 3\,\dd x_3$. On the displacement
+$v = (1, 0, 1)$ it gives $1 + 3 = 4$, which is $\inner Xv$.
+
+The flux form takes two vectors. On $e_1$ and $e_2$, which span a horizontal
+unit square,
+\[
+  (i_X\operatorname{vol})(e_1, e_2) = \det[X\ \ e_1\ \ e_2]
+  = \det\begin{bmatrix}1 & 1 & 0\\ 2 & 0 & 1\\ 3 & 0 & 0\end{bmatrix}
+  = 3 ,
+\]
+the vertical component of $X$: only this component crosses the square. In the
+same way the values on $(e_2, e_3)$ and $(e_3, e_1)$ are $1$ and $2$. So
+\[
+  i_X\operatorname{vol} = 1\,\dd x_2\wedge\dd x_3
+  + 2\,\dd x_3\wedge\dd x_1 + 3\,\dd x_1\wedge\dd x_2 .
+\]
+The three numbers are the same, but the two forms are different objects: one
+is integrated along curves, the other over surfaces.
+\end{example}
+
+The following rule for the interior product will be used all along the
+chapter.
+
+\begin{lemma}[A covector and an $n$-form]\label{vector-calculus:lem:covector}
+Let $\mu$ be an $n$-form on a manifold $M$ of dimension $n$ and $X$ a vector
+field.
+\begin{enumerate}
+  \item For a $1$-form $\beta$,
+        $\beta\wedge i_X\mu = \beta(X)\,\mu$.
+  \item For a function $f$,
+        $\dd(f\,i_X\mu) = \dd f(X)\,\mu + f\,\dd(i_X\mu)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item The form $\beta\wedge\mu$ has degree $n + 1$, so it is $0$. By (1) of
+        \cref{differential-forms:prop:interior}, with $\beta$ of degree $1$,
+        \[
+          0 = i_X(\beta\wedge\mu) = \beta(X)\,\mu - \beta\wedge i_X\mu .
+        \]
+  \item By the product rule for $\dd$ (\cref{differential-forms:thm:d}),
+        $\dd(f\,i_X\mu) = \dd f\wedge i_X\mu + f\,\dd(i_X\mu)$, and the first
+        term is $\dd f(X)\,\mu$ by (1) for $\beta = \dd f$. \qedhere
+\end{enumerate}
+\end{proof}
+
+For $X = (1, 2, 3)$ and $\beta = \dd x_3$, for instance, (1) says that
+$\dd x_3\wedge i_X\operatorname{vol} = 3\operatorname{vol}$: in the expression
+of $i_X\operatorname{vol}$ above, only the term
+$3\,\dd x_1\wedge\dd x_2$ survives.
+
+\begin{proposition}[Flux form and Hodge star]\label{vector-calculus:prop:star}
 The flux form is the Hodge star of the work form:
 $i_X\operatorname{vol} = \star(RX)$. Consequently $X\mapsto
 i_X\operatorname{vol}$ is a bijection from vector fields onto
@@ -77,25 +216,27 @@ $(n - 1)$-forms.
 \end{proposition}
 
 \begin{proof}
-Fix a point, let $v = X(p)$ and let $\beta$ be a covector.
+\leavevmode
 \begin{enumerate}
-  \item \emph{A vanishing form.} $\beta\wedge\operatorname{vol}$ has
-        degree $n + 1$, so it is $0$.
-  \item \emph{Interior product.} By (1) of
-        \cref{differential-forms:prop:interior}, with $\beta$ of degree
-        $1$,
-        $0 = i_v(\beta\wedge\operatorname{vol}) = \beta(v)
-        \operatorname{vol} - \beta\wedge i_v\operatorname{vol}$.
-  \item \emph{Riesz.} The Riesz map preserves inner products, and
-        $\beta(v) = \inner{R^{-1}\beta}v = \inner\beta{Rv}$.
-  \item \emph{Conclusion.} So $\beta\wedge i_v\operatorname{vol} =
-        \inner\beta{Rv}\operatorname{vol}$ for every covector $\beta$.
+  \item \emph{The equality.} The star of the covector $Rv$ is defined by the
+        products with covectors, so we compute these products. Fix a point
+        $p$, let $v = X(p)$ and let $\beta$ be a covector at $p$. By
+        \cref{vector-calculus:lem:covector}~(1),
+        $\beta\wedge i_v\operatorname{vol} = \beta(v)\operatorname{vol}$.
+        The Riesz map preserves inner products, so
+        $\beta(v) = \inner{R^{-1}\beta}v = \inner\beta{Rv}$. Hence
+        \[
+          \beta\wedge i_v\operatorname{vol}
+          = \inner\beta{Rv}\operatorname{vol}
+          \qquad\text{for every covector }\beta .
+        \]
         By \cref{multilinear-algebra:thm:hodge} (with $k = 1$),
-        $\star(Rv)$ is the only form with this property, so
+        $\star(Rv)$ is the only form with this property; therefore
         $i_v\operatorname{vol} = \star(Rv)$.
-  \item \emph{Bijection.} At each point $R$ is invertible and
+  \item \emph{A bijection at each point.} At each point $R$ is invertible and
         $\star\star = \pm1$, so $v\mapsto\star(Rv)$ is a linear bijection
-        from $T_pM$ onto the $(n - 1)$-covectors. For smoothness, take
+        from $T_pM$ onto the $(n - 1)$-covectors.
+  \item \emph{Smooth fields correspond to smooth forms.} Take
         a positive chart, where $\operatorname{vol} = \sqrt{\det G}\,
         \dd x_1\wedge\dots\wedge\dd x_n$, and $X = \sum_iX_i\,\partial_i$.
         By (2) of \cref{differential-forms:prop:interior},
@@ -106,28 +247,33 @@ Fix a point, let $v = X(p)$ and let $\beta$ be a covector.
         \]
         So the component $\omega_i$ of the form on the $i$th basis
         $(n - 1)$-form is $(-1)^{i-1}\sqrt{\det G}\,X_i$, and conversely
-        $X_i = (-1)^{i-1}\omega_i/\sqrt{\det G}$: the components of the
-        form are smooth exactly when those of the field are, because
-        $\sqrt{\det G}$ is smooth and positive. Therefore the map and
-        its inverse send smooth fields to smooth forms and back.
-                \qedhere
+        $X_i = (-1)^{i-1}\omega_i/\sqrt{\det G}$. Since
+        $\sqrt{\det G}$ is smooth and positive, the components of the
+        form are smooth if and only if those of the field are. \qedhere
 \end{enumerate}
 \end{proof}
 
+Functions correspond to $n$-forms in the same way, and here any $n$-form
+without zero can play the part of $\operatorname{vol}$.
+
 \begin{lemma}[Mass forms]\label{vector-calculus:lem:mass}
-The map $h\mapsto h\operatorname{vol}$ is a bijection from the smooth
-functions on $M$ onto the $n$-forms on $M$.
+Let $\mu$ be an $n$-form without zero on a manifold $M$ of dimension $n$. The
+map $h\mapsto h\mu$ is a bijection from the smooth
+functions on $M$ onto the $n$-forms on $M$. In particular, on an oriented
+Riemannian manifold every $n$-form is the mass form of exactly one function.
 \end{lemma}
 
 \begin{proof}
 Let $\eta$ be an $n$-form. At each point $p$, $\Lambda^nT_p^*M$ is a line
-and $\operatorname{vol}(p)\neq0$ is a basis of this line; therefore there
+and $\mu(p)\neq0$ is a basis of this line; therefore there
 is exactly one number $h(p)$ with
-$\eta(p) = h(p)\operatorname{vol}(p)$.
+$\eta(p) = h(p)\,\mu(p)$.
 
-The function $h$ is smooth: in a positive chart, with
-$\eta = g\,\dd x_1\wedge\dots\wedge\dd x_n$, $h = g/\sqrt{\det G}$ is a
-quotient of smooth functions with a positive denominator.
+The function $h$ is smooth: in a chart, with
+$\eta = g\,\dd x_1\wedge\dots\wedge\dd x_n$ and
+$\mu = \rho\,\dd x_1\wedge\dots\wedge\dd x_n$, $h = g/\rho$ is a
+quotient of smooth functions whose denominator is nowhere $0$. For
+$\mu = \operatorname{vol}$ this is the last claim.
 \end{proof}
 
 \begin{example}[A vertical field in space]\label{vector-calculus:ex:star}
@@ -140,6 +286,10 @@ a parallelogram on the horizontal plane, how much of a vertical flow
 crosses it.
 \end{example}
 
+\paragraph{Hypersurfaces.} The flux form is integrated over the submanifolds of
+dimension $n - 1$. We need an orientation of them, and it will come from a
+normal vector.
+
 Let $n\geq2$. A \emph{hypersurface} $S$ of $M$ is a submanifold of
 dimension $n - 1$. A \emph{unit normal} of $S$ is a smooth field $\nu$ of unit
 vectors along $S$, orthogonal to its tangent spaces. It orients $S$ by
@@ -147,7 +297,7 @@ the rule of \cref{stokes:ex:orientations}: a basis $(v_2,\dots,v_n)$ of
 $T_pS$ is positive when $(\nu, v_2,\dots,v_n)$ is a positive basis of
 $T_pM$.
 
-\begin{lemma}\label{vector-calculus:lem:normal}
+\begin{lemma}[Orientation by a normal]\label{vector-calculus:lem:normal}
 Let $\nu$ be a unit normal of a hypersurface $S$. The $(n - 1)$-form
 $\operatorname{vol}_S$ on $S$ given by
 $\operatorname{vol}_S(p)(v_2,\dots,v_n)
@@ -159,16 +309,23 @@ by $\nu$. In particular that rule is an orientation of $S$.
 \end{lemma}
 
 \begin{proof}
-Smoothness: in a positive chart of $M$, $\operatorname{vol}
+\emph{Smoothness.} In a positive chart of $M$, $\operatorname{vol}
 = \sqrt{\det G}\,\dd x_1\wedge\dots\wedge\dd x_n$ and the components of
-$\nu$ are smooth functions on $S$, so the components of
+$\nu$ are smooth functions on $S$. So the components of
 $\operatorname{vol}_S$, read in a chart of $S$, are sums of products of
-smooth functions. A basis $(v_2,\dots,v_n)$ of $T_pS$, completed by
-$\nu(p)$, which is non-zero and orthogonal to $T_pS$, is a basis of
-$T_pM$, on which $\operatorname{vol}(p)\neq0$: so
-$\operatorname{vol}_S(p)\neq0$, and $\operatorname{vol}_S$ is positive
-exactly on the bases that $\nu$ declares positive.
+smooth functions.
+
+\emph{No zero.} Let $(v_2,\dots,v_n)$ be a basis of $T_pS$. The vector
+$\nu(p)$ is non-zero and orthogonal to $T_pS$, so
+$(\nu(p), v_2,\dots,v_n)$ is a basis of
+$T_pM$, on which $\operatorname{vol}(p)$ is not $0$. Hence
+$\operatorname{vol}_S(p)\neq0$. Moreover $\operatorname{vol}_S(p)$ is positive
+on $(v_2,\dots,v_n)$ if and only if $\nu$ declares this basis positive.
 \end{proof}
+
+A hypersurface can have a unit normal and its opposite, or none at all, like
+the M\"obius band in space. For the boundary of a domain there is a natural
+choice.
 
 \begin{lemma}[Outward unit normal]\label{vector-calculus:lem:outward}
 Let $n\geq2$ and let $D$ be a domain with smooth boundary in $M$. There is
@@ -184,18 +341,22 @@ vectors, $w$ and $-w$. In an adapted chart $(U, x)$ of kind (iii),
 $T_p\partial D = \ker\dd x_1(p)$ (\cref{stokes:prop:boundary}), so
 $\dd x_1(w)\neq0$, and exactly one of the two vectors is outward.
 
-\emph{Existence and smoothness.} In the same chart, let $\nabla x_1$ be
-the gradient of $x_1$ for the metric, a smooth field without zero, and
-$\nu = \nabla x_1/\norm{\nabla x_1}$ on $\partial D\cap U$. The vector
+\emph{Existence and smoothness.} In the same chart, let
+$Z = \operatorname{grad}x_1$ be
+the gradient of $x_1$ for the metric
+(\cref{riemannian-optimization:def:gradient}), a smooth field without zero, and
+$\nu = Z/\norm Z$ on $\partial D\cap U$. The vector
 $\nu(p)$ is orthogonal to $T_p\partial D$, since
-$\inner{\nabla x_1}w = \dd x_1(w) = 0$ for $w\in\ker\dd x_1(p)$. It is
-outward, since $\dd x_1(\nu) = \norm{\nabla x_1} > 0$. By uniqueness these
+$\inner Zw = \dd x_1(w) = 0$ for $w\in\ker\dd x_1(p)$. It is
+outward, since $\dd x_1(\nu) = \inner Z\nu = \norm Z > 0$. By uniqueness these
 local fields agree on overlaps; therefore they form a smooth unit normal
 of $\partial D$.
 
 \emph{Orientation.} The rule for a unit normal and
 \cref{stokes:def:bdry-orientation} are the same rule for this $\nu$.
 \end{proof}
+
+We can now say what the integrals of the two forms are.
 
 \begin{proposition}[What the two forms integrate]
 \label{vector-calculus:prop:integrals}
@@ -233,7 +394,7 @@ Let $X$ be a vector field on $M$.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} The integral of a $1$-form along a curve
+  \item \emph{Proof of (1).} The integral of a $1$-form along a curve
         (\cref{stokes:sec:forms}) is
         \[
           \int_cRX = \int(RX)(c(t))(c'(t))\,\dd t ,
@@ -260,86 +421,18 @@ Let $X$ be a vector field on $M$.
 \end{enumerate}
 \end{proof}
 
-\Needspace{16\baselineskip}
-\Cref{vector-calculus:fig:work} shows (1) at one point of a curve, for a
-field in the plane.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.5]
-  \draw[bookintuition!70!black, very thick] (0,0) .. controls (1.5,1.6)
-    and (3.5,-0.6) .. (5.2,1.0)
-    node[right, black] {$c$};
-  \coordinate (P) at (2.525,0.5);
-  \draw[bookpitfall, dashed] ($(P)+(0.519,-0.087)$) -- ($(P)+(0.8,1.6)$);
-  \draw[->, thick] (P) -- ++(1.578,-0.263) node[below right=-2pt] {$\tau$};
-  \draw[->, very thick, bookaccent] (P) -- ++(0.8,1.6)
-    node[above] {$X$};
-  \draw[->, very thick, bookpitfall] (P) -- ++(0.519,-0.087);
-  \fill (P) circle (1.1pt);
-  \node[above left=1pt] at (P) {$c(t)$};
-  \node[bookpitfall, below=3pt] at ($(P)+(0.2,-0.05)$)
-    {\small $\inner X\tau\,\tau$};
-  \node[align=left] at (7.4,0.9)
-    {$(RX)(\tau) = \inner X\tau$\\[2pt]
-     $=$ component of $X$\\[2pt]
-     \phantom{$=$} along the curve};
-\end{tikzpicture}
-\caption{The work form of $X$, evaluated on the unit tangent $\tau$ of a
-curve at the point $c(t)$, is the component of $X$ along the curve; the
-component across the curve (dashed) does no work. In the picture
-$\inner X\tau\approx0.33$: the projection $\inner X\tau\,\tau$ is about
-a third of $\tau$.}
-\label{vector-calculus:fig:work}
-\end{figure}
-
-\Needspace{21\baselineskip}
 \begin{example}[Flux of the radial field through a sphere]
 \label{vector-calculus:ex:flux}
 In $\R^3$ let $E(x) = x$ and $S$ the sphere of radius $r$ with outward
 normal $\nu = x/r$. Then $\inner E\nu = r$ on $S$, and the flux of $E$
 is $r\cdot4\pi r^2 = 4\pi r^3$. For $r = 1$ this is the value $4\pi$ of
 \cref{stokes:ex:sphere}, where $\sigma = i_E\operatorname{vol}$.
-\Cref{vector-calculus:fig:flux} shows the flux form on a small piece of
-a surface.
 \end{example}
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.0]
-  \coordinate (A) at (0,0);
-  \coordinate (B) at (3.0,0.35);
-  \coordinate (C) at (4.1,1.45);
-  \coordinate (D) at (1.1,1.1);
-  \coordinate (X) at (1.3,2.3);
-  \fill[bookintuition!20] (A) -- (B) -- (C) -- (D) -- cycle;
-  \draw[bookintuition!70!black, thick] (A) -- (B) -- (C) -- (D) -- cycle;
-  \draw[black!45] ($(A)+(X)$) -- ($(B)+(X)$) -- ($(C)+(X)$)
-    -- ($(D)+(X)$) -- cycle;
-  \draw[black!45] (B) -- ($(B)+(X)$) (C) -- ($(C)+(X)$);
-  \draw[black!45, dashed] (D) -- ($(D)+(X)$);
-  \draw[->, very thick, bookaccent] (A) -- ($(A)+(X)$)
-    node[above left=-1pt] {$X$};
-  \draw[->, thick] (A) -- (B) node[below] {$v_2$};
-  \draw[->, thick] (A) -- node[pos=0.72, below right=-1pt] {$v_3$} (D);
-  \draw[->, very thick, bookpitfall] (A) -- (-0.25,2.1)
-    node[left] {$\inner X\nu\,\nu$};
-  \draw[bookpitfall, dashed] (-0.25,2.1) -- ($(A)+(X)$);
-  \node at (2.3,0.75) {$S$};
-  \node[align=left] at (8.3,1.5)
-    {$\operatorname{vol}(X, v_2, v_3)$\\[2pt]
-     $=$ volume of the slanted box\\[2pt]
-     $= \inner X\nu\,\times$ area of its base};
-\end{tikzpicture}
-\caption{The flux form of $X$, evaluated on two small vectors tangent
-to a surface, is the signed volume of the box that they span with $X$: what
-flows through the small parallelogram in a unit of time if $X$ is a
-velocity. Only the component of $X$ along the normal counts; sliding
-along the surface carries nothing through it.}
-\label{vector-calculus:fig:flux}
-\end{figure}
+\Needspace{13\baselineskip}
+\Cref{vector-calculus:tab:dictionary} collects the correspondences.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -383,6 +476,9 @@ Let $f$ be a function and $X$ a vector field on $M$.
         $i_{\operatorname{curl}X}\operatorname{vol} = \dd(RX)$.
 \end{enumerate}
 \end{definition}
+
+Read the three lines as one recipe: turn the function or the field into a
+form, apply $\dd$, and turn the result back.
 
 These fields and functions exist and are unique: the divergence because
 every $n$-form is the mass form of exactly one function
@@ -460,10 +556,17 @@ and, for $n = 3$,
 \begin{example}[A rotation and a dilation]
 \label{vector-calculus:ex:cartesian}
 In $\R^3$, the field $X = (-x_2, x_1, 0)$ of a rotation about the third
-axis has $\operatorname{div}X = 0$ and $\operatorname{curl}X =
-(0 - 0, 0 - 0, 1 + 1) = (0, 0, 2)$: twice the angular velocity, along
-the axis. The field $E = (x_1, x_2, x_3)$ has $\operatorname{div}E = 3$
-and $\operatorname{curl}E = 0$; it is the gradient of
+axis has $\operatorname{div}X = 0$ and
+\[
+  \operatorname{curl}X = (0 - 0,\ 0 - 0,\ 1 + 1) = (0, 0, 2) :
+\]
+twice the angular velocity, along
+the axis. Through forms, the same computation is
+$RX = x_1\,\dd x_2 - x_2\,\dd x_1$, then
+$\dd(RX) = 2\,\dd x_1\wedge\dd x_2$, the flux form of $(0, 0, 2)$.
+
+The field $E = (x_1, x_2, x_3)$ has $\operatorname{div}E = 3$
+and $\operatorname{curl}E = 0$. It is the gradient of
 $\frac12\norm x^2$.
 \end{example}
 
@@ -485,29 +588,36 @@ $\frac12\norm x^2$.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} The flux form of $fX$ is $f\,i_X\operatorname{vol}$.
-        By the product rule for $\dd$,
-        $\dd(f\,i_X\operatorname{vol}) = \dd f\wedge i_X\operatorname{vol}
-        + f\,\dd(i_X\operatorname{vol})$, and $\dd f\wedge
-        i_X\operatorname{vol} = \dd f(X)\operatorname{vol}$ (steps~1
-        and~2 of the proof of \cref{vector-calculus:prop:star} with
-        $\beta = \dd f$, which use only that the form has degree $n$). So
-        $\dd(i_{fX}\operatorname{vol}) = \bigl(\dd f(X) +
-        f\operatorname{div}X\bigr)\operatorname{vol}$.
-  \item \emph{$\operatorname{curl}\operatorname{grad} = 0$.} The work form
+  \item The flux form of $fX$ is $f\,i_X\operatorname{vol}$. By
+        \cref{vector-calculus:lem:covector}~(2) with
+        $\mu = \operatorname{vol}$,
+        \[
+          \dd(i_{fX}\operatorname{vol})
+          = \dd f(X)\operatorname{vol} + f\,\dd(i_X\operatorname{vol})
+          = \bigl(\dd f(X) + f\operatorname{div}X\bigr)
+            \operatorname{vol} .
+        \]
+  \item \emph{The curl of a gradient.} The work form
         of $\operatorname{grad}f$ is $\dd f$, so the flux form of its
         curl is $\dd(\dd f) = 0$, and a field with flux form $0$ is $0$
         (\cref{vector-calculus:prop:star}).
-  \item \emph{$\operatorname{div}\operatorname{curl} = 0$.} The flux form
+
+        \emph{The divergence of a curl.} The flux form
         of $\operatorname{curl}X$ is $\dd(RX)$, so the mass form of its
         divergence is $\dd(\dd(RX)) = 0$.
-  \item \emph{(3).} By \cref{differential-forms:thm:poincare}: if
-        $\operatorname{curl}X = 0$, then $\dd(RX) = 0$, so $RX = \dd f$
-        and $X = \operatorname{grad}f$. If $\operatorname{div}Y = 0$,
+  \item Both parts are the Poincar\'e lemma
+        (\cref{differential-forms:thm:poincare}): on a star-shaped open set a
+        closed form of positive degree is exact. If
+        $\operatorname{curl}X = 0$, then $\dd(RX) = 0$, so $RX = \dd f$ for
+        some function $f$,
+        and $X = \operatorname{grad}f$.
+
+        If $\operatorname{div}Y = 0$,
         then $\dd(i_Y\operatorname{vol}) = 0$, so $i_Y\operatorname{vol}
-        = \dd\alpha$ for a $1$-form $\alpha$; with $Z = R^{-1}\alpha$,
-        the flux form of $\operatorname{curl}Z$ is $\dd(RZ) = \dd\alpha
-        = i_Y\operatorname{vol}$, so $Y = \operatorname{curl}Z$.
+        = \dd\alpha$ for some $1$-form $\alpha$. Put $Z = R^{-1}\alpha$, the
+        field with the work form $\alpha$. The flux form of
+        $\operatorname{curl}Z$ is $\dd(RZ) = \dd\alpha
+        = i_Y\operatorname{vol}$; therefore $Y = \operatorname{curl}Z$.
         \qedhere
 \end{enumerate}
 \end{proof}
@@ -515,10 +625,13 @@ $\frac12\norm x^2$.
 \begin{example}[A potential for a curl-free field]
 \label{vector-calculus:ex:identities}
 In $\R^3$ let $X = (x_2x_3, x_1x_3, x_1x_2)$. Its curl is
-$(x_1 - x_1, x_2 - x_2, x_3 - x_3) = 0$, so it is a gradient. The
+$(x_1 - x_1, x_2 - x_2, x_3 - x_3) = 0$, so $X$ is a gradient. The
 potential of \cref{differential-forms:cor:potential}, from the origin, is
-$f(x) = \int_0^1\inner{X(tx)}x\,\dd t = \int_0^13t^2x_1x_2x_3\,\dd t =
-x_1x_2x_3$, and indeed $\operatorname{grad}(x_1x_2x_3) = X$.
+\[
+  f(x) = \int_0^1\inner{X(tx)}x\,\dd t
+  = \int_0^13t^2x_1x_2x_3\,\dd t = x_1x_2x_3 ,
+\]
+and indeed $\operatorname{grad}(x_1x_2x_3) = X$.
 \end{example}
 
 \begin{pitfall}[On a domain with a hole, (3) fails]
@@ -533,7 +646,9 @@ identities (2) are local, the potentials are not.
         by the projection $(x_1, x_2, x_3)\mapsto(x_1, x_2)$. The angle
         form is closed, hence so is its pull-back
         (\cref{differential-forms:thm:natural}): so
-        $\operatorname{curl}X = 0$. But its circulation along the unit
+        $\operatorname{curl}X = 0$.
+
+        But the circulation of $X$ along the unit
         circle of the plane $x_3 = 0$ is $2\pi$
         (\cref{stokes:ex:computing}), while the circulation of a
         gradient along a closed curve is $0$
@@ -544,7 +659,9 @@ identities (2) are local, the potentials are not.
         $Y = E/r^3$ with $E(x) = x$ and $r = \norm x$ has divergence $0$
         (\cref{vector-calculus:exr:2}). Its flux through the unit sphere
         is $\int_{S^2}\inner Y\nu\,\dd\sigma = \int_{S^2}1\,\dd\sigma =
-        4\pi$, because $\inner Y\nu = \norm x^2/r^3 = 1$ there. If $Y$
+        4\pi$, because $\inner Y\nu = \norm x^2/r^3 = 1$ there.
+
+        If $Y$
         were $\operatorname{curl}Z$, its flux form would be the exact
         form $\dd(RZ)$, whose integral over the sphere, a compact
         surface without boundary, is $0$
@@ -585,27 +702,53 @@ shear.
 \caption{Three fields of the plane and a circle; the arrows are drawn
 $0.3$ times as long as the vectors, and a dot marks a zero of the field.
 Left: the field
-leaves the disc through its whole boundary; the flux is the divergence
-times the area. Centre: nothing leaves, but the field runs along the
-circle; the circulation is the curl, here the function
-$\partial_1X_2 - \partial_2X_1$, times the area. Right: a shear has no
-divergence, and a circulation that is easy to miss: the field points to
-the right along the top of the circle and to the left along the bottom,
+leaves the disc through its whole boundary. Centre: nothing leaves, but the
+field runs along the
+circle. Right: a shear; along the top of the circle the field points to
+the right and along the bottom to the left,
 against the counterclockwise direction both times.}
 \label{vector-calculus:fig:fields}
 \end{figure}
 
+The curl of a field of the plane means here the function
+$\partial_1X_2 - \partial_2X_1$. On the circle of radius $r$ the flux and the
+circulation can be computed by hand.
+\begin{itemize}
+  \item For $X = (x, y)$, $\inner X\nu = r$ and the flux is $r\cdot2\pi r
+        = 2\cdot\pi r^2$: the divergence times the area.
+  \item For $X = (-y, x)$, $\inner X\tau = r$ and the circulation is again
+        $2\cdot\pi r^2$: the curl times the area.
+  \item For the shear $X = (y, 0)$ and $c(t) = (r\cos t, r\sin t)$, the
+        circulation is
+        \[
+          \int_0^{2\pi}\inner{X(c(t))}{c'(t)}\,\dd t
+          = \int_0^{2\pi}r\sin t\cdot(-r\sin t)\,\dd t = -\pi r^2 ,
+        \]
+        again the curl times the area.
+\end{itemize}
+The theorems of \cref{vector-calculus:sec:theorems} explain these equalities:
+here the divergence and the curl are constant.
+
 \section{What each operator needs}\label{vector-calculus:sec:needs}
 
-The gradient needs an inner product and no orientation. The curl needs
+The three operators were defined with the same data, an inner product and an
+orientation. Do they need all of it?
+
+The gradient needs an inner product and no orientation.
+
+The curl needs
 an inner product, an orientation, and $n = 3$: in other dimensions
 $\dd(RX)$ is a $2$-form, with $\binom n2$ components, while flux forms have
-degree $n - 1\neq2$. In the plane it is a function times
+degree $n - 1\neq2$. In the plane $\dd(RX)$ is a function times
 $\operatorname{vol}$, the function
-$\partial_1X_2 - \partial_2X_1$ of \cref{stokes:ex:green}
-(\cref{vector-calculus:fig:fields}). The
-divergence needs much less than its definition suggests.
+$\partial_1X_2 - \partial_2X_1$ of \cref{stokes:ex:green}.
 
+The
+divergence needs much less than its definition suggests: in the equation
+$\dd(i_X\operatorname{vol}) = (\operatorname{div}X)\operatorname{vol}$ only the
+volume form occurs.
+
+\Needspace{8\baselineskip}
 \begin{definition}[Divergence for a volume]\label{vector-calculus:def:div-mu}
 Let $\mu$ be an $n$-form without zero on a manifold $M$. The
 \emph{divergence} of a vector field $X$ with respect to $\mu$ is the
@@ -615,7 +758,10 @@ function $\operatorname{div}_\mu X$ such that
 \]
 \end{definition}
 
-\begin{proposition}\label{vector-calculus:prop:div-mu}
+There is exactly one such function, by \cref{vector-calculus:lem:mass}.
+
+\begin{proposition}[Computing the divergence]
+\label{vector-calculus:prop:div-mu}
 \begin{enumerate}
   \item In a chart in which $\mu = \rho\,\dd x_1\wedge\dots\wedge
         \dd x_n$,
@@ -623,7 +769,7 @@ function $\operatorname{div}_\mu X$ such that
           \operatorname{div}_\mu X
           = \frac1\rho\sum_i\frac{\partial(\rho X_i)}{\partial x_i} .
         \]
-                On an oriented Riemannian manifold with
+        On an oriented Riemannian manifold with
         $\mu = \operatorname{vol}$, $\rho = \sqrt{\det G}$ in a positive
         chart.
   \item $\operatorname{div}_{c\mu} = \operatorname{div}_\mu$ for a
@@ -639,7 +785,7 @@ function $\operatorname{div}_\mu X$ such that
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} As in step~1 of the proof of
+  \item As in step~1 of the proof of
         \cref{vector-calculus:thm:cartesian}, with $\rho\,\dd x_1\wedge
         \dots\wedge\dd x_n$ in place of $\operatorname{vol}$,
         \[
@@ -652,23 +798,35 @@ function $\operatorname{div}_\mu X$ such that
         the coefficient of $\mu$. On a Riemannian manifold $\mu =
         \operatorname{vol} = \sqrt{\det G}\,\dd x_1\wedge\dots\wedge\dd
         x_n$ in a positive chart.
-  \item \emph{(3).} $i_X(h\mu) = h\,i_X\mu$, and by the product rule and
-        steps~1 and~2 of the proof of \cref{vector-calculus:prop:star},
-        which use only that $\mu$ has degree $n$,
-        $\dd(h\,i_X\mu) = \dd h\wedge i_X\mu + h\,\dd(i_X\mu)
-        = \bigl(\dd h(X) + h\operatorname{div}_\mu X\bigr)\mu$. Divide by
-        $h$ to read the coefficient of $h\mu$.
-  \item \emph{(2)} is the case of a constant $h = c$, where $\dd h = 0$.
+  \item This is the case of a constant $h = c$ in (3), where $\dd h = 0$; the
+        proof of (3) does not use (2).
         Changing the orientation replaces $\operatorname{vol}$ by
-        $-\operatorname{vol}$. \qedhere
+        $-\operatorname{vol}$, the case $c = -1$.
+  \item We have $i_X(h\mu) = h\,i_X\mu$, and by
+        \cref{vector-calculus:lem:covector}~(2)
+        \[
+          \dd(h\,i_X\mu)
+          = \dd h(X)\,\mu + h\,\dd(i_X\mu)
+          = \Bigl(\frac{\dd h(X)}h + \operatorname{div}_\mu X\Bigr)\,h\mu ,
+        \]
+        where the coefficient of $h\mu$ is $\operatorname{div}_{h\mu}X$.
+        \qedhere
 \end{enumerate}
 \end{proof}
+
+On $\R$, for instance, let $\mu = \dd x$ and $h(x) = e^x$. The field
+$X = \partial_x$ has $\operatorname{div}_\mu X = 0$ and
+$\operatorname{div}_{h\mu}X = e^{-x}(e^x)' = 1$. The translation to the right
+preserves lengths; but when lengths are weighted by $e^x$, it moves every
+interval to a place where the interval weighs more.
 
 \begin{keyidea}
 The divergence of a vector field is defined as soon as volumes are:
 by a volume form up to a constant factor, or by a smooth positive density
 (\cref{stokes:def:density}), since such a density is locally a volume form
-up to sign. No inner product is involved. If the volume is multiplied by
+up to sign. No inner product is involved.
+
+If the volume is multiplied by
 a function that is not constant, the divergence of some fields changes,
 by (3).
 
@@ -692,18 +850,25 @@ and a function $f$,
   = \frac{\partial f}{\partial r}\,\partial_r
     + \frac1{r^2}\frac{\partial f}{\partial\theta}\,\partial_\theta .
 \]
-The first is (1) of \cref{vector-calculus:prop:div-mu} with $\rho = r$
+\emph{The divergence} is (1) of \cref{vector-calculus:prop:div-mu} with
+$\rho = r$
 and the coordinates $(r, \theta)$:
-$\operatorname{div}X = \frac1r\bigl(\partial_r(rX_r) +
-\partial_\theta(rX_\theta)\bigr)$, and $\partial_\theta(rX_\theta) =
-r\,\partial_\theta X_\theta$ since $r$ does not depend on $\theta$. The
-second holds because the components of the gradient are
+\[
+  \operatorname{div}X = \frac1r\bigl(\partial_r(rX_r) +
+  \partial_\theta(rX_\theta)\bigr) ,
+\]
+and $\partial_\theta(rX_\theta) =
+r\,\partial_\theta X_\theta$ since $r$ does not depend on $\theta$.
+
+\emph{The gradient} has the components
 $G^{-1}[\dd f]^\top$, with $G^{-1} = \diag(1, 1/r^2)$ and
-$[\dd f] = [\,\partial_rf\ \ \partial_\theta f\,]$. For instance $f = r^2$,
-that is, $x^2 + y^2$, has $\operatorname{grad}f = 2r\,\partial_r$ and
-$\Delta f = \operatorname{div}\operatorname{grad}f =
-\frac1r\partial_r(r\cdot2r) = 4$, as $\partial_x^2f + \partial_y^2f =
-2 + 2$ in Cartesian coordinates.
+$[\dd f] = [\,\partial_rf\ \ \partial_\theta f\,]$.
+
+\emph{A check.} The function $f = r^2$,
+that is, $x^2 + y^2$, has $\operatorname{grad}f = 2r\,\partial_r$, and
+$\operatorname{div}(2r\,\partial_r) =
+\frac1r\partial_r(r\cdot2r) = 4$. In Cartesian coordinates,
+$\operatorname{grad}f = (2x, 2y)$ has the divergence $2 + 2 = 4$.
 \end{example}
 
 \begin{pitfall}[Components in curvilinear coordinates]
@@ -711,15 +876,26 @@ The formula $\sum_i\partial_iX_i$ gives the divergence of every field
 only when $\rho$ is constant, that is, when the coordinates preserve
 volume up to a constant factor. The partial derivatives of every $f$ are
 the components of the gradient only when $G = I$, that is, when the
-coordinate basis is orthonormal at every point. In
+coordinate basis is orthonormal at every point.
+
+In
 \cref{vector-calculus:ex:polar} the two
 fail in different ways: the divergence picks up $\rho = r$, the
-gradient $G^{-1}$. Physics textbooks write these formulas with the
+gradient $G^{-1}$.
+
+Physics textbooks write these formulas with the
 components of $X$ along the unit vectors $\partial_r$ and
-$\frac1r\partial_\theta$, which changes them once more.
+$\frac1r\partial_\theta$, which changes them once more: with
+$X = X_r\,\partial_r + \hat X_\theta\,\frac1r\partial_\theta$ we have
+$X_\theta = \hat X_\theta/r$, and the second term of the divergence becomes
+$\frac1r\partial_\theta\hat X_\theta$.
 \end{pitfall}
 
 \section{The integral theorems}\label{vector-calculus:sec:theorems}
+
+Stokes' theorem applied to the flux form of a field gives the divergence
+theorem. Applied to the work form, it gives the classical theorem of Stokes on
+a surface in space.
 
 \begin{theorem}[Divergence theorem]\label{vector-calculus:thm:divergence}
 Let $n\geq2$, let $D$ be a compact domain with smooth boundary in $M$,
@@ -732,17 +908,24 @@ smooth vector field on $M$. Then
 \end{theorem}
 
 \begin{proof}
-\Cref{stokes:thm:stokes} for $\omega = i_X\operatorname{vol}$ gives
-$\int_D(\operatorname{div}X)\operatorname{vol}
-= \int_{\partial D}i_X\operatorname{vol}$, and the right-hand side is
-the flux by \cref{vector-calculus:prop:integrals}, the boundary
-orientation being that of the outward normal.
+Let $\omega = i_X\operatorname{vol}$, for which
+$\dd\omega = (\operatorname{div}X)\operatorname{vol}$ by the definition of the
+divergence. Since $D$ is compact, \cref{stokes:thm:stokes} gives
+\[
+  \int_D(\operatorname{div}X)\operatorname{vol}
+  = \int_{\partial D}i_X\operatorname{vol} .
+\]
+The left-hand side is the integral of $\operatorname{div}X$ for the Riemannian
+volume. The boundary orientation of $\partial D$ is that of the outward unit
+normal (\cref{vector-calculus:lem:outward}); therefore, by
+\cref{vector-calculus:prop:integrals}~(2), the right-hand side is
+$\int_{\partial D}\inner X\nu\,\dd\sigma$.
 \end{proof}
 
 For $n = 1$ the boundary is a finite set of points and no flux integral
-is available, but \cref{stokes:thm:stokes} still applies to
-$i_X\operatorname{vol}$, a function, and gives the signed sum of its
-values there: the fundamental theorem of calculus.
+is available. \Cref{stokes:thm:stokes} still applies to
+$i_X\operatorname{vol}$, which is then a function, and gives the signed sum of
+its values at these points: the fundamental theorem of calculus.
 
 \begin{example}[The area of a sphere]\label{vector-calculus:ex:divergence}
 In $\R^n$ let $D$ be the unit ball and $E(x) = x$. Then
@@ -785,6 +968,12 @@ rate at which the field creates volume. \Cref{ch:odes-flows} makes
 this exact, as the rate of change of the volume of a set carried by
 the flow of $X$.
 
+In the plane, for $X = (x^2, 0)$ and $p = (a, b)$, the mean of
+$\operatorname{div}X = 2x$ over the disc $B_r$ is $2a$, by symmetry around $p$.
+So the quotient of the corollary is $2a = \operatorname{div}X(p)$ for every
+$r$. For $a > 0$, more fluid leaves on the right of the disc than enters on the
+left.
+
 \begin{theorem}[Kelvin--Stokes]\label{vector-calculus:thm:kelvin-stokes}
 Let $n = 3$. Let $S$ be a surface in $M$ with unit normal $\nu$, $D$ a
 compact domain with smooth boundary in $S$, and $\tau$ the unit tangent
@@ -798,14 +987,22 @@ orientation. For a smooth vector field $X$,
 
 \begin{proof}
 Let $\iota$ be the inclusion of $S$, oriented by $\nu$
-(\cref{vector-calculus:lem:normal}). \Cref{stokes:thm:stokes} on the
-oriented surface $S$, for the $1$-form $\iota^*(RX)$, gives
-$\int_D\iota^*\dd(RX) = \int_{\partial D}RX$. By the definition of the
-curl and \cref{vector-calculus:prop:integrals},
-$\iota^*\dd(RX) = \iota^*(i_{\operatorname{curl}X}\operatorname{vol})
-= \inner{\operatorname{curl}X}\nu\operatorname{vol}_S$, and the restriction of
+(\cref{vector-calculus:lem:normal}). We apply \cref{stokes:thm:stokes} on the
+oriented surface $S$ to the $1$-form $\iota^*(RX)$. Since $\dd$ commutes with
+the pull-back (\cref{differential-forms:thm:natural}), this gives
+\[
+  \int_D\iota^*\bigl(\dd(RX)\bigr) = \int_{\partial D}RX .
+\]
+\emph{Left-hand side.} By the definition of the
+curl and \cref{vector-calculus:prop:integrals}~(2),
+\[
+  \iota^*\bigl(\dd(RX)\bigr)
+  = \iota^*(i_{\operatorname{curl}X}\operatorname{vol})
+  = \inner{\operatorname{curl}X}\nu\operatorname{vol}_S .
+\]
+\emph{Right-hand side.} The restriction of
 $RX$ to $\partial D$ takes the value
-$(RX)(\tau) = \inner X\tau$ on the positive unit tangent $\tau$, so its
+$(RX)(\tau) = \inner X\tau$ on the positive unit tangent $\tau$. So its
 integral is that of the function $\inner X\tau$ for the length.
 \end{proof}
 
@@ -858,6 +1055,9 @@ in the domain of the field with this oriented boundary.}
 \label{vector-calculus:fig:kelvin}
 \end{figure}
 
+The divergence theorem for a gradient, or for a function times a gradient,
+gives two formulas on functions, used for the Laplacian in the next section.
+
 \begin{corollary}[Green's identities]\label{vector-calculus:cor:green}
 Let $n\geq2$, let $D$ be a compact domain with smooth boundary in $M$, with
 outward unit normal $\nu$, and $f, g$ smooth functions on $M$. Write
@@ -894,6 +1094,20 @@ $\partial_\nu g = \dd g(\nu)$. Then
 \end{enumerate}
 \end{proof}
 
+\begin{example}[Green's identity on a disc]\label{vector-calculus:ex:green}
+On the closed unit disc of $\R^2$ take $f = g = r^2 = x^2 + y^2$. Then
+$\Delta g = 4$ and $\operatorname{grad}g = (2x, 2y)$, of squared norm $4r^2$.
+The left-hand side of the first identity is
+\[
+  \int_D(4r^2 + 4r^2)\,\dd\lambda
+  = \int_0^{2\pi}\!\!\int_0^18r^2\,r\,\dd r\,\dd\theta
+  = 2\pi\cdot2 = 4\pi .
+\]
+On the unit circle $f = 1$ and
+$\partial_\nu g = \inner{(2x, 2y)}{(x, y)} = 2$, so the right-hand side is
+$2$ times the length $2\pi$, which is $4\pi$.
+\end{example}
+
 \section{The Laplacian}\label{vector-calculus:sec:laplacian}
 
 The second-order operator of heat diffusion, of electrostatics and of
@@ -909,9 +1123,19 @@ $\Delta f = \operatorname{div}\operatorname{grad}f$.
 In Cartesian coordinates $\Delta f = \sum_i\partial_i^2f$, the trace of
 the Hessian operator (\cref{gradient-hessian:def:hessian}). In polar
 coordinates, by \cref{vector-calculus:ex:polar},
-$\Delta f = \frac1r\partial_r(r\,\partial_rf)
-+ \frac1{r^2}\partial_\theta^2f$. The Laplacian uses the inner product
+\[
+  \Delta f = \frac1r\partial_r(r\,\partial_rf)
+  + \frac1{r^2}\partial_\theta^2f .
+\]
+The Laplacian uses the inner product
 twice, in the gradient and in the volume, and no orientation.
+
+By \cref{vector-calculus:cor:meaning} for $X = \operatorname{grad}f$, the
+number $\Delta f(p)$ is the limit of the flux of the gradient out of a small
+ball around $p$, per unit of volume. It is positive when, on average, $f$
+increases as one leaves $p$: $\Delta(x^2 + y^2) = 4$, at the
+minimum $0$ and at every other point; and $\Delta(x^2 - y^2) = 0$, since the
+increase in one direction compensates the decrease in the other.
 
 \begin{proposition}[Gradient and divergence are adjoint]
 \label{vector-calculus:prop:adjoint}
@@ -933,90 +1157,136 @@ In particular, for functions with compact support,
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{An exact form.} By step~1 of the proof of
-        \cref{vector-calculus:prop:identities},
-        $\dd(f\,i_X\operatorname{vol}) = \bigl(\dd f(X) +
-        f\operatorname{div}X\bigr)\operatorname{vol}$. The form
-        $f\,i_X\operatorname{vol}$ has compact support, so the integral
-        of its exterior derivative is $0$
-        (\cref{stokes:cor:consequences}).
-  \item \emph{Splitting the integral.} To write it as the difference of
-        two integrals, both terms must be integrable; they are
-        continuous, so it suffices that both vanish off $K =
-        \operatorname{supp}(fX)$, a compact set. A point outside $K$ has
-        a neighbourhood on which $fX = 0$.
-
-        If $X\neq0$ at the point, then $X\neq0$ and hence $f = 0$ near
-        it, so $\dd f = 0$ there; if $X = 0$ at the point, then
-        $\dd f(X) = 0$ anyway.
-
-        If $f\neq0$ at the point, then $f\neq0$ and hence $X = 0$ near
-        it, so $\operatorname{div}X = 0$ there; if $f = 0$ at the point,
-        then $f\operatorname{div}X = 0$ anyway.
-  \item \emph{The gradient.} $\dd f(X) = \inner{\operatorname{grad}f}X$,
-        which gives the first formula.
-  \item \emph{The Laplacian.} Take $X = \operatorname{grad}g$: then
-        $\operatorname{div}X = \Delta g$, and exchanging $f$ and $g$
+  \item \emph{The first formula} is an integration by parts of forms. Let
+        $\eta = i_X\operatorname{vol}$. The form $f\eta = i_{fX}
+        \operatorname{vol}$ has compact support, and $M$ is a domain with
+        empty boundary, so \cref{stokes:cor:consequences}~(2) gives
+        \[
+          \int_M\dd f\wedge\eta = -\int_Mf\,\dd\eta .
+        \]
+        By \cref{vector-calculus:lem:covector}~(1),
+        $\dd f\wedge\eta = \dd f(X)\operatorname{vol}
+        = \inner{\operatorname{grad}f}X\operatorname{vol}$, and by the
+        definition of the divergence
+        $\dd\eta = (\operatorname{div}X)\operatorname{vol}$.
+  \item \emph{The second formula.} Take $X = \operatorname{grad}g$ in the
+        first: then
+        $\operatorname{div}X = \Delta g$, which gives the first equality.
+        The middle term does not change when $f$ and $g$ are exchanged, which
         gives the last equality. \qedhere
 \end{enumerate}
 \end{proof}
 
 \begin{example}[On the line]\label{vector-calculus:ex:adjoint}
 On $\R$ the proposition is $\int f'X = -\int fX'$ for $fX$ with compact
-support. For $f(x) = g(x) = e^{-x^2}$, which do not have compact support
-but decrease fast enough for the formula to hold (integrate by parts on
-$[-a, a]$ and let $a\to\infty$), $f'(x) = -2xe^{-x^2}$ and
-$\int(-g'')f = \int(f')^2 = \int4x^2e^{-2x^2}\,\dd x$. One more
-integration by parts, $\int x\cdot xe^{-2x^2}\,\dd x =
-\frac14\int e^{-2x^2}\,\dd x = \frac14\sqrt{\pi/2}$ (the Gaussian
-integral $\int e^{-ax^2}\,\dd x = \sqrt{\pi/a}$ with $a = 2$), gives the
-value $4\cdot\frac14\sqrt{\pi/2} = \sqrt{\pi/2}$, a positive number, as
-$-\Delta$ is non-negative.
+support. It also holds for functions that decrease fast enough: integrate by
+parts on
+$[-a, a]$ and let $a\to\infty$.
+
+Take $f(x) = g(x) = e^{-x^2}$, with $f'(x) = -2xe^{-x^2}$. Then
+\[
+  \int_\R(-f'')f\,\dd x = \int_\R(f')^2\,\dd x
+  = \int_\R4x^2e^{-2x^2}\,\dd x .
+\]
+Since $xe^{-2x^2}$ is the derivative of $-\frac14e^{-2x^2}$, one more
+integration by parts gives
+\[
+  \int_\R4x\cdot xe^{-2x^2}\,\dd x = \int_\R e^{-2x^2}\,\dd x
+  = \sqrt{\pi/2} ,
+\]
+the Gaussian
+integral $\int e^{-ax^2}\,\dd x = \sqrt{\pi/a}$ with $a = 2$. The result is
+positive, as it must be: it is the integral of a square.
 \end{example}
 
 \begin{intuition}
-For the inner products $\int fg$ on functions and $\int\inner XY$ on
-vector fields, both smooth with compact support, the adjoint of the gradient is
+Take the inner products $\int fg$ on functions and $\int\inner XY$ on
+vector fields, all smooth with compact support. The adjoint of the gradient is
 minus the divergence,
 and $-\Delta = \adj{\operatorname{grad}}\operatorname{grad}$ is a
 symmetric, non-negative operator:
-$\int f(-\Delta f) = \int\norm{\operatorname{grad}f}^2\geq0$. This is
+\[
+  \int f(-\Delta f) = \int\norm{\operatorname{grad}f}^2\geq0 .
+\]
+This is
 the Laplacian $\adj\dd\,\dd$ of a graph (\cref{stokes:sec:graphs}),
 with integrals in place of sums. The minus sign of the classical
-Laplacian is a convention; the positive operator is $-\Delta$.
+Laplacian is a convention; the non-negative operator is $-\Delta$.
 \end{intuition}
 
-\paragraph{Another volume.} Let $p > 0$ be a smooth function on $M$,
-for instance a probability density with respect to the Riemannian
-volume, and measure volumes with $p\operatorname{vol}$. By
-\cref{vector-calculus:prop:div-mu},
+\paragraph{Another volume.} In machine learning, integrals are often means
+under a probability density $p$. What is then minus the adjoint of the
+gradient? The divergence for the volume form $p\operatorname{vol}$, in the
+sense of \cref{vector-calculus:def:div-mu}. For a smooth function $p > 0$ on
+$M$, write
 \[
-  \operatorname{div}_pX
-  = \operatorname{div}X + \inner{\operatorname{grad}\log p}X ,
+  \operatorname{div}_pX = \operatorname{div}_{p\operatorname{vol}}X ,
   \qquad
-  \Delta_pf = \operatorname{div}_p\operatorname{grad}f
-  = \Delta f + \inner{\operatorname{grad}\log p}{\operatorname{grad}f} ,
+  \Delta_pf = \operatorname{div}_p\operatorname{grad}f .
 \]
-and the proof of \cref{vector-calculus:prop:adjoint}, with
-$p\operatorname{vol}$ in place of $\operatorname{vol}$, gives the
-following: by (3) of \cref{vector-calculus:prop:div-mu} with
-$\mu = \operatorname{vol}$ and $h = p$, and steps~1 and~2 of the proof of
-\cref{vector-calculus:prop:star},
-$\dd\bigl(f\,i_X(p\operatorname{vol})\bigr) = \bigl(\dd f(X) +
-f\operatorname{div}_pX\bigr)p\operatorname{vol}$, a form with compact
-support whose integral is $0$ (\cref{stokes:cor:consequences}), so
-\begin{equation}\label{vector-calculus:eq:weighted}
-  \int_M\inner{\operatorname{grad}f}X\,p\,\dd\!\operatorname{vol}_M
-  = -\int_Mf\,\operatorname{div}_pX\;p\,\dd\!\operatorname{vol}_M
-\end{equation}
-when $fX$ has compact support.
+
+\begin{proposition}[Integration by parts with a weight]
+\label{vector-calculus:prop:weighted}
+Let $p > 0$ be a smooth function on $M$.
+\begin{enumerate}
+  \item For a vector field $X$ and a function $f$,
+        \[
+          \operatorname{div}_pX
+          = \operatorname{div}X + \inner{\operatorname{grad}\log p}X ,
+          \qquad
+          \Delta_pf
+          = \Delta f
+          + \inner{\operatorname{grad}\log p}{\operatorname{grad}f} .
+        \]
+  \item If $fX$ has compact support, then
+        \begin{equation}\label{vector-calculus:eq:weighted}
+          \int_M\inner{\operatorname{grad}f}X\,p\,
+          \dd\!\operatorname{vol}_M
+          = -\int_Mf\,\operatorname{div}_pX\;p\,\dd\!\operatorname{vol}_M .
+        \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item By (3) of \cref{vector-calculus:prop:div-mu} with
+        $\mu = \operatorname{vol}$ and $h = p$, $\operatorname{div}_pX
+        = \operatorname{div}X + \dd p(X)/p$, and
+        $\dd p(X)/p = \dd(\log p)(X)
+        = \inner{\operatorname{grad}\log p}X$. The second formula is the
+        first for $X = \operatorname{grad}f$.
+  \item This is step~1 of the proof of \cref{vector-calculus:prop:adjoint}
+        with $\eta = i_X(p\operatorname{vol})$. Here
+        $\dd f\wedge\eta = \dd f(X)\,p\operatorname{vol}$ by
+        \cref{vector-calculus:lem:covector}~(1), and
+        $\dd\eta = (\operatorname{div}_pX)\,p\operatorname{vol}$ by the
+        definition of $\operatorname{div}_p$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{example}[The Gaussian weight on the line]
+\label{vector-calculus:ex:weighted}
+On $\R$ let $p$ be the standard Gaussian density. Then
+$(\log p)' = -x$, so $\operatorname{div}_pX = X' - xX$ and
+$\Delta_pf = f'' - xf'$. For $f(x) = x^2$ and $X(x) = x$, which decrease fast
+enough after multiplication by $p$, the two sides of
+\eqref{vector-calculus:eq:weighted} are
+\[
+  \E[2x\cdot x] = 2 , \qquad
+  -\E\bigl[x^2(1 - x^2)\bigr] = -(1 - 3) = 2 ,
+\]
+since $\E[x^2] = 1$ and $\E[x^4] = 3$ (\cref{stokes:ex:parts}).
+\end{example}
 
 \section{Divergence in machine learning}\label{vector-calculus:sec:ml}
 
 \begin{mlthread}[Machine learning: the score is a change of volume]
-On $\R^n$ let $p$ be a probability density with score
+On $\R^n$ let $p > 0$ be a smooth probability density with score
 $s_p = \operatorname{grad}\log p$, and let the fields and functions
-below be such that \eqref{vector-calculus:eq:weighted} holds. It holds
+below be such that \eqref{vector-calculus:eq:weighted} holds.
+
+It holds
 when $fX$ has compact support, and also when $\norm{fX}$,
 $\inner{\operatorname{grad}f}X$ and $f\operatorname{div}_pX$ have finite
 means under $p$: this is Stein's identity (\cref{stokes:sec:ml}) for the
@@ -1030,14 +1300,17 @@ f\operatorname{div}_pX$.
         is \eqref{vector-calculus:eq:weighted} for $f = 1$: a field
         moves probability from place to place, and creates none in
         total.
-  \item $\Delta_pf = \Delta f + \inner{s_p}{\operatorname{grad}f}$ is
+  \item The operator
+        $\Delta_pf = \Delta f + \inner{s_p}{\operatorname{grad}f}$ is
         the generator of the Langevin dynamics that samples from $p$,
-        $\dd x_t = s_p(x_t)\,\dd t + \sqrt2\,\dd W_t$ with $W$ a Brownian
-        motion.
+        \[
+          \dd x_t = s_p(x_t)\,\dd t + \sqrt2\,\dd W_t ,
+        \]
+        with $W$ a Brownian motion.
         By \eqref{vector-calculus:eq:weighted},
         $\E_p[f\,\Delta_pg]
-        = -\E_p\inner{\operatorname{grad}f}{\operatorname{grad}g}$: it
-        is symmetric and non-positive for the inner product of
+        = -\E_p[\inner{\operatorname{grad}f}{\operatorname{grad}g}]$: the
+        operator is symmetric and non-positive for the inner product of
         $L^2(p)$, and it vanishes on the constants. For the standard
         Gaussian it is
         $\Delta f - \inner x{\operatorname{grad}f}$.
@@ -1078,33 +1351,52 @@ $\E[u^\top Ju] = \tr J$. Moreover
   \item \emph{Only $S$ matters.} $u^\top Ju$ is a number, equal to its
         transpose $u^\top J^\top u$, so $u^\top Ju = u^\top Su$; and
         $\tr S = \tr J$. We may replace $J$ by $S$.
-  \item \emph{Signs (1).} Here $u_i^2 = 1$, so $u^\top Su - \tr S =
-        \sum_{i\neq j}S_{ij}u_iu_j$. Its square is $\sum_{i\neq j}
-        \sum_{k\neq l}S_{ij}S_{kl}u_iu_ju_ku_l$. For $i\neq j$ and
-        $k\neq l$, $\E[u_iu_ju_ku_l]$ is $1$ if $\{i, j\} = \{k, l\}$
-        (each sign appears twice) and $0$ otherwise (some sign appears
-        once, with mean $0$). The pairs with $\{k, l\} = \{i, j\}$ are
+  \item \emph{Signs (1).} Here $u_i^2 = 1$, so the diagonal of $S$
+        contributes the constant $\tr S$, and
+        \[
+          u^\top Su - \tr S = \sum_{i\neq j}S_{ij}u_iu_j .
+        \]
+        The variance is the mean of the square of this sum,
+        $\sum_{i\neq j}\sum_{k\neq l}S_{ij}S_{kl}\,\E[u_iu_ju_ku_l]$.
+
+        For $i\neq j$ and
+        $k\neq l$, $\E[u_iu_ju_ku_l]$ is $1$ if $\{i, j\} = \{k, l\}$, since
+        each sign appears twice. Otherwise some sign appears
+        once, and the mean is $0$ by independence. The pairs with
+        $\{k, l\} = \{i, j\}$ are
         $(k, l) = (i, j)$ and $(j, i)$, so the variance is
-        $\sum_{i\neq j}(S_{ij}^2 + S_{ij}S_{ji}) = 2\sum_{i\neq j}
-        S_{ij}^2$.
-  \item \emph{Gaussians (2).} Let $S = Q\diag(\lambda)Q^\top$ with $Q$
+        \[
+          \sum_{i\neq j}(S_{ij}^2 + S_{ij}S_{ji}) = 2\sum_{i\neq j}
+          S_{ij}^2 .
+        \]
+  \item \emph{Gaussians (2).} Write $S = Q\diag(\lambda)Q^\top$ with $Q$
         orthogonal (\cref{spectral-svd:thm:spectral}). The vector $g =
-        Q^\top u$ is again standard Gaussian (its density depends only on
-        $\norm u$, and $\abs{\det Q} = 1$:
-        \cref{change-of-variables:thm:pushforward}), and $u^\top Su =
-        \sum_i\lambda_ig_i^2$. The $g_i^2$ are independent with variance
-        $\E[g^4] - 1 = 3 - 1 = 2$ ($\E[g^4] = 3$ by two integrations by
-        parts against the Gaussian density), so the variance is
+        Q^\top u$ is again standard Gaussian: its density depends only on
+        $\norm u$, and $\abs{\det Q} = 1$
+        (\cref{change-of-variables:thm:pushforward}). And
+        \[
+          u^\top Su = g^\top\diag(\lambda)g = \sum_i\lambda_ig_i^2 .
+        \]
+        The $g_i^2$ are independent, of mean $1$ and variance
+        $\E[g_i^4] - 1 = 3 - 1 = 2$ (\cref{stokes:ex:parts}). So the variance
+        of the sum is
         $2\sum_i\lambda_i^2$, and $\sum_i\lambda_i^2 = \tr(S^2) =
         \sum_{i,j}S_{ij}^2$. \qedhere
 \end{enumerate}
 \end{proof}
 
 \begin{example}[Two probes]\label{vector-calculus:ex:hutchinson}
-For $J = \begin{bsmallmatrix}1 & 2\\ 0 & 3\end{bsmallmatrix}$, $S$ has
-$S_{12} = S_{21} = 1$. With signs, $u^\top Ju = 1 + 3 + 2u_1u_2$ is $6$
-or $2$ with probability $\frac12$ each: mean $4 = \tr J$ and variance
-$4 = 2(S_{12}^2 + S_{21}^2)$. With Gaussians the variance is
+Let
+\[
+  J = \begin{bmatrix}1 & 2\\ 0 & 3\end{bmatrix} , \qquad
+  S = \tfrac12(J + J^\top) = \begin{bmatrix}1 & 1\\ 1 & 3\end{bmatrix} .
+\]
+With signs, $u^\top Ju = u_1^2 + 2u_1u_2 + 3u_2^2 = 4 + 2u_1u_2$ is $6$
+or $2$ with probability $\frac12$ each. The mean is $4 = \tr J$, and the
+variance is
+$4 = 2(S_{12}^2 + S_{21}^2)$.
+
+With Gaussians the variance is
 $2(1 + 1 + 1 + 9) = 24$: the diagonal of $S$ adds noise that signs
 avoid.
 \end{example}
@@ -1124,14 +1416,15 @@ avoid.
         Hessian--vector products
         (\cref{gradient-hessian:def:hessian}), when a differential
         equation is imposed on it as a loss.
-    \item Only the symmetric part $S$ of $J$ appears. In Cartesian
+  \item Only the symmetric part $S$ of $J$ appears. In Cartesian
         coordinates, the Jacobian
-        matrix of a field holds two different objects: its
+        matrix of a field holds two different objects. Its
         antisymmetric part is $-\frac12$ times the array $J^\top - J$
         of $\dd(RX)$, the rotation of
-        \cref{differential-forms:sec:ml}, and the trace of its
-        symmetric part is the divergence. A gradient field has no
-        antisymmetric part; the field $(-y, x)$ of a zero-sum game has
+        \cref{differential-forms:sec:ml}. The trace of its
+        symmetric part is the divergence.
+  \item A gradient field has no
+        antisymmetric part. The field $(-y, x)$ of a zero-sum game has
         no symmetric part, and preserves volume.
 \end{itemize}
 \end{mlthread}
@@ -1147,17 +1440,21 @@ the flow. The transport of a density by a flow, which is the
 mathematics of continuous normalizing flows and a part of that of diffusion models,
 is the divergence theorem read in time.
 
-\paragraph{Sources.} Hubbard and Hubbard define the work form, the
+\paragraph{Sources.} \emph{The dictionary and the theorems.} Hubbard and
+Hubbard define the work form, the
 flux form and the mass form (Definitions~6.5.1, 6.5.2 and~6.5.4, and
 6.5.10, 6.5.11 on $\R^n$), then gradient, curl and divergence by the
 exterior derivatives of these forms (Definition~6.8.1,
 Theorem~6.8.3), and derive the theorems of vector calculus from the
 generalized Stokes theorem: Green's theorem (6.11.2), Stokes's theorem
-for surfaces (6.11.4) and the divergence theorem (6.11.6). Loomis and
+for surfaces (6.11.4) and the divergence theorem (6.11.6).
+
+Loomis and
 Sternberg define the divergence of a vector field with respect to a
 density, without a metric, and prove the divergence theorem in that
 form (\S10.5 and \S10.6, Theorem~6.1); the correspondence with
 classical vector analysis is their Appendix~I to Chapter~11.
+
 J.~J.~Callahan, \emph{Advanced Calculus: A Geometric View}, Springer,
 2010, takes the opposite route, from the physics to the theorem: flux
 per unit volume in \S11.1 and circulation per unit area in \S11.2, with
@@ -1169,13 +1466,17 @@ both under reparametrization (Theorems~10.6 and~10.7) and the change of
 sign under a change of orientation (Theorem~10.5) that
 \cref{vector-calculus:prop:integrals} packages into the pull-back of
 $i_X\operatorname{vol}$; his Theorem~11.13 is the classical Stokes
-theorem in the form used in physics. The trace
+theorem in the form used in physics.
+
+\emph{Machine learning.} The trace
 estimator is from M.~F.~Hutchinson, A stochastic estimator of the
 trace of the influence matrix for Laplacian smoothing splines,
 \emph{Comm.\ Statist.\ Simulation Comput.}\ 19(2), 1990; its use for
 continuous flows from W.~Grathwohl et al., FFJORD: Free-form
 continuous dynamics for scalable reversible generative models, ICLR,
-2019. That $\Delta_p$ is the generator of the dynamics sampling from
+2019.
+
+That $\Delta_p$ is the generator of the dynamics sampling from
 $p$ is in G.~A.~Pavliotis, \emph{Stochastic
 Processes and Applications}, Springer, 2014, \S4.5 (``The Smoluchowski
 Equation''); he defines the generator
@@ -1220,11 +1521,14 @@ claims of this chapter with PyTorch.
 \begin{exercise}\label{vector-calculus:exr:1}
 In $\R^3$ with Cartesian coordinates $(x, y, z)$:
 \begin{enumerate}
-  \item compute the curl and the divergence of $X = (yz, xz, xy)$ and
+  \item compute the curl and the divergence of
+        $X = (2xy + z^2,\ x^2,\ 2xz)$ and
         of $Y = (-y, x, z)$, and find a potential when there is one;
   \item compute the curl of $Z = (xy^2, yz^2, zx^2)$ and check that
         the divergence of this curl is $0$.
 \end{enumerate}
+\hint{\cref{vector-calculus:thm:cartesian}. For a potential of $X$, start from
+$\partial_yf = x^2$, or use \cref{differential-forms:cor:potential}.}
 \solutionlink{vector-calculus:exr:1}
 \end{exercise}
 
@@ -1240,6 +1544,8 @@ In $\R^3$ with Cartesian coordinates $(x, y, z)$:
         $X = X_r\,\partial_r$ and deduce that $X = r^{-3}E$, with $E$
         the radial field, has divergence $0$ outside the origin.
 \end{enumerate}
+\hint{for (2), \cref{vector-calculus:prop:div-mu}~(1); write $E$ as a multiple
+of $\partial_r$.}
 \solutionlink{vector-calculus:exr:2}
 \end{exercise}
 
@@ -1259,6 +1565,8 @@ unit sphere, with the normal pointing away from the origin.
   \item Find another surface with the same boundary on which the
         left-hand side is immediate.
 \end{enumerate}
+\hint{for (1), the angle $\theta$ from the north pole and the longitude, as in
+\cref{stokes:ex:volumes}~(2).}
 \solutionlink{vector-calculus:exr:4}
 \end{exercise}
 
@@ -1273,6 +1581,8 @@ $\Delta_pf = \Delta f - \inner x{\operatorname{grad}f}$.
         $\E[x_i(x_j^2 - 1)] = 0$ without computing any
         integral.
 \end{enumerate}
+\hint{for (2), compute $\E[f\,\Delta_pg]$ and $\E[g\,\Delta_pf]$ for two of
+the functions of (1).}
 \solutionlink{vector-calculus:exr:5}
 \end{exercise}
 
@@ -1286,6 +1596,8 @@ function on a neighbourhood of $D$ with $\Delta f = 0$ in $D$.
         Deduce that two functions with the same Laplacian in $D$ and
         the same values on $\partial D$ are equal.
 \end{enumerate}
+\hint{the first identity of \cref{vector-calculus:cor:green}, with one of the
+functions constant for (1), and with $f$ twice for (2).}
 \solutionlink{vector-calculus:exr:6}
 \end{exercise}
 
@@ -1294,10 +1606,12 @@ function on a neighbourhood of $D$ with $\Delta f = 0$ in $D$.
   \item For a diagonal matrix $J$, compare the variances of the two
         estimators of \cref{vector-calculus:prop:hutchinson}.
   \item What does the estimator give for an antisymmetric $J$?
-  \item For $J = \begin{bsmallmatrix}1 & 2\\ 0 & 3\end{bsmallmatrix}$,
+  \item For $J = \begin{bsmallmatrix}2 & 1\\ 3 & -1\end{bsmallmatrix}$,
         list the values of $u^\top Ju$ for the four vectors of signs
-        and check the mean and the variance.
+        and check the mean and the variance. What is the variance with a
+        Gaussian vector?
 \end{enumerate}
+\hint{all three parts use the matrix $S = \frac12(J + J^\top)$ only.}
 \solutionlink{vector-calculus:exr:7}
 \end{exercise}
 
@@ -1316,6 +1630,8 @@ $c(X) = \partial_xQ - \partial_yP$.
         work form is the covector field $\xi = y\,\dd x - x\,\dd y$ of
         the game of \cref{differential-forms:sec:ml}.
 \end{enumerate}
+\hint{for (1), $i_X(\dd x\wedge\dd y) = \dd x(X)\,\dd y - \dd y(X)\,\dd x$.
+For (2), $\mathcal J$ preserves the inner product.}
 \solutionlink{vector-calculus:exr:8}
 \end{exercise}
 \end{notechapter}
