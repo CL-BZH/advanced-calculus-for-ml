@@ -8,13 +8,16 @@
 The integral turns functions into points of normed spaces: the norm
 $\norm f_p = (\int\abs f^p\,\dd\mu)^{1/p}$ measures a function the way
 $\norm x_p$ measures a vector. These spaces are complete, which the
-spaces of continuous functions of \cref{ch:norms-banach} were not, and
+continuous functions with an integral norm were not
+(\cref{norms-banach:ex:incomplete}), and
 for $p = 2$ they are Hilbert spaces. Two constructions of probability
-then come for free from the geometry of \cref{ch:norms-banach}. The
+then follow from the geometry of \cref{ch:norms-banach}. The
 orthogonal projection gives the conditional expectation, the best
-prediction of one variable from another. The Riesz representation gives
-the Radon--Nikodym theorem: a measure has a density with respect to
-another exactly when it charges no set that the other ignores. Densities
+prediction of one variable from another for the squared error. The Riesz
+representation gives
+the Radon--Nikodym theorem: a $\sigma$-finite measure has a density with
+respect to another exactly when it charges no set that the other ignores.
+Densities
 of one probability with respect to another are likelihood ratios, and
 their logarithm, averaged, is the Kullback--Leibler divergence. You will
 learn
@@ -32,7 +35,9 @@ learn
 \prerequisites{\cref{ch:measures,ch:lebesgue-integral,ch:fubini}, and
 from \cref{ch:norms-banach}: completeness, the projection on a complete
 subspace (\cref{norms-banach:thm:projection}) and the Riesz
-representation (\cref{norms-banach:thm:riesz}). A measure space
+representation (\cref{norms-banach:thm:riesz}); from
+\cref{ch:gradient-hessian}, the tangents of a convex function
+(\cref{gradient-hessian:thm:convex}). A measure space
 $(X, \mathcal M, \mu)$ is fixed.}
 \end{chapterintro}
 
@@ -41,7 +46,8 @@ $(X, \mathcal M, \mu)$ is fixed.}
 To measure how large a function is, or how far two functions are from
 each other, one integrates a power of their difference: the mean
 absolute error, the mean squared error. To use these as distances one
-needs inequalities: that averaging a convex function overestimates it
+needs inequalities: that the average of the values of a convex function
+is at least its value at the average
 (Jensen), that the integral of a product is controlled by the sizes of
 the factors (H\"older), and the triangle inequality (Minkowski). The
 three are proved in this section; the second and third rest on the
@@ -59,18 +65,19 @@ $\E[Z]\in I$, the negative part of $\phi(Z)$ is integrable, and
 \]
 the expectation being read in the extended sense of
 \cref{lebesgue-integral:rem:extended}.
-If $\phi$ is strictly convex, equality holds only if $Z = \E[Z]$ almost
-surely.
+If $\phi$ is strictly convex, equality holds if and only if $Z = \E[Z]$
+almost surely.
 \end{theorem}
 
 \begin{proof}
 Let $m = \E[Z]$.
 \begin{enumerate}
-  \item \emph{$m$ lies in $I$.} If $I$ has a finite left end point $a$,
-        then $Z - a > 0$ everywhere, so $\E[Z - a] > 0$: an integral of
-        a positive function that is $0$ would make the function $0$
+  \item \emph{$m$ lies in $I$.} If $I$ has a finite left endpoint $a$,
+        then $Z - a > 0$ everywhere, so $\E[Z - a] > 0$: if the integral
+        of this positive function were $0$, the function would be $0$
         almost everywhere (\cref{lebesgue-integral:prop:markov}). So
-        $m > a$; the same holds at a finite right end point.
+        $m > a$. At a finite right endpoint $b$, the positive function
+        $b - Z$ gives $m < b$ in the same way.
   \item \emph{The tangent at $m$} (\cref{lp-spaces:fig:jensen}). A
         differentiable convex function lies
         above its tangents (\cref{gradient-hessian:thm:convex}):
@@ -91,9 +98,14 @@ Let $m = \E[Z]$.
         L(c)$, contradicting step~2.
   \item \emph{The case of equality.} If $\E[\phi(Z)] = \phi(m)$, the
         function $\phi(Z) - L(Z)\geq0$ has integral $0$, so it vanishes
-        almost surely, and by step~5 $Z = m$ almost surely. \qedhere
+        almost surely, and by step~5 $Z = m$ almost surely. Conversely,
+        if $Z = m$ almost surely, both sides are $\phi(m)$. \qedhere
 \end{enumerate}
 \end{proof}
+
+The proof uses the differentiability of $\phi$ only to have an affine
+function $L$ with $L(m) = \phi(m)$ and $L\leq\phi$. For
+$\phi(z) = \abs z$ and $m = 0$, for instance, $L = 0$ does the same work.
 
 \begin{figure}[ht]
 \centering
@@ -139,19 +151,23 @@ $\E[L(Z)] = L(m) = \phi(m)$.}
 \leavevmode
 \begin{enumerate}
   \item \emph{Squares.} With $\phi(z) = z^2$, $(\E Z)^2\leq\E[Z^2]$ for
-        integrable $Z$: the variance $\E[Z^2] - (\E Z)^2$ is
-        non-negative, and zero only for an almost surely constant $Z$,
+        integrable $Z$. When $\E[Z^2] < \infty$, the variance
+        $\E[Z^2] - (\E Z)^2$ is
+        zero only for an almost surely constant $Z$,
         since $z^2$ is strictly convex:
         $ta^2 + (1 - t)b^2 - (ta + (1 - t)b)^2 = t(1 - t)(a - b)^2 > 0$
         for $a\neq b$ and $0 < t < 1$.
-  \item \emph{Logarithms.} With $\phi = -\ln$ on $(0, \infty)$,
-        $\E[\ln Z]\leq\ln\E[Z]$. For $Z$ taking the values $a_i > 0$ with
+  \item \emph{Logarithms.} With $\phi = -\log$ on $(0, \infty)$,
+        $\E[\log Z]\leq\log\E[Z]$ for an integrable $Z > 0$. For $Z$
+        taking the values $a_i > 0$ with
         probabilities $w_i$, this is
-        $\sum_iw_i\ln a_i\leq\ln\sum_iw_ia_i$: the weighted geometric
-        mean is at most the arithmetic mean.
-  \item \emph{The evidence lower bound.} For a latent variable model,
-        $\ln p(x) = \ln\E_{z\sim q}[p(x, z)/q(z)]\geq
-        \E_{z\sim q}[\ln(p(x, z)/q(z))]$ by item~(2): the bound that
+        $\sum_iw_i\log a_i\leq\log\sum_iw_ia_i$: the weighted geometric
+        mean is at most the weighted arithmetic mean.
+  \item \emph{The evidence lower bound.} For a latent variable model with
+        $0 < p(x) < \infty$ and a density $q$ of the latent variable, both
+        $p(x, z)$ and $q(z)$ being positive for every $z$,
+        $\log p(x) = \log\E_{z\sim q}[p(x, z)/q(z)]\geq
+        \E_{z\sim q}[\log(p(x, z)/q(z))]$ by item~(2): the bound that
         variational inference maximizes.
 \end{enumerate}
 \end{example}
@@ -170,9 +186,10 @@ total mass first: $\mu/\mu(X)$ is a probability, and the theorem gives
 $\phi\bigl(\frac1{\mu(X)}\int f\,\dd\mu\bigr)
 \leq\frac1{\mu(X)}\int\phi(f)\,\dd\mu$; here
 $\phi(\frac12\cdot2) = 1\leq\frac12\cdot2$. The direction matters too:
-for a \emph{concave} function, such as $\ln$ or the square root, $-\phi$
-is convex and the inequality is reversed,
-$\E[\ln Z]\leq\ln\E[Z]$ and $\E[\sqrt Z]\leq\sqrt{\E[Z]}$.
+for a \emph{concave} function, such as $\log$ or the square root on
+$(0, \infty)$, $-\phi$ is convex and the inequality is reversed:
+$\E[\log Z]\leq\log\E[Z]$ and $\E[\sqrt Z]\leq\sqrt{\E[Z]}$ for an
+integrable $Z > 0$.
 \end{pitfall}
 
 \begin{definition}[$p$-norms]\label{lp-spaces:def:norm}
@@ -181,18 +198,18 @@ For a measurable $f:X\to\R$ and $1\leq p < \infty$,
   \norm f_p = \Bigl(\int\abs f^p\,\dd\mu\Bigr)^{1/p}\in[0, \infty] ,
   \qquad
   \norm f_\infty
-  = \inf\bigl\{c : \abs f\leq c\text{ almost everywhere}\bigr\} ,
+  = \inf\bigl\{c\geq0 : \abs f\leq c\text{ almost everywhere}\bigr\} ,
 \]
 with $\inf\emptyset = \infty$.
 Two exponents $p, q\in[1, \infty]$ are \emph{conjugate} if
 $\frac1p + \frac1q = 1$, with $\frac1\infty = 0$.
 \end{definition}
 
-The infimum is attained when it is finite: $\abs f\leq\norm f_\infty$
-almost everywhere (when $\norm f_\infty = \infty$ this inequality holds
-trivially). Indeed, if $\norm f_\infty < \infty$, $\abs f\leq\norm f_\infty +
+The infimum is attained when it is finite, so that in all cases
+$\abs f\leq\norm f_\infty$ almost everywhere. Indeed, if
+$\norm f_\infty < \infty$, then $\abs f\leq\norm f_\infty +
 \frac1k$ outside a null set $N_k$ for
-each $k$, so $\abs f\leq\norm f_\infty$ outside $\bigcup_kN_k$, a
+each $k\geq1$, so $\abs f\leq\norm f_\infty$ outside $\bigcup_kN_k$, a
 countable union of null sets, hence null.
 
 \begin{example}[$p$-norms]\label{lp-spaces:ex:norms}
@@ -201,9 +218,12 @@ countable union of null sets, hence null.
   \item \emph{On $[0, 1]$.} For $f(x) = x$ and Lebesgue measure,
         $\norm f_p = (\int_0^1x^p\,\dd x)^{1/p} = (p + 1)^{-1/p}$, which
         increases to $1 = \norm f_\infty$ as $p\to\infty$.
-  \item \emph{A peak.} For $f = c1_A$, $\norm f_p = c\,\mu(A)^{1/p}$: a
-        high value on a small set has a small $\norm\cdot_1$ and a large
-        $\norm\cdot_\infty$. Small $p$ measures mass, large $p$ measures
+  \item \emph{A peak.} For $f = c1_A$ with $c\geq0$ and
+        $0 < \mu(A) < \infty$, $\norm f_p = c\,\mu(A)^{1/p}$ for
+        $p < \infty$ and $\norm f_\infty = c$. The value $c = 10$ on a set
+        of measure $\frac1{1000}$ gives $\norm f_1 = 0.01$,
+        $\norm f_2 = 10/\sqrt{1000}\approx0.32$ and
+        $\norm f_\infty = 10$. Small $p$ measures mass, large $p$ measures
         peaks.
   \item \emph{The essential supremum ignores null sets.} $1_{\mathbb Q}$
         has $\norm{1_{\mathbb Q}}_\infty = 0$ for Lebesgue measure,
@@ -221,6 +241,14 @@ If $p$ and $q$ are conjugate, then for all measurable $f, g$
 \begin{proof}
 \leavevmode
 \begin{enumerate}
+  \item \emph{Cases with $0$ or $\infty$.} If $\norm f_p = 0$, then
+        $f = 0$ almost
+        everywhere (\cref{lebesgue-integral:prop:markov} for $p < \infty$,
+        and $\abs f\leq\norm f_\infty$ for $p = \infty$), so $fg = 0$
+        almost everywhere and both sides are
+        $0$; likewise if $\norm g_q = 0$. If neither is $0$ and one is
+        infinite, the right side is $\infty$. From now on both are
+        positive and finite.
   \item \emph{$p = 1$, $q = \infty$.} $\abs g\leq\norm g_\infty$ almost
         everywhere, so $\abs{fg}\leq\abs f\norm g_\infty$ almost
         everywhere, and integrating gives the claim. The case $p = \infty$
@@ -229,21 +257,17 @@ If $p$ and $q$ are conjugate, then for all measurable $f, g$
   \item \emph{Young's inequality.} For $a, b > 0$, by convexity of the
         exponential and $\frac1p + \frac1q = 1$,
         \[
-          ab = \exp\Bigl(\tfrac1p\ln a^p + \tfrac1q\ln b^q\Bigr)
-          \leq\frac1p\exp(\ln a^p) + \frac1q\exp(\ln b^q)
+          ab = \exp\Bigl(\tfrac1p\log a^p + \tfrac1q\log b^q\Bigr)
+          \leq\frac1p\exp(\log a^p) + \frac1q\exp(\log b^q)
           = \frac{a^p}p + \frac{b^q}q ,
         \]
         and the inequality also holds if $a$ or $b$ is $0$.
-  \item \emph{Trivial cases.} If $\norm f_p = 0$, then $f = 0$ almost
-        everywhere, so $fg = 0$ almost everywhere and both sides are
-        $0$; likewise if $\norm g_q = 0$. If neither is $0$ and one is
-        infinite, the right side is $\infty$.
-  \item \emph{Normalizing.} Otherwise put $a = \abs{f(x)}/\norm f_p$ and
-        $b = \abs{g(x)}/\norm g_q$ in step~2 and integrate:
+  \item \emph{Normalizing.} Put $a = \abs{f(x)}/\norm f_p$ and
+        $b = \abs{g(x)}/\norm g_q$ in step~3 and integrate:
         \[
           \frac{\int\abs{fg}\,\dd\mu}{\norm f_p\norm g_q}
-          \leq\frac1p\frac{\int\abs f^p}{\norm f_p^p}
-          + \frac1q\frac{\int\abs g^q}{\norm g_q^q}
+          \leq\frac1p\frac{\int\abs f^p\,\dd\mu}{\norm f_p^p}
+          + \frac1q\frac{\int\abs g^q\,\dd\mu}{\norm g_q^q}
           = \frac1p + \frac1q = 1 . \qedhere
         \]
 \end{enumerate}
@@ -300,22 +324,30 @@ $\norm{f + g}_p\leq\norm f_p + \norm g_p$.
 \end{enumerate}
 \end{proof}
 
+The hypothesis $p\geq1$ is needed. For the counting measure on $\{1, 2\}$
+and $p = \frac12$, the functions $f = 1_{\{1\}}$ and $g = 1_{\{2\}}$ have
+$(\int\abs f^{1/2}\,\dd\mu)^2 = (\int\abs g^{1/2}\,\dd\mu)^2 = 1$, but
+$(\int\abs{f + g}^{1/2}\,\dd\mu)^2 = (1 + 1)^2 = 4 > 1 + 1$.
+
 \begin{proposition}[Comparing exponents]\label{lp-spaces:prop:inclusion}
 Let $1\leq p\leq r\leq\infty$.
 \begin{enumerate}
-  \item If $\mu(X) < \infty$, then
-        $\norm f_p\leq\mu(X)^{\frac1p - \frac1r}\norm f_r$. On a
+  \item If $0 < \mu(X) < \infty$, then
+        $\norm f_p\leq\mu(X)^{\frac1p - \frac1r}\norm f_r$ for every
+        measurable $f$. On a
         probability space, $p\mapsto\norm f_p$ is non-decreasing.
-  \item For the counting measure, $\norm a_r\leq\norm a_p$.
+  \item For the counting measure on a countable set,
+        $\norm a_r\leq\norm a_p$ for every family $a = (a_n)$ of real
+        numbers.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-\leavevmode
+For $p = r$ there is nothing to prove; let $p < r$, so that $p < \infty$.
 \begin{enumerate}
   \item \emph{Finite measure, $r < \infty$.} Apply H\"older's inequality
-        to the product $\abs f^p\cdot1$ with the exponent $s = r/p\geq1$
-        and its conjugate $s'$, where $1/s' = 1 - p/r$:
+        to the product $\abs f^p\cdot1$ with the exponent $s = r/p > 1$
+        and its conjugate $t$, where $\frac1t = 1 - \frac pr$:
         \[
           \int\abs f^p\,\dd\mu\leq\Bigl(\int\abs f^r\,\dd\mu\Bigr)^{p/r}
           \Bigl(\int1\,\dd\mu\Bigr)^{1 - p/r} .
@@ -326,8 +358,9 @@ Let $1\leq p\leq r\leq\infty$.
         f_\infty^p$ almost everywhere; integrate and take the power
         $1/p$: $\norm f_p\leq\norm f_\infty\mu(X)^{1/p}$.
   \item \emph{Sequences.} Both sides are multiplied by $c$ when $a$ is,
-        so we may assume $\norm a_p = 1$ (the case $\norm a_p = 0$ is
-        trivial, and so is $\norm a_p = \infty$). Then
+        so we may assume $\norm a_p = 1$ (if $\norm a_p = 0$, then
+        $a = 0$; if $\norm a_p = \infty$, the right side is $\infty$).
+        Then
         $\abs{a_n}^p\leq\sum_k\abs{a_k}^p = 1$, so
         $\abs{a_n}\leq1$ for every $n$. For $r = \infty$ this is
         $\norm a_\infty\leq1$. For $r < \infty$, $\abs{a_n}^r\leq
@@ -361,8 +394,10 @@ penalizes high peaks, small $p$ penalizes long tails.
 
 \section{The spaces $L^p$}\label{lp-spaces:sec:spaces}
 
-By \cref{lebesgue-integral:prop:markov}, $\norm f_p = 0$ if and only if
-$f = 0$ almost everywhere. So $\norm\cdot_p$ is not a norm on functions,
+As seen in step~1 of the proof of \cref{lp-spaces:thm:holder},
+$\norm f_p = 0$ if and only if
+$f = 0$ almost everywhere. So $\norm\cdot_p$ is not a norm on functions
+as soon as there is a non-empty null set,
 but it becomes one when functions equal almost everywhere are
 identified.
 
@@ -377,19 +412,28 @@ $L^p(\mu)$ is a vector space, and $\norm\cdot_p$ is a norm on it.
 \end{proposition}
 
 \begin{proof}
-If $f = f'$ and $g = g'$ almost everywhere, then $f + g = f' + g'$ and
-$cf = cf'$ almost everywhere, and $\norm f_p = \norm{f'}_p$, since
-integrals and essential suprema ignore null sets
+\emph{Classes.} If $f = \tilde f$ and $g = \tilde g$ almost everywhere,
+then $f + g = \tilde f + \tilde g$ and
+$cf = c\tilde f$ almost everywhere, and $\norm f_p = \norm{\tilde f}_p$,
+since integrals and essential suprema ignore null sets
 (\cref{lebesgue-integral:prop:ae}): the operations and $\norm\cdot_p$
-are defined on classes. By Minkowski's inequality
+are defined on classes.
+
+\emph{Homogeneity.} For $p < \infty$,
+$\int\abs{cf}^p\,\dd\mu = \abs c^p\int\abs f^p\,\dd\mu$, so
+$\norm{cf}_p = \abs c\norm f_p$. For $p = \infty$,
+$\abs{cf}\leq\abs c\norm f_\infty$ almost everywhere, so
+$\norm{cf}_\infty\leq\abs c\norm f_\infty$; if $c\neq0$, the same
+inequality for $\frac1c$ and $cf$ gives
+$\norm f_\infty\leq\frac1{\abs c}\norm{cf}_\infty$, hence equality.
+
+\emph{Triangle inequality.} By Minkowski's inequality
 (\cref{lp-spaces:thm:minkowski}), $\norm{f + g}_p\leq\norm f_p +
-\norm g_p < \infty$, and $\norm{cf}_p = \abs c\norm f_p$ (for
-$p < \infty$, $\int\abs{cf}^p = \abs c^p\int\abs f^p$; for $p = \infty$,
-$\abs{cf}\leq\abs c\norm f_\infty$ almost everywhere, with equality of
-the essential suprema): $L^p$ is a vector space, and $\norm\cdot_p$
-satisfies homogeneity and the triangle inequality. Finally
-$\norm f_p = 0$ means $f = 0$ almost everywhere, that is, $f$ is the zero
-class.
+\norm g_p < \infty$. So sums and multiples of elements of $L^p$ are in
+$L^p$, which is a vector space.
+
+\emph{Zero.} $\norm f_p = 0$ means $f = 0$ almost everywhere, that is, $f$
+is the zero class.
 \end{proof}
 
 An element of $L^p$ is thus a class of functions, and one writes
@@ -397,8 +441,9 @@ An element of $L^p$ is thus a class of functions, and one writes
 defined by integrals makes sense for a class. The value $f(x)$ at one
 point does not, when points are null sets; this is the measure-theoretic
 form of \cref{norms-banach:ex:unbounded}. For the counting measure on
-$\{1,\dots,n\}$, $L^p$ is $\R^n$ with the norm $\norm\cdot_p$ of
-\cref{norms-banach:ex:norms}; on the integers it is the sequence space
+$\{1,\dots,n\}$, $L^p$ is $\R^n$ with the norm
+$\norm x_p = (\sum_i\abs{x_i}^p)^{1/p}$, which for $p = 1, 2, \infty$ is
+in \cref{norms-banach:ex:norms}; on $\mathbb N$ it is the sequence space
 $\ell^p$.
 
 \begin{theorem}[Riesz--Fischer]\label{lp-spaces:thm:complete}
@@ -438,28 +483,37 @@ sequence, converges to $f$ in $L^p$.
         (\cref{norms-banach:prop:cauchy}). So $L^p$ is complete.
   \item \emph{The last statement.} If $f_k\to f$ in $L^p$, the sequence
         is Cauchy, so steps~1--4 give a subsequence converging almost
-        everywhere and in $L^p$ to some $f'$. Limits in a normed space
-        are unique, so $f' = f$ in $L^p$, that is, almost everywhere.
-  \item \emph{$p = \infty$.} Let $N$ be the union of the null sets where
+        everywhere and in $L^p$ to some $\tilde f$. Limits in a normed
+        space are unique, so $\tilde f = f$ in $L^p$, that is, almost
+        everywhere.
+  \item \emph{$p = \infty$.} Let $(f_k)$ be a Cauchy sequence in
+        $L^\infty$, and let $N$ be the union of the null sets where
         $\abs{f_k - f_l}\leq\norm{f_k - f_l}_\infty$ fails, over all pairs
         $(k, l)$: a countable union, hence null. Outside $N$ the sequence
-        is uniformly Cauchy, so it converges uniformly to a function
-        $f$, bounded and measurable (\cref{measures:thm:limits}), with
-        $\norm{f_k - f}_\infty\to0$. For the last statement, if
+        is uniformly Cauchy, so it converges uniformly there; let $f$ be
+        the limit outside $N$ and $0$ on $N$. The function $f$ is
+        measurable (\cref{measures:thm:limits}) and
+        $\norm{f_k - f}_\infty\to0$. In particular
+        $\norm{f_k - f}_\infty\leq1$ for some $k$, and
+        $\norm f_\infty\leq\norm{f_k}_\infty + 1$, so $f\in L^\infty$.
+
+        For the last statement, if
         $f_k\to f$ in $L^\infty$, then
         $\abs{f_k - f}\leq\norm{f_k - f}_\infty$ outside a null set
         $N_k$, so outside the null set $\bigcup_kN_k$ the whole sequence
-        converges to $f$, a fortiori a subsequence.
-        \qedhere
+        converges to $f$. \qedhere
 \end{enumerate}
 \end{proof}
 
 \begin{pitfall}[Convergence in $L^p$ is not convergence at points]
-List the dyadic intervals of $[0, 1]$ by decreasing length:
+For $n\geq0$ let the intervals of level $n$ be the $2^n$ intervals
+$[j2^{-n}, (j + 1)2^{-n}]$, $0\leq j < 2^n$, of $[0, 1]$. List them level
+after level, from left to right:
 $[0, 1]$, $[0, \frac12]$, $[\frac12, 1]$, $[0, \frac14]$, \dots\ and
 let $f_k$ be the indicator of the $k$-th one
 (\cref{lp-spaces:fig:typewriter}). Then $\norm{f_k}_p\to0$ for every
-$p < \infty$, yet for every $x$, $f_k(x) = 1$ infinitely often (at each
+$p < \infty$, yet for every $x\in[0, 1]$, $f_k(x) = 1$ infinitely often
+(at each
 level some interval contains $x$) and $f_k(x) = 0$ infinitely often (from
 level $2$ on, some interval of the level misses $x$): the sequence
 converges at no point. The subsequence $1_{[0, 2^{-n}]}$ does
@@ -547,10 +601,12 @@ Let $1\leq p < \infty$.
         Therefore
         $\mu\bigl((B\setminus A)\triangle(U_B\setminus U_A)\bigr)
         < 2\epsilon$; and $U_B\setminus U_A$ is again a finite union of
-        dyadic boxes: a dyadic box of level $k$ is a finite union of
-        dyadic cubes of any level $l\geq k$, so $U_A$ and $U_B$ are
+        dyadic boxes in $Q$: a dyadic box whose sides have endpoints in
+        $2^{-m}\Z$ is a finite union of
+        dyadic cubes of any level $l\geq m$, so $U_A$ and $U_B$ are
         unions of cubes of one common level, and $U_B\setminus U_A$ is
         the union of the cubes of $U_B$ that are not in $U_A$.
+
         Increasing unions: if $B_j\in\mathcal D$ increase to $B$, then
         $\mu(B\setminus B_j) = \mu(B) - \mu(B_j)\to0$ by the continuity
         of measures, because $\mu(B)\leq\mu(Q) < \infty$. Choose $j$
@@ -564,16 +620,20 @@ Let $1\leq p < \infty$.
         dyadic box or not at all, as in the proof of
         \cref{measures:thm:translation}). They generate the Borel
         subsets of $Q$. Indeed, let $\sigma_Q$ be the $\sigma$-algebra on
-        $Q$ that they generate, and $\mathcal D'$ the family of Borel sets
-        $B$ of $\R^n$ with $B\cap Q\in\sigma_Q$. It is a $\sigma$-algebra
-        ($Q$ is a finite union of dyadic cubes, so it is in $\sigma_Q$,
-        and $(\R^n\setminus B)\cap Q = Q\setminus(B\cap Q)$). A dyadic
-        box $R$ of $\R^n$ meets $Q$ in the empty set or in a finite union
-        of dyadic boxes contained in $Q$, so $R\in\mathcal D'$; hence
-        $\mathcal D'$ contains $\sigma(\text{dyadic boxes}) =
+        $Q$ that they generate, and $\mathcal T$ the family of the sets
+        $B\subset\R^n$ with $B\cap Q\in\sigma_Q$. It is a $\sigma$-algebra
+        (\cref{sets:prop:pullback}~(3)). A dyadic
+        box $R$ of $\R^n$ meets $Q$ in the empty set or in a dyadic box
+        contained in $Q$, so $R\in\mathcal T$; hence
+        $\mathcal T$ contains $\sigma(\text{dyadic boxes}) =
         \mathcal B(\R^n)$ (\cref{measures:prop:boxes}), and every Borel
         $B\subset Q$, being $B\cap Q$, is in $\sigma_Q$. By
         \cref{measures:thm:pilambda}, $\mathcal D$ contains them all.
+
+        A finite union $U$ of dyadic boxes is a union of distinct, hence
+        disjoint, cubes of one level, so $1_U$ is the sum of the
+        indicators of these cubes. This proves the statement on
+        dyadic boxes.
   \item \emph{Continuous functions.} It remains to approximate $1_R$ for a
         box $R = \prod_i[a_i, b_i)$. For $0 < \delta < \min_i(b_i - a_i)$
         let $h_i$ be the continuous function equal to $1$ on
@@ -591,9 +651,12 @@ Let $1\leq p < \infty$.
 
 So $L^1([0, 1])$ is a complete space in which the continuous functions
 are dense: it is the completion that
-\cref{norms-banach:ex:incomplete} was missing. And a bounded linear map
-defined on step functions or on continuous functions extends to $L^p$
-in one way only (\cref{norms-banach:thm:blt}); the integral itself was
+\cref{norms-banach:ex:incomplete} was missing. And for $p < \infty$ a
+linear map into a Banach space, defined on the step functions (the linear
+combinations of indicators of boxes) or on the continuous functions that
+vanish outside a bounded set, and bounded for $\norm\cdot_p$, extends to a
+continuous map on $L^p(\R^n)$ in exactly one way
+(\cref{norms-banach:thm:blt}); the integral itself was
 the first instance (\cref{lebesgue-integral:rem:extension}).
 
 \begin{mlthread}[Machine learning: losses are distances between
@@ -609,11 +672,12 @@ functions]
         on average over the data distribution. This says nothing at a
         given point, and nothing on a set of inputs of probability
         $0$. Guarantees at adversarially chosen inputs, or away from the
-        support of the data, are statements about another norm.
-  \item Approximation theorems for networks are density statements: a
+        support of the data, are statements about another norm or another
+        measure.
+  \item Many approximation theorems for networks are density statements: a
         class that is dense in the continuous functions on a compact set
-        $K$ for the sup norm is dense in $L^p(\mu)$ for every finite
-        measure $\mu$ on $K$ and $p < \infty$, by
+        $K\subset\R^n$ for the sup norm is dense in $L^p(\mu)$ for every
+        finite measure $\mu$ on the Borel sets of $K$ and $p < \infty$, by
         \cref{lp-spaces:thm:dense,lp-spaces:prop:inclusion}.
 \end{itemize}
 \end{mlthread}
@@ -621,12 +685,14 @@ functions]
 \section{$L^2$ and conditional expectation}\label{lp-spaces:sec:l2}
 
 By H\"older's inequality, $\inner fg = \int fg\,\dd\mu$ is defined for
-$f, g\in L^2(\mu)$. It is an inner product, its norm is
+$f, g\in L^2(\mu)$, and it depends only on the classes. It is an inner
+product, its norm is
 $\norm\cdot_2$, and by \cref{lp-spaces:thm:complete} $L^2(\mu)$ is a
 Hilbert space. The theorems of \cref{ch:norms-banach} apply to it.
 
 Let $(\Omega, \mathcal F, P)$ be a probability space and
-$\mathcal G\subset\mathcal F$ a smaller $\sigma$-algebra: a state of
+$\mathcal G\subset\mathcal F$ another $\sigma$-algebra on $\Omega$: a
+state of
 partial information (\cref{measures:ex:partition}). Write
 $L^2(\mathcal G)$ for the elements of $L^2(P)$ that have a
 $\mathcal G$-measurable representative. It is the image of
@@ -663,10 +729,11 @@ projection of $Z$ on $L^2(\mathcal G)$.
         point $W$ in it, and $Z - W$ is orthogonal to $L^2(\mathcal G)$:
         $\E[(Z - W)V] = 0$, that is, $\E[WV] = \E[ZV]$, for every
         $V\in L^2(\mathcal G)$.
-  \item \emph{Uniqueness in (1).} If $W'\in L^2(\mathcal G)$ also has
-        $\E[W'V] = \E[ZV]$ for all $V$, then $\E[(W - W')V] = 0$ for all
-        $V\in L^2(\mathcal G)$; with $V = W - W'$, $\E[(W - W')^2] = 0$,
-        so $W = W'$.
+  \item \emph{Uniqueness in (1).} If $\tilde W\in L^2(\mathcal G)$ also
+        has $\E[\tilde WV] = \E[ZV]$ for all $V$, then
+        $\E[(W - \tilde W)V] = 0$ for all
+        $V\in L^2(\mathcal G)$; with $V = W - \tilde W$,
+        $\E[(W - \tilde W)^2] = 0$, so $W = \tilde W$ in $L^2$.
   \item \emph{Special cases.} $V = 1_G$ for $G\in\mathcal G$ gives
         $\E[W1_G] = \E[Z1_G]$; $V = 1$ gives $\E[W] = \E[Z]$.
   \item \emph{Linearity (2).} If $W_1$, $W_2$ satisfy (1) for $Z_1$,
@@ -684,10 +751,11 @@ projection of $Z$ on $L^2(\mathcal G)$.
 \end{proof}
 
 \begin{example}[Averaging over blocks]\label{lp-spaces:ex:blocks}
-Let $\mathcal G$ be generated by a partition of $\Omega$ into blocks
-$B_1,\dots,B_m$ of positive probability. Then $\mathcal G$ consists of
+Let $\mathcal G$ be generated by a partition of $\Omega$ into events
+$B_1,\dots,B_m$ of positive probability, the blocks. Then $\mathcal G$
+consists of
 the unions of blocks: these form a $\sigma$-algebra containing the
-blocks, and every such $\sigma$-algebra contains them. A
+blocks, and every $\sigma$-algebra containing the blocks contains them. A
 $\mathcal G$-measurable function $f$ is constant on each block: for
 $\omega\in B_i$ the set $\{f = f(\omega)\}$ is in $\mathcal G$, a union of
 blocks containing $\omega$, hence containing $B_i$. And (1) with $G = B_i$ gives
@@ -748,7 +816,8 @@ theorem requires.
 expectation given a partition into four blocks, the step function of
 its block averages. Right: the same statement in $L^2$. $W$ is the
 point of the subspace closest to $Z$, and for any other $V$ of the
-subspace the three points form a right triangle.}
+subspace the three points form a triangle with a right angle at $W$ (when
+$Z\neq W$).}
 \label{lp-spaces:fig:condexp}
 \end{figure}
 
@@ -809,20 +878,24 @@ No density is needed for (1) and (2).
         measurable $m$ (\cref{lp-spaces:lem:doob}), and
         $\int m^2\,\dd P_X = \E[m(X)^2] < \infty$ by the transfer theorem
         (\cref{lebesgue-integral:thm:transfer}). If also
-        $m'(X) = \E[Z\mid X]$ almost surely, then
-        $P_X\{m\neq m'\} = P\{m(X)\neq m'(X)\} = 0$.
+        $\tilde m(X) = \E[Z\mid X]$ almost surely, then
+        $P_X\{m\neq\tilde m\} = P\{m(X)\neq\tilde m(X)\} = 0$.
   \item $h(X)$ is $\sigma(X)$-measurable and in $L^2$, so it lies in
         $L^2(\sigma(X))$, and \cref{lp-spaces:thm:condexp}~(3) with
         $V = h(X)$ is the identity.
-  \item Let $m'$ be the conditional mean of
-        \cref{fubini:prop:regression}. It satisfies the identity of that
-        proposition, which is (2) with $m'$ in place of $m$; so (2) with
-        $h = m'$ and the same identity with $h = m$ give
-        $\E[(Z - m'(X))^2] = \E[(Z - m(X))^2] + \E[(m(X) - m'(X))^2]$
-        and $\E[(Z - m(X))^2] = \E[(Z - m'(X))^2] +
-        \E[(m'(X) - m(X))^2]$. Adding,
-        $\E[(m(X) - m'(X))^2] = 0$, so $m = m'$ $P_X$-almost
-        everywhere. \qedhere
+  \item Let $\tilde m$ be the conditional mean of
+        \cref{fubini:prop:regression}; it is in $L^2(P_X)$ and satisfies
+        the identity of that proposition, which is (2) with $\tilde m$ in
+        place of $m$. So (2) with $h = \tilde m$, and the same identity
+        with $h = m$, give
+        \begin{align*}
+          \E[(Z - \tilde m(X))^2]
+          &= \E[(Z - m(X))^2] + \E[(m(X) - \tilde m(X))^2] ,\\
+          \E[(Z - m(X))^2]
+          &= \E[(Z - \tilde m(X))^2] + \E[(\tilde m(X) - m(X))^2] .
+        \end{align*}
+        Adding, $\E[(m(X) - \tilde m(X))^2] = 0$; therefore
+        $m = \tilde m$ $P_X$-almost everywhere. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -831,7 +904,7 @@ learn]
 \begin{itemize}
   \item \emph{Excess risk.} For the squared loss, the risk of a
         predictor $h$ exceeds the smallest possible risk by
-        $\norm{h - m}^2_{L^2(P_X)}$. Training a model is approximating
+        $\norm{h - m}^2_{L^2(P_X)}$. Minimizing the risk is approximating
         one function, $m$, in one norm.
   \item \emph{Model classes.} If the predictors are restricted to a
         closed subspace $\mathcal H$ of $L^2(P_X)$, the best one is the
@@ -854,12 +927,13 @@ learn]
 
 A density describes one measure relative to another:
 $\nu(A) = \int_Af\,\dd\mu$ says that near each point $\nu$ has $f$ times
-as much mass as $\mu$. Probability densities, likelihoods, likelihood
+as much mass as $\mu$. Probability densities, likelihood
 ratios and importance weights are all of this kind. The question of this
 section is when a measure has a density with respect to another. One
-condition is obviously necessary: a set that has no mass for $\mu$ has
+condition is necessary: a set that has no mass for $\mu$ has
 none for $\nu$, since an integral over a null set is $0$. The
-Radon--Nikodym theorem says that it is also sufficient.
+Radon--Nikodym theorem says that, for $\sigma$-finite measures, this
+condition is also sufficient.
 
 \begin{definition}[Absolute continuity]\label{lp-spaces:def:ac}
 A measure $\nu$ on $\mathcal M$ is \emph{absolutely continuous} with
@@ -894,9 +968,9 @@ density between $0$ and $1$, and then to divide.
         \cref{lebesgue-integral:lem:measures}~(2),
         $\abs{\phi(g)}\leq\int\abs g\,\dd\rho\leq\rho(X)^{1/2}
         \norm g_{L^2(\rho)}$ (\cref{lp-spaces:prop:inclusion}): $\phi$ is
-        defined and bounded. It is also well defined on classes: if
-        $g = g'$ $\rho$-almost everywhere, then also $\nu$-almost
-        everywhere.
+        defined and bounded. It is also well defined on classes: two
+        functions equal $\rho$-almost everywhere are equal $\nu$-almost
+        everywhere, since $\nu\leq\rho$.
   \item \emph{Riesz.} $L^2(\rho)$ is a Hilbert space, so by
         \cref{norms-banach:thm:riesz} there is $u\in L^2(\rho)$ with
         \[
@@ -940,12 +1014,13 @@ density between $0$ and $1$, and then to divide.
         $\nu(A) = \sum_k\nu(A\cap X_k) = \sum_k\int_{A\cap X_k}f_k\,
         \dd\mu = \int_Af\,\dd\mu$ with $f = f_k$ on $X_k$
         (\cref{lebesgue-integral:cor:additive}).
-  \item \emph{Uniqueness.} If $f$ and $f'$ are two densities, the set
-        $A = \{f > f'\}\cap X_k$ has $\int_A(f - f')\,\dd\mu = \nu(A) -
+  \item \emph{Uniqueness.} If $f$ and $\tilde f$ are two densities, the
+        set $A = \{f > \tilde f\}\cap X_k$ has
+        $\int_A(f - \tilde f)\,\dd\mu = \nu(A) -
         \nu(A) = 0$ (finite since $\nu(X_k) < \infty$), with a positive
         integrand on $A$, so $\mu(A) = 0$. Taking the union over $k$ and
-        exchanging $f$ and $f'$, $f = f'$ $\mu$-almost everywhere.
-        \qedhere
+        exchanging $f$ and $\tilde f$, $f = \tilde f$ $\mu$-almost
+        everywhere. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -961,8 +1036,10 @@ density between $0$ and $1$, and then to divide.
   \item \emph{No density.} The Dirac measure $\delta_0$ on $\R$ is not
         absolutely continuous with respect to Lebesgue measure:
         $\lambda(\{0\}) = 0$ but $\delta_0(\{0\}) = 1$. It has a density
-        with respect to $\delta_0 + \lambda$, namely $1_{\{0\}}$: the
-        function $u$ of the proof.
+        with respect to $\delta_0 + \lambda$, namely $1_{\{0\}}$, since
+        $\int_A1_{\{0\}}\,\dd(\delta_0 + \lambda) = \delta_0(A) + 0$. This
+        is the function $u$ of the proof, for $\nu = \delta_0$ and
+        $\mu = \lambda$.
 \end{enumerate}
 \end{example}
 
@@ -983,43 +1060,64 @@ $\sigma$-finiteness} of \cref{fubini:sec:measure}
 \end{pitfall}
 
 \begin{intuition}
-The proof compares both measures to their sum. The function
+The proof compares both measures to their sum. For $\sigma$-finite
+measures the function
 $u = \frac{\dd\nu}{\dd(\mu + \nu)}$ always exists, takes its values in
 $[0, 1]$, and says which fraction of the mass near a point belongs to
-$\nu$. The density is the ratio $u/(1 - u)$ of the two fractions; it is
-finite where $\mu$ has some mass, and absolute continuity says that the
-rest does not matter.
+$\nu$. The density is the ratio $u/(1 - u)$ of the two fractions. It is
+finite where $u < 1$; the set $\{u = 1\}$ has no mass for $\mu$, and
+absolute continuity says that it has none for $\nu$ either.
 \end{intuition}
 
 By \cref{fubini:lem:density}, $\int g\,\dd\nu = \int g\,
 \frac{\dd\nu}{\dd\mu}\,\dd\mu$ for every measurable $g\geq0$. Densities
-obey a \emph{chain rule}. Let $\nu\ll\mu\ll\rho$, all three measures
-being $\sigma$-finite, so that \cref{lp-spaces:thm:rn} provides the
+with respect to different measures are related as derivatives are.
+
+\begin{proposition}[Chain rule for densities]\label{lp-spaces:prop:chain}
+Let $\nu$, $\mu$, $\rho$ be $\sigma$-finite measures on $\mathcal M$ with
+$\nu\ll\mu$ and $\mu\ll\rho$. Then $\nu\ll\rho$ and
+\[
+  \frac{\dd\nu}{\dd\rho}
+  = \frac{\dd\nu}{\dd\mu}\,\frac{\dd\mu}{\dd\rho}
+  \qquad\rho\text{-almost everywhere.}
+\]
+\end{proposition}
+
+\begin{proof}
+\Cref{lp-spaces:thm:rn} provides the
 densities $\frac{\dd\nu}{\dd\mu}$ and $\frac{\dd\mu}{\dd\rho}$. For
-$A\in\mathcal M$, the lemma applied to $\mu$ and its density with
-respect to $\rho$, with $g = 1_A\frac{\dd\nu}{\dd\mu}$, gives
+$A\in\mathcal M$, \cref{fubini:lem:density} applied to $\mu$ and its
+density with respect to $\rho$, with $g = 1_A\frac{\dd\nu}{\dd\mu}$,
+gives
 \[
   \nu(A) = \int1_A\,\frac{\dd\nu}{\dd\mu}\,\dd\mu
   = \int_A\frac{\dd\nu}{\dd\mu}\,\frac{\dd\mu}{\dd\rho}\,\dd\rho .
 \]
 So the product is a density of $\nu$ with respect to $\rho$; in
-particular $\nu\ll\rho$, and by the uniqueness in
-\cref{lp-spaces:thm:rn},
-$\frac{\dd\nu}{\dd\rho} = \frac{\dd\nu}{\dd\mu}\frac{\dd\mu}{\dd\rho}$,
-$\rho$-almost everywhere.
+particular $\nu\ll\rho$. The formula follows from the uniqueness in
+\cref{lp-spaces:thm:rn}.
+\end{proof}
 
 \begin{corollary}[Conditional expectation in $L^1$]
 \label{lp-spaces:cor:condexp}
-Let $Z\geq0$ be an integrable random variable and
-$\mathcal G\subset\mathcal F$ a $\sigma$-algebra. There is a
-$\mathcal G$-measurable $W\geq0$, unique up to a null set, with
-$\E[W1_G] = \E[Z1_G]$ for all $G\in\mathcal G$.
+Let $Z$ be an integrable random variable on $(\Omega, \mathcal F, P)$ and
+$\mathcal G\subset\mathcal F$ a $\sigma$-algebra.
+\begin{enumerate}
+  \item There is an integrable $\mathcal G$-measurable $W$, unique up to a
+        null set, with $\E[W1_G] = \E[Z1_G]$ for all $G\in\mathcal G$. It
+        is written $\E[Z\mid\mathcal G]$.
+  \item If $Z\geq0$, then $W\geq0$ almost surely.
+  \item If $Z\in L^2(P)$, then $W$ is the orthogonal projection of
+        \cref{lp-spaces:thm:condexp}.
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
-\leavevmode
+Steps~1 to~3 construct $W\geq0$ for $Z\geq0$; step~4 treats the
+other $Z$, step~5 the uniqueness and step~6 the case of $L^2$.
 \begin{enumerate}
-  \item \emph{A finite measure.} For $G\in\mathcal G$ let $\nu(G) =
+  \item \emph{A finite measure.} Let $Z\geq0$. For $G\in\mathcal G$ let
+        $\nu(G) =
         \E[Z1_G] = \int_GZ\,\dd P$. It is a measure on $\mathcal G$
         (\cref{lebesgue-integral:cor:additive}), and $\nu(\Omega) =
         \E[Z] < \infty$.
@@ -1031,36 +1129,70 @@ $\E[W1_G] = \E[Z1_G]$ for all $G\in\mathcal G$.
   \item \emph{The density.} By \cref{lp-spaces:thm:rn} on the measurable
         space $(\Omega, \mathcal G)$, there is a $\mathcal G$-measurable
         $W\geq0$ with $\nu(G) = \int_GW\,\dd P_{\mathcal G} = \E[W1_G]$
-        for all $G\in\mathcal G$, unique up to a $P$-null set of
-        $\mathcal G$. This is the statement. \qedhere
+        for all $G\in\mathcal G$, where the last equality is the transfer
+        theorem (\cref{lebesgue-integral:thm:transfer}) for the identity map
+        of $(\Omega, \mathcal F)$ into $(\Omega, \mathcal G)$, by which $P$
+        has the push-forward $P_{\mathcal G}$. With $G = \Omega$,
+        $\E[W] = \E[Z] < \infty$: $W$ is integrable.
+  \item \emph{Existence for any sign.} For an integrable $Z$ let $W_+$ and
+        $W_-$ be the functions of step~3 for $Z^+$ and $Z^-$, and
+        $W = W_+ - W_-$. Then
+        $\E[W1_G] = \E[Z^+1_G] - \E[Z^-1_G] = \E[Z1_G]$.
+  \item \emph{Uniqueness.} Let $W_1$ and $W_2$ be
+        $\mathcal G$-measurable and integrable with
+        $\E[W_11_G] = \E[W_21_G]$ for every $G\in\mathcal G$. For
+        $G = \{W_1 > W_2\}$, $\E[(W_1 - W_2)1_G] = 0$ with a non-negative
+        integrand, so $W_1\leq W_2$ almost surely
+        (\cref{lebesgue-integral:prop:markov}). Exchanging the two,
+        $W_1 = W_2$ almost surely. This proves~(1), and~(2) follows with
+        step~3.
+  \item \emph{Square-integrable $Z$.} The projection of
+        \cref{lp-spaces:thm:condexp} is $\mathcal G$-measurable,
+        integrable since it is in $L^2(P)$, and satisfies the
+        condition of (1) by (1) of that theorem; by uniqueness it is $W$.
+        \qedhere
 \end{enumerate}
 \end{proof}
-
-For an integrable $Z$ one sets
-$\E[Z\mid\mathcal G] = \E[Z^+\mid\mathcal G] - \E[Z^-\mid\mathcal G]$.
-Uniqueness extends to signed functions: if $W_1$ and $W_2$ are
-$\mathcal G$-measurable and integrable with
-$\E[W_11_G] = \E[W_21_G]$ for every $G\in\mathcal G$, then
-$G = \{W_1 > W_2\}$ gives $\E[(W_1 - W_2)1_G] = 0$ with a non-negative
-integrand, so $W_1\leq W_2$ almost surely, and symmetrically. For
-$Z\in L^2$ the conditional expectation is therefore the projection of
-\cref{lp-spaces:thm:condexp}, by (1) of that theorem.
 
 \section{Likelihood ratios and the Kullback--Leibler divergence}
 \label{lp-spaces:sec:kl}
 
 Let $P$ and $Q$ be probability measures on the same measurable space.
 If $Q\ll P$, the density $\frac{\dd Q}{\dd P}$ is the \emph{likelihood
-ratio}. If both have densities $p, q$ with respect to a measure $\mu$,
-then $Q\ll P$ exactly when $q = 0$ $\mu$-almost everywhere on
-$\{p = 0\}$, and $\frac{\dd Q}{\dd P} = q/p$ on $\{p > 0\}$. Indeed
-$P\{p = 0\} = 0$, so $Q\ll P$ forces $\int_{\{p = 0\}}q\,\dd\mu = 0$.
-Conversely, if $P(A) = 0$ then $p = 0$ $\mu$-almost everywhere on $A$, so
-$q = 0$ $\mu$-almost everywhere on $A$ and $Q(A) = 0$. And for every $A$,
-by \cref{fubini:lem:density},
-$\int_A\frac qp1_{\{p > 0\}}\,\dd P = \int_{A\cap\{p > 0\}}q\,\dd\mu
-= Q(A)$, the part of $A$ where $p = 0$ having $Q$-measure $0$. Since
-$\E_Q[g] = \E_P\bigl[g\,\frac{\dd Q}{\dd P}\bigr]$, an expectation
+ratio}. When both have densities, it is indeed a ratio.
+
+\begin{proposition}[The density is a ratio]\label{lp-spaces:prop:ratio}
+Let $P$ and $Q$ have densities $p, q:X\to[0, \infty)$ with respect to a
+measure $\mu$. Then $Q\ll P$ if and only if $q = 0$ $\mu$-almost
+everywhere on $\{p = 0\}$, and in this case
+$\frac{\dd Q}{\dd P} = \frac qp1_{\{p > 0\}}$ $P$-almost everywhere.
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Necessary.} $P\{p = 0\} = \int_{\{p = 0\}}p\,\dd\mu = 0$. If
+        $Q\ll P$, then $\int_{\{p = 0\}}q\,\dd\mu = Q\{p = 0\} = 0$, so
+        $q = 0$ $\mu$-almost everywhere on $\{p = 0\}$
+        (\cref{lebesgue-integral:prop:markov}).
+  \item \emph{Sufficient.} If $P(A) = \int_Ap\,\dd\mu = 0$, then $p = 0$
+        $\mu$-almost everywhere on $A$, so by the hypothesis
+        $q = 0$ $\mu$-almost everywhere on $A$, and $Q(A) = 0$.
+  \item \emph{The density.} For every $A\in\mathcal M$, by
+        \cref{fubini:lem:density},
+        \[
+          \int_A\frac qp1_{\{p > 0\}}\,\dd P
+          = \int_{A\cap\{p > 0\}}\frac qp\,p\,\dd\mu
+          = \int_{A\cap\{p > 0\}}q\,\dd\mu = Q(A) ,
+        \]
+        the part of $A$ where $p = 0$ having $Q$-measure $0$ by step~1.
+        The uniqueness in \cref{lp-spaces:thm:rn} concludes. \qedhere
+\end{enumerate}
+\end{proof}
+
+Since
+$\E_Q[g] = \E_P\bigl[g\,\frac{\dd Q}{\dd P}\bigr]$
+(\cref{fubini:lem:density}), an expectation
 under $Q$ can be estimated from samples of $P$, weighted by the ratio
 (\cref{lp-spaces:fig:ratio}).
 
@@ -1099,7 +1231,8 @@ under $Q$ can be estimated from samples of $P$, weighted by the ratio
       {$\dfrac{\dd Q}{\dd P} = \dfrac qp$};
   \end{scope}
 \end{tikzpicture}
-\caption{Two Gaussian densities with means $0$ and $1.5$, and their
+\caption{Two Gaussian densities of variance $1$, $p$ with mean $0$ and $q$
+with mean $1.5$, and their
 likelihood ratio $e^{1.5x - 1.125}$. Samples of $P$ represent $Q$ when
 each is weighted by the ratio. The weights are largest where $P$ rarely
 samples, which is what makes such estimates noisy
@@ -1110,27 +1243,32 @@ samples, which is what makes such estimates noisy
 \begin{definition}[Kullback--Leibler divergence]\label{lp-spaces:def:kl}
 For probability measures $P, Q$,
 \[
-  D(Q\,\|\,P) = \int\ln\frac{\dd Q}{\dd P}\,\dd Q
-  = \int\frac{\dd Q}{\dd P}\ln\frac{\dd Q}{\dd P}\,\dd P
+  D(Q\,\|\,P) = \int\log\frac{\dd Q}{\dd P}\,\dd Q
+  = \int\frac{\dd Q}{\dd P}\log\frac{\dd Q}{\dd P}\,\dd P
   \quad\text{if }Q\ll P , \qquad
   D(Q\,\|\,P) = \infty\quad\text{otherwise,}
 \]
 with the convention $0\ln0 = 0$.
 \end{definition}
 
-The two forms agree: with $f = \frac{\dd Q}{\dd P}$,
+The integrals are read in the extended sense of
+\cref{lebesgue-integral:rem:extended}, and the two forms agree. Indeed,
+let $f = \frac{\dd Q}{\dd P}$. Then
+$Q\{f = 0\} = \int_{\{f = 0\}}f\,\dd P = 0$, so $\log f$ is defined
+$Q$-almost everywhere. By
 \cref{fubini:lem:density} applied to the positive and the negative parts
-of $\ln f$ gives $\int(\ln f)^\pm\,\dd Q = \int f(\ln f)^\pm\,\dd P$, and
-the negative parts are finite, since $t(\ln t)^-\leq1/e$ for $t > 0$ and
-$P$ is a probability.
+of $\log f$, $\int(\log f)^\pm\,\dd Q = \int f(\log f)^\pm\,\dd P$, and
+the integral of the negative part is finite, since
+$t(\log t)^-\leq1/e$ for $t > 0$ and $P$ is a probability.
 
 \begin{theorem}\label{lp-spaces:thm:kl}
 \begin{enumerate}
   \item The integral is well defined, $D(Q\,\|\,P)\in[0, \infty]$, and
         $D(Q\,\|\,P) = 0$ if and only if $Q = P$.
-  \item If $P$ and $Q$ have densities $p$ and $q$ with respect to a
-        $\sigma$-finite measure $\mu$, and $Q\ll P$, then
-        $D(Q\,\|\,P) = \int q\ln\frac qp\,\dd\mu$.
+  \item If $P$ and $Q$ have densities $p, q:X\to[0, \infty)$ with respect
+        to a measure $\mu$, and $Q\ll P$, then
+        $D(Q\,\|\,P) = \int q\log\frac qp\,\dd\mu$, the integrand being
+        $0$ where $q = 0$.
   \item If $T$ is a measurable bijection onto another measurable space,
         with a measurable inverse, then
         $D(T_\#Q\,\|\,T_\#P) = D(Q\,\|\,P)$.
@@ -1140,12 +1278,12 @@ $P$ is a probability.
 \begin{proof}
 If $Q\not\ll P$ the divergence is $\infty$ by definition, and (1) holds:
 $Q\neq P$. Assume $Q\ll P$ and let $f = \frac{\dd Q}{\dd P}$, so that
-$D(Q\,\|\,P) = \int\phi(f)\,\dd P$ with $\phi(t) = t\ln t$ (the two
-forms of the definition agree by \cref{fubini:lem:density}).
+$D(Q\,\|\,P) = \int\phi(f)\,\dd P$ with $\phi(t) = t\log t$, the second
+form of the definition.
 \begin{enumerate}
   \item \emph{A lower bound.} Let $g(t) = \phi(t) - (t - 1)$ on
         $[0, \infty)$, with $\phi(0) = 0$; $g$ is continuous, and on
-        $(0, \infty)$, $g'(t) = \ln t + 1 - 1 = \ln t$, negative on
+        $(0, \infty)$, $g'(t) = \log t + 1 - 1 = \log t$, negative on
         $(0, 1)$ and positive on $(1, \infty)$. So $g$ decreases on
         $[0, 1]$ and increases on $[1, \infty)$, and $g(1) = 0$:
         $\phi(t)\geq t - 1$, with equality only at $t = 1$.
@@ -1161,10 +1299,15 @@ forms of the definition agree by \cref{fubini:lem:density}).
         $Q(A) = \int_A1\,\dd P = P(A)$. Conversely $Q = P$ gives $f = 1$
         and $\phi(1) = 0$. This proves~(1).
   \item \emph{With densities.} If $P$, $Q$ have densities $p$, $q$ with
-        respect to $\mu$ and $Q\ll P$, then $f = q/p$ on $\{p > 0\}$, and
-        by \cref{fubini:lem:density}, $\int\phi(f)\,\dd P =
-        \int_{\{p > 0\}}\frac qp\ln\frac qp\,p\,\dd\mu =
-        \int q\ln\frac qp\,\dd\mu$, the set $\{p = 0\}$ contributing
+        respect to $\mu$ and $Q\ll P$, then $f = q/p$ on $\{p > 0\}$
+        (\cref{lp-spaces:prop:ratio}). By \cref{fubini:lem:density},
+        applied to the positive and the negative part of $\phi(f)$,
+        \[
+          \int\phi(f)\,\dd P
+          = \int_{\{p > 0\}}\frac qp\log\frac qp\,p\,\dd\mu
+          = \int q\log\frac qp\,\dd\mu ,
+        \]
+        the set $\{p = 0\}$ contributing
         nothing since $q = 0$ almost everywhere there. This is~(2).
   \item \emph{Invariance (3).} $T_\#P(B) = P(T^{-1}(B))$, and $T$ is a
         bijection, so $B$ is $T_\#P$-null exactly when $T^{-1}(B)$ is
@@ -1185,7 +1328,7 @@ forms of the definition agree by \cref{fubini:lem:density}).
   \item \emph{Coins.} For $P$ and $Q$ on $\{0, 1\}$ with
         $P(1) = p$, $Q(1) = q$ and $0 < p < 1$, item~(2) with the
         counting measure gives
-        $D(Q\,\|\,P) = q\ln\frac qp + (1 - q)\ln\frac{1 - q}{1 - p}$. For
+        $D(Q\,\|\,P) = q\log\frac qp + (1 - q)\log\frac{1 - q}{1 - p}$. For
         $q = 1$ and $p = \frac12$ it is
         $1\cdot\ln2 + 0\ln0 = \ln2$; for $p = 1$ and
         $q < 1$, $Q\not\ll P$ and the divergence is $\infty$. The two
@@ -1198,7 +1341,7 @@ forms of the definition agree by \cref{fubini:lem:density}).
         $0$ and $a$ and variance $1$, the densities are
         $p(x) = e^{-x^2/2}/\sqrt{2\pi}$ and
         $q(x) = e^{-(x - a)^2/2}/\sqrt{2\pi}$, so
-        $\ln\frac qp(x) = -\frac{(x - a)^2}2 + \frac{x^2}2
+        $\log\frac qp(x) = -\frac{(x - a)^2}2 + \frac{x^2}2
         = ax - \frac{a^2}2$. Under $Q$ the mean of $X$ is $a$, so
         $D(Q\,\|\,P) = \E_Q[aX - \frac{a^2}2] = a^2 - \frac{a^2}2 =
         \frac{a^2}2$. Here the two orders give the same value, by
@@ -1210,20 +1353,24 @@ For the counting measure on a finite set, (2) is the divergence of
 \cref{natural-gradient:def:kl}, and (1) is
 \cref{natural-gradient:prop:kl}. The definition needs no reference
 measure and no coordinates, and (3) says that it does not change under
-a change of units or of parametrization of the outcomes.
+a change of units or under a bijective change of parametrization of the
+outcomes.
 
 \begin{pitfall}[Differential entropy is not a divergence]
-For a density $q$ on $\R^n$ the number $-\int q\ln q\,\dd\lambda$ looks
+For a density $q$ on $\R^n$ the number $-\int q\log q\,\dd\lambda$ looks
 like the entropy of a discrete distribution, but it compares $Q$ with
 Lebesgue measure, which is not a probability and depends on the unit of
-length. It can be negative, and it changes by $\ln\abs{\det A}$ under a
+length. It can be negative, and it changes by $\log\abs{\det A}$ under a
 linear change of variables $A$ (\cref{lp-spaces:exr:8}): the image of $Q$
 by an invertible $A$ has the density $q(A^{-1}y)/\abs{\det A}$
 (\cref{change-of-variables:thm:pushforward}), and substituting $y = Ax$
-in $-\int\frac{q(A^{-1}y)}{\abs{\det A}}\ln\frac{q(A^{-1}y)}{\abs{\det A}}
-\,\dd y$ gives $-\int q\ln q\,\dd\lambda + \ln\abs{\det A}$. Differences of
-such quantities, and Kullback--Leibler divergences, do not depend on the
-unit.
+in $-\int\frac{q(A^{-1}y)}{\abs{\det A}}\log\frac{q(A^{-1}y)}{\abs{\det A}}
+\,\dd y$ gives $-\int q\log q\,\dd\lambda + \log\abs{\det A}$, when these
+integrals are finite. The difference of
+the differential entropies of two laws does not depend on the unit, since
+both change by $\log\abs{\det A}$; under a nonlinear change of variables
+it changes in general. A Kullback--Leibler divergence does not change in
+either case.
 \end{pitfall}
 
 \begin{mlthread}[Machine learning: ratios of probabilities]
@@ -1231,13 +1378,17 @@ unit.
   \item \emph{Maximum likelihood.} If the data distribution $P^\ast$ and
         the model $P_\theta$ have densities $p^\ast, p_\theta$, then
         $D(P^\ast\,\|\,P_\theta)
-        = \E_{P^\ast}[\ln p^\ast] - \E_{P^\ast}[\ln p_\theta]$:
+        = \E_{P^\ast}[\log p^\ast] - \E_{P^\ast}[\log p_\theta]$ when
+        these numbers are finite, and the first term does not depend on
+        $\theta$:
         minimizing the expected negative log-likelihood, the
         cross-entropy, is minimizing the divergence from the data to the
         model.
-  \item \emph{When the divergence is infinite.} If the model lives on a
-        null set, as in \cref{measures:fig:generative}, or the data do,
-        the divergence is $\infty$ for every parameter and gives no
+  \item \emph{When the divergence is infinite.} If the model gives
+        probability $1$ to a Lebesgue null set for every parameter, as in
+        \cref{measures:fig:generative}, and the data have a density, or
+        the other way round, then $P^\ast\not\ll P_\theta$: the divergence
+        is $\infty$ for every parameter and gives no
         gradient. Adding noise, which is a convolution
         (\cref{fubini:thm:convolution}), restores densities; other
         notions of distance between measures avoid the ratio.
@@ -1251,16 +1402,20 @@ unit.
         \cref{lp-spaces:thm:rn}, the density of $\nu$ with respect to
         $\mu + \nu$, is what the ideal discriminator of a generative
         adversarial network computes: the probability that a point
-        comes from one of two sources. The likelihood ratio is
+        comes from $\nu$, when it was drawn from $\mu$ or from $\nu$ with
+        probability $\frac12$ each. The likelihood ratio is
         $u/(1 - u)$.
-  \item \emph{Variational bounds.} For a latent variable model and any
+  \item \emph{Variational bounds.} For a latent variable model with
+        $p_\theta(x, z) > 0$ and any positive
         density $r$ on the latent space, Jensen's inequality for the
-        logarithm gives
-        $\ln p_\theta(x)
-        = \ln\E_{z\sim r}\bigl[\frac{p_\theta(x, z)}{r(z)}\bigr]
-        \geq\E_{z\sim r}\bigl[\ln\frac{p_\theta(x, z)}{r(z)}\bigr]$,
-        the evidence lower bound. The gap is the divergence from $r$ to
-        the posterior $p_\theta(z\mid x)$.
+        logarithm gives, as in \cref{lp-spaces:ex:jensen}~(3),
+        $\log p_\theta(x)
+        = \log\E_{z\sim r}\bigl[\frac{p_\theta(x, z)}{r(z)}\bigr]
+        \geq\E_{z\sim r}\bigl[\log\frac{p_\theta(x, z)}{r(z)}\bigr]$,
+        the evidence lower bound. The gap is the divergence
+        $D(r\,\|\,p_\theta(\cdot\mid x))$ from $r$ to
+        the posterior density $p_\theta(z\mid x) =
+        p_\theta(x, z)/p_\theta(x)$.
 \end{itemize}
 \end{mlthread}
 
@@ -1304,7 +1459,8 @@ and the \emph{convolution}
           \abs{g(z - y)}^p\,\dd y\Bigr)^{1/p} ,
         \]
         that is, $F(z)^p\leq\norm f_1^{p/q}\int\abs{f(y)}\abs{g(z -
-        y)}^p\,\dd y$ (for $p = 1$, an equality with $p/q = 0$).
+        y)}^p\,\dd y$. For $p = 1$ the last inequality is an equality,
+        with $p/q = 0$, by the definition of $F$.
   \item \emph{Integrating in $z$.} By Tonelli's theorem and the
         invariance of Lebesgue measure under $z\mapsto z - y$,
         $\int\abs{g(z - y)}^p\,\dd z = \norm g_p^p$ for every $y$, so
@@ -1348,11 +1504,15 @@ $\norm{\tau_vg - g}_p\to0$ as $v\to0$.
 \end{lemma}
 
 \begin{proof}
-Let first $h$ be continuous and vanish outside a ball of radius $R$.
+Let first $h$ be continuous and vanish outside the ball of radius $R$
+centred at $0$.
 For $\norm v\leq1$, $\abs{\tau_vh - h}^p$ is bounded by
 $(2\max\abs h)^p$ times the indicator of the ball of radius $R + 1$,
-and tends to $0$ at every point as $v\to0$: by dominated convergence,
-$\norm{\tau_vh - h}_p\to0$. For a general $g$ and $\epsilon > 0$ choose
+and tends to $0$ at every point as $v\to0$. By dominated convergence,
+along any sequence of vectors that tends to $0$,
+$\norm{\tau_vh - h}_p\to0$.
+
+For a general $g$ and $\epsilon > 0$ choose
 such an $h$ with $\norm{g - h}_p < \epsilon$
 (\cref{lp-spaces:thm:dense}). Then
 \[
@@ -1407,8 +1567,8 @@ exchange the two integrals by Tonelli's theorem
   \leq\int k(u)\Bigl(\int\abs{g(z - \sigma u) - g(z)}^p\dd z\Bigr)\dd u
   = \int k(u)\,\norm{\tau_{\sigma u}g - g}_p^p\,\dd u .
 \]
-\emph{Step 4: dominated convergence.} For every $u$ the integrand tends to
-$0$ as $\sigma\to0$
+\emph{Step 4: dominated convergence.} Let $\sigma$ run through a sequence
+that tends to $0$. For every $u$ the integrand tends to $0$
 (\cref{lp-spaces:lem:translation}), and it is at most
 $k(u)(2\norm g_p)^p$, since $\norm{\tau_{\sigma u}g - g}_p\leq
 \norm{\tau_{\sigma u}g}_p + \norm g_p = 2\norm g_p$; this bound is
@@ -1458,13 +1618,15 @@ $\norm{k_\sigma*g - g}_\infty = \frac12$ in
 
 \begin{mlthread}[Machine learning: smoothing and filters]
 \begin{itemize}
-  \item \emph{Blurring is a contraction.} Convolving a signal or an
+  \item \emph{Blurring increases no norm.} Convolving a signal or an
         image with a non-negative filter of total weight $1$ cannot
         increase any of its $L^p$ norms, and two inputs come out at
         least as close as they went in.
   \item \emph{Convolution layers.} On $\Z^n$ with the counting measure,
-        a layer with one filter $f$ computes a convolution, up to a
-        reflection of the filter. By \cref{lp-spaces:thm:young} it is
+        a layer with one input channel, one filter $f$ and stride $1$
+        computes a convolution, up to a
+        reflection of the filter and an added constant. By
+        \cref{lp-spaces:thm:young} it is
         Lipschitz from $\ell^p$ to $\ell^p$ with constant at most
         $\norm f_1$, the sum of the absolute values of its weights.
         This bound does not depend on the size of the input.
@@ -1476,17 +1638,19 @@ $\norm{k_\sigma*g - g}_\infty = \frac12$ in
         the noise level goes to $0$.
   \item \emph{Kernel density estimates.} The expectation of the
         estimate $\frac1N\sum_ik_\sigma(z - x_i)$ over the sample is
-        $k_\sigma*g$. Its systematic error therefore vanishes in $L^1$
-        as the bandwidth $\sigma$ tends to $0$; its variance is another
-        matter, since it grows as the bumps get narrower.
+        $k_\sigma*g$, where $g$ is the density of the data. Its
+        systematic error therefore vanishes in $L^1$
+        as the bandwidth $\sigma$ tends to $0$. Its variance is another
+        matter: for a fixed $N$ it grows as the bumps get narrower.
 \end{itemize}
 \end{mlthread}
 
 \section{Where the chapter leads}\label{lp-spaces:sec:outlook}
 
 Functions are now points of complete normed spaces, $L^2$ has the
-geometry of \cref{ch:inner-products}, and measures have densities. The
-last chapter of this part, \cref{ch:change-of-variables}, computes the
+geometry of \cref{ch:inner-products}, and absolutely continuous measures
+have densities. The
+next chapter, \cref{ch:change-of-variables}, computes the
 density of the push-forward of Lebesgue measure by a diffeomorphism,
 which is the Radon--Nikodym derivative
 $\frac{\dd(g_\#\lambda)}{\dd\lambda}$.
@@ -1496,7 +1660,7 @@ $\sigma$-finite $\mu$,
 every bounded linear form on $L^p$ is $g\mapsto\int fg\,\dd\mu$ for one
 $f\in L^q$, with $q$ conjugate to $p$, and its dual norm is
 $\norm f_q$. For $p = 2$ this is \cref{norms-banach:thm:riesz}; that
-the norm is $\norm f_q$ is \cref{lp-spaces:exr:3}.
+the norm is $\norm f_q$ is \cref{lp-spaces:exr:3} for $1 < p < \infty$.
 
 \paragraph{Sources.} Hubbard and Hubbard remark that their
 Theorem~4.11.17 on series is, in the standard treatment, the statement
@@ -1525,7 +1689,8 @@ with PyTorch in \notebook{19-lp-spaces.ipynb}.
 
 \begin{chaptersummary}
 \begin{itemize}
-  \item Jensen: $\phi(\E Z)\leq\E\phi(Z)$ for convex $\phi$. H\"older:
+  \item Jensen: $\phi(\E Z)\leq\E\phi(Z)$ for an integrable $Z$ and a
+        convex differentiable $\phi$. H\"older:
         $\int\abs{fg}\leq\norm f_p\norm g_q$ for conjugate exponents.
         Minkowski: $\norm\cdot_p$ satisfies the triangle inequality.
   \item $L^p(\mu)$, functions up to equality almost everywhere, is a
@@ -1533,15 +1698,17 @@ with PyTorch in \notebook{19-lp-spaces.ipynb}.
         subsequence that converges almost everywhere. Simple functions,
         and on $\R^n$ step and continuous functions, are dense for
         $p < \infty$.
-  \item On a probability space $\norm f_p$ increases with $p$; for
-        sequences it decreases; on $\R^n$ there is no inclusion.
+  \item On a probability space $\norm f_p$ is non-decreasing in $p$; for
+        sequences it is non-increasing; on $\R$ neither $L^1$ nor $L^2$
+        contains the other.
   \item $L^2$ is a Hilbert space. $\E[Z\mid\mathcal G]$ is the
-        orthogonal projection on the $\mathcal G$-measurable functions;
+        orthogonal projection of $Z\in L^2$ on the $\mathcal G$-measurable
+        functions of $L^2$;
         $\E[Z\mid X] = m(X)$, and $m$ minimizes the squared risk.
   \item $\nu\ll\mu$ if and only if $\nu$ has a density
         $\frac{\dd\nu}{\dd\mu}$ with respect to $\mu$, for
         $\sigma$-finite measures.
-  \item $D(Q\,\|\,P) = \int\ln\frac{\dd Q}{\dd P}\,\dd Q$ is defined for
+  \item $D(Q\,\|\,P) = \int\log\frac{\dd Q}{\dd P}\,\dd Q$ is defined for
         any two probability measures, is non-negative, vanishes only
         for $Q = P$, is $\infty$ unless $Q\ll P$, and is invariant under
         measurable bijections.
@@ -1599,10 +1766,10 @@ Deduce from Jensen's inequality, for a random variable $Z$:
 \begin{enumerate}
   \item $(\E\abs Z)^2\leq\E[Z^2]$, with equality only if $\abs Z$ is
         almost surely constant;
-  \item $\exp(\E[\ln Z])\leq\E[Z]$ for $Z > 0$ with $\ln Z$ integrable,
+  \item $\exp(\E[\log Z])\leq\E[Z]$ for $Z > 0$ with $\log Z$ integrable,
         and the inequality between the geometric and arithmetic means
         of $n$ positive numbers;
-  \item $\E[Z]\leq\ln\E[e^Z]$ for an integrable $Z$.
+  \item $\E[Z]\leq\log\E[e^Z]$ for an integrable $Z$.
 \end{enumerate}
 \solutionlink{lp-spaces:exr:6}
 \end{exercise}
@@ -1621,13 +1788,14 @@ Deduce from Jensen's inequality, for a random variable $Z$:
 \end{exercise}
 
 \begin{exercise}\label{lp-spaces:exr:8}
-Let $P = N(m_1, s^2)$ and $Q = N(m_2, s^2)$ on $\R$.
+Let $P = N(m_1, s^2)$ and $Q = N(m_2, s^2)$ be the Gaussian laws on $\R$
+with means $m_1$, $m_2$ and variance $s^2$, $s > 0$.
 \begin{enumerate}
   \item Show that $D(Q\,\|\,P) = (m_1 - m_2)^2/(2s^2)$.
   \item Check directly that this is unchanged when $x$ is replaced by
         $ax + b$, $a\neq0$.
-  \item Show that $-\int q\ln q\,\dd x = \frac12\ln(2\pi es^2)$, and
-        that it changes by $\ln\abs a$ under the same replacement. For
+  \item Show that $-\int q\log q\,\dd x = \frac12\log(2\pi es^2)$, and
+        that it changes by $\log\abs a$ under the same replacement. For
         which $s$ is it negative?
 \end{enumerate}
 \solutionlink{lp-spaces:exr:8}
@@ -1638,7 +1806,8 @@ Let $P = N(0, 1)$ and $Q = N(\theta, 1)$, with likelihood ratio
 $w(x) = e^{\theta x - \theta^2/2}$.
 \begin{enumerate}
   \item Check that $\E_P[w] = 1$ and $\E_P[xw(x)] = \theta$.
-  \item Show that $\E_P[w^2] = e^{\theta^2}$. How many samples of $P$
+  \item Show that $\E_P[w^2] = e^{\theta^2}$. How many independent samples
+        of $P$
         does it take for the average of the weights to have standard
         deviation $0.1$ when $\theta = 1$? When $\theta = 3$?
 \end{enumerate}
