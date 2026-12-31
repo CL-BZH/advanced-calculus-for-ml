@@ -138,28 +138,35 @@ entries are smooth, so the entries of $\tilde G$ are smooth too.
 \centering
 \begin{tikzpicture}[>=Stealth, scale=2.4]
   \draw[thick] (0,0) circle [radius=1];
-  \foreach \r/\n in {0/1, 0.45/6, 0.72/10, 0.88/16} {
+  \foreach \r/\n/\o in {0/1/0, 0.45/6/0, 0.74/12/21, 0.89/20/18} {
     \foreach \k in {1,...,\n} {
-      \pgfmathsetmacro{\a}{360*\k/\n + 17*\r}
+      \pgfmathsetmacro{\a}{360*\k/\n + \o}
       % exact Euclidean centre and radius of the metric ball of
-      % radius 2 artanh(0.22) centred at the point of modulus \r
-      \pgfmathsetmacro{\c}{\r*(1 - 0.22*0.22)/(1 - \r*\r*0.22*0.22)}
-      \pgfmathsetmacro{\s}{0.22*(1 - \r*\r)/(1 - \r*\r*0.22*0.22)}
+      % radius 2 artanh(0.18) = 0.364 centred at the point of modulus \r;
+      % the offsets \o keep the balls disjoint
+      \pgfmathsetmacro{\c}{\r*(1 - 0.18*0.18)/(1 - \r*\r*0.18*0.18)}
+      \pgfmathsetmacro{\s}{0.18*(1 - \r*\r)/(1 - \r*\r*0.18*0.18)}
       \draw[bookaccent, thick] ({\c*cos(\a)}, {\c*sin(\a)})
         circle [radius=\s];
     }
   }
   \node[circle, fill, inner sep=1pt] at (0,0) {};
-  \draw[bookpitfall, thick] (0,0) -- (0.72,0);
-  \node[right, align=left] at (1.15,0.35)
-    {each small circle is a ball of the\\same radius for the metric};
+  \draw[bookpitfall, thick] (0,0) -- (30:0.6);
+  \node[circle, fill=bookpitfall, inner sep=1pt] at (30:0.6) {};
+  \node[bookpitfall, font=\small, inner sep=2pt, anchor=south east]
+    at (30:0.6) {$x$};
+  \node[bookaccent, right, align=left] at (1.15,0.35)
+    {the small discs are balls of the\\same radius for the metric};
   \node[right, align=left, bookpitfall] at (1.15,-0.3)
     {the boundary is at infinite distance:\\
      $d(0, x) = 2\operatorname{artanh}\abs x$};
 \end{tikzpicture}
-\captionof{figure}{The hyperbolic disc in its chart. The balls of a fixed small
-radius for the metric $G = \lambda^2I$ look smaller and smaller towards
-the boundary: there is more and more room.}
+\captionof{figure}{The hyperbolic disc in its chart. The balls of the fixed
+radius $2\operatorname{artanh}0.18\approx0.36$ for the metric
+$G = \lambda^2I$ (blue) look smaller and smaller towards
+the boundary: there is more and more room. The segment from the centre to
+$x$ (red) has the length $2\operatorname{artanh}\abs x$
+(\cref{riemannian-optimization:ex:radial}).}
 \label{riemannian-optimization:fig:ball}
 \end{minipage}
 \end{enumerate}
@@ -309,7 +316,8 @@ $T_xS = x^\perp$ is $v\mapsto v - \inner xvx$, so
 It vanishes exactly when $Ax$ is proportional to $x$ (if $Ax = cx$ then
 $\inner x{Ax} = c$, since $\norm x = 1$): the critical points
 of $f$ on the sphere are the unit eigenvectors of $A$, and the critical
-values are the eigenvalues (\cref{spectral-svd:thm:minmax}). For
+values are the eigenvalues; the largest and the smallest eigenvalue are the
+largest and the smallest value of $f$ (\cref{spectral-svd:thm:minmax}). For
 $A = \diag(2, 1)$ on the unit circle and $x = (0.6, 0.8)$:
 $Ax = (1.2, 0.8)$, $\inner x{Ax} = 0.72 + 0.64 = 1.36$, the ambient
 gradient is $\nabla F(x) = (2.4, 1.6)$ and
@@ -415,15 +423,17 @@ descent step into an ascent step.
   \node[right] at (1,1.2) {$p + v$};
   \node[bookdef, right] at (1,0.6) {$v$};
   \node[bookdef, right] at (1,1.45) {$p + T_pM$};
-  \node[bookaccent] at (0.36,0.6) {$R_p(v)$};
+  \node[bookaccent, anchor=east] at (0.5,0.71) {$R_p(v)$};
   \node[bookpitfall, above left] at (0.34,0.95)
     {$\operatorname{Exp}_p(v)$};
   \node at (-0.55,0.45) {$M$};
 \end{tikzpicture}
 \caption{Two retractions on the circle, for a long step $\norm v = 1.2$.
-The projection $R_p(v)$ brings $p + v$ back along the ray through the
-centre. The exponential map $\operatorname{Exp}_p(v)$ follows the circle
-for a length $\norm v$ (\cref{riemannian-optimization:sec:geodesics}).
+The vector $v$ and the tangent line $p + T_pM$ are green.
+The projection $R_p(v)$ (blue) brings $p + v$ back along the ray through the
+centre (dashed). The exponential map $\operatorname{Exp}_p(v)$ (red) follows
+the circle for a length $\norm v$, along the red arrow
+(\cref{riemannian-optimization:sec:geodesics}).
 Both leave $p$ with the velocity $v$; they differ at third order in
 $\norm v$ (\cref{riemannian-optimization:exr:3}).}
 \label{riemannian-optimization:fig:retraction}
@@ -480,7 +490,8 @@ which is smooth.
         of \cref{riemannian-optimization:fig:retraction}.
   \item On $\mathrm{St}(n, k)$, the map
         $\rho(Y) = Y(Y^\top Y)^{-1/2}$ is smooth on the matrices of rank
-        $k$ and fixes the matrices with orthonormal columns. Here
+        $k$ and fixes the matrices whose columns are those of orthonormal
+        vectors. Here
         $S^{-1/2}$, for $S = Y^\top Y$ symmetric positive definite, is
         $\sum_i\lambda_i^{-1/2}e_ie_i^\top$ in an orthonormal eigenbasis
         (\cref{spectral-svd:thm:spectral}); it is symmetric and commutes
@@ -693,8 +704,8 @@ orthogonal projection.
 \begin{example}[Principal components]\label{riemannian-optimization:ex:pca}
 Let $A$ be symmetric of size $n$ and $f(X) = \tr(X^\top AX)$ on
 $\mathrm{St}(n, k)$: for a covariance matrix $A$, the variance captured
-by the $k$ orthonormal directions in $X$
-(\cref{spectral-svd:prop:pca}). The ambient gradient is $2AX$ and
+by the $k$ orthonormal directions whose columns form $X$, which is $\tr A$
+minus the mean squared distance of \cref{spectral-svd:prop:pca}. The ambient gradient is $2AX$ and
 \[
   \operatorname{grad}f(X) = \Pi_X(2AX)
   = 2AX - X\operatorname{sym}(2X^\top AX)
@@ -982,7 +993,7 @@ $\Pi_cc'' = 0$: a great circle
 \par\smallskip
 \centering
 \noindent
-\begin{tikzpicture}[>=Stealth, scale=1.4]
+\begin{tikzpicture}[>=Stealth, scale=1.4, baseline=0pt]
   \draw[bookaccent, very thick] (0,0) circle [radius=1];
   \fill (0,0) circle (1pt);
   \fill (0.866,0.5) circle (1.3pt);
@@ -996,7 +1007,7 @@ $\Pi_cc'' = 0$: a great circle
     {great circle};
 \end{tikzpicture}
 \hfill
-\begin{tikzpicture}[>=Stealth, scale=1.4]
+\begin{tikzpicture}[>=Stealth, scale=1.4, baseline=0pt]
   \draw[thick] (0,0) circle [radius=1];
   \draw[gray, thin] (0,-1.1) -- (0,1.1);
   \draw[bookaccent, very thick, dashed] (-0.7071,0.7071) -- (0,0.7071);
@@ -1332,8 +1343,9 @@ Hessian & everywhere & at critical points; elsewhere a connection \\
           w^+ = R_w\Bigl(-\frac\eta{\norm v^2}\operatorname{grad}f(w)\Bigr)
         \]
         for the projection retraction of the sphere: Riemannian gradient
-        descent with the effective step $\eta/\norm v^2$. This step
-        decreases along the iterations, because the update of $v$ is
+        descent with the effective step $\eta/\norm v^2$. For a constant
+        $\eta$ this step never increases along the iterations, and it
+        decreases as long as $\Pi_wg\neq0$, because the update of $v$ is
         orthogonal to $v$: the new norm is
         $\bigl(\norm v^2
         + \frac{\eta^2}{\norm v^2}\norm{\Pi_wg}^2\bigr)^{1/2}
@@ -1352,8 +1364,8 @@ Hessian & everywhere & at critical points; elsewhere a connection \\
         covariance, if its eigenvalues are distinct, the only local maxima
         are $\pm$ the first principal
         direction.
-  \item \emph{Orthogonality constraints.} For a weight matrix with
-        orthonormal columns: project the ambient gradient by
+  \item \emph{Orthogonality constraints.} For a weight matrix whose
+        columns are those of orthonormal vectors: project the ambient gradient by
         \cref{riemannian-optimization:prop:stiefel}, step, and retract by
         a QR or polar decomposition, at a cost of order $nk^2$ per step.
 \end{itemize}
@@ -1433,7 +1445,7 @@ claims of this chapter with PyTorch.
   \item A retraction replaces $p + v$. For Riemannian gradient descent
         $p_{k+1} = R_{p_k}(-\eta\operatorname{grad}f(p_k))$ with
         $\eta = 1/L$, the smallest of the first $K$ gradients has a squared
-        norm of order $1/K$, as in \cref{ch:gradient-hessian}, when $f$ is
+        norm at most of order $1/K$, as in \cref{ch:gradient-hessian}, when $f$ is
         bounded below and $f\circ R_p$
         satisfies the descent inequality. On a compact submanifold, with a
         retraction $\rho(p + v)$ defined on all of $TM$, a suitable $L$
