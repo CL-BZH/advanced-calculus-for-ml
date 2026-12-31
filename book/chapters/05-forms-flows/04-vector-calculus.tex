@@ -260,7 +260,11 @@ Let $X$ be a vector field on $M$.
 \end{enumerate}
 \end{proof}
 
-\begin{figure}[ht]
+\Needspace{16\baselineskip}
+\Cref{vector-calculus:fig:work} shows (1) at one point of a curve, for a
+field in the plane.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.5]
   \draw[bookintuition!70!black, very thick] (0,0) .. controls (1.5,1.6)
@@ -317,7 +321,7 @@ a surface.
   \draw[->, very thick, bookaccent] (A) -- ($(A)+(X)$)
     node[above left=-1pt] {$X$};
   \draw[->, thick] (A) -- (B) node[below] {$v_2$};
-  \draw[->, thick] (A) -- (D) node[left] {$v_3$};
+  \draw[->, thick] (A) -- node[pos=0.72, below right=-1pt] {$v_3$} (D);
   \draw[->, very thick, bookpitfall] (A) -- (-0.25,2.1)
     node[left] {$\inner X\nu\,\nu$};
   \draw[bookpitfall, dashed] (-0.25,2.1) -- ($(A)+(X)$);
@@ -564,15 +568,23 @@ shear.
     \begin{scope}[shift={(\sh,0)}]
       \draw[bookaccent, thick] (0,0) circle (1.25);
       \foreach \x in {-1.6,-0.8,0,0.8,1.6}
-        \foreach \y in {-1.6,-0.8,0,0.8,1.6}
-          \draw[-{Stealth[length=3pt]}, bookdef!80!black,
-            line width=0.6pt] (\x,\y) -- ++({\fx},{\fy});
+        \foreach \y in {-1.6,-0.8,0,0.8,1.6} {
+          \pgfmathtruncatemacro{\nonzero}{abs(\fx)+abs(\fy)>0.001}
+          \ifnum\nonzero=1
+            \draw[-{Stealth[length=3pt]}, bookdef!80!black,
+              line width=0.6pt] (\x,\y) -- ++({\fx},{\fy});
+          \else
+            \fill[bookdef!80!black] (\x,\y) circle (1.2pt);
+          \fi
+        }
       \node at (0,-2.5) {\lab};
       \node at (0,-3.1) {\small\vals};
     \end{scope}
   }
 \end{tikzpicture}
-\caption{Three fields of the plane and a circle. Left: the field
+\caption{Three fields of the plane and a circle; the arrows are drawn
+$0.3$ times as long as the vectors, and a dot marks a zero of the field.
+Left: the field
 leaves the disc through its whole boundary; the flux is the divergence
 times the area. Centre: nothing leaves, but the field runs along the
 circle; the circulation is the curl, here the function
@@ -824,18 +836,18 @@ theorem is Green's formula (\cref{stokes:ex:green}).
   \draw[bookintuition!70!black, dashed] (2.4,0) arc (0:180:2.4 and 0.7);
   \draw[bookaccent, very thick,
     decoration={markings,
-      mark=at position 0.3 with {\arrow{Stealth}},
-      mark=at position 0.75 with {\arrow{Stealth}}},
+      mark=at position 0.28 with {\arrow{Stealth}},
+      mark=at position 0.88 with {\arrow{Stealth}}},
     postaction={decorate}] (-2.4,0) arc (180:360:2.4 and 0.7);
   \draw[->, very thick, bookpitfall] (0.7,1.55) -- (1.15,2.75)
     node[right] {$\nu$};
   \fill (0.7,1.55) circle (1.4pt);
-  \draw[->, thick] (0,-0.7) -- (1.0,-0.66) node[below] {$\tau$};
+  \draw[->, thick] (0,-0.7) -- (1.0,-0.7) node[below] {$\tau$};
   \node at (-0.7,0.95) {$D$};
   \node[bookaccent] at (-2.3,-0.75) {$\partial D$};
   \draw[->, bookdef, thick] (4.2,1.6) arc (-60:240:0.45 and 0.2);
   \draw[->, bookdef, thick] (3.98,1.75) -- (3.98,2.55);
-  \node[bookdef, align=left] at (5.9,1.9)
+  \node[bookdef, align=left] at (6.2,1.9)
     {\small circulation and\\\small normal: right hand};
 \end{tikzpicture}
 \caption{A surface with boundary in space. With the normal chosen on
@@ -1019,7 +1031,9 @@ f\operatorname{div}_pX$.
         moves probability from place to place, and creates none in
         total.
   \item $\Delta_pf = \Delta f + \inner{s_p}{\operatorname{grad}f}$ is
-        the generator of the Langevin dynamics that samples from $p$.
+        the generator of the Langevin dynamics that samples from $p$,
+        $\dd x_t = s_p(x_t)\,\dd t + \sqrt2\,\dd W_t$ with $W$ a Brownian
+        motion.
         By \eqref{vector-calculus:eq:weighted},
         $\E_p[f\,\Delta_pg]
         = -\E_p\inner{\operatorname{grad}f}{\operatorname{grad}g}$: it
@@ -1162,9 +1176,10 @@ trace of the influence matrix for Laplacian smoothing splines,
 continuous flows from W.~Grathwohl et al., FFJORD: Free-form
 continuous dynamics for scalable reversible generative models, ICLR,
 2019. That $\Delta_p$ is the generator of the dynamics sampling from
-$p$ is the Smoluchowski equation of G.~A.~Pavliotis, \emph{Stochastic
-Processes and Applications}, Springer, 2014, \S4.5, with the generator
-of a Markov process in his \S2.3; his Proposition~4.3 is the
+$p$ is in G.~A.~Pavliotis, \emph{Stochastic
+Processes and Applications}, Springer, 2014, \S4.5 (``The Smoluchowski
+Equation''); he defines the generator
+of a Markov process in \S2.3; his Proposition~4.3 is the
 self-adjointness used here, in the space of square-integrable functions
 weighted by the invariant density; the rate at which the log-density of
 a moving point changes is proved here as
