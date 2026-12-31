@@ -16,4 +16,4 @@ pdflatex extended-borel-sigma-algebra.tex
 
 | Note | Goes with | Topic |
 |---|---|---|
-| [Extended Borel σ-algebra](extended-borel-sigma-algebra.pdf) ([source](extended-borel-sigma-algebra.tex)) | Ch. 16, Theorem 16.27; Appendix B, Proposition B.5 | The σ-algebra on [−∞, ∞]: why it is one, which set carries the σ-algebra (final vs. initial), and why the rays (a, ∞] generate it |
+| [Extended Borel σ-algebra](extended-borel-sigma-algebra.pdf) ([source](extended-borel-sigma-algebra.tex)) | Ch. 16, theorem on limits of measurable functions; Appendix B, preimages and images | The σ-algebra on [−∞, ∞]: why it is one, which set carries the σ-algebra (final vs. initial), and why the rays (a, ∞] generate it |
