@@ -1,213 +1,557 @@
 % Essentials of Chapter 23: Differential Forms
 \esschapter{ch:differential-forms}{Differential Forms and the Exterior
-Derivative}{A differential form
-assigns a $k$-form to each tangent space. Forms pull back along every
-smooth map, and in top degree the pull-back multiplies by the Jacobian
-determinant, with its sign. The exterior derivative
-needs no extra structure: it extends the differential,
-obeys a graded Leibniz rule, squares to zero and commutes with pull-backs.
-It measures the circulation around small parallelograms. Closed forms are
-exact on star-shaped domains (Poincar\'e), but not around holes, as the
-angle form shows.}
+Derivative}{A differential $k$-form gives an alternating $k$-linear form on each
+tangent space. Forms are pulled back by every smooth map, by substitution; in
+top degree the pull-back multiplies by the Jacobian determinant, with its sign.
+The exterior derivative $\dd$ needs no metric, no orientation and no choice of
+coordinates: it extends the differential of functions, obeys a product rule with
+a sign, satisfies $\dd\circ\dd=0$ and commutes with pull-backs. It measures the
+circulation around small parallelograms. A form $\dd\eta$ is closed; the
+converse holds on star-shaped domains (Poincar\'e lemma) and fails around a
+hole, as the angle form shows. Manifolds, maps, functions and forms are smooth,
+that is, of class $C^\infty$.}
 
-\esssection{Forms and pull-backs}
+\esssection{Forms and their pull-back}
 
 \begin{essdef}[3]{Differential form}{differential-forms:def:form}
-A $k$-form on a manifold $M$ assigns to each $p$ an alternating form
-$\omega(p)\in\Lambda^kT_p^*M$, smoothly: in every chart
-$\omega=\sum_I\omega_I\dd x_I$ with smooth $\omega_I$. They form
-$\Omega^k(M)$.
+Let $M$ be a manifold. A \emph{differential form of degree $k$}, or
+\emph{$k$-form}, on $M$ assigns to each $p\in M$ an alternating $k$-linear form
+$\omega(p)$ on the tangent space $T_pM$, smoothly: in every chart $x$
+\[
+  \omega=\sum_I\omega_I\,\dd x_I,\qquad
+  \dd x_I=\dd x_{i_1}\wedge\dots\wedge\dd x_{i_k} ,
+\]
+with smooth functions $\omega_I$, the sum being over the increasing lists
+$I=(i_1<\dots<i_k)$. The space of $k$-forms on $M$ is $\Omega^k(M)$.
+
+A $0$-form is a function, a $1$-form a covector field; in the top degree $n=\dim
+M\ge1$, $\omega=f\,\dd x_1\wedge\dots\wedge\dd x_n$; for $k>n$ only $0$.
+
+The wedge product is taken at each point:
+$(\omega\wedge\eta)(p)=\omega(p)\wedge\eta(p)$.
 \end{essdef}
 
-\begin{essdef}[3]{Pull-back}{differential-forms:def:pullback}
-For a smooth $F\colon M\to N$, $\omega\in\Omega^k(N)$, $p\in M$ and
-$v_i\in T_pM$,
-$(F^*\omega)(p)(v_1,\dots,v_k)=\omega(F(p))(DF(p)v_1,\dots,DF(p)v_k)$. It
-is linear, respects wedge products, $(G\circ F)^*=F^*\circ G^*$, and
-$F^*(\dd g)=\dd(g\circ F)$ (\bk{differential-forms:prop:pullback}): pull-backs
-are computed by substitution.
-\end{essdef}
-
-\begin{essthm}[3]{Pull-back in top degree}{differential-forms:thm:top}
-Let $M$, $N$ have dimension $n$, with charts $x$ and $y$ of domains $U$ and
-$\tilde U$, and $F\colon M\to N$ smooth with $F_i=y_i\circ F$. Then, on
-$U\cap F^{-1}(\tilde U)$, $F^*(g\dd y_1\wedge\dots\wedge\dd
-y_n)=(g\circ F)\det[\partial F_i/\partial x_j]\dd x_1\wedge\dots\wedge\dd
-x_n$: a top-degree form transforms like a density, with $\det$ instead of
-$\abs{\det}$.
-\end{essthm}
-
-\begin{essex}[3]{Polar coordinates}{differential-forms:ex:polar}
-For $F(r,\theta)=(r\cos\theta,r\sin\theta)$, $F^*\dd x=\cos\theta\dd
-r-r\sin\theta\dd\theta$, $F^*\dd y=\sin\theta\dd r+r\cos\theta\dd\theta$,
-$F^*(\dd x\wedge\dd y)=r\dd r\wedge\dd\theta$ and $F^*(x\dd y-y\dd
-x)=r^2\dd\theta$.
+\begin{essex}[1]{Two forms on the plane}{differential-forms:ex:plane}
+On $\R^2$ let $\alpha=y\,\dd x+x^2\,\dd y$ and
+$\omega=(x+y)\,\dd x\wedge\dd y$. At $p=(1,2)$, $\alpha(p)=2\,\dd x+\dd y$ and
+$\omega(p)=3\,\dd x\wedge\dd y$. For $u=(1,0)$ and $v=(1,2)$,
+\[
+  \alpha(p)(v)=2\cdot1+1\cdot2=4,\qquad
+  \omega(p)(u,v)=3\,(1\cdot2-0\cdot1)=6 .
+\]
+A product: $\alpha\wedge\dd x=x^2\,\dd y\wedge\dd x=-x^2\,\dd x\wedge\dd y$.
 \end{essex}
 
+\begin{essdef}[3]{Pull-back}{differential-forms:def:pullback}
+Let $F\colon M\to N$ be a smooth map between manifolds and $\omega$ a $k$-form
+on $N$. The \emph{pull-back} of $\omega$ by $F$ is the $k$-form on $M$
+\[
+  (F^*\omega)(p)(v_1,\dots,v_k)
+  =\omega\bigl(F(p)\bigr)\bigl(DF(p)v_1,\dots,DF(p)v_k\bigr),
+  \qquad v_1,\dots,v_k\in T_pM .
+\]
+For a function, $F^*f=f\circ F$. The map $F$ need be neither injective nor
+surjective, and $M$ and $N$ may have different dimensions.
+
+\emph{Restriction.} For a submanifold $S$ of $M$ with inclusion $\iota\colon
+S\to M$, $\iota^*\omega$ is the restriction of $\omega$ to $S$: the same form,
+given only vectors tangent to $S$.
+\end{essdef}
+
+\begin{essthm}[2]{Rules for the pull-back}{differential-forms:prop:pullback}
+Let $F\colon M\to N$ and $G\colon N\to\tilde N$ be smooth maps between
+manifolds.
+\begin{enumerate}
+  \item $F^*$ is linear, $F^*(\omega\wedge\eta)=F^*\omega\wedge F^*\eta$, and
+        $F^*(f\omega)=(f\circ F)\,F^*\omega$ for a function $f$.
+  \item $(G\circ F)^*=F^*\circ G^*$.
+  \item $F^*(\dd g)=\dd(g\circ F)$ for every function $g$ on $N$.
+  \item In a chart $y$ of $N$, with $F_i=y_i\circ F$, where these are defined,
+        \[
+          F^*\Bigl(\sum_I\omega_I\,\dd y_I\Bigr)
+          =\sum_I(\omega_I\circ F)\,\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k} .
+        \]
+\end{enumerate}
+\end{essthm}
+
+\begin{essmethod}[2]{compute a pull-back by substitution}
+Input: a map $F$ and a form $\omega=\sum_I\omega_I\,\dd y_I$ in coordinates
+$y_i$. Output: $F^*\omega$.
+\begin{steps}
+  \item Replace each coordinate $y_i$ by its expression $F_i$ in the new
+        variables.
+  \item Replace each $\dd y_i$ by the differential $\dd F_i$ of this expression.
+  \item Multiply out with $\dd x_i\wedge\dd x_i=0$ and
+        $\dd x_j\wedge\dd x_i=-\dd x_i\wedge\dd x_j$.
+\end{steps}
+\emph{Example} (\bk{differential-forms:ex:curve}). For the curve $c(t)=(t,t^2)$
+and $\alpha=x\,\dd y$: $x=t$ and $\dd y=2t\,\dd t$, so
+$c^*\alpha=2t^2\,\dd t$.
+\end{essmethod}
+
+\begin{essthm}[3]{Pull-back in top degree}{differential-forms:thm:top}
+Let $M$ and $N$ be manifolds of the same dimension $n$, with charts $x$ and $y$
+of domains $U$ and $\tilde U$, and $F\colon M\to N$ smooth, with $F_i=y_i\circ
+F$. On $U\cap F^{-1}(\tilde U)$
+\[
+  F^*\bigl(g\,\dd y_1\wedge\dots\wedge\dd y_n\bigr)
+  =(g\circ F)\,\det\Bigl[\frac{\partial F_i}{\partial x_j}\Bigr]\,
+  \dd x_1\wedge\dots\wedge\dd x_n .
+\]
+\inwords{a form of top degree changes like a density, with $\det DF$ in place of
+$\abs{\det DF}$: it remembers the orientation.}
+
+\emph{Example.} For $F(x,y)=(x+y,x-y)$ on $\R^2$, of determinant $-2$,
+$F^*(\dd y_1\wedge\dd y_2)=-2\,\dd x\wedge\dd y$.
+\end{essthm}
+
+\begin{essex}[2]{Polar coordinates}{differential-forms:ex:polar}
+Let $F(r,\theta)=(r\cos\theta,r\sin\theta)$. Substituting $x=r\cos\theta$ and
+$y=r\sin\theta$,
+\[
+  F^*\dd x=\cos\theta\,\dd r-r\sin\theta\,\dd\theta,\qquad
+  F^*\dd y=\sin\theta\,\dd r+r\cos\theta\,\dd\theta .
+\]
+The algebra of the wedge product then gives
+\[
+  F^*(\dd x\wedge\dd y)=r\,\dd r\wedge\dd\theta,\qquad
+  F^*(x\,\dd y-y\,\dd x)=r^2\,\dd\theta .
+\]
+The factor $r$ is the Jacobian determinant of $F$.
+\end{essex}
+
+\Needspace{20\baselineskip}
 \esssection{The exterior derivative}
 
 \begin{essthm}[3]{Exterior derivative}{differential-forms:thm:d}
-There is exactly one family of linear maps
-$\dd\colon\Omega^k(M)\to\Omega^{k+1}(M)$, for all manifolds and all $k$, such
-that $\dd f$ is the differential on functions,
-$\dd(\omega\wedge\eta)=\dd\omega\wedge\eta+(-1)^k\omega\wedge\dd\eta$ for
-$\omega$ of degree $k$, $\dd\circ\dd=0$, and $\dd$ is local:
-$(\dd\omega)|_W=\dd(\omega|_W)$ for open $W\subset M$. In a chart,
-$\dd(\sum_I\omega_I\dd x_I)=\sum_I\dd\omega_I\wedge\dd x_I$
-(\bk{differential-forms:lem:chart}).
+There is exactly one way to give, for every manifold $M$ and every $k\ge0$, a
+linear map $\dd\colon\Omega^k(M)\to\Omega^{k+1}(M)$ on the $k$-forms of $M$ such
+that
+\begin{enumerate}
+  \item on functions, $\dd f$ is the differential;
+  \item $\dd(\omega\wedge\eta)
+        =\dd\omega\wedge\eta+(-1)^k\,\omega\wedge\dd\eta$ when $\omega$ has the
+        degree $k$;
+  \item $\dd(\dd\omega)=0$;
+  \item $\dd$ is local: $(\dd\omega)|_W=\dd(\omega|_W)$ for every open subset
+        $W$ of $M$.
+\end{enumerate}
+In every chart $x$ it is given by
+\[
+  \dd\Bigl(\sum_I\omega_I\,\dd x_I\Bigr)=\sum_I\dd\omega_I\wedge\dd x_I .
+\]
+\emph{Example.} $\dd(x^2\,\dd y)=2x\,\dd x\wedge\dd y$.
 \end{essthm}
 
-\begin{essthm}[3]{Naturality}{differential-forms:thm:natural}
-For every smooth $F\colon M\to N$ and form $\omega$ on $N$,
-$\dd(F^*\omega)=F^*(\dd\omega)$.
+\begin{essproof}[2]{the rules leave no choice in a
+chart}{differential-forms:thm:d} Consider maps
+$\dd\colon\Omega^k(M)\to\Omega^{k+1}(M)$ on the forms of manifolds, with the
+four properties: the differential on functions, the product rule
+$\dd(\omega\wedge\eta)=\dd\omega\wedge\eta+(-1)^k\,\omega\wedge\dd\eta$,
+$\dd\circ\dd=0$, locality.
+
+\emph{Step 1: existence in one chart.} Define $\dd_x(\sum_I\omega_I\,\dd
+x_I)=\sum_I\dd\omega_I\wedge\dd x_I$. The product rule follows from
+$\dd(fg)=g\,\dd f+f\,\dd g$; the sign $(-1)^k$ comes from moving $\dd g$ across
+the $k$-form $\dd x_I$.
+
+\emph{Step 2: twice is $0$.} For a function,
+$\dd_x(\dd f)=\sum_{i,j}\partial_j\partial_if\,\dd x_j\wedge\dd x_i=0$: the
+second derivatives are symmetric in $i$, $j$, the products antisymmetric. The
+product rule carries this to all forms.
+
+\emph{Step 3: uniqueness in one chart.} The rules force $\dd(\dd x_i)=0$, then
+$\dd(\dd x_I)=0$, and so $\dd(f\,\dd x_I)=\dd f\wedge\dd x_I$.
+
+\emph{Step 4: two charts agree.} On the common part of two charts $x$ and
+$\tilde x$, $\dd_x$ and $\dd_{\tilde x}$ both obey the rules. By Step 3 they are
+equal; therefore $\dd\omega$ is well defined on $M$. Uniqueness on $M$ follows
+from Step 3 and locality.
+\end{essproof}
+
+\begin{essthm}[2]{The exterior derivative of a
+$1$-form}{differential-forms:eq:one-form}
+Let $\alpha=\sum_j\alpha_j\,\dd x_j$ be a $1$-form in a chart $x$ of a manifold.
+Then
+\[
+  \dd\alpha=\sum_{i<j}\bigl(\partial_i\alpha_j-\partial_j\alpha_i\bigr)\,
+  \dd x_i\wedge\dd x_j .
+\]
+With the Jacobian matrix $J=[\partial_j\alpha_i]$ of the components, the array
+of $\dd\alpha$ is $J^\top-J$. It is $0$ if and only if $J$ is symmetric.
+
+\emph{Example.} For $\alpha=y\,\dd x+x^2\,\dd y$ on $\R^2$,
+$\dd\alpha=(2x-1)\,\dd x\wedge\dd y$.
 \end{essthm}
 
 \Needspace{13\baselineskip}
-\begin{essthm}[2]{The exterior derivative in an affine space}{differential-forms:thm:affine}
-For a $k$-form $\omega$ on an open subset $U$ of an affine space with
-direction $V$, viewed as a map $\omega\colon U\to\Lambda^kV^*$ with
-differential $D\omega$, for $p\in U$ and $v_0,\dots,v_k\in V$,
-$\dd\omega(p)(v_0,\dots,v_k)=\sum_j(-1)^j(D\omega(p)v_j)(v_0,\dots,
-\widehat{v_j},\dots,v_k)$; for a $1$-form,
-$\dd\omega(p)(u,v)=(D\omega(p)u)(v)-(D\omega(p)v)(u)$, twice the antisymmetric
-part of the bilinear form $(u,v)\mapsto(D\omega(p)u)(v)$. The circulation of a
-$1$-form around the parallelogram $p$, $p+hu$, $p+hu+hv$, $p+hv$, the sum of
-the integrals $\int_0^1\omega(a+tw)(w)\dd t$ along its four sides traversed
-in this order, is
-$h^2\dd\omega(p)(u,v)+o(h^2)$ (\bk{differential-forms:prop:circulation}).
+\begin{essex}[2]{The exterior derivative on $\R^3$}{differential-forms:ex:r3}
+In the coordinates $x$, $y$, $z$ of $\R^3$:
+\begin{align*}
+  \dd f&=\partial_xf\,\dd x+\partial_yf\,\dd y+\partial_zf\,\dd z ,\\
+  \dd(P\,\dd x+Q\,\dd y+R\,\dd z)
+  &=(\partial_yR-\partial_zQ)\,\dd y\wedge\dd z
+  +(\partial_zP-\partial_xR)\,\dd z\wedge\dd x\\
+  &\quad+(\partial_xQ-\partial_yP)\,\dd x\wedge\dd y ,\\
+  \dd(a\,\dd y\wedge\dd z+b\,\dd z\wedge\dd x+c\,\dd x\wedge\dd y)
+  &=(\partial_xa+\partial_yb+\partial_zc)\,\dd x\wedge\dd y\wedge\dd z .
+\end{align*}
+The components are those of the gradient, the curl and the divergence. The rule
+$\dd\circ\dd=0$ contains $\operatorname{curl}\operatorname{grad}=0$ and
+$\operatorname{div}\operatorname{curl}=0$.
+\end{essex}
+
+\begin{essthm}[3]{Naturality}{differential-forms:thm:natural}
+For every smooth map $F\colon M\to N$ between manifolds and every form $\omega$
+on $N$,
+\[
+  \dd(F^*\omega)=F^*(\dd\omega) .
+\]
+\inwords{the exterior derivative commutes with changes of coordinates, with
+parametrizations, with restrictions to submanifolds. For functions this is the
+chain rule.}
+
+\emph{Example.} For $F(r,\theta)=(r\cos\theta,r\sin\theta)$ and
+$\omega=x\,\dd y-y\,\dd x$:
+$\dd\omega=2\,\dd x\wedge\dd y$ is pulled back to $2r\,\dd r\wedge\dd\theta$,
+and $\dd(F^*\omega)=\dd(r^2\,\dd\theta)=2r\,\dd r\wedge\dd\theta$.
 \end{essthm}
 
-\begin{essex}[3]{Forms on $\R^3$}{differential-forms:ex:r3}
-$\dd f=\partial_xf\dd x+\partial_yf\dd y+\partial_zf\dd z$, $\dd(P\dd x+Q\dd
-y+R\dd z)=(\partial_yR-\partial_zQ)\dd y\wedge\dd z+
-(\partial_zP-\partial_xR)\dd z\wedge\dd x+(\partial_xQ-\partial_yP)\dd x\wedge
-\dd y$, and $\dd(a\dd y\wedge\dd z+b\dd z\wedge\dd x+c\dd x\wedge\dd
-y)=(\partial_xa+ \partial_yb+\partial_zc)\dd x\wedge\dd y\wedge\dd z$:
-gradient, curl and divergence in disguise (Chapter~\bk{ch:vector-calculus}).
-\end{essex}
+\begin{essproof}[2]{a form is made of functions and
+differentials}{differential-forms:thm:natural}
+Let $F\colon M\to N$ be smooth and $\omega$ a form on $N$. We show
+$\dd(F^*\omega)=F^*(\dd\omega)$.
+
+\emph{Step 1.} The exterior derivative is local, so it is enough to work over
+the domain of one chart $y$ of $N$. There $\omega=\sum_I\omega_I\,\dd y_I$ and,
+with $F_i=y_i\circ F$, $F^*\omega=\sum_I(\omega_I\circ F)\,\dd
+F_{i_1}\wedge\dots\wedge\dd F_{i_k}$.
+
+\emph{Step 2.} Since $\dd(\dd F_i)=0$, the product rule gives
+$\dd(\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k})=0$.
+
+\emph{Step 3.} By the product rule and the chain rule
+$\dd(g\circ F)=F^*\dd g$,
+\[
+  \dd(F^*\omega)
+  =\sum_I\dd(\omega_I\circ F)\wedge\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k}
+  =F^*\Bigl(\sum_I\dd\omega_I\wedge\dd y_I\Bigr)=F^*(\dd\omega) .
+\]
+\end{essproof}
+
+\esssection{In an affine space}
+
+\begin{essthm}[2]{The exterior derivative without
+coordinates}{differential-forms:thm:affine}
+Let $U$ be an open subset of an affine space with direction $V$. A $k$-form
+$\omega$ on $U$ is a map from $U$ to the space $\Lambda^kV^*$ of alternating
+$k$-linear forms on $V$, with a differential $D\omega$. For $p\in U$ and
+$v_0,\dots,v_k\in V$, a hat marking a vector that is left out,
+\[
+  \dd\omega(p)(v_0,\dots,v_k)
+  =\sum_{j=0}^k(-1)^j\,\bigl(D\omega(p)v_j\bigr)
+  (v_0,\dots,\widehat{v_j},\dots,v_k) .
+\]
+For a $1$-form,
+\[
+  \dd\omega(p)(u,v)=\bigl(D\omega(p)u\bigr)(v)-\bigl(D\omega(p)v\bigr)(u) :
+\]
+twice the antisymmetric part of the bilinear form
+$(u,v)\mapsto(D\omega(p)u)(v)$. For $\omega=\dd f$ this bilinear form is the
+second differential of $f$, which is symmetric: $\dd(\dd f)=0$.
+\end{essthm}
+
+\begin{essthm}[2]{Circulation around a small
+parallelogram}{differential-forms:prop:circulation}
+Let $\omega$ be a $1$-form on an open subset $U$ of an affine space with
+direction $V$, $p\in U$ and $u,v\in V$. The integral of $\omega$ along the
+segment from $a$ to $a+w$ is $\int_0^1\omega(a+tw)(w)\dd t$. Let $C(h)$ be the
+sum of the integrals of $\omega$ along the four sides of the parallelogram with
+the vertices $p$, $p+hu$, $p+hu+hv$, $p+hv$, traversed in this order. Then
+\[
+  C(h)=h^2\,\dd\omega(p)(u,v)+o(h^2)\qquad\text{as }h\to0 .
+\]
+\emph{Example} (\bk{differential-forms:ex:circulation}). For
+$\omega=x^2\,\dd y$ at $p=(1,0)$ with $u=e_1$, $v=e_2$: the right side of the
+square gives $(1+h)^2h$, the left side $-h$, the two others $0$. So
+$C(h)=2h^2+h^3$, and $\dd\omega(p)(e_1,e_2)=2$.
+\end{essthm}
 
 \esssection{Closed and exact forms}
 
-\begin{essdef}[3]{Closed, exact, interior product}{differential-forms:def:closed}
-A $k$-form $\omega$ is closed if $\dd\omega=0$ and, for $k\ge1$, exact if
-$\omega=\dd\eta$ for some $(k-1)$-form $\eta$, a potential; exact forms are closed, since
-$\dd\circ\dd=0$
-(\bk{differential-forms:thm:d}). For a vector space $V$, $v\in V$ and $\omega\in\Lambda^kV^*$ with $k\ge1$,
-the interior product is $(i_v\omega)(v_2,\dots,v_k)=\omega(v,v_2,\dots,v_k)$
-(\bk{differential-forms:def:interior}), with
-$i_v(\omega\wedge\eta)=i_v\omega\wedge\eta+(-1)^k\omega\wedge i_v\eta$
-(\bk{differential-forms:prop:interior}).
+\begin{essdef}[3]{Closed, exact}{differential-forms:def:closed}
+A form $\omega$ on a manifold is \emph{closed} if $\dd\omega=0$. A form $\omega$
+of degree $k\ge1$ is \emph{exact} if
+\[
+  \omega=\dd\eta
+\]
+for some form $\eta$ of degree $k-1$, called a \emph{potential} of $\omega$.
+Every exact form is closed, because $\dd\circ\dd=0$.
+
+A $1$-form $\alpha=\sum_i\alpha_i\,\dd x_i$ is exact when it is the differential
+of a function, and closed when $\partial_i\alpha_j=\partial_j\alpha_i$ for all
+$i$, $j$.
+
+\emph{Example.} On $\R^2$, $y\,\dd x+x\,\dd y=\dd(xy)$ is exact; $x\,\dd y$ is
+not closed, hence not exact.
 \end{essdef}
 
-\begin{essthm}[3]{Poincar\'e lemma}{differential-forms:thm:poincare}
-Let $U$ be an open subset of an affine space, star-shaped with respect to
-$p_0$ (it contains every segment $[p_0,x]$, $x\in U$,
-\bk{differential-forms:def:star}), and
-$(K\omega)(x)=\int_0^1t^{k-1}i_{x-p_0}\omega(p_0+t(x-p_0))\dd t$. For every
-$k\ge1$ and $\omega\in\Omega^k(U)$, $\omega=\dd(K\omega)+K(\dd\omega)$; so
-every closed form of degree $k\ge1$ on $U$ is exact, with potential $K\omega$.
-For a $1$-form with $\partial_i\alpha_j=\partial_j\alpha_i$, the potential is
-the integral along the segment from $p_0$
-(\bk{differential-forms:cor:potential}).
-\end{essthm}
+\begin{essex}[2]{The angle form: closed but not
+exact}{differential-forms:ex:angle}
+On $\R^2\setminus\{0\}$ let
+\[
+  \omega=\frac{x\,\dd y-y\,\dd x}{x^2+y^2} .
+\]
 
-\begin{essproof}[3]{the homotopy operator along the rays}{differential-forms:thm:poincare}
-The setting is that of \bk{differential-forms:thm:poincare}.
-\emph{Step 1.} Take coordinates with origin $p_0$ and, by linearity,
-$\omega=f\,\dd x_I$ with $\abs I=k$; then $K\omega=g\,i_E\dd x_I$ with
-$g(x)=\int_0^1t^{k-1}f(tx)\dd t$ and $E(x)=x-p_0$.
-\emph{Step 2.} $g$ is smooth, by differentiation under the integral sign, and
-$\partial_jg(x)=\int_0^1t^k(\partial_jf)(tx)\dd t$;
-star-shapedness keeps the segments from $p_0$ to $x$ in $U$.
-\emph{Step 3.} $\dd(i_E\dd x_I)=k\,\dd x_I$, so
-$\dd(K\omega)=\dd g\wedge i_E\dd x_I+kg\,\dd x_I$, while
-$K(\dd\omega)=(\sum_jx_j\partial_jg)\dd x_I-\dd g\wedge i_E\dd x_I$.
-\emph{Step 4.} Adding, the coefficient of $\dd x_I$ is
-$\int_0^1\frac{\dd}{\dd t}(t^kf(tx))\dd t=f(x)$, since $k\ge1$.
-\end{essproof}
+\emph{Closed, and exact near each point.} On the half-planes $x>0$ and $x<0$ it
+is the differential of $\arctan(y/x)$, on the half-planes $y>0$ and $y<0$ that
+of $-\arctan(x/y)$. On the plane without the half-line $\{(x,0):x\le0\}$ it is
+the differential of the polar angle in $(-\pi,\pi)$.
 
-\begin{essex}[3]{The angle form}{differential-forms:ex:angle}
-On $\R^2\setminus\{0\}$, $\omega=(x\dd y-y\dd x)/(x^2+y^2)$ is closed and
-pulls back to $\dd\theta$ by the polar map, but it is not exact: along the
-loop $c_m(t)=(\cos mt,\sin mt)$, which turns $m$ times around $0$,
-$c_m^*\omega=m\dd t$ (\exr{differential-forms:exr:8}), with the integral
-$2\pi m\ne0$ over $[0,2\pi]$ if $m\ne0$, while for $\omega=\dd f$
-this integral would be $f(c_m(2\pi))-f(c_m(0))=0$. On the plane cut along a half-line it
-is exact.
+\emph{Not exact.} The loop $c(t)=(\cos t,\sin t)$ pulls $\omega$ back to $\dd
+t$. If $\omega=\dd f$, then $(f\circ c)'=1$ and
+$f(c(2\pi))-f(c(0))=\int_0^{2\pi}1\,\dd t=2\pi$, which is impossible because
+$c(2\pi)=c(0)$.
 \end{essex}
 
-\Needspace{16\baselineskip}
-\begin{essmethod}[3]{find a potential of a closed form}
-Let $\omega$ be a smooth form of degree $k\ge1$ on an open subset $U$ of
-an affine space.
+\Needspace{18\baselineskip}
+\begin{essthm}[2]{Interior product}{differential-forms:prop:interior}
+Let $V$ be a vector space, $v\in V$ and $\omega$ an alternating $k$-linear form
+on $V$, $k\ge1$. The \emph{interior product} of $v$ and $\omega$ puts $v$ in the
+first slot (\bk{differential-forms:def:interior}):
+\[
+  (i_v\omega)(v_2,\dots,v_k)=\omega(v,v_2,\dots,v_k) ,
+\]
+and $i_vc=0$ for a number $c$. For a vector field $X$ and a form $\omega$ on a
+manifold, $(i_X\omega)(p)=i_{X(p)}\,\omega(p)$.
+\begin{enumerate}
+  \item $i_v$ is linear, and
+        $i_v(\omega\wedge\eta)=i_v\omega\wedge\eta+(-1)^k\,\omega\wedge i_v\eta$
+        when $\omega$ has the degree $k$.
+  \item For covectors, the hat marking a factor that is left out,
+        \[
+          i_v(\phi_1\wedge\dots\wedge\phi_k)=\sum_{a=1}^k(-1)^{a-1}\,\phi_a(v)\,
+          \phi_1\wedge\dots\wedge\widehat{\phi_a}\wedge\dots\wedge\phi_k .
+        \]
+  \item $i_vi_w=-i_wi_v$, and in particular $i_vi_v=0$.
+\end{enumerate}
+\emph{Example.} On $\R^2$, $i_v(\dd x\wedge\dd y)=v_1\,\dd y-v_2\,\dd x$.
+\end{essthm}
+
+\begin{essthm}[3]{Poincar\'e lemma}{differential-forms:thm:poincare}
+Let $U$ be an open subset of an affine space, \emph{star-shaped} with respect to
+$p_0\in U$: it contains the segment $[p_0,x]$ for every $x\in U$. Every closed
+form of degree $k\ge1$ on $U$ is exact.
+
+More precisely, for $\omega\in\Omega^k(U)$, $k\ge1$, let $K\omega$ be the
+$(k-1)$-form
+\[
+  (K\omega)(x)=\int_0^1t^{k-1}\,i_{x-p_0}\,\omega\bigl(p_0+t(x-p_0)\bigr)\dd t ,
+\]
+where $i_v$ puts the vector $v$ in the first slot of a form. Then $K\omega$ is
+smooth and
+\[
+  \omega=\dd(K\omega)+K(\dd\omega) .
+\]
+So a closed $\omega$ has the potential $K\omega$.
+
+\emph{Example.} For $\omega=\dd x\wedge\dd y$ on $\R^2$ and $p_0=0$,
+$K\omega=\frac12(x\,\dd y-y\,\dd x)$.
+\end{essthm}
+
+\begin{essthm}[2]{Potentials of a $1$-form, local
+potentials}{differential-forms:cor:potential}
+\begin{enumerate}
+  \item Let $\alpha$ be a $1$-form on an open subset $U$ of an affine space,
+        star-shaped with respect to $p_0$. If its components satisfy
+        $\partial_i\alpha_j=\partial_j\alpha_i$, then $\alpha=\dd f$ with
+        \[
+          f(x)=\int_0^1\alpha\bigl(p_0+t(x-p_0)\bigr)(x-p_0)\dd t ,
+        \]
+        the integral of $\alpha$ along the segment from $p_0$ to $x$. Every
+        other potential is $f$ plus a constant.
+  \item On a manifold, every closed form of degree $k\ge1$ is \emph{locally
+        exact}: each point has an open neighbourhood on which the form has a
+        potential.
+\end{enumerate}
+\end{essthm}
+
+\Needspace{30\baselineskip}
+\begin{essproof}[2]{integrate along the segments from
+$p_0$}{differential-forms:thm:poincare}
+Let $U$ be open in an affine space and star-shaped with respect to $p_0$, and
+for $\omega\in\Omega^k(U)$, $k\ge1$, let
+$(K\omega)(x)=\int_0^1t^{k-1}\,i_{x-p_0}\,\omega(p_0+t(x-p_0))\dd t$, where
+$i_v$ puts the vector $v$ in the first slot of a form. We show
+$\omega=\dd(K\omega)+K(\dd\omega)$.
+
+\emph{Step 1: one term.} Take coordinates with origin $p_0$; by linearity let
+$\omega=f\,\dd x_I$, with $k$ indices in $I$. With $E(x)=x$ and
+$g(x)=\int_0^1t^{k-1}f(tx)\dd t$,
+\[
+  K\omega=g\;i_E\,\dd x_I .
+\]
+
+\emph{Step 2: $g$ is smooth.} Differentiation under the integral sign gives
+$\partial_jg(x)=\int_0^1t^k\,(\partial_jf)(tx)\dd t$. The segments from $p_0$
+stay in $U$ because $U$ is star-shaped.
+
+\emph{Step 3: $\dd(K\omega)$.} Since $\dd(i_E\,\dd x_I)=k\,\dd x_I$,
+\[
+  \dd(K\omega)=\dd g\wedge i_E\,\dd x_I+k\,g\,\dd x_I .
+\]
+
+\emph{Step 4: $K(\dd\omega)$.} Here
+$\dd\omega=\sum_j\partial_jf\,\dd x_j\wedge\dd x_I$, of degree $k+1$, and
+\[
+  K(\dd\omega)=\Bigl(\sum_jx_j\,\partial_jg\Bigr)\dd x_I
+  -\dd g\wedge i_E\,\dd x_I .
+\]
+
+\emph{Step 5: add.} The terms with $\dd g$ cancel. The coefficient of $\dd x_I$
+is
+\[
+  k\,g(x)+\sum_jx_j\,\partial_jg(x)
+  =\int_0^1\frac{\dd}{\dd t}\bigl(t^kf(tx)\bigr)\dd t=f(x) ,
+\]
+because $t^kf(tx)$ is $0$ at $t=0$, as $k\ge1$.
+\end{essproof}
+
+\begin{essmethod}[2]{find a potential of a closed form}
+Input: a form $\omega$ of degree $k\ge1$ on an open subset $U$ of an affine
+space. Output: a form $\eta$ with $\dd\eta=\omega$.
 \begin{steps}
-  \item Check that the form is closed: $\dd\omega=0$, for a $1$-form
-        $\alpha=\sum_i\alpha_i\dd x_i$,
-        $\partial_i\alpha_j=\partial_j\alpha_i$.
-  \item Check that $U$ is star-shaped with respect to a point
-        $p_0$; otherwise a closed form need not be exact, like the angle
-        form on the punctured plane (\bk{differential-forms:ex:angle}).
-  \item Take $K\omega$ from \bk{differential-forms:thm:poincare}; for a
-        $1$-form, $f(x)=\int_0^1\alpha(p_0+t(x-p_0))(x-p_0)\dd t$, and check
-        $\dd f=\alpha$.
+  \item Check $\dd\omega=0$. For a $1$-form $\alpha=\sum_i\alpha_i\,\dd x_i$
+        this is $\partial_i\alpha_j=\partial_j\alpha_i$. If $\dd\omega\ne0$,
+        there is no potential.
+  \item Find $p_0\in U$ such that $U$ contains the segment $[p_0,x]$ for every
+        $x\in U$. If there is none, a potential may fail to exist, as for the
+        angle form on the punctured plane.
+  \item For a $1$-form, compute
+        $f(x)=\int_0^1\alpha\bigl(p_0+t(x-p_0)\bigr)(x-p_0)\dd t$. In degree
+        $k$, compute
+        $\eta(x)=\int_0^1t^{k-1}\,i_{x-p_0}\,\omega\bigl(p_0+t(x-p_0)\bigr)\dd
+        t$.
+  \item Verify $\dd f=\alpha$, or $\dd\eta=\omega$.
 \end{steps}
-For $(2xy+z)\dd x+x^2\dd y+x\dd z$ on $\R^3$ and $p_0=0$ the formula gives
-the potential $x^2y+xz$ (\exr{differential-forms:exr:7}).
+\emph{Example.} For $\alpha=y\,\dd x+x\,\dd y$ on $\R^2$ and $p_0=0$,
+$f(x,y)=\int_0^1(ty\cdot x+tx\cdot y)\dd t=xy$.
 \end{essmethod}
+
+\Needspace{11\baselineskip}
+\begin{essthm}[1]{Counting holes}{differential-forms:rem:cohomology}
+On a manifold $M$ the exact $k$-forms are a subspace of the closed ones. The
+quotient, in which two closed forms are identified when they differ by an exact
+form, is the \emph{de Rham cohomology} $H^k(M)$.
+
+For an open star-shaped subset $U$ of an affine space, $H^k(U)=0$ for every
+$k\ge1$. For the punctured plane, $H^1(\R^2\setminus\{0\})\ne0$: the angle form
+is closed and not exact. Two diffeomorphic manifolds have isomorphic spaces
+$H^k$.
+\end{essthm}
+
+\begin{essthm}[2]{Is an update the differential of a
+loss?}{differential-forms:sec:ml}
+Let an algorithm follow the $1$-form $\xi=\sum_i\xi_i\,\dd z_i$ on $\R^d$. There
+is a function $L$ with $\xi=\dd L$ if and only if $\dd\xi=0$, that is, if and
+only if the Jacobian matrix of the components $\xi_i$ is symmetric at every
+point.
+
+\emph{Two players.} One decreases $f(x,y)$ by moving $x\in\R^m$, the other
+$g(x,y)$ by moving $y\in\R^n$. Simultaneous gradient descent follows
+$\xi=\sum_i\partial_{x_i}f\,\dd x_i+\sum_j\partial_{y_j}g\,\dd y_j$, and
+\[
+  \dd\xi=\sum_{i,j}\frac{\partial^2(g-f)}{\partial x_i\,\partial y_j}\,
+  \dd x_i\wedge\dd y_j .
+\]
+In a zero-sum game, $g=-f$, this is $0$ only if $f$ is a function of $x$ plus a
+function of $y$.
+
+\emph{Scores.} A network $s\colon\R^n\to\R^n$ trained to approximate the partial
+derivatives of the logarithm of a density gives the $1$-form
+$\sum_is_i\,\dd x_i$. Nothing in the usual architectures makes its Jacobian
+matrix symmetric, so this form need not be the differential of a function.
+\end{essthm}
 
 \begin{esspitfall}
 \begin{tight}
-  \item Closed is local, exact is global: $\dd\omega=0$ is checked at each
-        point, a potential may fail to exist because of a hole that no
-        point sees (the angle form).
-  \item What cannot be differentiated: the derivatives of the components
-        of a covector field are not the components of a tensor; for $\dd x$
-        in the chart $x=e^s$ the component $e^s$ has derivative $e^s$,
-        while in the chart $x$ the derivative is $0$
-        (\exr{differential-forms:exr:5}). Only the antisymmetric part,
-        which is $-\frac12\dd\alpha$, does not depend on the chart.
-  \item A game's update field $\xi=(y+\varepsilon x)\dd x+(-x+\varepsilon
-        y)\dd y$ has $\dd\xi=-2\dd x\wedge\dd y\ne0$: it is the differential
-        of no function. For $\varepsilon>0$ simultaneous gradient steps rotate
-        and converge only for step sizes $\eta<2\varepsilon/(1+\varepsilon^2)$
-        (\exr{differential-forms:exr:9}).
+  \item \emph{Closed is local, exact is global.} The equation $\dd\omega=0$ is a
+        computation at each point. A potential on the whole domain may fail to
+        exist because of a hole that no point sees: the angle form
+        $(x\,\dd y-y\,\dd x)/(x^2+y^2)$ on $\R^2\setminus\{0\}$.
+  \item \emph{The derivatives of the components of a covector field are not the
+        components of a tensor.} In the chart $x$ of the line the component of
+        $\dd x$ is $1$, with derivative $0$. In the chart $s$ with $x=e^s$, for
+        $x>0$, it is $e^s$, with derivative $e^s$. Only the antisymmetric part
+        of the array $[\partial_j\alpha_i]$, which is $-\frac12$ times the array
+        of $\dd\alpha$, does not depend on the chart; the whole array is a
+        bilinear form at the points where $\alpha=0$.
+  \item \emph{The product rule has a sign.} For a $1$-form $\alpha$,
+        $\dd(\alpha\wedge\gamma)
+        =\dd\alpha\wedge\gamma-\alpha\wedge\dd\gamma$. For
+        $\alpha=yz\,\dd x+x^2\,\dd z$ and $\gamma=x\,\dd y$ on $\R^3$, with
+        $\mu=\dd x\wedge\dd y\wedge\dd z$, the two products are $(xy-2x^2)\,\mu$
+        and $x^2\mu$, and $\dd(\alpha\wedge\gamma)=(xy-3x^2)\,\mu$ is their
+        difference, not their sum.
+  \item \emph{A game can rotate instead of descending.} One player decreases
+        $f=xy$ by moving $x$, the other $g=-xy$ by moving $y$. They follow
+        $\xi=y\,\dd x-x\,\dd y$, with $\dd\xi=-2\,\dd x\wedge\dd y$, and
+        simultaneous gradient descent for the dot product multiplies the
+        distance to the equilibrium $(0,0)$ by $\sqrt{1+\eta^2}>1$ at each step,
+        for every step size $\eta>0$.
 \end{tight}
 \end{esspitfall}
 
-\esssection{Exercises}
-
+\Needspace{31\baselineskip}
 \begin{essexercises}
 \begin{tight}
-  \item \exr{differential-forms:exr:1}: $\dd\alpha=(y-2x)\dd z\wedge\dd x-z\,\dd
-        x\wedge\dd y$, $\dd\gamma=\dd x\wedge\dd y$, $\dd\beta=\dd x\wedge\dd
-        y\wedge\dd z$, $\alpha\wedge\gamma=xyz\,\dd x\wedge\dd y-x^3\dd
-        y\wedge\dd z$; $\dd\circ\dd=0$ and the Leibniz rule check
+  \item \exr{differential-forms:exr:1}: for $\alpha=yz\,\dd x+x^2\,\dd z$ and
+        $\gamma=x\,\dd y$ on $\R^3$,
+        $\dd\alpha=(y-2x)\,\dd z\wedge\dd x-z\,\dd x\wedge\dd y$, and
+        $\dd(\alpha\wedge\gamma)=\dd\alpha\wedge\gamma-\alpha\wedge\dd\gamma
+        =(xy-3x^2)\,\dd x\wedge\dd y\wedge\dd z$ (\stars{3}).
+  \item \exr{differential-forms:exr:2}: naturality on $x\,\dd y$ and the polar
+        map, both sides being $r\,\dd r\wedge\dd\theta$; for
+        $G(u,v)=(u^2-v^2,2uv)$,
+        $G^*(\dd x\wedge\dd y)=4(u^2+v^2)\,\dd u\wedge\dd v$ (\stars{2}).
+  \item \exr{differential-forms:exr:3}: for a bilinear form $b$, the $1$-form
+        $x\mapsto b(x-p_0,\cdot)$ is closed if and only if $b$ is symmetric, and
+        then has the potential $\frac12b(x-p_0,x-p_0)$ (\stars{2}).
+  \item \exr{differential-forms:exr:4}: for $y>0$, $y\,\dd x-x\,\dd y$ is not
+        closed, but divided by $y^2$ it is $\dd(x/y)$; if $h\alpha$ is closed
+        for a function $h$ without zero, then $\alpha\wedge\dd\alpha=0$
+        (\stars{1}).
+  \item \exr{differential-forms:exr:5}: the derivative of the component of
+        $\dd x$ is $0$ in the chart $x$ and $e^s$ in the chart $x=e^s$: its
+        vanishing is not a property of the covector field (\stars{2}).
+  \item \exr{differential-forms:exr:6}: for $E=x\,\partial_x+y\,\partial_y
+        +z\,\partial_z$ and $\mu=\dd x\wedge\dd y\wedge\dd z$, $\sigma=i_E\mu$
+        ($E$ in the first slot of $\mu$) has $\dd\sigma=3\mu$, and $\sigma/r^3$
+        is closed on $\R^3\setminus\{0\}$; in general
+        $\dd(i_X\mu)=\bigl(\sum_i\partial_iX_i\bigr)\mu$, the divergence
         (\stars{3}).
-  \item \exr{differential-forms:exr:2}: naturality checked on the polar
-        map, and $G^*(\dd x\wedge\dd y)=4(u^2+v^2)\dd u\wedge\dd v$ for
-        $G(u,v)=(u^2-v^2,2uv)$ (\stars{2}).
-  \item \exr{differential-forms:exr:3}: $x\mapsto b(x-p_0,\cdot)$ is
-        closed if and only if $b$ is symmetric, with potential $\frac12b(x-p_0,x-p_0)$
+  \item \exr{differential-forms:exr:7}: the segment formula gives the potential
+        $x^2y+xz$ of $(2xy+z)\,\dd x+x^2\,\dd y+x\,\dd z$; for
+        $\omega=z\,\dd x\wedge\dd y$, which is not closed, both terms of the
+        identity $\omega=\dd(K\omega)+K(\dd\omega)$ of the Poincar\'e lemma are
+        needed (\stars{3}).
+  \item \exr{differential-forms:exr:8}: the loop $(\cos mt,\sin mt)$ pulls the
+        angle form $(x\,\dd y-y\,\dd x)/(x^2+y^2)$ back to $m\,\dd t$; on the
+        plane without the half-line $\{(x,0):x\le0\}$ the segment formula from
+        $(1,0)$ gives the polar angle (\stars{2}).
+  \item \exr{differential-forms:exr:9}: for $f=xy+\frac\varepsilon2x^2$ and
+        $g=-xy+\frac\varepsilon2y^2$, $\varepsilon\ge0$, the field
+        $\xi=\partial_xf\,\dd x+\partial_yg\,\dd y$ of the two players has
+        $\dd\xi=-2\,\dd x\wedge\dd y$; simultaneous
+        gradient descent converges to $0$ from every start if and only if
+        $0<\eta<2\varepsilon/(1+\varepsilon^2)$, never for $\varepsilon=0$
         (\stars{2}).
-  \item \exr{differential-forms:exr:4}: $y\dd x-x\dd y$ is not closed but
-        $1/y^2$ times it is $\dd(x/y)$: an integrating factor (\stars{2}).
-  \item \exr{differential-forms:exr:5}: the derivative of a covector
-        component depends on the chart (\stars{2}).
-  \item \exr{differential-forms:exr:6}: $\sigma=i_E(\dd x\wedge\dd y\wedge\dd
-        z)$ has $\dd\sigma=3\mu$, and $\sigma/r^3$ is closed on
-        $\R^3\setminus\{0\}$ (\stars{2}).
-  \item \exr{differential-forms:exr:7}: potentials by the formula $K$:
-        $x^2y+xz$ for $(2xy+z)\dd x+x^2\dd y+x\dd z$ (\stars{3}).
-  \item \exr{differential-forms:exr:8}: the angle form pulls back to
-        $m\dd t$ on a loop turning $m$ times, and is exact on the cut plane
+  \item \exr{differential-forms:exr:10}: the integrated gradients of a
+        function $F$ from a baseline $b$ to $x$,
+        $A_i=(x_i-b_i)\int_0^1\partial_iF(b+t(x-b))\dd t$, add up to
+        $F(x)-F(b)$; in general each $A_i$
+        depends on the path from $b$ to $x$, and the
+        $A_i$ are the components neither of a vector nor of a covector
         (\stars{2}).
-  \item \exr{differential-forms:exr:9}: the field of a two-player game has
-        $\dd\xi=-2\dd x\wedge\dd y$; simultaneous gradient steps converge
-        if and only if $0<\eta<2\varepsilon/(1+\varepsilon^2)$, never for
-        $\varepsilon=0$ (\stars{2}).
-  \item \exr{differential-forms:exr:10}: integrated gradients sum to
-        $F(x)-F(b)$, with $b$ the baseline, by the potential formula, but
-        depend on the path and are not the components of a vector or of a
-        covector (\stars{2}).
 \end{tight}
 \end{essexercises}
