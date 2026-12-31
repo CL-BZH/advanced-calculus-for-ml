@@ -9,7 +9,9 @@ A linear system $Ah = k$ has one solution for every $k$ exactly when $A$
 is invertible. This chapter proves that a nonlinear equation
 $f(x) = y$ inherits this property near a point where the differential is
 invertible: it can be solved, the solution is unique nearby, and it
-depends differentiably on $y$. The same idea solves equations with
+depends differentiably on $y$.
+
+The same idea solves equations with
 parameters, $G(x, y) = 0$, for $y$ as a function of $x$, and it gives the
 differential of that function without a formula for the function. This is
 what lets one differentiate through the solution of an optimization
@@ -55,7 +57,9 @@ $D(f^{-1})(f(x)) = Df(x)^{-1}$
 (\cref{chain-rule-autodiff:cor:consequences}(3)). A bijection of class
 $C^1$ need not be a diffeomorphism: $x\mapsto x^3$ is a bijection of $\R$
 of class $C^1$, but its inverse $y\mapsto y^{1/3}$ is not differentiable
-at $0$, where the derivative $3x^2$ of $x^3$ vanishes. The theorem is a
+at $0$, where the derivative $3x^2$ of $x^3$ vanishes.
+
+The next theorem is a
 local converse: where the differential is invertible, the map is a
 diffeomorphism near the point.
 
@@ -71,19 +75,28 @@ inverse satisfies
 \end{theorem}
 
 \begin{proof}
-Let $A = Df(a)$ and $b = f(a)$. For $y\in\Bff$ define
+Let $A = Df(a)$ and $b = f(a)$. We have to solve $f(x) = y$ for $y$ near $b$. If
+$f$ were affine with linear part $A$, the solution would be obtained from any
+$x$ in one step, by adding the correction $A^{-1}(y - f(x))$. For a general $f$
+one step does not suffice, and we repeat the correction. So for $y\in\Bff$
+define
 \[
   g_y(x) = x + A^{-1}\bigl(y - f(x)\bigr), \qquad x\in U .
 \]
-A point $x$ is a fixed point of $g_y$ if and only if $f(x) = y$.
+As $A^{-1}$ is injective, a point $x$ is a fixed point of $g_y$ if and only if
+$f(x) = y$. Steps 1 and 2 find this fixed point $\varphi(y)$ with the contraction
+principle, Step 4 gives the open sets, and Steps 3, 5 and 6 show that
+$\varphi$ is Lipschitz, then differentiable, then of class $C^1$.
 
 \emph{Step 1: $g_y$ is a contraction.} The map $g_y$ is of class $C^1$
 on $U$, and by the chain rule
 $Dg_y(x) = \id - A^{-1}Df(x) = A^{-1}\bigl(A - Df(x)\bigr)$, which
-vanishes at $a$ and does not depend on $y$. Since $Df$ is continuous,
+vanishes at $a$ and does not depend on $y$.
+
+Since $Df$ is continuous,
 there is $r > 0$ such that
 $\bar B(a, r)\subset U$ and $\norm{A^{-1}}\norm{A - Df(x)}\leq\frac12$ on
-that ball; then $\norm{Dg_y(x)}\leq\frac12$ there. By
+that ball; then $\norm{Dg_y(x)}\leq\frac12$ there. Therefore, by
 \cref{contractions-newton:cor:mvi}(1), in the form of its item~(5) for
 the convex set $\bar B(a, r)$, every $g_y$ is Lipschitz
 with constant $\frac12$ on $\bar B(a, r)$.
@@ -96,14 +109,16 @@ $g_y(a) = a + A^{-1}(y - b)$. For $x\in\bar B(a, r)$, by Step~1,
   \leq\tfrac12\norm{x - a} + \norm{A^{-1}}\norm{y - b}
   < \tfrac r2 + \tfrac r2 = r .
 \]
-So $g_y$ maps the closed ball into the open ball $B(a, r)$. The closed
-ball is a complete metric space (a closed subset of a finite-dimensional
-space, \cref{norms-banach:cor:finite}), and $g_y$ is a contraction of it.
-By the
-contraction principle (\cref{norms-banach:thm:contraction}) it has a
-unique fixed point there, which we call $\varphi(y)$: for each
+So $g_y$ maps the closed ball $\bar B(a, r)$ into the open ball $B(a, r)$. The
+closed ball is a closed subset of a space of finite dimension, which is
+complete (\cref{norms-banach:cor:finite}), and $g_y$ is a contraction of this
+ball. Therefore, by the
+contraction principle (\cref{norms-banach:thm:contraction}), $g_y$ has a
+unique fixed point in $\bar B(a, r)$, which we call $\varphi(y)$.
+
+In other words, for each
 $y\in B(b, \rho)$ the equation $f(x) = y$ has exactly one solution in
-$\bar B(a, r)$, and it lies in $B(a, r)$.
+$\bar B(a, r)$, and this solution lies in $B(a, r)$.
 
 \emph{Step 3: $\varphi$ is Lipschitz.} Let $y_1, y_2\in B(b, \rho)$ and
 $x_i = \varphi(y_i)$, so that $x_i = g_{y_i}(x_i)$. By the definition of
@@ -112,9 +127,10 @@ $g_y$, $g_{y_1}(x) - g_{y_2}(x) = A^{-1}(y_1 - y_2)$ for every $x$. Hence
   x_1 - x_2 = g_{y_1}(x_1) - g_{y_2}(x_2)
   = \bigl(g_{y_1}(x_1) - g_{y_1}(x_2)\bigr) + A^{-1}(y_1 - y_2) ,
 \]
-so
+and by Step~1
 $\norm{x_1 - x_2}\leq\frac12\norm{x_1 - x_2}
-+ \norm{A^{-1}}\norm{y_1 - y_2}$, that is,
++ \norm{A^{-1}}\norm{y_1 - y_2}$. Subtracting $\frac12\norm{x_1 - x_2}$ and
+multiplying by $2$ gives
 \begin{equation}\label{inverse-implicit:eq:lipschitz}
   \norm{\varphi(y_1) - \varphi(y_2)}
   \leq2\norm{A^{-1}}\,\norm{y_1 - y_2} .
@@ -174,41 +190,53 @@ are green. The image of $B(a, r)$ (dashed, right) contains $V_0$.}
 \end{minipage}
 \par\smallskip
 
-\emph{Step 5: $\varphi$ is differentiable.} For $x\in\bar B(a, r)$,
+\emph{Step 5: $\varphi$ is differentiable.} First, $Df(x)$ is invertible for
+every $x\in\bar B(a, r)$: we have
 $Df(x) = A(\id - T)$ with $T = A^{-1}(A - Df(x))$ of norm at most
-$\frac12$, so $Df(x)$ is invertible and
-$\norm{Df(x)^{-1}}\leq2\norm{A^{-1}}$
-(\cref{differential:lem:neumann}). Fix $y_0\in V_0$ and
-$x_0 = \varphi(y_0)$; for $y_0 + k\in V_0$ write
+$\frac12$, and $\id - T$ is invertible by \cref{differential:lem:neumann}.
+
+Fix $y_0\in V_0$ and let
+$x_0 = \varphi(y_0)$. For $y_0 + k\in V_0$ write
 $\varphi(y_0 + k) = x_0 + h$, so that $f(x_0 + h) = y_0 + k$ and
-$f(x_0) = y_0$. Differentiability of $f$ at $x_0$ gives
-$k = f(x_0 + h) - f(x_0) = Df(x_0)h + \varrho(h)$ with
-$\varrho(h) = o(h)$, hence, applying $Df(x_0)^{-1}$,
+$f(x_0) = y_0$. As $f$ is differentiable at $x_0$,
+\[
+  k = f(x_0 + h) - f(x_0) = Df(x_0)h + \varrho(h) ,
+  \qquad \varrho(h) = o(h) .
+\]
+Applying $Df(x_0)^{-1}$ and solving for $h$,
 \[
   \varphi(y_0 + k) - \varphi(y_0) = h
   = Df(x_0)^{-1}k - Df(x_0)^{-1}\varrho(h) .
 \]
-The first term is linear in $k$. For the second, by
-\eqref{inverse-implicit:eq:lipschitz},
-$\norm h\leq2\norm{A^{-1}}\norm k$: in particular $h\to0$ when $k\to0$.
+The first term is linear in $k$. It remains to show that the second is $o(k)$.
+
+By \eqref{inverse-implicit:eq:lipschitz},
+$\norm h\leq2\norm{A^{-1}}\norm k$.
 Given $\varepsilon > 0$, there is $\delta > 0$ with
-$\norm{\varrho(h)}\leq\varepsilon\norm h$ for $\norm h < \delta$; so for
-$\norm k < \delta/(2\norm{A^{-1}})$,
-$\norm{\varrho(h)}\leq\varepsilon\norm h
-\leq2\varepsilon\norm{A^{-1}}\norm k$. Thus $\varrho(h) = o(k)$, and so is
-$Df(x_0)^{-1}\varrho(h)$ (\cref{differential:lem:little-o}): therefore
+$\norm{\varrho(h)}\leq\varepsilon\norm h$ for $\norm h < \delta$. If
+$\norm k < \delta/(2\norm{A^{-1}})$, then $\norm h < \delta$ and
+\[
+  \norm{\varrho(h)}\leq\varepsilon\norm h
+  \leq2\varepsilon\norm{A^{-1}}\norm k .
+\]
+Thus $\varrho(h) = o(k)$, and so is
+$Df(x_0)^{-1}\varrho(h)$ (\cref{differential:lem:little-o}). Therefore
 $\varphi$ is differentiable at $y_0$, with
 $D\varphi(y_0) = Df(x_0)^{-1}$.
 
 \emph{Step 6: $\varphi$ is of class $C^1$.} For $y\in V_0$ write
-$D\varphi(y) = Df(\varphi(y))^{-1}
-= \bigl(A^{-1}Df(\varphi(y))\bigr)^{-1}A^{-1}$. The map
+\[
+  D\varphi(y) = Df(\varphi(y))^{-1}
+  = \bigl(A^{-1}Df(\varphi(y))\bigr)^{-1}A^{-1} .
+\]
+The map
 $y\mapsto A^{-1}Df(\varphi(y))$, with values in the invertible operators of
-$V$, is continuous because $\varphi$ and $Df$ are, and the inversion of
+$V$, is continuous because $\varphi$ and $Df$ are. The inversion of
 operators of $V$ is continuous because it is differentiable
 (\cref{differential:prop:inverse}). Therefore $D\varphi$ is continuous.
 \end{proof}
 
+\Needspace{10\baselineskip}
 \begin{intuition}
 Near $a$ the map $f$ is its tangent affine map plus a small error, and
 the tangent affine map is invertible. The proof solves $f(x) = y$ by
@@ -219,29 +247,16 @@ rate instead of quadratically, but it needs nothing more than the continuity of
 $Df$.
 \end{intuition}
 
-\begin{remark}\label{inverse-implicit:rem:remarks}
-\begin{enumerate}
-  \item \emph{The theorem is local.} The map
-        $f(x, y) = (e^x\cos y, e^x\sin y)$ has an invertible differential
-        at every point of $\R^2$ and is not injective:
-        $f(x, y + 2\pi) = f(x, y)$ (\cref{inverse-implicit:exr:1}).
-  \item \emph{Continuity of the differential is needed.} There are
-        differentiable functions of one variable with $f'(0)\neq0$ that
-        are not injective on any neighbourhood of $0$
-        (\cref{inverse-implicit:exr:2}).
-  \item \emph{Smoothness is inherited}
-        (\cref{inverse-implicit:prop:ck} below).
-  \item \emph{Invertibility of $Df(a)$ is needed.} On $\R$, $f(x) = x^2$
-        has $f'(0) = 0$; it is not injective on any neighbourhood of $0$,
-        since $f(-x) = f(x)$, and its image $[0, \infty)$ contains no
-        neighbourhood of $f(0) = 0$. And $f(x) = x^3$, with $f'(0) = 0$,
-        is injective, but its inverse is not differentiable at $0$.
-\end{enumerate}
-\end{remark}
-
-\Needspace{20\baselineskip}
+\Needspace{26\baselineskip}
 \Cref{inverse-implicit:fig:chord} shows the iteration of the proof for
-$f(x) = x^2$ near $a = 1$.
+$f(x) = x^2$ near $a = 1$. Here $A = f'(1) = 2$ and
+$g_y(x) = x + \frac12(y - x^2)$ has the derivative
+$1 - x$. So the proof can use the ball $\abs{x - 1}\leq r = \frac12$, and it
+guarantees convergence for $\abs{y - 1} < \rho = r/(2\cdot\frac12)
+= \frac12$.
+
+The value $y = 2.2$ of the figure is outside this interval, and the iteration
+converges all the same: the condition is sufficient, not necessary.
 
 \begin{figure}[H]
 \centering
@@ -272,13 +287,57 @@ $f(x) = x^2$ near $a = 1$.
 $y = 2.2$ (red): from each point of the graph, a line with the \emph{fixed}
 slope $f'(a) = 2$ is followed to the level $y$. These green segments are
 parallel. The iterates $1$, $1.6$, $1.42$, $1.512,\dots$ converge to
-$\sqrt{2.2}\approx1.483$. (The axes drawn do not cross at the origin.) Here $g_y(x) = x + (y - x^2)/2$ has the derivative
-$1 - x$, so the proof uses the ball $\abs{x - 1}\leq r = \frac12$ and
-guarantees convergence for $\abs{y - 1} < \rho = r/(2\cdot\frac12)
-= \frac12$. The value $y = 2.2$ is outside this interval, and the iteration
-converges all the same: the condition is sufficient, not necessary.}
+$\sqrt{2.2}\approx1.483$. (The axes drawn do not cross at the origin.)}
 \label{inverse-implicit:fig:chord}
 \end{figure}
+
+\begin{example}[Two numbers with given sum and product]
+\label{inverse-implicit:ex:roots}
+Let $f(x, y) = (x + y,\ xy)$ on $\R^2$. Solving $f(x, y) = (s, p)$ means
+finding two numbers with the sum $s$ and the product $p$, that is, the two
+roots of $t^2 - st + p$. The Jacobian matrix and its determinant are
+\[
+  [Df(x, y)] = \begin{bmatrix}1 & 1\\y & x\end{bmatrix} ,
+  \qquad \det Df(x, y) = x - y .
+\]
+At $a = (1, 2)$, where $f(a) = (3, 2)$, the determinant is $-1$. So for every
+$(s, p)$ close to $(3, 2)$ there is exactly one solution close to $(1, 2)$, and
+the differential of the inverse at $(3, 2)$ has the matrix
+\[
+  \begin{bmatrix}1 & 1\\2 & 1\end{bmatrix}^{-1}
+  = \begin{bmatrix}-1 & 1\\2 & -1\end{bmatrix} .
+\]
+For $(s, p) = (3.1, 2)$ the change of the data is $(0.1, 0)$, and the first-order
+change of the solution is $(-0.1, 0.2)$: the approximate solution is
+$(0.9, 2.2)$. The solution, computed with the formula for the roots, is
+$(0.916, 2.184)$.
+
+On the diagonal $x = y$ the two roots are equal, the determinant is $0$, and the
+conclusion of the theorem fails: near a point $(x, x)$ the map takes the same
+value at $(x, y)$ and $(y, x)$, so it is not injective.
+\end{example}
+
+\Needspace{6\baselineskip}
+\begin{remark}[On the hypotheses and the conclusion]
+\label{inverse-implicit:rem:remarks}
+\begin{enumerate}
+  \item \emph{The theorem is local.} The map
+        $f(x, y) = (e^x\cos y, e^x\sin y)$ has an invertible differential
+        at every point of $\R^2$ and is not injective:
+        $f(x, y + 2\pi) = f(x, y)$ (\cref{inverse-implicit:exr:1}).
+  \item \emph{Continuity of the differential is needed.} There are
+        differentiable functions of one variable with $f'(0)\neq0$ that
+        are not injective on any neighbourhood of $0$
+        (\cref{inverse-implicit:exr:2}).
+  \item \emph{Smoothness is inherited}
+        (\cref{inverse-implicit:prop:ck} below).
+  \item \emph{Invertibility of $Df(a)$ is needed.} On $\R$, $f(x) = x^2$
+        has $f'(0) = 0$; it is not injective on any neighbourhood of $0$,
+        since $f(-x) = f(x)$, and its image $[0, \infty)$ contains no
+        neighbourhood of $f(0) = 0$. And $f(x) = x^3$, with $f'(0) = 0$,
+        is injective, but its inverse is not differentiable at $0$.
+\end{enumerate}
+\end{remark}
 
 \begin{proposition}[Regularity of the inverse]\label{inverse-implicit:prop:ck}
 In the setting of \cref{inverse-implicit:thm:inverse}, let
@@ -287,14 +346,24 @@ $k\geq1$, then $g$ is of class $C^k$; if $f$ is smooth, so is $g$.
 \end{proposition}
 
 \begin{proof}
-By the theorem, $g$ is of class $C^1$ and $Dg(y) = \iota\bigl(Df(g(y))
-\bigr)$, where $\iota(T) = T^{-1}$ on invertible operators. In a basis
+By the theorem, $g$ is of class $C^1$ and
+\[
+  Dg = \iota\circ Df\circ g , \qquad \iota(T) = T^{-1}
+  \text{ for an invertible linear map } T:V\to W .
+\]
+The map $\iota$ is smooth: in bases of $V$ and $W$,
 the entries of $T^{-1}$ are polynomials in those of $T$ divided by
-$\det T$ (Cramer's rule), which does not vanish, so $\iota$ is smooth. Suppose
-$g$ is of
-class $C^j$ for some $j < k$. Then $Df$ is of class $C^{k-1}$, hence
-$C^j$, so $Dg = \iota\circ Df\circ g$ is of class $C^j$ as a composition,
-and $g$ is of class $C^{j+1}$. By induction $g$ is of class $C^k$.
+$\det T$ (Cramer's rule), which does not vanish.
+
+The formula expresses the differential of $g$ with $g$ itself, and this raises
+the regularity of $g$ one step at a time. Suppose that $g$ is of
+class $C^j$ for some $j$ with $1\leq j < k$. The map $Df$ is of class $C^{k-1}$,
+hence of class
+$C^j$, because $j\leq k - 1$. So the composition
+$Dg = \iota\circ Df\circ g$ is of class $C^j$, that is, $g$ is of class
+$C^{j+1}$. Starting from $j = 1$ we reach $j = k$ by induction.
+
+If $f$ is smooth, this holds for every $k$, so $g$ is smooth.
 \end{proof}
 
 \begin{corollary}\label{inverse-implicit:cor:open}
@@ -316,14 +385,58 @@ $f(a)$ of $f(U)$.
 
 A diffeomorphism from an open set of $\Aff$ onto an open set of $\R^n$ is
 a system of \emph{curvilinear coordinates}: it labels points by $n$
-numbers, as an affine frame does, but it need not be affine. Polar
+numbers, as an affine frame does, but it need not be affine.
+
+Polar
 coordinates are the standard example (\cref{differential:ex:polar}). The
-Jacobian determinant of $(\rho, \theta)\mapsto(\rho\cos\theta,
+Jacobian determinant of the map $(\rho, \theta)\mapsto(\rho\cos\theta,
 \rho\sin\theta)$ is $\rho$, so this map is a local diffeomorphism where
-$\rho > 0$. It is a diffeomorphism onto its image once $\theta$ is
-restricted to an open interval of length at most $2\pi$, where the map is
-injective (\cref{inverse-implicit:cor:open}), and its inverse gives the
+$\rho > 0$. Restrict $\theta$ to an open interval of length at most $2\pi$: the
+map becomes injective, hence a diffeomorphism onto its image
+(\cref{inverse-implicit:cor:open}). The inverse of this diffeomorphism gives the
 curvilinear coordinates $(\rho, \theta)$.
+
+\Needspace{25\baselineskip}
+The map $f(x, y) = (x + y, xy)$ of \cref{inverse-implicit:ex:roots} gives
+another example. On the open half-plane $U = \{(x, y) : x < y\}$ its determinant $x - y$ is
+not $0$, and $f$ is injective, because $x$ is the smaller root and $y$ the larger
+root of $t^2 - st + p$. Two distinct real roots exist if and only if
+$s^2 - 4p > 0$. Therefore, by \cref{inverse-implicit:cor:open}, $f$ is a diffeomorphism from
+$U$ onto the open set $\{(s, p) : s^2 > 4p\}$
+(\cref{inverse-implicit:fig:roots}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.95]
+  \draw[bookpitfall, very thick] (-2.5,-2.5) -- (2.5,2.5)
+    node[below right, inner sep=1pt] {$x = y$};
+  \foreach \c in {-2,-1,0,1,2}{
+    \draw[bookaccent, thick] (\c,\c) -- (\c,2.5);
+    \draw[bookdef, thick] (\c,\c) -- (-2.5,\c);
+  }
+  \fill (1,2) circle (2pt);
+  \node[fill=white, inner sep=1pt, anchor=south east] at (0.92,2.08) {$a$};
+  \node at (-0.5,1.5) {$U$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, xscale=0.66, yscale=0.44]
+  \draw[bookpitfall, very thick, domain=-4.7:4.7, samples=60]
+    plot (\x, {\x*\x/4});
+  \foreach \c in {-2,-1,0,1,2}{
+    \draw[bookaccent, thick] ({2*\c},{\c*\c}) -- ({\c + 2.5},{2.5*\c});
+    \draw[bookdef, thick] ({2*\c},{\c*\c}) -- ({\c - 2.5},{-2.5*\c});
+  }
+  \fill (3,2) circle[x radius=2pt/0.66, y radius=2pt/0.44];
+  \node[anchor=north west, inner sep=3pt] at (3,2) {$f(a)$};
+  \node[bookpitfall] at (0,4.6) {$s^2 = 4p$};
+\end{tikzpicture}
+\caption{Left: the half-plane $U$ above the diagonal (red), with half-lines
+$x = c$ (blue) and $y = c$ (green) for $c = -2,\dots,2$. Right: their images by
+$f(x, y) = (x + y, xy)$ in the plane of $(s, p)$. They are parts of the tangents
+to the parabola $s^2 = 4p$ (red), the image of the diagonal, where $f$ folds the
+plane; they lie in the region $s^2 > 4p$ below the parabola. The dots are
+$a = (1, 2)$ and $f(a) = (3, 2)$.}
+\label{inverse-implicit:fig:roots}
+\end{figure}
 
 \section{The implicit function theorem}\label{inverse-implicit:sec:implicit}
 
@@ -334,6 +447,9 @@ the affine case $G(x, y) = Ax + By - c$ on $\R^n\times\R^m$, there is
 exactly one solution $y$ for each $x$ if and only if the
 $m\times m$ block $B$ is invertible, and then
 $y = -B^{-1}(Ax - c)$.
+
+The theorem of this section replaces $B$ by a differential, and ``exactly one
+solution'' by ``exactly one solution nearby''.
 
 Let $\Omega\subset\Aff\times\Bff$ be open and $G:\Omega\to X$ of class
 $C^1$, where $X$ is a normed space with $\dim X = \dim W = m$. The
@@ -360,37 +476,50 @@ Moreover $D_2G(x, \varphi(x))$ is invertible for $x\in U_0$, and
 \end{theorem}
 
 \begin{proof}
+The inverse function theorem needs a map between spaces of the same dimension,
+and $G$ is not one. We complete $G$ by adding $x$ to its value. The equation
+$G(x, y) = 0$ then reads $(x, G(x, y)) = (x, 0)$, and it is solved by the
+inverse of the completed map.
+
 \emph{Step 1: an auxiliary map.} Let $\Phi:\Omega\to\Aff\times X$,
-$\Phi(x, y) = (x, G(x, y))$. It is of class $C^1$, and
-$D\Phi(a, b)(h, k) = \bigl(h,\ D_1G(a, b)h + D_2G(a, b)k\bigr)$. If this
-vanishes then $h = 0$, hence $D_2G(a, b)k = 0$ and $k = 0$: the linear map
-$D\Phi(a, b)$ is injective between spaces of the same dimension, so it is
-invertible. By \cref{inverse-implicit:thm:inverse}, $\Phi$ is a
+$\Phi(x, y) = (x, G(x, y))$. This map is of class $C^1$, and
+\[
+  D\Phi(a, b)(h, k) = \bigl(h,\ D_1G(a, b)h + D_2G(a, b)k\bigr) .
+\]
+If this vector is $0$, then $h = 0$, hence $D_2G(a, b)k = 0$ and $k = 0$. So the
+linear map
+$D\Phi(a, b)$ is injective between spaces of the same dimension $n + m$, hence
+invertible. Therefore, by \cref{inverse-implicit:thm:inverse}, $\Phi$ is a
 diffeomorphism from an open set $O\ni(a, b)$ onto an open set
 $P\ni(a, 0)$.
 
-\emph{Step 2: its inverse keeps the first component.} The open set $O$
+\emph{Step 2: the inverse of $\Phi$ keeps the first component.} The open set $O$
 contains a product $U_1\times W_0$ of open sets with $a\in U_1$ and
 $b\in W_0$ (balls for the norm $\max(\norm h, \norm k)$, for instance).
 The restriction of $\Phi$ to $U_1\times W_0$ is still a diffeomorphism
 onto its image, which is open (\cref{inverse-implicit:cor:open}). So,
-replacing $O$ by $U_1\times W_0$ and $P$ by its image, we
-may assume $O = U_1\times W_0$. Let $\Psi = \Phi^{-1}:P\to O$. Since
-$\Phi$ does
-not change the first component, neither does $\Psi$: if
-$\Psi(x, z) = (\tilde x, y)$, then
+replacing $O$ by $U_1\times W_0$ and $P$ by the image of $U_1\times W_0$, we
+may assume $O = U_1\times W_0$.
+
+Let $\Psi = \Phi^{-1}:P\to O$, and let $\Psi(x, z) = (\tilde x, y)$. Then
 $(x, z) = \Phi(\tilde x, y) = (\tilde x, G(\tilde x, y))$, so
 $\tilde x = x$. Thus
-$\Psi(x, z) = (x, \psi(x, z))$, where $\psi$, the second component of
+\[
+  \Psi(x, z) = (x, \psi(x, z)) ,
+\]
+where $\psi$, the second component of
 the $C^1$ map $\Psi$, is of class $C^1$
 (\cref{differential:prop:first}(4)).
 
 \emph{Step 3: the implicit function.} The set $P$ is open and contains
 $(a, 0)$, so there is an open $U_0\ni a$, $U_0\subset U_1$, with
 $U_0\times\{0\}\subset P$. Put
-$\varphi(x) = \psi(x, 0)$ for $x\in U_0$: it is of class $C^1$ with values
+$\varphi(x) = \psi(x, 0)$ for $x\in U_0$. The map $\varphi$ is of class $C^1$
+with values
 in $W_0$, and $\Phi(x, \varphi(x)) = (x, 0)$, that is,
-$G(x, \varphi(x)) = 0$. Conversely, if $(x, y)\in U_0\times W_0$ and
+$G(x, \varphi(x)) = 0$.
+
+Conversely, if $(x, y)\in U_0\times W_0$ and
 $G(x, y) = 0$, then $\Phi(x, y) = (x, 0) = \Phi(x, \varphi(x))$, and
 $y = \varphi(x)$ because $\Phi$ is injective on $O$.
 
@@ -398,8 +527,11 @@ $y = \varphi(x)$ because $\Phi$ is injective on $O$.
 differential $D\Phi$ is invertible, because $\Phi$ is a diffeomorphism
 on $O$. This forces $D_2G(x, \varphi(x))$ to be injective: if
 $D_2G(x, \varphi(x))k = 0$, then
-$D\Phi(x, \varphi(x))(0, k) = (0, 0)$, so $k = 0$. Being injective
-between spaces of the same dimension $m$, it is invertible. The map
+$D\Phi(x, \varphi(x))(0, k) = (0, 0)$, so $k = 0$. As $D_2G(x, \varphi(x))$ is
+injective
+between spaces of the same dimension $m$, it is invertible.
+
+The map
 $x\mapsto(x, \varphi(x))$ has the differential
 $h\mapsto(h, D\varphi(x)h)$ (\cref{differential:prop:first}(4)), so
 differentiating the identity
@@ -433,11 +565,17 @@ graph of a function $y = \varphi(x)$, here $\sqrt{1 - x^2}$, and
 \eqref{inverse-implicit:eq:implicit} gives
 $\varphi'(x) = -D_1G/D_2G = -2x/(2y) = -x/y$, which is
 $-0.6/0.8 = -0.75$ at $a$, with no need of the formula
-for $\varphi$. (The formula confirms it:
-$\varphi'(x) = -x/\sqrt{1 - x^2} = -0.6/0.8$ at $x = 0.6$.)
+for $\varphi$. (The formula confirms this value:
+$\varphi'(x) = -x/\sqrt{1 - x^2} = -0.6/0.8$ at $x = 0.6$.) For instance
+$\varphi(0.61)\approx0.8 - 0.75\cdot0.01 = 0.7925$; the value is
+$\sqrt{1 - 0.61^2}\approx0.7924$.
+
+In the proof, the auxiliary map is $\Phi(x, y) = (x,\ x^2 + y^2 - 1)$, with the
+inverse $\Psi(x, z) = (x, \sqrt{1 + z - x^2})$ where $y > 0$, and
+$\varphi(x) = \sqrt{1 - x^2}$ is the second component of $\Psi(x, 0)$.
 
 At $(1, 0)$, $D_2G = 0$: the theorem does not apply, and
-indeed no neighbourhood of $(1, 0)$ meets the circle in the graph of a
+no neighbourhood of $(1, 0)$ meets the circle in the graph of a
 function of $x$. But $D_1G = 2\neq0$ there, so the circle is locally the
 graph of a function $x = \chi(y)$
 (\cref{inverse-implicit:fig:circle}).
@@ -492,6 +630,12 @@ an \emph{immersion at} $a$ if $Df(a)$ is injective. It is a
 $U$.
 \end{definition}
 
+For instance, $f(x, y) = x^2 + y^2$ on $\R^2$ is a submersion at every point
+except the origin, because $Df(x, y)(h, k) = 2xh + 2yk$ takes all real values
+unless $x = y = 0$. The curve $c(t) = (\cos t, \sin t)$ is an immersion of $\R$ into
+$\R^2$, because its velocity is never $0$. Both describe circles: the first
+as level sets, the second as an image.
+
 A submersion at a point requires $n\geq m$, an immersion $n\leq m$. A linear
 surjection is, in suitable bases, the projection
 $(x_1,\dots,x_n)\mapsto(x_1,\dots,x_m)$, and a linear injection is the
@@ -511,26 +655,23 @@ where $\mathrm{pr}_1$ is the projection onto the first factor.
 \end{theorem}
 
 \begin{proof}
+The value $f(x)$ gives only $m$ of the $n$ coordinates needed. The missing
+$n - m$ are supplied by a projection onto $K$, the directions in which $f$ does
+not vary to first order.
+
 Choose a linear projection $\pi:V\to K$ (a linear map with
 $\pi(v) = v$ for $v\in K$), and let
-$\Theta(x) = \bigl(f(x), \pi(x - a)\bigr)$. It is of class $C^1$, and
-$D\Theta(a)h = (Df(a)h, \pi h)$. If this is zero then $h\in K$, so
-$h = \pi h = 0$: $D\Theta(a)$ is injective between spaces of dimension
-$n = m + (n - m)$, hence invertible. Apply
-\cref{inverse-implicit:thm:inverse}.
-\end{proof}
+$\Theta(x) = \bigl(f(x), \pi(x - a)\bigr)$ for $x\in U$. This map is of class
+$C^1$, and
+$D\Theta(a)h = (Df(a)h, \pi h)$. If this vector is $0$, then $h\in K$, so
+$h = \pi h = 0$. Thus $D\Theta(a)$ is injective between spaces of dimension
+$n = m + (n - m)$, hence invertible.
 
-\begin{example}[The squared norm]\label{inverse-implicit:ex:submersion}
-Let $f(x, y, z) = x^2 + y^2 + z^2$ on $\R^3$, a submersion at every
-point $a\neq0$. At $a = (0, 0, 1)$, $K = \ker Df(a)$ is the horizontal
-plane, whose vectors $(x, y, 0)$ we write $(x, y)$. With the projection
-$\pi(x, y, z) = (x, y)$ the map
-$\Theta(x, y, z) = (x^2 + y^2 + z^2, x, y)$ is a diffeomorphism from an
-open set around $a$ onto its image: where $z > 0$, the point is recovered
-from $(s, x, y) = \Theta(x, y, z)$ by $z = \sqrt{s - x^2 - y^2}$. In these
-coordinates $f$ is the first coordinate, and the pieces of its level sets
-near $a$, which are pieces of spheres, become pieces of planes.
-\end{example}
+Therefore, by
+\cref{inverse-implicit:thm:inverse}, $\Theta$ is a diffeomorphism from an open
+set $U_0\ni a$ onto an open subset of $\Bff\times K$. Its first component is
+$f$, which is the formula of the theorem.
+\end{proof}
 
 % the text and its figure are kept on one page
 \par\medskip\noindent
@@ -571,6 +712,19 @@ projection onto the first factor. The dots are $a$ and $\Theta(a)$.}
 \end{minipage}
 \par\medskip
 
+\begin{example}[The squared norm]\label{inverse-implicit:ex:submersion}
+Let $f(x, y, z) = x^2 + y^2 + z^2$ on $\R^3$, a submersion at every
+point $a\neq0$. At $a = (0, 0, 1)$, $K = \ker Df(a)$ is the horizontal
+plane, whose vectors $(x, y, 0)$ we write $(x, y)$. With the projection
+$\pi(x, y, z) = (x, y)$ the map
+$\Theta(x, y, z) = (x^2 + y^2 + z^2, x, y)$ is a diffeomorphism from an
+open set around $a$ onto its image: where $z > 0$, the point is recovered
+from $(s, x, y) = \Theta(x, y, z)$ by $z = \sqrt{s - x^2 - y^2}$. In these
+coordinates $f$ is the first coordinate, and the pieces of its level sets
+near $a$, which are pieces of spheres, become pieces of planes.
+\end{example}
+
+\Needspace{8\baselineskip}
 \begin{theorem}[Local form of an immersion]
 \label{inverse-implicit:thm:immersion}
 Let $f$ be an immersion at $a$ and $C$ a complement of $\im Df(a)$ in
@@ -582,12 +736,19 @@ set containing $f(a)$ onto an open subset of $\Aff\times C$ such that
 \end{theorem}
 
 \begin{proof}
+Here the image of $f$ does not fill $\Bff$, and we add the missing directions
+$C$ to the variable.
+
 Let $F(x, c) = f(x) + c$ on $U\times C$. Then
-$DF(a, 0)(h, c) = Df(a)h + c$, which is injective because $Df(a)$ is and
-$\im Df(a)\cap C = \{0\}$, and surjective because
-$\im Df(a) + C = W$. By \cref{inverse-implicit:thm:inverse}, $F$ is a
+$DF(a, 0)(h, c) = Df(a)h + c$. This linear map is surjective because
+$\im Df(a) + C = W$. It is injective: if $Df(a)h + c = 0$, then
+$c = -Df(a)h\in\im Df(a)\cap C = \{0\}$, so $c = 0$ and $Df(a)h = 0$, hence
+$h = 0$ because $Df(a)$ is injective.
+
+Therefore, by \cref{inverse-implicit:thm:inverse}, $F$ is a
 diffeomorphism from an open set containing $(a, 0)$ onto an open set
-containing $f(a)$. Let $\Xi$ be its inverse: since $F(x, 0) = f(x)$,
+containing $f(a)$. Let $\Xi$ be the inverse of this diffeomorphism. Since
+$F(x, 0) = f(x)$, we have
 $\Xi(f(x)) = (x, 0)$ for $x$ near $a$.
 \end{proof}
 
@@ -642,6 +803,7 @@ $(a, 0)$.}
 \end{minipage}
 \end{example*}}
 
+\Needspace{9\baselineskip}
 \begin{corollary}[What these theorems say about sets]
 \label{inverse-implicit:cor:sets}
 \begin{enumerate}
@@ -669,7 +831,9 @@ $U_1\times\{0\}$, which is open in $\Aff\times\{0\}$.
 \end{proof}
 
 In (2) the open set around $a$ must be small: the image of the whole of $U$
-can cross itself.
+can cross itself. The curve $c(t) = (t^2 - 1,\ t^3 - t)$ has the velocity
+$(2t, 3t^2 - 1)$, which is never $0$, so $c$ is an immersion; but
+$c(-1) = c(1) = (0, 0)$.
 
 Sets that near each of their points become an open piece of a vector space,
 after a diffeomorphism of the surrounding space, are \emph{submanifolds}:
@@ -728,10 +892,13 @@ $[0, 1]$. By
 \eqref{gradient-hessian:eq:iterated},
 $\varphi'(t) = \dd f(a + th)(h)$ and
 $\varphi''(t) = D^2f(a + th)(h, h)$, a continuous function of $t$. An
-integration by parts gives Taylor's formula with integral remainder,
-$\int_0^1(1 - t)\varphi''(t)\,\dd t = \bigl[(1 - t)\varphi'(t)\bigr]_0^1
-+ \int_0^1\varphi'(t)\,\dd t = \varphi(1) - \varphi(0) - \varphi'(0)$.
-Since $\varphi'(0) = \dd f(a)(h) = 0$, this gives
+integration by parts gives Taylor's formula with integral remainder:
+\[
+  \int_0^1(1 - t)\varphi''(t)\,\dd t
+  = \bigl[(1 - t)\varphi'(t)\bigr]_0^1 + \int_0^1\varphi'(t)\,\dd t
+  = -\varphi'(0) + \varphi(1) - \varphi(0) .
+\]
+Since $a$ is a critical point, $\varphi'(0) = \dd f(a)(h) = 0$, and therefore
 \[
   f(a + h) - f(a) = \int_0^1(1 - t)\,D^2f(a + th)(h, h)\,\dd t
   = \sum_{i,j}h_ih_j\,g_{ij}(h) ,
@@ -748,18 +915,27 @@ derivatives
 $\partial_{h_k}\psi(t, h)
 = t(1 - t)\,\partial_k\partial_i\partial_jf(a + th)$
 exist and are continuous on $[0, 1]\times B$ because $f$ is of class
-$C^3$. Fix a closed ball $\bar B_0\subset B$ and let $\omega$ be a
-modulus of uniform continuity of $\partial_{h_k}\psi$ on the compact set
-$[0, 1]\times\bar B_0$. For $h$ and $h + se_k$ in $\bar B_0$ the mean
+$C^3$.
+
+Fix a closed ball $\bar B_0\subset B$. On the compact set
+$[0, 1]\times\bar B_0$ the function $\partial_{h_k}\psi$ is uniformly continuous.
+So the largest difference $\omega(\delta)$ between its values at two points at a
+distance at most $\delta$ tends to $0$ with $\delta$. For $h$ and $h + se_k$ in
+$\bar B_0$, $s\neq0$, the mean
 value theorem gives, at each $t$,
 \[
   \abs{\frac{\psi(t, h + se_k) - \psi(t, h)}s
   - \partial_{h_k}\psi(t, h)}\leq\omega(\abs s) ,
 \]
-so the difference quotients of $g_{ij}$ in the direction $e_k$ converge,
-uniformly on $\bar B_0$, to $\int_0^1\partial_{h_k}\psi(t, h)\,\dd t$,
-which is continuous in $h$ for the same reason. By
-\cref{differential:cor:c1}, $g_{ij}$ is of class $C^1$.
+because the difference quotient is the value of $\partial_{h_k}\psi(t, \cdot)$ at
+a point between $h$ and $h + se_k$. Integrating over $t$, the difference quotients
+of $g_{ij}$ in the direction $e_k$ converge when $s\to0$, so that
+\[
+  \partial_kg_{ij}(h) = \int_0^1\partial_{h_k}\psi(t, h)\,\dd t .
+\]
+This partial derivative is continuous in $h$, since its values at two points of
+$\bar B_0$ at a distance at most $\delta$ differ by at most $\omega(\delta)$.
+Therefore, by \cref{differential:cor:c1}, $g_{ij}$ is of class $C^1$.
 \end{proof}
 
 \begin{theorem}[Morse's lemma]\label{inverse-implicit:thm:morse}
@@ -774,16 +950,38 @@ $\R^n$ containing $0$, with $\Psi(a) = 0$, such that
 for every $x\in U_0$.
 \end{theorem}
 
-\begin{proof}
-In the coordinates of a frame at $a$, write
-$f(a + h) - f(a) = h^\top G(h)h$ with $G = [g_{ij}]$ symmetric and of
-class $C^1$ (\cref{inverse-implicit:lem:morse}); the matrix
-$G(0) = \frac12H$ is invertible.
+\paragraph{The case of one variable.} For $n = 1$ the proof is short and contains
+the main idea. By the lemma $f(a + h) - f(a) = h^2g(h)$ with $g$ of class $C^1$
+and $g(0) = \frac12f''(a)\neq0$. Near $0$ the function $g$ keeps the sign
+$\epsilon = \pm1$ of $g(0)$, so
+\[
+  f(a + h) - f(a) = \epsilon\,h^2\abs{g(h)} = \epsilon u^2 ,
+  \qquad u = h\sqrt{\abs{g(h)}} .
+\]
+The derivative of $h\mapsto u$ at $0$ is $\sqrt{\abs{g(0)}}\neq0$. Therefore, by
+\cref{inverse-implicit:thm:inverse}, $u$ is a coordinate near $a$.
 
-The path is the one that diagonalizes a quadratic form: one square is
-completed at a time, with coefficients that now depend on the point.
+For instance, $f(x) = \cos x$ at $a = 0$ gives
+$\cos h - 1 = -2\sin^2\frac h2$, so $\cos h = 1 - u^2$ with
+$u = \sqrt2\sin\frac h2$.
 
-We show by induction on $s$, from $s = 1$ to $s = n + 1$, that there are
+\paragraph{The case of constant coefficients.} In several variables one completes
+squares, as for a quadratic form:
+\[
+  x^2 + 4xy + y^2 = (x + 2y)^2 - 3y^2 .
+\]
+The new coordinates are $x + 2y$ and $\sqrt3\,y$. In the proof the
+coefficients $g_{ij}$ depend on the point, and each completed square gives a new
+coordinate that is not linear.
+
+\begin{proof}[Proof of \cref{inverse-implicit:thm:morse}]
+By \cref{inverse-implicit:lem:morse}, in the coordinates of a frame at $a$,
+$f(a + h) - f(a) = \sum_{i,j}h_ih_j\,g_{ij}(h)$. The matrix $G = [g_{ij}]$ is
+symmetric and of
+class $C^1$, and $G(0) = \frac12H$ is invertible.
+
+\emph{The induction.} We complete one square at a time. We show by induction on
+$s$, from $s = 1$ to $s = n + 1$, that there are
 signs $\epsilon_1,\dots,\epsilon_{s-1}$, an open set $U_s\ni a$ and a
 diffeomorphism $\Psi_s$ from $U_s$ onto an open subset of $\R^n$
 containing $0$, with $\Psi_s(a) = 0$, such that
@@ -792,84 +990,121 @@ containing $0$, with $\Psi_s(a) = 0$, such that
   + \sum_{i,j\geq s}v_iv_j\,g_{ij}^{(s)}(v) ,
   \qquad v = \Psi_s(x) ,
 \end{equation}
-where $g^{(s)} = [g^{(s)}_{ij}]$ is symmetric, of class $C^1$, and the
-block $[g^{(s)}_{ij}(0)]_{i,j\geq s}$ is invertible. For $s = 1$ take
-$\Psi_1(x) = x - a$ and $g^{(1)} = G$; for $s = n + 1$ the second sum is
-empty and the statement is the theorem, up to the order of the signs.
+where $g^{(s)} = [g^{(s)}_{ij}]_{i,j\geq s}$ is a symmetric matrix of functions of
+class $C^1$ and $g^{(s)}(0)$ is invertible.
 
-\emph{The step.} Let $s\leq n$ and abbreviate $g = g^{(s)}$. The
-symmetric matrix $[g_{ij}(0)]_{i,j\geq s}$ is invertible, hence
-non-zero, so the quadratic form it defines is not identically zero
+For $s = 1$ take $\Psi_1(a + h) = h$, in the coordinates of the frame, and
+$g^{(1)} = G$. For $s = n + 1$ the second sum is
+empty, there is no matrix $g^{(s)}$, and the statement is the theorem, up to the
+order and the number of the positive and negative signs. Suppose now that the statement holds for some $s\leq n$, and write $g$ for
+$g^{(s)}$.
+
+\emph{Step 1: we may assume that $g_{ss}(0)\neq0$.} The
+symmetric matrix $g(0)$ is invertible, hence
+non-zero, so the quadratic form that it defines is not identically zero
 (a symmetric form is determined by its quadratic form,
-\cref{spectral-svd:def:quadratic}) and there is a vector $w$ with
-$w^\top[g_{ij}(0)]w\neq0$. A linear change of the coordinates
-$v_s,\dots,v_n$ alone, carrying the $s$th basis vector to $w$, leaves
-the terms with $i < s$ untouched and replaces that block by
-$L^\top[g_{ij}(0)]L$ for an invertible $L$ whose first column is $w$; so
-we may assume $g_{ss}(0)\neq0$. Let $\epsilon_s$ be its sign and work on
+\cref{spectral-svd:def:quadratic}). So there are numbers $w_s,\dots,w_n$ with
+$\sum_{i,j\geq s}w_iw_j\,g_{ij}(0)\neq0$.
+
+Let $L$ be an invertible matrix whose first column has the entries
+$w_s,\dots,w_n$, and replace the coordinates $v_s,\dots,v_n$ by
+$\tilde v_s,\dots,\tilde v_n$ with $v_i = \sum_{j\geq s}L_{ij}\tilde v_j$.
+This leaves the terms with $i < s$ untouched and replaces $g$ by
+$L^\top gL$, whose first diagonal entry at $0$ is
+$\sum_{i,j\geq s}w_iw_j\,g_{ij}(0)\neq0$. We keep the letters $v$ and $g$ for the
+new coordinates and the new matrix.
+
+\emph{Step 2: the new coordinate.} Let $\epsilon_s$ be the sign of $g_{ss}(0)$,
+and work on
 a neighbourhood of $0$ where $g_{ss}$ does not vanish. Put
+\[
+  \tau(v) = \sqrt{\abs{g_{ss}(v)}} ,
+  \qquad
+  q(v) = v_s + \sum_{i>s}v_i\,c_i(v)
+  \quad\text{with } c_i = \frac{g_{is}}{g_{ss}} ,
+\]
+and let $\Phi$ replace the coordinate $v_s$ by $\tau q$ and keep the others:
 \[
   \Phi(v)_i = v_i \quad(i\neq s) ,
   \qquad
-  \Phi(v)_s = \sqrt{\abs{g_{ss}(v)}}
-  \Bigl(v_s + \sum_{i>s}v_i\frac{g_{is}(v)}{g_{ss}(v)}\Bigr) .
+  \Phi(v)_s = \tau(v)\,q(v) .
 \]
-Then $\Phi$ is of class $C^1$, $\Phi(0) = 0$, and $D\Phi(0)$ has
-$e_i^\top$ as its $i$th row for $i\neq s$, so its determinant is the
-$(s, s)$ entry $\sqrt{\abs{g_{ss}(0)}}\neq0$. Indeed, by the product rule,
-the partial derivatives of $\Phi_s$ at $0$ are $\sqrt{\abs{g_{ss}(0)}}$
-times those of $v_s + \sum_{i>s}v_ig_{is}/g_{ss}$, plus terms with the
-factor $v_s + \sum_{i>s}v_ig_{is}/g_{ss}$ (from differentiating the square
-root), which vanishes at $0$; and the derivative of $v_ig_{is}/g_{ss}$ at
-$0$ is $g_{is}(0)/g_{ss}(0)$ times that of $v_i$, the terms from
-differentiating $g_{is}/g_{ss}$ carrying the factor $v_i$. So the $s$th
-row of $D\Phi(0)$ is $\sqrt{\abs{g_{ss}(0)}}$ times the row with the entries $0,\dots,0,1,
-g_{s+1,s}(0)/g_{ss}(0),\dots$. By
-\cref{inverse-implicit:thm:inverse}, $\Phi$ is a diffeomorphism from an
-open set containing $0$ onto an open set containing $0$. Completing the
-square,
+The map $\Phi$ is of class $C^1$, and $\Phi(0) = 0$.
+
+\emph{Step 3: $\Phi$ is a diffeomorphism near $0$.} We compute its partial
+derivatives at $0$. Since $q(0) = 0$, the product rule gives, for every $j$,
 \[
-  \sum_{i,j\geq s}v_iv_jg_{ij}
+  \partial_j\Phi_s(0) = \partial_j\tau(0)\,q(0) + \tau(0)\,\partial_jq(0)
+  = \tau(0)\,\partial_jq(0) .
+\]
+In $q$, the derivative of $v_ic_i(v)$ with respect to $v_j$ at $0$ is $c_i(0)$ if
+$j = i$ and $0$ if $j\neq i$, because the term $v_i\,\partial_jc_i(v)$ vanishes
+at $v = 0$. Hence $\partial_sq(0) = 1$, and
+$\partial_s\Phi_s(0) = \tau(0)$.
+
+For $i\neq s$ the $i$th row of the Jacobian matrix of $\Phi$ at $0$ is that of the
+identity matrix. Expanding the determinant along these rows leaves the
+$(s, s)$ entry:
+\[
+  \det D\Phi(0) = \partial_s\Phi_s(0) = \tau(0) = \sqrt{\abs{g_{ss}(0)}}\neq0 .
+\]
+Therefore, by
+\cref{inverse-implicit:thm:inverse}, $\Phi$ is a diffeomorphism from an
+open set containing $0$ onto an open set containing $0$.
+
+\emph{Step 4: completing the square.} At each point $v$,
+\[
+  \sum_{i,j\geq s}v_iv_j\,g_{ij}
   = g_{ss}\Bigl(v_s + \sum_{i>s}v_i\frac{g_{is}}{g_{ss}}\Bigr)^2
   + \sum_{i,j>s}v_iv_j
-    \Bigl(g_{ij} - \frac{g_{is}g_{js}}{g_{ss}}\Bigr) ,
+    \Bigl(g_{ij} - \frac{g_{is}g_{js}}{g_{ss}}\Bigr) .
 \]
-and $g_{ss}(\cdots)^2 = \epsilon_s\abs{g_{ss}}(\cdots)^2
-= \epsilon_s\Phi(v)_s^2$, while $v_i = \Phi(v)_i$ for $i > s$. Setting
-$\Psi_{s+1} = \Phi\circ\Psi_s$ on a small enough $U_{s+1}$ and
-$g^{(s+1)}_{ij} = (g_{ij} - g_{is}g_{js}/g_{ss})\circ\Phi^{-1}$, which
-is symmetric and of class $C^1$, gives
-\eqref{inverse-implicit:eq:step} for $s + 1$.
-
-\emph{The next block is invertible.} Put
+The first term is
+$g_{ss}q^2 = \epsilon_s\abs{g_{ss}}q^2 = \epsilon_s(\tau q)^2
+= \epsilon_s\Phi(v)_s^2$. In the second sum $v_i = \Phi(v)_i$, because $i > s$. Put
 \[
-  A_s = \diag(\epsilon_1,\dots,\epsilon_{s-1})
-  \oplus\bigl[g^{(s)}_{ij}(0)\bigr]_{i,j\geq s} .
+  \Psi_{s+1} = \Phi\circ\Psi_s ,
+  \qquad
+  g^{(s+1)}_{ij} = \Bigl(g_{ij} - \frac{g_{is}g_{js}}{g_{ss}}\Bigr)
+  \circ\Phi^{-1} \quad(i, j > s) ,
 \]
-We show that $A_{s+1}$ is congruent to $A_s$. The linear change of the
-last coordinates replaces the block $M$ of $A_s$ by $L^\top ML$, which is a
-congruence. After this change write
+the first on a small enough open set $U_{s+1}\ni a$. The matrix $g^{(s+1)}$ is
+symmetric and of class $C^1$, and \eqref{inverse-implicit:eq:step} holds for
+$s + 1$.
+
+\emph{Step 5: the matrix $g^{(s+1)}(0)$ is invertible.} Call two symmetric
+matrices $M$ and $P^\top MP$, with $P$ invertible, \emph{congruent}. A matrix
+congruent to an invertible one is invertible. Consider the $n\times n$ matrices
+with two diagonal blocks
+\[
+  A_s = \begin{bmatrix}\diag(\epsilon_1,\dots,\epsilon_{s-1}) & 0\\
+  0 & g^{(s)}(0)\end{bmatrix} .
+\]
+We show that $A_{s+1}$ is congruent to $A_s$. The change of coordinates of Step 1
+replaces the block $g^{(s)}(0)$ by $L^\top g^{(s)}(0)L$, which is a
+congruence. Write the new block as
 $M = \begin{bsmallmatrix}\alpha & b^\top\\ b & C\end{bsmallmatrix}$, with
-$\alpha = g_{ss}(0)\neq0$. For
+the number $\alpha = g_{ss}(0)\neq0$ and a column $b$. For
 $T = \begin{bsmallmatrix}1 & -b^\top/\alpha\\ 0 & I\end{bsmallmatrix}$,
 \[
-  T^\top MT = \diag(\alpha)\oplus\Bigl(C - \frac{bb^\top}\alpha\Bigr) ,
+  T^\top MT = \begin{bmatrix}\alpha & 0\\ 0 & C - \frac1\alpha bb^\top
+  \end{bmatrix} .
 \]
-and dividing the first basis vector by $\sqrt{\abs\alpha}$ turns $\alpha$
-into its sign $\epsilon_s$. Since
-$C - bb^\top/\alpha = [g^{(s+1)}_{ij}(0)]_{i,j>s}$ by the definition of
-$g^{(s+1)}$, the result is $A_{s+1}$.
+A last congruence divides the first row and the first column by
+$\sqrt{\abs\alpha}$, which turns $\alpha$
+into its sign $\epsilon_s$. By the definition of $g^{(s+1)}$,
+$C - \frac1\alpha bb^\top = g^{(s+1)}(0)$, so the result is $A_{s+1}$.
 
 Hence $A_{s+1}$ is congruent to $A_s$, and by induction to
-$A_1 = G(0) = \frac12H$, which is invertible. A matrix congruent to an
-invertible one is invertible; therefore the block
-$[g^{(s+1)}_{ij}(0)]_{i,j\geq s+1}$ is invertible, and the statement holds
-for $s + 1$.
+$A_1 = G(0) = \frac12H$, which is invertible. Therefore $A_{s+1}$ is invertible,
+and so is its block $g^{(s+1)}(0)$. The statement holds for $s + 1$, and the
+induction is complete.
 
-\emph{The signs.} At $s = n + 1$ the matrix $A_{n+1} = \diag(\epsilon)$
-is congruent to $\frac12H$, so by Sylvester's law of inertia
-(\cref{spectral-svd:thm:sylvester}) it has the signature of $H$:
-exactly $p$ of the signs are $+1$ and $m$ are $-1$. Permuting the
+\emph{Step 6: the signs.} At $s = n + 1$ the matrix
+$A_{n+1} = \diag(\epsilon_1,\dots,\epsilon_n)$
+is congruent to $\frac12H$. Therefore, by Sylvester's law of inertia
+(\cref{spectral-svd:thm:sylvester}), $A_{n+1}$ has the signature $(p, m)$ of $H$:
+exactly $p$ of the signs are $+1$ and $m$ are $-1$. A permutation of the
 coordinates puts the positive ones first.
 \end{proof}
 
@@ -891,6 +1126,22 @@ $U_0\ni a$. Since $\dd f(a) = 0$, the differential $\dd f(x)$ is not $0$
 for any other $x\in U_0$.
 \end{proof}
 
+\begin{intuition}
+Up to a
+curvilinear change of coordinates and the value $f(a)$, there are exactly $n + 1$
+kinds of non-degenerate critical points, one
+for each index, and the index is read off the Hessian matrix in any
+frame. What the signature does not determine, for instance how steep or how
+skewed the graph is, can be absorbed into the coordinates.
+
+At a degenerate critical point the second differential no longer determines
+the function up to coordinates. The functions $x^2 + y^4$ and $x^2 + y^3$
+have the same second differential at $0$, but the first has a strict minimum
+there and the second has neither a minimum nor a maximum: derivatives of
+higher order decide.
+\end{intuition}
+
+\Needspace{38\baselineskip}
 \begin{example}[A saddle in normal form]
 \label{inverse-implicit:ex:morse}
 Take $f(x, y) = x^3 - 3x + y^2$ of \cref{gradient-hessian:ex:critical}
@@ -904,22 +1155,180 @@ coordinates can be written down: $f(-1 + h, k) - f(a) = -h^2(3 - h)
 one gets $f = f(a) + u^2 - v^2$, and $h\mapsto h\sqrt{3 - h}$ is a
 diffeomorphism near $0$ because its derivative there is $\sqrt3$. The
 cubic term has not been thrown away; it has been absorbed into the
-coordinate.
+coordinate (\cref{inverse-implicit:fig:morse}).
 \end{example}
 
-\begin{intuition}
-A non-degenerate critical point has no shape of its own. Up to a
-curvilinear change of coordinates there are exactly $n + 1$ of them, one
-for each index, and the index is read off the Hessian matrix in any
-frame. Everything that is not determined by the signature --- how steep,
-how curved, how skewed --- can be absorbed into the coordinates.
-
-At a degenerate critical point the second differential no longer determines
-the function up to coordinates. The functions $x^2 + y^4$ and $x^2 + y^3$
-have the same second differential at $0$, but the first has a strict minimum
-there and the second has neither a minimum nor a maximum: derivatives of
-higher order decide.
-\end{intuition}
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=2.1]
+        \draw[bookpitfall, very thick] plot coordinates
+            {(-0.630,-1.200) (-0.582,-1.101) (-0.533,-1.001) (-0.483,-0.902)
+      (-0.433,-0.802) (-0.382,-0.703) (-0.331,-0.603) (-0.278,-0.504)
+      (-0.225,-0.404) (-0.171,-0.305) (-0.116,-0.206) (-0.061,-0.106)
+      (-0.004,-0.007) (0.054,0.093) (0.113,0.192) (0.173,0.292) (0.235,0.391)
+      (0.298,0.491) (0.363,0.590) (0.430,0.689) (0.499,0.789) (0.570,0.888)
+      (0.643,0.988) (0.720,1.087) (0.800,1.187)};
+        \draw[bookpitfall, very thick] plot coordinates
+            {(-0.630,1.200) (-0.582,1.101) (-0.533,1.001) (-0.483,0.902)
+      (-0.433,0.802) (-0.382,0.703) (-0.331,0.603) (-0.278,0.504)
+      (-0.225,0.404) (-0.171,0.305) (-0.116,0.206) (-0.061,0.106)
+      (-0.004,0.007) (0.054,-0.093) (0.113,-0.192) (0.173,-0.292)
+      (0.235,-0.391) (0.298,-0.491) (0.363,-0.590) (0.430,-0.689)
+      (0.499,-0.789) (0.570,-0.888) (0.643,-0.988) (0.720,-1.087)
+      (0.800,-1.187)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.542,1.200) (-0.500,1.129) (-0.457,1.059) (-0.414,0.992)
+      (-0.370,0.929) (-0.326,0.868) (-0.281,0.812) (-0.236,0.762)
+      (-0.190,0.718) (-0.144,0.682) (-0.097,0.655) (-0.049,0.638)
+      (-0.000,0.632) (0.049,0.638) (0.100,0.655) (0.151,0.682) (0.203,0.718)
+      (0.257,0.762) (0.311,0.812) (0.367,0.868) (0.424,0.929) (0.482,0.992)
+      (0.542,1.059) (0.604,1.129) (0.668,1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.542,-1.200) (-0.500,-1.129) (-0.457,-1.059) (-0.414,-0.992)
+      (-0.370,-0.929) (-0.326,-0.868) (-0.281,-0.812) (-0.236,-0.762)
+      (-0.190,-0.718) (-0.144,-0.682) (-0.097,-0.655) (-0.049,-0.638)
+      (-0.000,-0.632) (0.049,-0.638) (0.100,-0.655) (0.151,-0.682)
+      (0.203,-0.718) (0.257,-0.762) (0.311,-0.812) (0.367,-0.868)
+      (0.424,-0.929) (0.482,-0.992) (0.542,-1.059) (0.604,-1.129)
+      (0.668,-1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.362,1.200) (-0.333,1.170) (-0.304,1.143) (-0.275,1.117)
+      (-0.245,1.093) (-0.216,1.072) (-0.186,1.054) (-0.156,1.037)
+      (-0.125,1.024) (-0.094,1.014) (-0.063,1.006) (-0.032,1.002)
+      (-0.000,1.000) (0.032,1.002) (0.065,1.006) (0.097,1.014) (0.131,1.024)
+      (0.164,1.037) (0.198,1.054) (0.233,1.072) (0.268,1.093) (0.303,1.117)
+      (0.339,1.143) (0.375,1.170) (0.412,1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.362,-1.200) (-0.333,-1.170) (-0.304,-1.143) (-0.275,-1.117)
+      (-0.245,-1.093) (-0.216,-1.072) (-0.186,-1.054) (-0.156,-1.037)
+      (-0.125,-1.024) (-0.094,-1.014) (-0.063,-1.006) (-0.032,-1.002)
+      (-0.000,-1.000) (0.032,-1.002) (0.065,-1.006) (0.097,-1.014)
+      (0.131,-1.024) (0.164,-1.037) (0.198,-1.054) (0.233,-1.072)
+      (0.268,-1.093) (0.303,-1.117) (0.339,-1.143) (0.375,-1.170)
+      (0.412,-1.200)};
+        \draw[bookdef, thick] plot coordinates
+            {(0.800,-1.004) (0.743,-0.920) (0.690,-0.837) (0.640,-0.753)
+      (0.594,-0.669) (0.551,-0.586) (0.512,-0.502) (0.477,-0.418)
+      (0.448,-0.335) (0.424,-0.251) (0.406,-0.167) (0.395,-0.084)
+      (0.392,0.000) (0.395,0.084) (0.406,0.167) (0.424,0.251) (0.448,0.335)
+      (0.477,0.418) (0.512,0.502) (0.551,0.586) (0.594,0.669) (0.640,0.753)
+      (0.690,0.837) (0.743,0.920) (0.800,1.004)};
+        \draw[bookdef, thick] plot coordinates
+            {(-0.705,-1.200) (-0.663,-1.100) (-0.622,-1.000) (-0.581,-0.900)
+      (-0.542,-0.800) (-0.504,-0.700) (-0.468,-0.600) (-0.435,-0.500)
+      (-0.406,-0.400) (-0.381,-0.300) (-0.362,-0.200) (-0.350,-0.100)
+      (-0.346,0.000) (-0.350,0.100) (-0.362,0.200) (-0.381,0.300)
+      (-0.406,0.400) (-0.435,0.500) (-0.468,0.600) (-0.504,0.700)
+      (-0.542,0.800) (-0.581,0.900) (-0.622,1.000) (-0.663,1.100)
+      (-0.705,1.200)};
+        \draw[bookdef, thick] plot coordinates
+            {(0.800,-0.639) (0.777,-0.586) (0.756,-0.532) (0.737,-0.479)
+      (0.720,-0.426) (0.704,-0.373) (0.691,-0.319) (0.679,-0.266)
+      (0.670,-0.213) (0.662,-0.160) (0.657,-0.106) (0.654,-0.053)
+      (0.653,0.000) (0.654,0.053) (0.657,0.106) (0.662,0.160) (0.670,0.213)
+      (0.679,0.266) (0.691,0.319) (0.704,0.373) (0.720,0.426) (0.737,0.479)
+      (0.756,0.532) (0.777,0.586) (0.800,0.639)};
+        \draw[bookdef, thick] plot coordinates
+            {(-0.800,-1.197) (-0.765,-1.097) (-0.731,-0.997) (-0.699,-0.897)
+      (-0.668,-0.798) (-0.639,-0.698) (-0.613,-0.598) (-0.590,-0.499)
+      (-0.570,-0.399) (-0.554,-0.299) (-0.542,-0.199) (-0.535,-0.100)
+      (-0.532,0.000) (-0.535,0.100) (-0.542,0.199) (-0.554,0.299)
+      (-0.570,0.399) (-0.590,0.499) (-0.613,0.598) (-0.639,0.698)
+      (-0.668,0.798) (-0.699,0.897) (-0.731,0.997) (-0.765,1.097)
+      (-0.800,1.197)};
+    \draw[gray] (-0.8,-1.2) rectangle (0.8,1.2);
+    \fill (0,0) circle (0.9pt);
+    \node[anchor=north, font=\small] at (0,-1.24) {$h$ horizontal, $k$ vertical};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=2.1]
+        \draw[bookpitfall, very thick] plot coordinates
+            {(-1.200,-1.200) (-1.101,-1.101) (-1.001,-1.001) (-0.902,-0.902)
+      (-0.802,-0.802) (-0.703,-0.703) (-0.603,-0.603) (-0.504,-0.504)
+      (-0.404,-0.404) (-0.305,-0.305) (-0.206,-0.206) (-0.106,-0.106)
+      (-0.007,-0.007) (0.093,0.093) (0.192,0.192) (0.292,0.292) (0.391,0.391)
+      (0.491,0.491) (0.590,0.590) (0.689,0.689) (0.789,0.789) (0.888,0.888)
+      (0.988,0.988) (1.087,1.087) (1.187,1.187)};
+        \draw[bookpitfall, very thick] plot coordinates
+            {(-1.200,1.200) (-1.101,1.101) (-1.001,1.001) (-0.902,0.902)
+      (-0.802,0.802) (-0.703,0.703) (-0.603,0.603) (-0.504,0.504)
+      (-0.404,0.404) (-0.305,0.305) (-0.206,0.206) (-0.106,0.106)
+      (-0.007,0.007) (0.093,-0.093) (0.192,-0.192) (0.292,-0.292)
+      (0.391,-0.391) (0.491,-0.491) (0.590,-0.590) (0.689,-0.689)
+      (0.789,-0.789) (0.888,-0.888) (0.988,-0.988) (1.087,-1.087)
+      (1.187,-1.187)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-1.020,1.200) (-0.935,1.129) (-0.850,1.059) (-0.765,0.992)
+      (-0.680,0.929) (-0.595,0.868) (-0.510,0.812) (-0.425,0.762)
+      (-0.340,0.718) (-0.255,0.682) (-0.170,0.655) (-0.085,0.638)
+      (0.000,0.632) (0.085,0.638) (0.170,0.655) (0.255,0.682) (0.340,0.718)
+      (0.425,0.762) (0.510,0.812) (0.595,0.868) (0.680,0.929) (0.765,0.992)
+      (0.850,1.059) (0.935,1.129) (1.020,1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-1.020,-1.200) (-0.935,-1.129) (-0.850,-1.059) (-0.765,-0.992)
+      (-0.680,-0.929) (-0.595,-0.868) (-0.510,-0.812) (-0.425,-0.762)
+      (-0.340,-0.718) (-0.255,-0.682) (-0.170,-0.655) (-0.085,-0.638)
+      (0.000,-0.632) (0.085,-0.638) (0.170,-0.655) (0.255,-0.682)
+      (0.340,-0.718) (0.425,-0.762) (0.510,-0.812) (0.595,-0.868)
+      (0.680,-0.929) (0.765,-0.992) (0.850,-1.059) (0.935,-1.129)
+      (1.020,-1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.663,1.200) (-0.608,1.170) (-0.553,1.143) (-0.497,1.117)
+      (-0.442,1.093) (-0.387,1.072) (-0.332,1.054) (-0.276,1.037)
+      (-0.221,1.024) (-0.166,1.014) (-0.111,1.006) (-0.055,1.002)
+      (0.000,1.000) (0.055,1.002) (0.111,1.006) (0.166,1.014) (0.221,1.024)
+      (0.276,1.037) (0.332,1.054) (0.387,1.072) (0.442,1.093) (0.497,1.117)
+      (0.553,1.143) (0.608,1.170) (0.663,1.200)};
+        \draw[bookaccent, thick] plot coordinates
+            {(-0.663,-1.200) (-0.608,-1.170) (-0.553,-1.143) (-0.497,-1.117)
+      (-0.442,-1.093) (-0.387,-1.072) (-0.332,-1.054) (-0.276,-1.037)
+      (-0.221,-1.024) (-0.166,-1.014) (-0.111,-1.006) (-0.055,-1.002)
+      (0.000,-1.000) (0.055,-1.002) (0.111,-1.006) (0.166,-1.014)
+      (0.221,-1.024) (0.276,-1.037) (0.332,-1.054) (0.387,-1.072)
+      (0.442,-1.093) (0.497,-1.117) (0.553,-1.143) (0.608,-1.170)
+      (0.663,-1.200)};
+        \draw[bookdef, thick] plot coordinates
+            {(1.187,-1.004) (1.117,-0.920) (1.049,-0.837) (0.983,-0.753)
+      (0.921,-0.669) (0.862,-0.586) (0.807,-0.502) (0.758,-0.418)
+      (0.716,-0.335) (0.680,-0.251) (0.654,-0.167) (0.638,-0.084)
+      (0.632,0.000) (0.638,0.084) (0.654,0.167) (0.680,0.251) (0.716,0.335)
+      (0.758,0.418) (0.807,0.502) (0.862,0.586) (0.921,0.669) (0.983,0.753)
+      (1.049,0.837) (1.117,0.920) (1.187,1.004)};
+        \draw[bookdef, thick] plot coordinates
+            {(-1.356,-1.200) (-1.269,-1.100) (-1.183,-1.000) (-1.100,-0.900)
+      (-1.020,-0.800) (-0.943,-0.700) (-0.872,-0.600) (-0.806,-0.500)
+      (-0.748,-0.400) (-0.700,-0.300) (-0.663,-0.200) (-0.640,-0.100)
+      (-0.632,0.000) (-0.640,0.100) (-0.663,0.200) (-0.700,0.300)
+      (-0.748,0.400) (-0.806,0.500) (-0.872,0.600) (-0.943,0.700)
+      (-1.020,0.800) (-1.100,0.900) (-1.183,1.000) (-1.269,1.100)
+      (-1.356,1.200)};
+        \draw[bookdef, thick] plot coordinates
+            {(1.187,-0.639) (1.159,-0.586) (1.133,-0.532) (1.109,-0.479)
+      (1.087,-0.426) (1.067,-0.373) (1.050,-0.319) (1.035,-0.266)
+      (1.022,-0.213) (1.013,-0.160) (1.006,-0.106) (1.001,-0.053)
+      (1.000,0.000) (1.001,0.053) (1.006,0.106) (1.013,0.160) (1.022,0.213)
+      (1.035,0.266) (1.050,0.319) (1.067,0.373) (1.087,0.426) (1.109,0.479)
+      (1.133,0.532) (1.159,0.586) (1.187,0.639)};
+        \draw[bookdef, thick] plot coordinates
+            {(-1.559,-1.197) (-1.484,-1.097) (-1.412,-0.997) (-1.344,-0.897)
+      (-1.279,-0.798) (-1.220,-0.698) (-1.165,-0.598) (-1.117,-0.499)
+      (-1.077,-0.399) (-1.044,-0.299) (-1.020,-0.199) (-1.005,-0.100)
+      (-1.000,0.000) (-1.005,0.100) (-1.020,0.199) (-1.044,0.299)
+      (-1.077,0.399) (-1.117,0.499) (-1.165,0.598) (-1.220,0.698)
+      (-1.279,0.798) (-1.344,0.897) (-1.412,0.997) (-1.484,1.097)
+      (-1.559,1.197)};
+    \draw[gray] (-1.559,-1.2) rectangle (1.187,1.2);
+    \fill (0,0) circle (0.9pt);
+    \node[anchor=north, font=\small] at (-0.186,-1.24)
+      {$v$ horizontal, $u$ vertical};
+\end{tikzpicture}
+\caption{The level sets of $f(x, y) = x^3 - 3x + y^2$ near the saddle point
+$a = (-1, 0)$, for the levels $f(a)$ (red), $f(a) + 0.4$ and $f(a) + 1$ (blue),
+$f(a) - 0.4$ and $f(a) - 1$ (green). Left: in the coordinates $h = x + 1$ and
+$k = y$. Right: in the coordinates $v = h\sqrt{3 - h}$ and $u = k$ of the normal
+form, where they are the two lines $u = \pm v$ and the hyperbolas
+$u^2 - v^2 = c$. The dot is the critical point.}
+\label{inverse-implicit:fig:morse}
+\end{figure}
 
 \begin{mlthread}[Machine learning: how many ways down]
 Let the loss be of class $C^3$. A critical point is non-degenerate when its
@@ -931,9 +1340,11 @@ negative squares in suitable coordinates.
         along which the second differential is negative definite: the loss
         goes down along each of them. Index $0$ is a local minimum, index $n$ a
         local maximum, and anything between is a saddle; the normal form
-        says there is no fourth possibility. A point of index $m\geq1$
+        says there is no fourth possibility.
+
+        A point of index $m\geq1$
         has a direction of descent, so it is not a trap for a method
-        that finds one --- though it is still a fixed point of gradient
+        that finds one. It is still a fixed point of gradient
         descent itself.
   \item How fast a method leaves is a separate question, and the normal
         form does not answer it: the coordinates hide the size of the
@@ -971,6 +1382,40 @@ negative squares in suitable coordinates.
 \section{Differentiating through a solution}
 \label{inverse-implicit:sec:ml}
 
+In machine learning a quantity is often defined by an equation and computed by an
+iteration: a fixed point, the minimizer of a loss. How does it change with the
+parameters of the equation? The implicit function theorem answers with one
+linear equation.
+
+\begin{example}[The fixed point of the cosine with a parameter]
+\label{inverse-implicit:ex:fixed-point}
+For $\theta$ near $1$ let $z^*(\theta)$ be the fixed point of
+$z\mapsto\theta\cos z$; for $\theta = 1$ it is $z^* = 0.7391$, computed by
+iteration in \cref{ch:contractions-newton}
+(p.~\pageref{contractions-newton:exs:cosine}).
+
+\emph{The derivative.} The number $z^*(\theta)$ solves $G(\theta, z) = 0$ with
+$G(\theta, z) = z - \theta\cos z$. At $(1, z^*)$,
+\[
+  D_zG = 1 + \sin z^* = 1.6736 , \qquad D_\theta G = -\cos z^* = -0.7391 ,
+\]
+since $\cos z^* = z^*$. As $D_zG\neq0$, \cref{inverse-implicit:thm:implicit}
+gives
+\[
+  \frac{\dd z^*}{\dd\theta} = -\frac{D_\theta G}{D_zG}
+  = \frac{0.7391}{1.6736} = 0.4416 .
+\]
+So $z^*(1.1)\approx0.7391 + 0.1\cdot0.4416 = 0.7833$; solving the equation again
+gives $0.7811$. The iterations that computed $z^*$ play no part.
+
+\emph{A loss.} For $\ell(z) = \frac12z^2$ the derivative of
+$\theta\mapsto\ell(z^*(\theta))$ can be computed in two steps that begin at the
+loss. Solve $1.6736\,\lambda = \ell'(z^*) = 0.7391$, which gives
+$\lambda = 0.4416$; then the derivative is
+$-D_\theta G\,\lambda = 0.7391\cdot0.4416 = 0.3264$. This is the order of the
+reverse mode, and it is the one used in the next box.
+\end{example}
+
 \begin{mlthread}[Machine learning: implicit differentiation]
 Suppose that a quantity $z^*(\theta)$ is defined as a solution of an
 equation $G(\theta, z) = 0$, computed by some iterative solver, and that a
@@ -992,7 +1437,9 @@ this is computed from the right-hand side inwards, with covectors
 \end{enumerate}
 One linear system is solved, whatever the number of parameters, and
 neither the iterations of the solver nor their intermediate values are
-needed: the memory cost does not grow with the number of iterations. The
+needed: the memory cost does not grow with the number of iterations.
+
+The
 alternative, backpropagating through the solver's iterations, stores all
 of them and differentiates the approximation that they compute. The implicit
 formula is exact at the exact solution; in practice it is evaluated at the
@@ -1010,10 +1457,10 @@ approximate solution that the solver returns.
         $Dz^*(\theta) = (\id - D_zg)^{-1}D_\theta g$.
   \item \emph{Hyperparameters.} Let $w^*(\lambda)$ minimize a training
         loss $f(\lambda, w)$ in $w$, where $\lambda$ is a hyperparameter
-        such as a regularization strength. It solves
+        such as a regularization strength. The minimizer $w^*(\lambda)$ solves
         $\dd_wf(\lambda, w) = 0$, where $\dd_wf$ is the partial
         differential of $f$ in $w$; the partial differential in $w$ of
-        this equation is given by the second differential of $f$ in $w$.
+        $G = \dd_wf$ is given by the second differential of $f$ in $w$.
         If $f$ is of class $C^2$, the theorem applies at a
         non-degenerate minimum, and the derivative
         of a validation loss with respect to $\lambda$ costs one linear
@@ -1067,6 +1514,17 @@ An eigenvalue $\lambda_0$ of an operator $A_0$ of $V$ is \emph{simple}
 if $\ker(A_0 - \lambda_0I)$ is a line that meets
 $\im(A_0 - \lambda_0I)$ only at $0$.
 \end{definition}
+
+Three matrices show what the two conditions exclude.
+\begin{itemize}
+  \item For $\diag(1, 3)$ and $\lambda_0 = 1$, $A_0 - I = \diag(0, 2)$ has the
+        kernel $\R e_1$ and the image $\R e_2$: the eigenvalue $1$ is simple.
+  \item For $I$ and $\lambda_0 = 1$, the kernel of $A_0 - I = 0$ is the whole
+        plane, not a line.
+  \item For $\begin{bsmallmatrix}0 & 1\\ 0 & 0\end{bsmallmatrix}$ and
+        $\lambda_0 = 0$, the kernel is the line $\R e_1$, but the image is the same
+        line.
+\end{itemize}
 
 Many texts define a simple eigenvalue by the characteristic polynomial. The
 two definitions agree.
@@ -1138,17 +1596,21 @@ self-adjoint or not.
 \begin{proof}
 Let $N = A_0 - \lambda_0I$.
 
-\emph{(1).} Its kernel is a line, so its image is a hyperplane, whose
+\emph{(1).} The kernel of $N$ is a line, so the image of $N$ is a hyperplane, whose
 annihilator is a line in $V^*$
 (\cref{duality:prop:annihilator}). By \cref{duality:thm:four} this
 annihilator is $\ker\dual N$, the set of covectors with
-$\phi\circ N = 0$. Let $\phi_0$ span it. Then $\im N$ is the set of
-zeros of $\phi_0$ (it is contained in $\ker\phi_0$, and both are
-hyperplanes, \cref{duality:prop:kernel}), and $v_0\notin\im N$ because
-$\lambda_0$ is simple:
-$\phi_0(v_0)\neq0$.
+$\phi\circ N = 0$, that is, with $\phi\circ A_0 = \lambda_0\phi$. Let $\phi_0$
+span this line.
 
-\emph{(2).} Apply \cref{inverse-implicit:thm:implicit} to
+The hyperplane $\im N$ is contained in $\ker\phi_0$, which is also a
+hyperplane (\cref{duality:prop:kernel}); hence $\im N = \ker\phi_0$. As
+$\lambda_0$ is simple, $v_0\notin\im N$. Therefore $\phi_0(v_0)\neq0$.
+
+\emph{(2).} The equation $Av = \lambda v$ alone does not determine $v$, since
+every multiple of $v$ is also a solution; the condition
+$\phi_0(v) = \phi_0(v_0)$ selects one of them. So we apply
+\cref{inverse-implicit:thm:implicit} to
 \[
   G\bigl(A, (v, \lambda)\bigr)
   = \bigl(Av - \lambda v,\ \phi_0(v) - \phi_0(v_0)\bigr)\in V\times\R ,
@@ -1158,19 +1620,27 @@ differential with respect to $(v, \lambda)$ at that point is
 \[
   (w, \mu)\mapsto\bigl(Nw - \mu v_0,\ \phi_0(w)\bigr) ,
 \]
-an operator of $V\times\R$. It is injective: if $Nw = \mu v_0$ and
-$\phi_0(w) = 0$, applying $\phi_0$ gives $0 = \mu\,\phi_0(v_0)$, so
-$\mu = 0$; then $w\in\ker N$, $w = cv_0$, and
-$c\,\phi_0(v_0) = 0$ gives $w = 0$. So it is invertible, and the theorem
+an operator of $V\times\R$. This operator is injective. Indeed, let
+$Nw = \mu v_0$ and
+$\phi_0(w) = 0$. Applying $\phi_0$ to the first equation gives
+$0 = \mu\,\phi_0(v_0)$, because $\phi_0\circ N = 0$, so
+$\mu = 0$. Then $w\in\ker N$, that is, $w = cv_0$ for a number $c$, and
+$c\,\phi_0(v_0) = \phi_0(w) = 0$ gives $c = 0$ and $w = 0$.
+
+An injective operator is invertible in finite dimension; therefore the implicit
+function theorem
 gives $\lambda$ and $v$. The vector $v(A)$ is not $0$, because
 $\phi_0(v(A)) = \phi_0(v_0)\neq0$: it is an eigenvector of $A$ for the
 eigenvalue $\lambda(A)$.
 
 \emph{(3).} Differentiate $A\,v(A) = \lambda(A)\,v(A)$ at $A_0$ in the
 direction $H$, with $w = Dv(A_0)H$ and $\mu = D\lambda(A_0)H$:
-$Hv_0 + A_0w = \mu v_0 + \lambda_0w$. Apply $\phi_0$; the terms
+\[
+  Hv_0 + A_0w = \mu v_0 + \lambda_0w .
+\]
+Apply $\phi_0$. The terms
 $\phi_0(A_0w)$ and $\lambda_0\phi_0(w)$ are equal, and
-$\phi_0(Hv_0) = \mu\,\phi_0(v_0)$ remains.
+$\phi_0(Hv_0) = \mu\,\phi_0(v_0)$ remains. Divide by $\phi_0(v_0)\neq0$.
 
 \emph{The self-adjoint case.} If $A_0$ is self-adjoint,
 $\inner{v_0}{A_0v} = \inner{A_0v_0}v = \lambda_0\inner{v_0}v$, so
@@ -1266,23 +1736,90 @@ $C^1$, positive at $W_0$, hence near $W_0$, so its square root $\sigma_k$ is
 of class $C^1$ there. The map
 $W\mapsto\adj WW$ has the differential
 $H\mapsto\adj HW_0 + \adj{W_0}H$ at $W_0$
-(\cref{differential:prop:bilinear}). By the chain rule,
+(\cref{differential:prop:bilinear}). Differentiating $\sigma_k(W)^2 = \lambda(\adj WW)$ with the chain rule and the
+self-adjoint case of \cref{inverse-implicit:thm:eigen},
 \[
   2\sigma_0\,D\sigma_k(W_0)H
   = \inner{v_0}{(\adj HW_0 + \adj{W_0}H)v_0}
   = 2\inner{W_0v_0}{Hv_0} = 2\sigma_0\inner{w_0}{Hv_0} .
 \]
+Here $\inner{v_0}{\adj HW_0v_0} = \inner{Hv_0}{W_0v_0}$ and
+$\inner{v_0}{\adj{W_0}Hv_0} = \inner{W_0v_0}{Hv_0}$, by the definition of the
+adjoint. Dividing by $2\sigma_0$ gives the formula.
 \end{proof}
 
+\begin{example}[The largest singular value of a $2\times2$ matrix]
+\label{inverse-implicit:ex:singular}
+Let $W_0 = \begin{bsmallmatrix}3 & 0\\4 & 5\end{bsmallmatrix}$ on $\R^2$ with the
+dot product, the matrix of \cref{contractions-newton:exr:2}. Its
+largest singular value is $\sigma_1 = 3\sqrt5$, with
+$v_0 = \frac1{\sqrt2}(1, 1)$, since
+$W_0v_0 = \frac1{\sqrt2}(3, 9) = 3\sqrt5\,w_0$ for
+$w_0 = \frac1{\sqrt{10}}(1, 3)$. The other singular value is $\sqrt5$, so
+$\sigma_1^2 = 45$ is a simple eigenvalue. The corollary gives
+\[
+  D\sigma_1(W_0)H = \inner{w_0}{Hv_0}
+  = \frac1{\sqrt{20}}\,(H_{11} + H_{12} + 3H_{21} + 3H_{22}) .
+\]
+A check: $\sigma_1(tW_0) = t\,\sigma_1(W_0)$ for $t > 0$, so the derivative in the
+direction $H = W_0$ must be $\sigma_1(W_0)$ itself. The formula gives
+$\frac1{\sqrt{20}}(3 + 0 + 12 + 15) = \frac{30}{\sqrt{20}} = 3\sqrt5$.
+\end{example}
+
+\Needspace{27\baselineskip}
 \begin{pitfall}[Multiple eigenvalues]
 Where eigenvalues meet, the theorem says nothing, and the conclusion
-can fail. The matrix
+can fail (\cref{inverse-implicit:fig:eigen}).
+
+The matrix
 $\begin{bsmallmatrix}0 & 1\\ t & 0\end{bsmallmatrix}$ has the
 eigenvalues $\pm\sqrt t$ for $t > 0$ and none for $t < 0$; at $t = 0$
 the eigenvalue $0$ is not simple, although its eigenspace is a line.
+
 For the symmetric matrix $\diag(t, -t)$ the largest eigenvalue is
 $\abs t$: continuous, and not differentiable at the crossing.
 \end{pitfall}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[->, gray] (-1.9,0) -- (2.1,0) node[right] {$t$};
+  \draw[gray] (0,-0.5) -- (0,4.4);
+  \draw[bookaccent, very thick, domain=-1.8:1.8, samples=50]
+    plot (\x, {2 + sqrt(1 + \x*\x)});
+  \draw[bookaccent, very thick, domain=-1.8:1.8, samples=50]
+    plot (\x, {2 - sqrt(1 + \x*\x)});
+  \fill (0,3) circle (1.6pt) node[below left, inner sep=3pt] {$3$};
+  \fill (0,1) circle (1.6pt) node[above left, inner sep=3pt] {$1$};
+  \node[font=\small] at (0,-0.95) {$2\pm\sqrt{1 + t^2}$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[->, gray] (-1.4,0) -- (2.1,0) node[right] {$t$};
+  \draw[gray] (0,-2.0) -- (0,2.0);
+  \draw[bookaccent, very thick, domain=0:1.35, samples=50]
+    plot ({\x*\x}, \x);
+  \draw[bookaccent, very thick, domain=0:1.35, samples=50]
+    plot ({\x*\x}, {-\x});
+  \fill[bookpitfall] (0,0) circle (1.8pt);
+  \node[font=\small] at (0.3,-2.45) {$\pm\sqrt t$, $t\geq0$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \draw[->, gray] (-1.9,0) -- (2.1,0) node[right] {$t$};
+  \draw[gray] (0,-2.0) -- (0,2.0);
+  \draw[bookdef, thick, dashed] (-1.8,-1.8) -- (0,0) -- (1.8,-1.8);
+  \draw[bookaccent, very thick] (-1.8,1.8) -- (0,0) -- (1.8,1.8);
+  \fill[bookpitfall] (0,0) circle (1.8pt);
+  \node[font=\small] at (0,-2.45) {$\abs t$ and $-\abs t$};
+\end{tikzpicture}
+\caption{Eigenvalues as functions of $t$. Left: the matrix $A_0 + tH$ of
+\cref{inverse-implicit:ex:eigen}, whose two eigenvalues are simple for every
+$t$ and differentiable; the dots mark the values $1$ and $3$ at $t = 0$. Middle:
+$\begin{bsmallmatrix}0 & 1\\ t & 0\end{bsmallmatrix}$, with a vertical tangent at
+the double eigenvalue (red dot). Right: $\diag(t, -t)$, whose largest
+eigenvalue (blue) has a corner where it meets the smallest one (green,
+dashed).}
+\label{inverse-implicit:fig:eigen}
+\end{figure}
 
 \begin{mlthread}[Machine learning: differentiating spectra]
 \begin{itemize}
@@ -1326,45 +1863,60 @@ become the charts of \cref{ch:tangent-bundles}.
 theorem (\S3.11 of \emph{Advanced Calculus}, Theorem~11.2; the formula for
 the differential is their Theorem~11.1) and deduce the inverse mapping
 theorem from it (Theorem~11.3); the existence of the implicit function is
-proved in their \S4.9 (Theorem~9.3), by a fixed-point argument. Hubbard and Hubbard prove the inverse function theorem
+proved in their \S4.9 (Theorem~9.3), by a fixed-point argument.
+
+Hubbard and Hubbard prove the inverse function theorem
 with Kantorovich's theorem, which gives explicit sizes for the
 neighbourhoods (Theorem~2.10.7), and deduce the implicit function
 theorem (Theorem~2.10.14). The order followed here, and the proof by the
 contraction principle with the differential frozen at one point, are found
 in many textbooks.
+
 J.~J.~Callahan, \emph{Advanced Calculus: A Geometric View}, Springer,
-2010, reads every hypothesis geometrically in two and three dimensions:
-the linear normal forms that
+2010, reads every hypothesis geometrically in two and three dimensions.
+The linear normal forms that
 \cref{inverse-implicit:thm:submersion,inverse-implicit:thm:immersion}
-imitate are his \S2.3 (Theorems~2.19, 2.23 and~2.27), the inverse
-function theorem is his \S5.3, and the implicit function theorem his
-\S6.1 to \S6.3: one equation, a pair of equations, then the general case. Morse's lemma
+imitate are in his \S2.3 (Theorems~2.19, 2.23 and~2.27), the inverse
+function theorem in his \S5.3, and the implicit function theorem in his
+\S6.1 to \S6.3: one equation, a pair of equations, then the general case.
+
+Morse's lemma
 is his \S7.3: Theorem~7.16 in $n$ variables, with the one- and
 two-variable cases as Theorems~7.1 and~7.5 and a proof in three parts
 (Theorems~7.18, 7.19 and~7.25, the last the invariance of the index).
 His Theorem~7.18 is \cref{inverse-implicit:lem:morse}, printed beside
-his Theorem~7.17, Taylor's formula, for comparison: the remainder
+Taylor's formula (his Theorem~7.17) for comparison: the remainder
 disappears and the coefficients of the quadratic form become variable.
+
 The induction used
 here, which completes one square at a time, is J.~Milnor's, in
 \emph{Morse Theory}, Annals of Mathematics Studies 51, Princeton
-University Press, 1963: his Lemma~2.2, with the same substitution
-$v_r = \sqrt{\abs{H_{rr}}}\,\bigl(u_r
-+ \sum_{i>r}u_iH_{ir}/H_{rr}\bigr)$ and the same appeal to the inverse
-function theorem, and \cref{inverse-implicit:cor:isolated} is his
-Corollary~2.3. He works with $C^\infty$ functions; he reaches the
-expansion by applying his Lemma~2.1, $f = \sum_ix_ig_i$ with
-$g_i(0) = \partial_if(0)$, twice, first to $f$ and then to each $g_i$,
-where \cref{inverse-implicit:lem:morse} uses Taylor's formula with
-integral remainder once; and he settles the index before constructing
-the coordinates, by the subspace argument that proves Sylvester's law
-of inertia, which is available here
-(\cref{spectral-svd:thm:sylvester}), so that the signs are counted at
-the end instead. His normal form puts the negative squares first.
+University Press, 1963: his Lemma~2.2, with the same new coordinate and the
+same use of the inverse
+function theorem. \Cref{inverse-implicit:cor:isolated} is his
+Corollary~2.3. There are three differences.
+\begin{itemize}
+  \item He works with $C^\infty$ functions.
+  \item He obtains the
+        expansion by applying his Lemma~2.1, $f = \sum_ix_ig_i$ with
+        $g_i(0) = \partial_if(0)$, twice, first to $f$ and then to each $g_i$.
+        \Cref{inverse-implicit:lem:morse} uses Taylor's formula with
+        integral remainder once.
+  \item He determines the index before he constructs
+        the coordinates, by the subspace argument that proves Sylvester's law
+        of inertia. Here this law is available
+        (\cref{spectral-svd:thm:sylvester}), and the signs are counted at
+        the end. His normal form puts the negative squares first.
+\end{itemize}
+
 Coupling layers: L.~Dinh, J.~Sohl-Dickstein
-and S.~Bengio, Density estimation using Real NVP, ICLR, 2017. Invertible
+and S.~Bengio, Density estimation using Real NVP, ICLR, 2017.
+
+Invertible
 residual layers: J.~Behrmann, W.~Grathwohl, R.~T.~Q.~Chen, D.~Duvenaud
-and J.-H.~Jacobsen, Invertible residual networks, ICML, 2019. Fixed-point
+and J.-H.~Jacobsen, Invertible residual networks, ICML, 2019.
+
+Fixed-point
 layers: S.~Bai, J.~Z.~Kolter and V.~Koltun, Deep equilibrium models,
 NeurIPS, 2019.
 
@@ -1427,6 +1979,7 @@ that $f$ is differentiable on $\R$ with $f'(0) = \frac12$, that $f'$ takes
 negative values in every neighbourhood of $0$, and that $f$ is not
 injective on any neighbourhood of $0$. Which hypothesis of
 \cref{inverse-implicit:thm:inverse} fails?
+\hint{compute $f'$ at the points $1/(k\pi)$, $k = 1, 2, \dots$}
 \solutionlink{inverse-implicit:exr:2}
 \end{exercise}
 
@@ -1501,6 +2054,7 @@ denominators do not vanish.
         $\norm{f(x) - f(z)}\geq(1 - \kappa)\norm{x - z}$, and that the
         iteration $x_{k+1} = y - F(x_k)$ converges to $f^{-1}(y)$.
 \end{enumerate}
+\hint{for (2), write $f(x) = y$ as a fixed-point equation for $x$.}
 \solutionlink{inverse-implicit:exr:9}
 \end{exercise}
 
