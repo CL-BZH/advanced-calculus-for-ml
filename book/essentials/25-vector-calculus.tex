@@ -1,198 +1,601 @@
-% Essentials of Chapter 25: Vector Calculus
+% Essentials of Chapter 25: Gradient, Curl and Divergence
 \esschapter{ch:vector-calculus}{Gradient, Curl and Divergence}{On an oriented
-Riemannian manifold a vector field has a work form, which integrates its
-circulation along curves, and a flux form, which integrates its flux
-through hypersurfaces. Gradient, divergence and curl are $\dd$ read
-through these identifications, and the classical integral theorems are
-Stokes' theorem. The divergence needs only a volume, and changes with it.
-Gradient and minus divergence are adjoint, which gives Green's identities
-and the Laplacian, and Hutchinson's estimator computes divergences with a
-few random probes.}
+Riemannian manifold a vector field gives two forms: the work form, integrated
+along curves, and the flux form, integrated over hypersurfaces. Read through
+these two forms, the gradient, the curl and the divergence are the exterior
+derivative, and the classical integral theorems are Stokes' theorem. The
+gradient needs an inner product, the divergence only a volume, and the curl an
+inner product, an orientation and dimension $3$. Minus the divergence is the
+adjoint of the gradient, which makes $-\Delta$ symmetric and non-negative. The
+divergence of a network is estimated with a few products of its Jacobian matrix
+with random vectors. Manifolds, functions, fields and forms are smooth.}
 
-\esssection{Work, flux and the operators}
+\esssection{Two forms for one vector field}
 
 \begin{essdef}[3]{Work form, flux form}{vector-calculus:def:forms}
-On an oriented Riemannian $n$-manifold $M$ with volume form
-$\operatorname{vol}$ and Riesz map $R$ (on each tangent space), a vector field
-$X$ has the work form $RX=\inner X\cdot$ and the flux form
-$i_X\operatorname{vol}$; a function $f$ has the
-mass form $f\operatorname{vol}$. The flux form is $\star(RX)$, and
-$X\mapsto i_X\operatorname{vol}$ is a bijection onto $(n-1)$-forms
-(\bk{vector-calculus:prop:star}).
+Let $M$ be an oriented Riemannian manifold of dimension $n$, with volume form
+$\operatorname{vol}$: the $n$-form equal to $1$ on every positive orthonormal
+basis. Let $X$ be a vector field on $M$.
+\begin{enumerate}
+  \item Its \emph{work form} is the $1$-form $RX=\inner X\cdot$, where $R$ is
+        the Riesz map of each tangent space.
+  \item Its \emph{flux form} is the $(n-1)$-form
+        \[
+          i_X\operatorname{vol}\colon
+          (v_2,\dots,v_n)\mapsto\operatorname{vol}(X,v_2,\dots,v_n) .
+        \]
+\end{enumerate}
+The \emph{mass form} of a function $f$ is the $n$-form $f\operatorname{vol}$.
+
+\inwords{the work form gives the component of $X$ along a vector. The flux form
+gives the volume of the box that $X$ spans with $n-1$ vectors: what crosses the
+small parallelogram in a unit of time if $X$ is a velocity.}
 \end{essdef}
 
-\begin{essthm}[3]{What the two forms integrate}{vector-calculus:prop:integrals}
-In the setting of \bk{vector-calculus:def:forms}: along a curve $c$,
-$\int_cRX=\int\inner{X(c(t))}{c'(t)}\dd t$, the circulation
-$\int\inner X\tau\dd s$ for a unit-speed curve with unit tangent $\tau$; for a
-hypersurface $S$ with a smooth unit normal $\nu$, which orients it, and
-inclusion $\iota$, $\operatorname{vol}_S=\iota^*(i_\nu\operatorname{vol})$ is
-its volume form (\bk{vector-calculus:lem:normal}),
-and $\iota^*(i_X\operatorname{vol})=\inner X\nu\operatorname{vol}_S$, so
-$\int_Si_X\operatorname{vol}=\int_S\inner X\nu\dd\sigma$ when $\inner X\nu$
-is integrable for the volume $\sigma$ of $S$: the flux.
+\begin{essex}[2]{One vector, two forms}{vector-calculus:ex:numbers}
+In $\R^3$ let $X=(1,2,3)$ at some point. The work form is
+\[
+  RX=\dd x_1+2\,\dd x_2+3\,\dd x_3 ,
+\]
+and on $v=(1,0,1)$ it gives $1+3=4=\inner Xv$.
+
+The flux form is
+\[
+  i_X\operatorname{vol}=\dd x_2\wedge\dd x_3+2\,\dd x_3\wedge\dd x_1
+  +3\,\dd x_1\wedge\dd x_2 .
+\]
+On $(e_1,e_2)$, a horizontal unit square, it gives $3$, the vertical component
+of $X$: only this component crosses the square.
+\end{essex}
+
+\begin{essthm}[1]{Every $(n-1)$-form is a flux form}{vector-calculus:prop:star}
+Let $M$ be an oriented Riemannian manifold of dimension $n$ with volume form
+$\operatorname{vol}$. The Hodge star of a covector $\alpha$ is the $(n-1)$-form
+$\star\alpha$ with
+$\beta\wedge\star\alpha=\inner\beta\alpha\operatorname{vol}$ for every covector
+$\beta$. The flux form of a vector field $X$ is the Hodge star of
+its work form:
+\[
+  i_X\operatorname{vol}=\star(RX) .
+\]
+The map $X\mapsto i_X\operatorname{vol}$ is a bijection from the vector fields
+onto the $(n-1)$-forms.
+
+In the same way, for an $n$-form $\mu$ without zero, every $n$-form is $h\mu$
+for exactly one function $h$ (\bk{vector-calculus:lem:mass}).
 \end{essthm}
 
+\begin{essthm}[1]{A covector and an $n$-form}{vector-calculus:lem:covector}
+Let $\mu$ be an $n$-form on a manifold of dimension $n$, $X$ a vector field,
+$\beta$ a $1$-form and $f$ a function. With $i_X\mu=\mu(X,\dots)$,
+\[
+  \beta\wedge i_X\mu=\beta(X)\,\mu ,\qquad
+  \dd(f\,i_X\mu)=\dd f(X)\,\mu+f\,\dd(i_X\mu) .
+\]
+The first formula is $i_X(\beta\wedge\mu)=0$ expanded, the form
+$\beta\wedge\mu$ of degree $n+1$ being $0$. The second is the product rule and
+the first formula for $\beta=\dd f$.
+\end{essthm}
+
+\begin{essthm}[2]{Unit normals}{vector-calculus:lem:outward}
+Let $M$ be an oriented Riemannian manifold of dimension $n\ge2$ and $S$ a
+\emph{hypersurface}, a submanifold of dimension $n-1$. A \emph{unit normal}
+$\nu$ of $S$ is a smooth field of unit vectors along $S$, orthogonal to its
+tangent spaces. It orients $S$: a basis $(v_2,\dots,v_n)$ of $T_pS$ is positive
+when
+\[
+  (\nu,v_2,\dots,v_n)\text{ is a positive basis of }T_pM .
+\]
+A hypersurface may have no unit normal, like the M\"obius band in space.
+
+The boundary $\partial D$ of a domain $D$ with smooth boundary has exactly one
+unit normal whose vectors all point out of $D$. The orientation that it gives is
+the boundary orientation of Stokes' theorem.
+\end{essthm}
+
+\begin{essthm}[3]{What the two forms integrate}{vector-calculus:prop:integrals}
+Let $X$ be a vector field on an oriented Riemannian manifold $M$ of dimension
+$n$, with volume form $\operatorname{vol}$ and work form $RX=\inner X\cdot$.
+\begin{enumerate}
+  \item Along a curve $c\colon(a,b)\to M$, when the integrand is integrable,
+        \[
+          \int_cRX=\int_a^b\inner{X(c(t))}{c'(t)}\dd t :
+        \]
+        the \emph{work}, or \emph{circulation}, of $X$. For a curve of unit
+        speed with the unit tangent $\tau=c'$ it is $\int\inner X\tau\dd s$.
+  \item Let $n\ge2$ and let $S$ be a hypersurface oriented by a unit normal
+        $\nu$, with Riemannian volume $\sigma$ (the area for $n=3$). When
+        $\inner X\nu$ is integrable for $\sigma$,
+        \[
+          \int_Si_X\operatorname{vol}=\int_S\inner X\nu\dd\sigma :
+        \]
+        the \emph{flux} of $X$ through $S$.
+\end{enumerate}
+\emph{Example} (\bk{vector-calculus:ex:flux}). In $\R^3$ let $E(x)=x$. On the
+sphere of radius $r$ with outward normal, $\inner E\nu=r$, and the flux is
+$r\cdot4\pi r^2=4\pi r^3$.
+\end{essthm}
+
+\Needspace{21\baselineskip}
+\esssection{The three operators}
+
 \begin{essdef}[3]{Gradient, divergence, curl}{vector-calculus:def:operators}
-In the setting of \bk{vector-calculus:def:forms}: $\operatorname{grad}f$ has
-work form $\dd f$; $\operatorname{div}X$ is defined by
-$\dd(i_X\operatorname{vol})=(\operatorname{div}X)\operatorname{vol}$ (every
-$n$-form is $h\operatorname{vol}$ for exactly one function $h$,
-\bk{vector-calculus:lem:mass}); for
-$n=3$, $\operatorname{curl}X$ has flux form $\dd(RX)$. The Laplacian is
-$\Delta f=\operatorname{div}\operatorname{grad}f$
-(\bk{vector-calculus:def:laplacian}).
+Let $M$ be an oriented Riemannian manifold of dimension $n$ with volume form
+$\operatorname{vol}$, $f$ a function and $X$ a vector field. The work form of a
+field $Y$ is $RY=\inner Y\cdot$, its flux form $i_Y\operatorname{vol}$.
+\begin{enumerate}
+  \item The \emph{gradient} of $f$ is the field whose work form is $\dd f$:
+        \[
+          R(\operatorname{grad}f)=\dd f .
+        \]
+  \item The \emph{divergence} of $X$ is the function such that
+        \[
+          \dd(i_X\operatorname{vol})
+          =(\operatorname{div}X)\operatorname{vol} .
+        \]
+  \item If $n=3$, the \emph{curl} of $X$ is the field whose flux form is the
+        exterior derivative of the work form of $X$:
+        \[
+          i_{\operatorname{curl}X}\operatorname{vol}=\dd(RX) .
+        \]
+\end{enumerate}
+\inwords{turn the function or the field into a form, apply $\dd$, turn the
+result back.}
 \end{essdef}
 
+\begin{essthm}[2]{One operator $\dd$ in place of
+three}{vector-calculus:sec:operators}
+On an oriented Riemannian manifold of dimension $n$ with volume form
+$\operatorname{vol}$ and Riesz map $R$, functions and vector fields correspond
+to forms:
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+object & form & degree & integrated over \\
+\midrule
+function $f$ & $f$ & $0$ & points \\
+vector field $X$ & work form $RX$ & $1$ & oriented curves \\
+vector field $X$ & flux form $i_X\operatorname{vol}$ & $n-1$
+ & oriented hypersurfaces \\
+function $f$ & mass form $f\operatorname{vol}$ & $n$ & oriented domains \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $n=3$ the degrees are $0,1,2,3$, and the exterior derivatives
+$\Omega^0\to\Omega^1\to\Omega^2\to\Omega^3$ are the operators
+\[
+  \text{functions}\xrightarrow{\operatorname{grad}}\text{fields}
+  \xrightarrow{\operatorname{curl}}\text{fields}
+  \xrightarrow{\operatorname{div}}\text{functions} .
+\]
+\end{essthm}
+
 \begin{essthm}[3]{In Cartesian coordinates}{vector-calculus:thm:cartesian}
-On an open subset of an oriented Euclidean affine space, in Cartesian
-coordinates, $\operatorname{grad}f=\sum_i\partial_if\,\partial_i$,
-$\operatorname{div}X=\sum_i\partial_iX_i$, and for $n=3$
-$\operatorname{curl}X=(\partial_2X_3-\partial_3X_2,\partial_3X_1-
-\partial_1X_3,\partial_1X_2-\partial_2X_1)$. Moreover
-$\operatorname{div}(fX)=f\operatorname{div}X+\dd f(X)$,
-$\operatorname{curl}\operatorname{grad}=0$,
-$\operatorname{div}\operatorname{curl}=0$, and on a star-shaped open set of
-$\R^3$ a curl-free field is a gradient and a divergence-free field a curl
-(\bk{vector-calculus:prop:identities}).
+On an open subset of an oriented Euclidean affine space, take the affine
+coordinates $x_1,\dots,x_n$ of a positive orthonormal frame, and
+$X=\sum_iX_i\,\partial_i$. Then
+\[
+  \operatorname{grad}f=\sum_i\partial_if\;\partial_i ,\qquad
+  \operatorname{div}X=\sum_i\partial_iX_i ,
+\]
+and, for $n=3$,
+\[
+  \operatorname{curl}X=(\partial_2X_3-\partial_3X_2,\
+  \partial_3X_1-\partial_1X_3,\ \partial_1X_2-\partial_2X_1) .
+\]
+\emph{Examples} (\bk{vector-calculus:ex:cartesian}). The rotation
+$X=(-x_2,x_1,0)$ has $\operatorname{div}X=0$ and
+$\operatorname{curl}X=(0,0,2)$, twice the angular velocity. The field
+$E=(x_1,x_2,x_3)$ has $\operatorname{div}E=3$ and $\operatorname{curl}E=0$.
+\end{essthm}
+
+\begin{essthm}[2]{Identities}{vector-calculus:prop:identities}
+Let $f$ be a function and $X$ a vector field on an oriented Riemannian manifold
+of dimension $n$.
+\begin{enumerate}
+  \item $\operatorname{div}(fX)=f\operatorname{div}X+\dd f(X)$.
+  \item For $n=3$,
+        \[
+          \operatorname{curl}\operatorname{grad}f=0 ,\qquad
+          \operatorname{div}\operatorname{curl}X=0 .
+        \]
+\end{enumerate}
+The two identities (2) are $\dd\circ\dd=0$ in degrees $0$ and $1$.
+\end{essthm}
+
+\begin{essthm}[2]{Potentials in space}{vector-calculus:prop:identities}
+Let $U$ be an open subset of an oriented Euclidean affine space of dimension
+$3$, star-shaped: $U$ contains the segments from one of its points $p_0$ to all
+its points. For fields $X$, $Y$ on $U$:
+\begin{itemize}
+  \item if $\operatorname{curl}X=0$, then $X=\operatorname{grad}f$ for some
+        function $f$;
+  \item if $\operatorname{div}Y=0$, then $Y=\operatorname{curl}Z$ for some field
+        $Z$.
+\end{itemize}
+This is the Poincar\'e lemma for the forms $RX$ and $i_Y\operatorname{vol}$.
+
+\emph{Example} (\bk{vector-calculus:ex:identities}). The field
+$X=(x_2x_3,x_1x_3,x_1x_2)$ on $\R^3$ has the curl $0$. Its potential is
+$f(x)=\int_0^1\inner{X(tx)}x\,\dd t=\int_0^13t^2x_1x_2x_3\,\dd t=x_1x_2x_3$.
+\end{essthm}
+
+\esssection{What each operator needs}
+
+\begin{essthm}[2]{Metric, volume, orientation}{vector-calculus:sec:needs}
+Each of the three operators of vector calculus uses a part of the structure of
+an oriented Riemannian manifold.
+\begin{itemize}
+  \item The \emph{gradient} needs an inner product on the tangent spaces, and no
+        orientation.
+  \item The \emph{divergence} needs only a volume: a form of top degree without
+        zero, up to a constant factor, or a smooth positive density.
+  \item The \emph{curl} needs an inner product, an orientation and the dimension
+        $3$.
+\end{itemize}
+\emph{Example.} On $\R^2$ the metrics with the Gram matrices $I$ and
+$\diag(4,\frac14)$ have the same determinant, hence the same volume form and the
+same divergence. But the gradients of $f$ are $(\partial_1f,\partial_2f)$ and
+$(\frac14\partial_1f,4\,\partial_2f)$.
 \end{essthm}
 
 \begin{essdef}[2]{Divergence for a volume}{vector-calculus:def:div-mu}
-For an $n$-form $\mu$ that vanishes nowhere on an $n$-manifold and a vector
-field $X$, the function $\operatorname{div}_\mu X$ is defined by
-$\dd(i_X\mu)=(\operatorname{div}_\mu X)\mu$. In a chart where $\mu=\rho\dd
-x_1\wedge\dots\wedge\dd x_n$, $\operatorname{div}_\mu
-X=\frac1\rho\sum_i\partial_i(\rho X_i)$, with $\rho=\sqrt{\det G}$ for the
-volume form of an oriented Riemannian manifold in a positive chart; $\operatorname{div}_{c\mu}=\operatorname{div}_\mu$ for a
-constant $c\ne0$; and $\operatorname{div}_{h\mu}X=\operatorname{div}_\mu X+\dd
-h(X)/h$ for a function $h$ without zero (\bk{vector-calculus:prop:div-mu}).
+Let $\mu$ be an $n$-form without zero on a manifold $M$ of dimension $n$, and
+$i_X\mu=\mu(X,\dots)$. The \emph{divergence} of a vector field $X$ with respect
+to $\mu$ is the function $\operatorname{div}_\mu X$ such that
+\[
+  \dd(i_X\mu)=(\operatorname{div}_\mu X)\,\mu .
+\]
+There is exactly one such function (\bk{vector-calculus:lem:mass}). For the
+volume form of an oriented Riemannian manifold it is $\operatorname{div}X$.
 \end{essdef}
 
-\Needspace{13\baselineskip}
-\esssection{Integral theorems}
+\Needspace{20\baselineskip}
+\begin{essthm}[2]{Computing the divergence}{vector-calculus:prop:div-mu}
+Let $\mu$ be an $n$-form without zero on a manifold of dimension $n$, and
+$\operatorname{div}_\mu X$ the function with
+$\dd(i_X\mu)=(\operatorname{div}_\mu X)\,\mu$.
+\begin{enumerate}
+  \item In a chart in which $\mu=\rho\,\dd x_1\wedge\dots\wedge\dd x_n$ and
+        $X=\sum_iX_i\,\partial_i$,
+        \[
+          \operatorname{div}_\mu X
+          =\frac1\rho\sum_i\frac{\partial(\rho X_i)}{\partial x_i} .
+        \]
+        For the volume form of an oriented Riemannian manifold,
+        $\rho=\sqrt{\det G}$ in a positive chart, with $G$ the Gram matrix.
+  \item $\operatorname{div}_{c\mu}=\operatorname{div}_\mu$ for a constant
+        $c\ne0$. So the divergence does not depend on the orientation.
+  \item For a function $h$ without zero,
+        \[
+          \operatorname{div}_{h\mu}X=\operatorname{div}_\mu X+\frac{\dd h(X)}h .
+        \]
+\end{enumerate}
+\emph{Example.} On $\R$, the field $\partial_x$ has the divergence $0$ for
+$\dd x$ and $e^{-x}(e^x)'=1$ for $e^x\,\dd x$.
+\end{essthm}
+
+\begin{essex}[2]{Polar coordinates}{vector-calculus:ex:polar}
+In the plane with polar coordinates $(r,\theta)$ the volume form is
+$r\,\dd r\wedge\dd\theta$ and the Gram matrix is $\diag(1,r^2)$. For
+$X=X_r\,\partial_r+X_\theta\,\partial_\theta$ and a function $f$,
+\[
+  \operatorname{div}X=\frac1r\,\partial_r(rX_r)+\partial_\theta X_\theta ,\qquad
+  \operatorname{grad}f=\partial_rf\;\partial_r
+  +\frac1{r^2}\,\partial_\theta f\;\partial_\theta .
+\]
+\emph{Check.} For $f=r^2=x^2+y^2$, $\operatorname{grad}f=2r\,\partial_r$ and
+$\operatorname{div}(2r\,\partial_r)=\frac1r\,\partial_r(2r^2)=4$; in Cartesian
+coordinates $(2x,2y)$ has the divergence $4$.
+\end{essex}
+
+\esssection{The integral theorems}
 
 \begin{essthm}[3]{Divergence theorem}{vector-calculus:thm:divergence}
-In the setting of \bk{vector-calculus:def:forms}, with $n\ge2$, $D$ a compact
-domain with smooth boundary and outward unit normal $\nu$
-(\bk{vector-calculus:lem:outward}), and $X$ smooth:
-$\int_D\operatorname{div}X\dd\operatorname{vol}_M=\int_{\partial D}\inner
-X\nu\dd\sigma$. Hence, in a Euclidean affine space, $\operatorname{div}X(p)$
-is the limit of the flux through small spheres around $p$ divided by the
-volume of the ball (\bk{vector-calculus:cor:meaning}), and the unit sphere of
-$\R^n$ has area $n$ times the volume of the unit ball
-(\bk{vector-calculus:ex:divergence}).
+Let $M$ be an oriented Riemannian manifold of dimension $n\ge2$, $D\subset M$ a
+compact domain with smooth boundary, $\nu$ the unit normal of $\partial D$ that
+points out of $D$, $\sigma$ the Riemannian volume of $\partial D$, and $X$ a
+smooth vector field on $M$. Then
+\[
+  \int_D\operatorname{div}X\,\dd\!\operatorname{vol}_M
+  =\int_{\partial D}\inner X\nu\dd\sigma .
+\]
+\inwords{what the field creates inside is what flows out through the boundary.}
+
+\emph{Example} (\bk{vector-calculus:ex:divergence}). For $E(x)=x$ on the unit
+ball $D$ of $\R^n$, $\operatorname{div}E=n$ and $\inner E\nu=1$: the area of the
+unit sphere is $n$ times the volume of the unit ball.
 \end{essthm}
 
-\begin{essproof}[3]{Stokes for the flux form}{vector-calculus:thm:divergence}
-The setting is that of \bk{vector-calculus:thm:divergence}.
-\emph{Step 1.} Apply Stokes' theorem to $\omega=i_X\operatorname{vol}$:
-$\dd\omega=(\operatorname{div}X)\operatorname{vol}$, so
-$\int_D(\operatorname{div}X)\operatorname{vol}=\int_{\partial D}i_X
-\operatorname{vol}$.
-\emph{Step 2.} With the outward orientation, $i_X\operatorname{vol}$
-restricted to $\partial D$ is $\inner X\nu\,\dd\sigma$
-(\bk{vector-calculus:prop:integrals}).
+\Needspace{16\baselineskip}
+\begin{essproof}[2]{Stokes' theorem for the flux
+form}{vector-calculus:thm:divergence}
+Let $D$ be a compact domain with smooth boundary in an oriented Riemannian
+manifold $M$ of dimension $n\ge2$, with outward unit normal $\nu$, and $X$ a
+smooth vector field.
+
+\emph{Step 1.} Let $\omega=i_X\operatorname{vol}$. By the definition of the
+divergence $\dd\omega=(\operatorname{div}X)\operatorname{vol}$. Since $D$ is
+compact, Stokes' theorem gives
+\[
+  \int_D(\operatorname{div}X)\operatorname{vol}
+  =\int_{\partial D}i_X\operatorname{vol} .
+\]
+
+\emph{Step 2.} On $\partial D$ write $X=\inner X\nu\,\nu+Y$ with $Y$ tangent to
+$\partial D$. For $v_2,\dots,v_n$ tangent to $\partial D$,
+$\operatorname{vol}(Y,v_2,\dots,v_n)=0$, because these $n$ vectors lie in a
+space of dimension $n-1$. So
+$i_X\operatorname{vol}=\inner X\nu\,i_\nu\operatorname{vol}$ there.
+
+\emph{Step 3.} On a positive orthonormal basis of $T_p\partial D$,
+$i_\nu\operatorname{vol}$ is $1$: it is the volume form of $\partial D$.
+Therefore the right-hand side is $\int_{\partial D}\inner X\nu\dd\sigma$.
 \end{essproof}
 
+\begin{essthm}[2]{Meaning of the divergence}{vector-calculus:cor:meaning}
+Let $X$ be a smooth vector field on an open subset of a Euclidean affine space
+of dimension $n\ge2$, $p$ a point of this set, $B_r$ the closed ball of centre
+$p$ and radius $r$, and $\nu$ its outward unit normal. Then
+\[
+  \operatorname{div}X(p)
+  =\lim_{r\to0}\frac1{\lambda(B_r)}\int_{\partial B_r}\inner X\nu\dd\sigma .
+\]
+\inwords{the divergence is the flux out of a small ball per unit of volume.}
+
+By the divergence theorem the quotient is the mean of $\operatorname{div}X$ over
+$B_r$, which tends to its value at $p$ by continuity.
+\end{essthm}
+
 \begin{essthm}[3]{Kelvin--Stokes}{vector-calculus:thm:kelvin-stokes}
-In the setting of \bk{vector-calculus:def:forms}, with $n=3$, a surface $S$
-with unit normal $\nu$, a compact domain $D$ with smooth boundary in $S$,
-$\tau$ the positive unit tangent of $\partial D$, and $X$ a smooth vector
-field: $\int_D\inner{\operatorname{curl}X}\nu\dd\sigma=\int_{\partial D}\inner
-X\tau\dd s$.
-\end{essthm}
+Let $M$ be an oriented Riemannian manifold of dimension $3$, $S$ a surface in
+$M$ oriented by a unit normal $\nu$, $D$ a compact domain with smooth boundary
+in $S$, and $\tau$ the unit tangent of the curve $\partial D$ that is positive
+for the boundary orientation. For a smooth vector field $X$ on $M$,
+\[
+  \int_D\inner{\operatorname{curl}X}\nu\dd\sigma
+  =\int_{\partial D}\inner X\tau\dd s .
+\]
+It is Stokes' theorem on $S$ for the work form of $X$. In the plane it is
+Green's formula. Seen from the side to which $\nu$ points, with the usual
+orientation of space, the boundary is traversed with $D$ on the left.
 
-\begin{essthm}[3]{Green's identities and adjointness}{vector-calculus:cor:green}
-In the setting of \bk{vector-calculus:def:forms} with $n\ge2$, for a compact
-domain $D$ with smooth boundary, its outward unit normal $\nu$, and smooth $f$, $g$,
-with $\partial_\nu g=\dd g(\nu)$:
-$\int_D(f\Delta g+\inner{\operatorname{grad}f}{\operatorname{grad}g})=
-\int_{\partial D}f\partial_\nu g\dd\sigma$, and $\int_D(f\Delta g-g\Delta
-f)=\int_{\partial D}(f\partial_\nu g- g\partial_\nu f)\dd\sigma$. If $fX$ has
-compact support,
-$\int_M\inner{\operatorname{grad}f}X=-\int_Mf\operatorname{div}X$, and for
-$f$, $g$ with compact support $\int_Mf(-\Delta
-g)=\int_M\inner{\operatorname{grad}f}{\operatorname{grad}g} =\int_M(-\Delta
-f)g$: $-\Delta$ is symmetric and non-negative
-(\bk{vector-calculus:prop:adjoint}).
+\emph{Example} (\bk{vector-calculus:ex:kelvin}). For $X=(-x_2,x_1,0)$ and the
+unit disc of the plane $x_3=0$ with $\nu=(0,0,1)$: the curl is $(0,0,2)$, and
+the left-hand side is $2\pi$. On the unit circle $\tau=X$, so the right-hand
+side is the length $2\pi$.
 \end{essthm}
-
-\begin{essthm}[3]{Hutchinson's estimator}{vector-calculus:prop:hutchinson}
-For an $n\times n$ matrix $J$, $S=\frac12(J+J^\top)$ and a random vector $u$
-with $\mathbb E[uu^\top]=I$, $\mathbb E[u^\top Ju]=\tr J$. With independent
-signs $\pm1$, $\Var(u^\top Ju)=2\sum_{i\ne j}S_{ij}^2$; with a standard
-Gaussian vector, $2\sum_{i,j}S_{ij}^2$. So the divergence of a field,
-the trace of its Jacobian matrix, costs one Jacobian--vector product per
-probe.
-\end{essthm}
-
-\begin{essmethod}[3]{compute a flux with the divergence theorem}
-Let $X$ be a vector field and $D$ a domain in an oriented Riemannian
-manifold $M$ of dimension $n\ge2$, for instance a Euclidean affine space.
-\begin{steps}
-  \item Check that $D$ is a compact domain with smooth boundary and that
-        the field $X$ is smooth.
-  \item Compute $\operatorname{div}X$, in Cartesian coordinates the sum of
-        the $\partial_iX_i$ (\bk{vector-calculus:thm:cartesian}).
-  \item The outward flux $\int_{\partial D}\inner X\nu\dd\sigma$, with $\nu$
-        the outward unit normal, is
-        $\int_D\operatorname{div}X\dd\operatorname{vol}_M$
-        (\bk{vector-calculus:thm:divergence}); integrate in adapted
-        coordinates.
-\end{steps}
-For $X=(x^3,y^3,z^3)$ on the unit ball of $\R^3$, $\operatorname{div}X=3r^2$
-with $r^2=x^2+y^2+z^2$, and both sides equal $\frac{12\pi}5$
-(\exr{vector-calculus:exr:3}).
-\end{essmethod}
 
 \Needspace{15\baselineskip}
+\begin{essthm}[2]{Green's identities}{vector-calculus:cor:green}
+Let $M$ be an oriented Riemannian manifold of dimension $n\ge2$, $D\subset M$ a
+compact domain with smooth boundary and outward unit normal $\nu$, and $f$, $g$
+smooth functions on $M$. Write
+$\Delta g=\operatorname{div}\operatorname{grad}g$ and
+$\partial_\nu g=\dd g(\nu)$. Then
+\begin{align*}
+  \int_D\bigl(f\,\Delta g
+  +\inner{\operatorname{grad}f}{\operatorname{grad}g}\bigr)\,
+  \dd\!\operatorname{vol}_M
+  &=\int_{\partial D}f\,\partial_\nu g\,\dd\sigma ,\\
+  \int_D\bigl(f\,\Delta g-g\,\Delta f\bigr)\,\dd\!\operatorname{vol}_M
+  &=\int_{\partial D}\bigl(f\,\partial_\nu g-g\,\partial_\nu f\bigr)\,
+  \dd\sigma .
+\end{align*}
+The first is the divergence theorem for $f\operatorname{grad}g$; the second is
+the difference of two cases of the first.
+
+\emph{Example} (\bk{vector-calculus:ex:green}). For $f=g=x^2+y^2$ on the unit
+disc both sides of the first identity are $4\pi$.
+\end{essthm}
+
+\begin{essmethod}[2]{compute a flux with the divergence theorem}
+Input: a vector field $X$ and a compact domain $D$ with smooth boundary in an
+oriented Riemannian manifold of dimension $n\ge2$, for instance $\R^3$. Output:
+the flux $\int_{\partial D}\inner X\nu\dd\sigma$ out of $D$.
+\begin{steps}
+  \item Check that $X$ is smooth on all of $D$. If it is not defined at an
+        interior point, remove a small ball around this point.
+  \item Compute $\operatorname{div}X$: the sum of the $\partial_iX_i$ in
+        Cartesian coordinates.
+  \item Integrate $\operatorname{div}X$ over $D$, in the coordinates that fit
+        $D$.
+\end{steps}
+\emph{Example} (\exr{vector-calculus:exr:3}). For $X=(x^3,y^3,z^3)$ on the unit
+ball of $\R^3$, $\operatorname{div}X=3r^2$ with $r^2=x^2+y^2+z^2$, and the flux
+is $\int_0^13r^2\cdot4\pi r^2\,\dd r=\frac{12\pi}5$.
+\end{essmethod}
+
+\esssection{The Laplacian}
+
+\begin{essdef}[2]{Laplacian}{vector-calculus:def:laplacian}
+The \emph{Laplacian} of a function $f$ on a Riemannian manifold is
+\[
+  \Delta f=\operatorname{div}\operatorname{grad}f .
+\]
+It uses the inner product, and no orientation. In Cartesian coordinates
+$\Delta f=\sum_i\partial_i^2f$, the trace of the Hessian operator; in polar
+coordinates of the plane
+$\Delta f=\frac1r\,\partial_r(r\,\partial_rf)
++\frac1{r^2}\,\partial_\theta^2f$.
+
+\emph{Examples.} $\Delta(x^2+y^2)=4$ and $\Delta(x^2-y^2)=0$. When
+$\Delta f(p)>0$, the gradient flows out of the small balls around $p$: $f$
+increases on average as one leaves $p$.
+\end{essdef}
+
+\Needspace{17\baselineskip}
+\begin{essthm}[3]{Gradient and divergence are
+adjoint}{vector-calculus:prop:adjoint}
+Let $M$ be an oriented Riemannian manifold, $f$ a smooth function and $X$ a
+smooth vector field on $M$ such that $fX$ has compact support. Then
+\[
+  \int_M\inner{\operatorname{grad}f}X\,\dd\!\operatorname{vol}_M
+  =-\int_Mf\operatorname{div}X\,\dd\!\operatorname{vol}_M .
+\]
+For functions $f$, $g$ with compact support and
+$\Delta=\operatorname{div}\operatorname{grad}$,
+\[
+  \int_Mf\,(-\Delta g)\,\dd\!\operatorname{vol}_M
+  =\int_M\inner{\operatorname{grad}f}{\operatorname{grad}g}
+  \,\dd\!\operatorname{vol}_M
+  =\int_M(-\Delta f)\,g\,\dd\!\operatorname{vol}_M .
+\]
+\inwords{for the inner products $\int fg$ and $\int\inner XY$, the adjoint of
+the gradient is minus the divergence, and
+$-\Delta=\adj{\operatorname{grad}}\operatorname{grad}$ is symmetric and
+non-negative, like the Laplacian $\adj\dd\,\dd$ of a graph.}
+
+On $\R$ this is $\int f'X=-\int fX'$.
+\end{essthm}
+
+\begin{essthm}[2]{Integration by parts with a
+weight}{vector-calculus:prop:weighted}
+Let $M$ be an oriented Riemannian manifold and $p>0$ a smooth function on $M$,
+for instance a probability density. Let $\operatorname{div}_p$ be the divergence
+for the volume form $p\operatorname{vol}$, and
+$\Delta_pf=\operatorname{div}_p\operatorname{grad}f$.
+\begin{enumerate}
+  \item For a vector field $X$ and a function $f$,
+        \[
+          \operatorname{div}_pX
+          =\operatorname{div}X+\inner{\operatorname{grad}\log p}X ,\qquad
+          \Delta_pf=\Delta f
+          +\inner{\operatorname{grad}\log p}{\operatorname{grad}f} .
+        \]
+  \item If $fX$ has compact support,
+        \[
+          \int_M\inner{\operatorname{grad}f}X\,p\,\dd\!\operatorname{vol}_M
+          =-\int_Mf\,\operatorname{div}_pX\;p\,\dd\!\operatorname{vol}_M .
+        \]
+\end{enumerate}
+\emph{Example} (\bk{vector-calculus:ex:weighted}). For the standard Gaussian
+density on $\R$, $\operatorname{div}_pX=X'-xX$ and $\Delta_pf=f''-xf'$.
+\end{essthm}
+
+\esssection{Divergence in machine learning}
+
+\begin{essthm}[1]{The operator of Langevin sampling}{vector-calculus:sec:ml}
+On $\R^n$ let $p>0$ be a smooth probability density with the score
+$s_p=\operatorname{grad}\log p$. The expression
+\[
+  \inner{s_p}X+\operatorname{div}X=\operatorname{div}_pX
+\]
+of Stein's identity is the divergence of $X$ for the volume weighted by $p$.
+Stein's identity, that this expression has the mean $0$ under $p$, says that a
+field moves probability and creates none in total.
+
+The operator $\Delta_pf=\Delta f+\inner{s_p}{\operatorname{grad}f}$ is the
+generator of the Langevin dynamics
+\[
+  \dd x_t=s_p(x_t)\dd t+\sqrt2\,\dd W_t ,
+\]
+with $W$ a Brownian motion, which samples from $p$. For $f$, $g$ smooth with
+compact support,
+$\E_p[f\,\Delta_pg]
+=-\E_p[\inner{\operatorname{grad}f}{\operatorname{grad}g}]$: $\Delta_p$ is
+symmetric and non-positive in $L^2(p)$.
+\end{essthm}
+
+\begin{essthm}[2]{Hutchinson's estimator}{vector-calculus:prop:hutchinson}
+Let $J$ be an $n\times n$ matrix, $S=\frac12(J+J^\top)$ its symmetric part, and
+$u$ a random vector with $\E[uu^\top]=I$. Then
+\[
+  \E[u^\top Ju]=\sum_{i,j}J_{ij}\,\E[u_iu_j]=\tr J .
+\]
+\begin{enumerate}
+  \item If the entries of $u$ are independent signs $\pm1$ with equal
+        probabilities, $\Var(u^\top Ju)=2\sum_{i\ne j}S_{ij}^2$.
+  \item If $u$ is a standard Gaussian vector,
+        $\Var(u^\top Ju)=2\sum_{i,j}S_{ij}^2$.
+\end{enumerate}
+\emph{Machine learning.} The divergence of a network is the trace of its
+Jacobian matrix. Computed exactly it takes $n$ passes of automatic
+differentiation; one vector $u$ takes one Jacobian--vector product, and the mean
+over $q$ independent vectors divides the variance by $q$.
+
+\emph{Example} (\bk{vector-calculus:ex:hutchinson}). For
+$J=\begin{bsmallmatrix}1&2\\0&3\end{bsmallmatrix}$ and signs,
+$u^\top Ju=4+2u_1u_2$ is $6$ or $2$: the mean is $4=\tr J$ and the variance $4$.
+With Gaussian vectors the variance is $24$.
+\end{essthm}
+
+\begin{essthm}[1]{Two objects in the Jacobian matrix of a
+field}{vector-calculus:sec:ml}
+Let $X$ be a vector field on an open subset of $\R^n$ and $J=[\partial_jX_i]$
+the Jacobian matrix of its components.
+\begin{itemize}
+  \item The trace of $J$, which is that of its symmetric part, is
+        $\operatorname{div}X$: the creation of volume.
+  \item The antisymmetric part of $J$ is $-\frac12$ times the array $J^\top-J$
+        of $\dd(RX)$, the exterior derivative of the work form: the rotation.
+\end{itemize}
+\emph{Examples.} A gradient field has a symmetric $J$. The field $(-y,x)$ has an
+antisymmetric $J$: it preserves volume.
+\end{essthm}
+
 \begin{esspitfall}
 \begin{tight}
-  \item Components in curvilinear coordinates: $\sum_i\partial_iX_i$ is the
-        divergence of every $X$ only when the coordinates preserve volume up
-        to a constant factor, and the $\partial_if$ are the components of
-        every gradient only when the coordinate basis is orthonormal. In
-        polar coordinates
-        $\operatorname{div}X=\frac1r\partial_r(rX_r)+\partial_\theta X_\theta$
-        and $\operatorname{grad}f$ has components $(\partial_rf,
-        r^{-2}\partial_\theta f)$ (\bk{vector-calculus:ex:polar}).
-  \item The divergence depends on the volume only, not on the rest of the
-        inner product: with
-        the weighted volume $p\operatorname{vol}$ it becomes
-        $\operatorname{div}_pX=\operatorname{div}X+\dd p(X)/p$, which for a
-        standard Gaussian gives the operator $\Delta_pf=\Delta f-\inner
-        x{\operatorname{grad}f}$ (\exr{vector-calculus:exr:5}).
+  \item \emph{Components in curvilinear coordinates.} $\sum_i\partial_iX_i$ is
+        the divergence of every field only when the coordinates preserve volume
+        up to a constant factor, and the $\partial_if$ are the components of
+        every gradient only when the coordinate basis is orthonormal. In polar
+        coordinates the field $r\,\partial_r=(x,y)$ has the divergence $2$, not
+        $\partial_r r=1$.
+  \item \emph{Unit vectors.} Many books take the component $\hat X_\theta$ of
+        $X$ along the unit vector $\frac1r\partial_\theta$. Then
+        $X_\theta=\hat X_\theta/r$, and the second term of the divergence in
+        polar coordinates is $\frac1r\,\partial_\theta\hat X_\theta$.
+  \item \emph{Curl $0$ on a domain with a hole.} On $\R^3$ without the third
+        axis, $X=(-x_2,x_1,0)/(x_1^2+x_2^2)$ has the curl $0$. Its circulation
+        along the unit circle of the plane $x_3=0$ is $2\pi$, so it is not a
+        gradient.
+  \item \emph{Divergence $0$ on a domain with a hole.} On $\R^3\setminus\{0\}$,
+        $Y(x)=x/\norm x^3$ has the divergence $0$. Its flux through the unit
+        sphere is $4\pi$, so it is not a curl.
 \end{tight}
 \end{esspitfall}
 
+\Needspace{29\baselineskip}
 \esssection{Exercises}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{vector-calculus:exr:1}:
-        $(2xy+z^2,x^2,2xz)=\operatorname{grad}(x^2y+xz^2)$;
-        $(-y,x,z)$ has curl $(0,0,2)$ and is no gradient;
-        $\operatorname{div}\operatorname{curl}=0$ checked (\stars{3}).
-  \item \exr{vector-calculus:exr:2}: $\Delta f=\frac1r\partial_r(r\partial_rf)
-        +\frac1{r^2}\partial_\theta^2f$ in polar coordinates, so
-        $r^k\cos k\theta$ is harmonic; in spherical coordinates
-        $\operatorname{div}(X_r\partial_r)=r^{-2}\partial_r(r^2X_r)$, so
-        $r^{-3}E$ has divergence $0$ outside the origin (\stars{3}).
-  \item \exr{vector-calculus:exr:3}: the divergence theorem for
-        $(x^3,y^3,z^3)$ on the unit ball, both sides $\frac{12\pi}5$
+  \item \exr{vector-calculus:exr:1}: $(2xy+z^2,x^2,2xz)$ has the curl $0$ and
+        the potential $x^2y+xz^2$; $(-y,x,z)$ has the curl $(0,0,2)$ and no
+        potential. The curl of $(xy^2,yz^2,zx^2)$ is $(-2yz,-2xz,-2xy)$, of
+        divergence $0$ (\stars{3}).
+  \item \exr{vector-calculus:exr:2}: in polar coordinates $r^k\cos k\theta$,
+        $k\ge1$, has the Laplacian $0$. In spherical coordinates
+        $\operatorname{div}(X_r\,\partial_r)=r^{-2}\,\partial_r(r^2X_r)$, so the
+        field $x/\norm x^3$ has the divergence $0$ outside the origin
+        (\stars{3}).
+  \item \exr{vector-calculus:exr:3}: the two sides of the divergence theorem for
+        $(x^3,y^3,z^3)$ on the unit ball of $\R^3$ are $\frac{12\pi}5$
         (\stars{2}).
-  \item \exr{vector-calculus:exr:4}: Kelvin--Stokes for a rotation on a
-        hemisphere gives $2\pi$, the same as on the flat disc (\stars{2}).
-  \item \exr{vector-calculus:exr:5}: the Gaussian-weighted Laplacian has
-        eigenfunctions $x_i$, $x_i^2-1$, $x_ix_j$ (\stars{2}).
-  \item \exr{vector-calculus:exr:6}: a harmonic function on a ball has zero
-        total flux, vanishes if it vanishes on the boundary, and is
-        determined by its boundary values (\stars{2}).
-  \item \exr{vector-calculus:exr:7}: Hutchinson with signs has zero
-        variance for diagonal $J$ and gives $0$ for antisymmetric $J$
+  \item \exr{vector-calculus:exr:4}: for $X=(-y,x,0)$ on the upper half of the
+        unit sphere, both sides of the Kelvin--Stokes theorem are $2\pi$; the
+        flat disc with the same boundary gives the same flux of the curl
         (\stars{2}).
-  \item \exr{vector-calculus:exr:8}: in the plane the flux form of $X$ is
-        the work form of its quarter-turn, so the divergence theorem is the
-        circulation theorem in disguise (\stars{1}).
+  \item \exr{vector-calculus:exr:5}: for the standard Gaussian density,
+        $\Delta_pf=\Delta f-\inner x{\operatorname{grad}f}$ multiplies $x_i$ by
+        $-1$, and $x_i^2-1$ and $x_ix_j$, $i\ne j$, by $-2$. The symmetry of
+        $\Delta_p$ then gives $\E[x_i(x_j^2-1)]=0$ without an integral
+        (\stars{2}).
+  \item \exr{vector-calculus:exr:6}: a function $f$ with $\Delta f=0$ in a
+        closed ball has
+        $\int_{\partial D}\partial_\nu f\,\dd\sigma=0$, and is $0$ if it is $0$
+        on the boundary. So a function on the ball is determined by its
+        Laplacian and its boundary values (\stars{2}).
+  \item \exr{vector-calculus:exr:7}: with random signs Hutchinson's estimator is
+        exact for a diagonal matrix, and it is $0$ for an antisymmetric one. For
+        $J=\begin{bsmallmatrix}2&1\\3&-1\end{bsmallmatrix}$ the variance is $16$
+        with signs and $26$ with Gaussian vectors (\stars{2}).
+  \item \exr{vector-calculus:exr:8}: in the plane, with the quarter turn
+        $\mathcal J(a,b)=(-b,a)$, the flux form of $X$ is the work form of
+        $\mathcal JX$. The divergence theorem for $X$ is Green's formula for
+        $\mathcal JX$ (\stars{1}).
 \end{tight}
 \end{essexercises}
