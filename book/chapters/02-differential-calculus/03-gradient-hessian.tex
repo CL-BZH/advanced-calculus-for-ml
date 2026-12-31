@@ -727,16 +727,26 @@ as $x\to-\infty$.
       tick label style={font=\footnotesize, fill=white, inner sep=1pt},
       unbounded coords=jump,
       clip=true]
-    \foreach \c in {-1.5,-1,0,1,3,4} {
-      \addplot[bookaccent!70, thin, domain=-2.6:2.6, samples=400]
-        {sqrt(\c - x^3 + 3*x)};
-      \addplot[bookaccent!70, thin, domain=-2.6:2.6, samples=400]
-        {-sqrt(\c - x^3 + 3*x)};
+    % with P(x) = c - x^3 + 3x = -(x - r1)(x - r2)(x - r3), the curve y^2 = P(x)
+    % is drawn without square roots of numbers near 0:
+    % c = -1.5, -1, 0, 1: a loop over [r2, r3] and a branch over x <= r1
+    \foreach \ra/\rb/\rc in {-1.94224/0.55787/1.38437,-1.87939/0.34730/1.53209,-1.73205/0.00000/1.73205,-1.53209/-0.34730/1.87939} {
+      \addplot[bookaccent!70, thin, domain=0:360, samples=121, variable=\t]
+        ({(\rb + \rc)/2 - (\rc - \rb)/2*cos(t)},
+         {(\rc - \rb)/2*sin(t)
+          *sqrt((\rb + \rc)/2 - (\rc - \rb)/2*cos(t) - \ra)});
+      \addplot[bookaccent!70, thin, domain=-1.1:1.1, samples=81, variable=\t]
+        ({\ra - t^2}, {t*sqrt((\rb - \ra + t^2)*(\rc - \ra + t^2))});
     }
-    \addplot[bookpitfall, thick, domain=-2.6:2.6, samples=600]
-      {sqrt(2 - x^3 + 3*x)};
-    \addplot[bookpitfall, thick, domain=-2.6:2.6, samples=600]
-      {-sqrt(2 - x^3 + 3*x)};
+    % c = 3, 4: one real root r, y^2 = (r - x)(x^2 + r x + r^2 - 3)
+    \foreach \r in {2.10380,2.19582} {
+      \addplot[bookaccent!70, thin, domain=-2.25:2.25, samples=161,
+        variable=\t] ({\r - t^2},
+          {t*sqrt((\r - t^2)^2 + \r*(\r - t^2) + \r^2 - 3)});
+    }
+    % c = 2: y^2 = (2 - x)(x + 1)^2
+    \addplot[bookpitfall, thick, domain=-2.2:2.2, samples=161, variable=\t]
+      ({2 - t^2}, {t*(3 - t^2)});
     \addplot[only marks, mark=*, mark size=1.8pt] coordinates
       {(1,0) (-1,0)};
     \node[anchor=north, font=\footnotesize, fill=white, inner sep=1pt]
@@ -746,7 +756,7 @@ as $x\to-\infty$.
   \end{axis}
 \end{tikzpicture}\par}
 \captionof{figure}{Level curves $f = c$ of $f(x, y) = x^3 - 3x + y^2$ from
-\cref{gradient-hessian:ex:critical}, drawn as $y = \pm\sqrt{c - x^3 + 3x}$
+\cref{gradient-hessian:ex:critical}, that is, $y^2 = c - x^3 + 3x$,
 for $c = -1.5, -1, 0, 1, 3, 4$ (blue) and $c = 2$ (red); the ticks on the
 $x$-axis are at $\pm1$ and $\pm2$. Near the
 minimum $(1, 0)$, of signature $(2, 0)$, the level curves are small
@@ -859,8 +869,10 @@ If $f$ is of class $C^2$, they are also equivalent to
 \end{enumerate}
 \end{theorem}
 
+\Needspace{8\baselineskip}
 \begin{proof}
-\leavevmode
+We show that (1) and (2) imply each other for every differentiable $f$, then
+that (2) and (3) imply each other when $f$ is of class $C^2$.
 \begin{enumerate}
   \item \emph{(1)$\Rightarrow$(2).} For $t\in(0, 1]$, convexity gives
         $f(a + t(b - a))\leq f(a) + t\bigl(f(b) - f(a)\bigr)$, that is,
@@ -882,7 +894,8 @@ If $f$ is of class $C^2$, they are also equivalent to
           = t^2\Bigl(\tfrac12D^2f(a)(h, h) + \frac{r(th)}{t^2}\Bigr) ,
         \]
         and the bracket tends to $\frac12D^2f(a)(h, h) < 0$, so the left
-        side is negative for $t$ small, which contradicts (2). \qedhere
+        side is negative for $t\neq0$ small, which contradicts (2) with
+        $b = a + th$. \qedhere
 \end{enumerate}
 \end{proof}
 
