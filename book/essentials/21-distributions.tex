@@ -4,8 +4,8 @@ are continuous
 linear forms on test functions. They contain locally integrable functions
 and measures, and every distribution has derivatives, defined by moving
 the derivative onto the test function. The derivative of a function with a
-jump has a point mass, so a ReLU network has a second derivative made of
-point masses at its kinks, and the derivative of a distribution function
+jump has a point mass, so a ReLU network of one real variable has a second
+derivative made of point masses at its kinks, and the derivative of a distribution function
 is the law. Distributions converge when their pairings converge;
 narrowing kernels tend to $\delta$, and Gaussian smoothing makes the
 gradients of non-smooth losses exist.}
@@ -23,7 +23,7 @@ $\sup\abs{\partial^\alpha\varphi_k}\to0$ for every multi-index $\alpha$.
 
 \begin{essthm}[2]{Continuity of distributions}{distributions:prop:continuity}
 A linear map $T\colon\mathcal D(\R^n)\to\R$ is a distribution (it satisfies
-the bound of \bk{change-of-variables:def:distribution}) iff $\langle
+the bound of \bk{change-of-variables:def:distribution}) if and only if $\langle
 T,\varphi_k\rangle\to0$ whenever $\varphi_k\to0$ in $\mathcal D(\R^n)$. A
 positive linear map ($\langle T,\varphi\rangle\ge0$ for $\varphi\ge0$) is a
 distribution of order $0$, that is, the bound holds with $m=0$ on every
@@ -40,9 +40,12 @@ although $1/x$ is not locally integrable.
 \end{essex}
 
 \begin{essthm}[3]{Distributions determine functions and measures}{distributions:prop:identify}
-Borel measures on $\R^n$ finite on bounded sets with $T_\mu=T_\nu$ are
-equal, and locally integrable functions with $T_f=T_g$ are equal almost
-everywhere.
+Borel measures $\mu$, $\nu$ on $\R^n$, finite on bounded sets, with
+$\int\varphi\dd\mu=\int\varphi\dd\nu$ for every test function $\varphi$ are
+equal.
+
+Locally integrable functions $f$, $g$ with $\int f\varphi=\int g\varphi$ for
+every test function $\varphi$ are equal almost everywhere.
 \end{essthm}
 
 \esssection{Derivatives}
@@ -57,7 +60,7 @@ $\partial_iT_f=T_{\partial_if}$ (\bk{distributions:prop:agreement}).
 
 \begin{essthm}[3]{Derivative of a function with a jump}{distributions:prop:jump}
 Let $f\colon\R\to\R$ be $C^1$ on $(-\infty,a)$ and on $(a,\infty)$, with
-one-sided limits of $f$ and $f'$ at $a$, and $\{f'\}$ the function equal to
+finite one-sided limits of $f$ and $f'$ at $a$, and $\{f'\}$ the function equal to
 $f'$ outside $a$. Then $T_f'=T_{\{f'\}}+(f(a^+)-f(a^-))\delta_a$: the
 ordinary derivative plus the jump times a point mass.
 \end{essthm}
@@ -91,14 +94,16 @@ is a constant function (\bk{distributions:prop:constant}).
 
 \begin{essmethod}[3]{differentiate a piecewise smooth function as a distribution}
 Let $f\colon\R\to\R$ be $C^1$ outside finitely many points, at each of
-which $f$ and $f'$ have limits from each side.
+which $f$ and $f'$ have finite limits from each side.
 \begin{steps}
   \item Differentiate in the ordinary sense on each interval where the
         function is $C^1$.
   \item At each point $a$ where it jumps, add $(f(a^+)-f(a^-))\delta_a$
         (\bk{distributions:prop:jump}).
-  \item For higher derivatives repeat: a kink of $f$ is a jump of $f'$ and
-        gives a point mass in $f''$.
+  \item For higher derivatives repeat, if the ordinary derivatives satisfy
+        the same hypotheses: a kink of $f$ is a jump of $f'$ and gives a
+        point mass in $f''$, and a point mass $h\,\delta_a$ in $f'$ gives
+        $h\,\delta_a'$ in $f''$.
 \end{steps}
 $\mathrm{ReLU}'=H$, $\mathrm{ReLU}''=\delta_0$, $\abs x''=2\delta_0$, and for
 $f=\frac12e^{-\abs x}$, $f''=f-\delta_0$ (\bk{distributions:ex:derivatives});
@@ -141,9 +146,10 @@ $F_\sigma'\to\delta_0$ as $\sigma\to0$.
 \begin{esspitfall}
 \begin{tight}
   \item The notation $\int\delta(x)\varphi(x)\dd x=\varphi(0)$ is shorthand:
-        no function has this property, since it would vanish almost
+        no locally integrable function has this property, since it would vanish almost
         everywhere and all its integrals would be $0$.
-  \item Distributions cannot be multiplied: $\delta_0^2$ would be the limit
+  \item Two distributions cannot be multiplied in general, if products are
+        to pass to the limit: $\delta_0^2$ would be the limit
         of $\rho_\epsilon^2$, whose pairings grow like $1/\epsilon$, and
         $H\delta_0$ the limit of $H\rho_\epsilon$, which depends on $\rho$.
         Only multiplication by $C^\infty$ functions is defined:
@@ -166,7 +172,7 @@ $F_\sigma'\to\delta_0$ as $\sigma\to0$.
   \item \exr{distributions:exr:network}: the second derivative of a ReLU
         network with all $w_j\ne0$ is $\sum_ja_j\abs{w_j}\delta_{-b_j/w_j}$,
         whose total mass is the change of slope (\stars{3}).
-  \item \exr{distributions:exr:3}: $(\ln\abs x)'=\mathrm{pv}\frac1x$
+  \item \exr{distributions:exr:3}: $(\log\abs x)'=\mathrm{pv}\frac1x$
         (\stars{2}).
   \item \exr{distributions:exr:4}: the Cauchy kernels tend to $\delta_0$,
         a difference quotient of spikes to $-\delta_0'$, and $k\sin(kx)$,
