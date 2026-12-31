@@ -23,7 +23,7 @@ with $\inner{\nabla f(a)}h=\dd f(a)(h)$ for all $h\in V$.
 In the setting of \bk{gradient-hessian:def:gradient}: in a basis where the
 inner product has Gram matrix $M$, $[\nabla f(a)]=M^{-1}[\dd f(a)]^\top$,
 the column of partial derivatives in an orthonormal basis;
-$\nabla f(a)=0$ iff $a$ is critical, whatever the inner product;
+$\nabla f(a)=0$ if and only if $a$ is critical, whatever the inner product;
 $\nabla f(a)$ is orthogonal to $\ker\dd f(a)$; and if $\dd f(a)\ne0$, the
 unit vector $\nabla f(a)/\norm{\nabla f(a)}$ is the direction of steepest
 ascent, along which the derivative is $\norm{\nabla f(a)}$.
@@ -45,8 +45,8 @@ differentiable at $a$; the second differential is the bilinear form
 $D^2f(a)(h,k)=(D(\dd f)(a)h)(k)$, and $f$ is $C^2$ if it is twice
 differentiable at every point of $U$ and $a\mapsto D(\dd f)(a)$ is continuous.
 In a frame its Gram matrix is the Hessian matrix
-$H_{ij}=\partial_i\partial_jf(a)$, and $f$ is $C^2$ iff the second partial
-derivatives exist and are continuous (\bk{gradient-hessian:prop:matrix}).
+$H_{ij}=\partial_i\partial_jf(a)$, and $f$ is $C^2$ if and only if the second
+partial derivatives exist and are continuous (\bk{gradient-hessian:prop:matrix}).
 \end{essdef}
 
 \begin{essdef}[2]{Class $C^k$}{gradient-hessian:def:ck}
@@ -62,6 +62,10 @@ means $C^k$ for every $k$.
 If $f$ is a real function of class $C^2$ on an open subset of a
 finite-dimensional affine space, then for every $a$, $D^2f(a)$ is symmetric:
 $\partial_i\partial_jf=\partial_j\partial_if$.
+
+It is enough that $f$ is differentiable near $a$ and twice differentiable at
+$a$ (\bk{gradient-hessian:prop:symmetry-point}); the mere existence of the
+second partial derivatives at $a$ is not enough.
 \end{essthm}
 
 \begin{essproof}[2]{a symmetric second difference}{gradient-hessian:thm:schwarz}
@@ -72,8 +76,9 @@ and $(t,k)$ are exchanged.
 \emph{Step 2.} The mean value theorem in $s$, then in $t$, gives
 $\Delta(s,t)=st\,D^2f(a+\sigma h+\tau k)(k,h)$ for some $\sigma$ between $0$
 and $s$ and $\tau$ between $0$ and $t$.
-\emph{Step 3.} In the other order, $\Delta(s,t)=st\,D^2f(a+\sigma'h+\tau'k)
-(h,k)$. Divide by $st$, let $s,t\to0$, and use the continuity of
+\emph{Step 3.} In the other order,
+$\Delta(s,t)=st\,D^2f(a+\tilde\sigma h+\tilde\tau k)(h,k)$, with
+$\tilde\sigma$ and $\tilde\tau$ in the same intervals. Divide by $st$, let $s,t\to0$, and use the continuity of
 $D^2f$.
 \end{essproof}
 
@@ -148,15 +153,15 @@ signature of $D^2f(a)$ (\bk{gradient-hessian:prop:hessian}).
 
 \begin{essthm}[3]{Characterizations of convexity}{gradient-hessian:thm:convex}
 Let $f$ be a real function, differentiable on a convex open subset $U$ of a
-finite-dimensional affine space. Then $f$ is convex iff
-$f(b)\ge f(a)+\dd f(a)(b-a)$ for all $a,b\in U$; if $f$ is $C^2$, iff
+finite-dimensional affine space. Then $f$ is convex if and only if
+$f(b)\ge f(a)+\dd f(a)(b-a)$ for all $a,b\in U$; if $f$ is $C^2$, if and only if
 $D^2f(a)$ is positive semidefinite at every $a$. A critical point of a
 differentiable convex function is a global minimum
 (\bk{gradient-hessian:cor:global}).
 \end{essthm}
 
 \begin{essex}[3]{Log-sum-exp}{gradient-hessian:ex:convex}
-$\ln(e^{x_1}+e^{x_2})$ on $\R^2$ has partial derivatives the softmax $p$
+$\log(e^{x_1}+e^{x_2})$ on $\R^2$ has partial derivatives the softmax $p$
 (its gradient for the dot product) and Hessian matrix
 $\diag(p)-pp^\top$, whose quadratic form is the variance of $h$ under $p$:
 it is convex.
@@ -175,8 +180,10 @@ $f$ is $L$-smooth, $f(b)\le f(a)+\dd f(a)(b-a)+\frac L2\norm{b-a}^2$
 (descent lemma); if $f$ is $m$-strongly convex, $f(b)\ge f(a)+\dd
 f(a)(b-a)+\frac m2\norm{b-a}^2$.
 Hence one step $a_+=a-\eta\nabla f(a)\in U$ of an $L$-smooth $f$ gives
-$f(a_+)\le f(a)-\eta(1-\frac{L\eta}2)\norm{\nabla f(a)}^2$, a decrease for
-$0<\eta<2/L$, largest for $\eta=1/L$ (\bk{gradient-hessian:cor:step}).
+$f(a_+)\le f(a)-\eta(1-\frac{L\eta}2)\norm{\nabla f(a)}^2$: if
+$\nabla f(a)\ne0$, a decrease for
+$0<\eta<2/L$, with the best guarantee for $\eta=1/L$
+(\bk{gradient-hessian:cor:step}).
 \end{essthm}
 
 \Needspace{8\baselineskip}
@@ -209,7 +216,8 @@ non-degenerate, and $\Phi_a\colon V\to V^*$ the map $h\mapsto
 D^2f(a)(h,\cdot)$. The Newton step is $n(a)=-\Phi_a^{-1}(\dd f(a))$, in
 coordinates $[n(a)]=-H^{-1}\gamma$, with $H$ the Hessian matrix and
 $\gamma=[\dd f(a)]^\top$ the column of partial derivatives of $f$ at $a$;
-Newton's method iterates $a_{k+1}=a_k+n(a_k)$.
+Newton's method iterates $a_{k+1}=a_k+n(a_k)$, as long as $a_k$ is in the
+domain and $D^2f(a_k)$ is non-degenerate.
 \end{essdef}
 
 \begin{essthm}[3]{Properties of the Newton step}{gradient-hessian:prop:newton}
@@ -217,7 +225,8 @@ In the setting of \bk{gradient-hessian:def:newton}, $n(a)$ is the unique
 critical point of the quadratic model $f(a)+\dd f(a)(h)+\frac12D^2f(a)(h,h)$,
 its minimizer when $D^2f(a)$ is positive definite; it is then minus the
 gradient for the inner product $D^2f(a)$; and it is affine invariant: for an
-affine isomorphism $\varphi$ with linear part $A$, the Newton step of
+affine isomorphism $\varphi$ with linear part $A$ and a point $x$ where
+$D^2f(\varphi(x))$ is non-degenerate, the Newton step of
 $f\circ\varphi$ at $x$ is $A^{-1}n(\varphi(x))$, so Newton's method does not
 depend on the frame.
 \end{essthm}
@@ -228,9 +237,10 @@ depend on the frame.
         $M^{-1}[\dd f]^\top$; at $(1,1)$, $x^2+3xy$ has gradients $(5,3)$,
         $(5,\frac34)$ and $(\frac73,\frac13)$ for three inner products
         (\exr{gradient-hessian:exr:1}).
-  \item Symmetry needs $C^2$: $xy(x^2-y^2)/(x^2+y^2)$ has mixed partial
-        derivatives $-1$ and $1$ at the origin
-        (\bk{gradient-hessian:ex:schwarz}).
+  \item Symmetry needs more than the existence of the second partial
+        derivatives: $xy(x^2-y^2)/(x^2+y^2)$, extended by $0$, has mixed
+        partial derivatives $-1$ and $1$ at the origin, where it is not
+        twice differentiable (\bk{gradient-hessian:ex:schwarz}).
   \item Sharpness is not intrinsic: for $g(x)=f(cx)$ the second derivative
         at the minimum is multiplied by $c^2$, with the same function
         values (\exr{gradient-hessian:exr:9}).
@@ -246,8 +256,11 @@ depend on the frame.
         $[\dd f]=[5\ \ 3]$ and $\nabla f=(5,3)$, $(5,\frac34)$,
         $(\frac73,\frac13)$ for the dot product, $\mathrm{diag}(1,4)$ and
         $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ (\stars{3}).
-  \item \exr{gradient-hessian:exr:2}: in polar coordinates the metric is
-        $\mathrm{diag}(1,\rho^2)$ and $\nabla g=\partial_\rho
+  \item \exr{gradient-hessian:exr:2}: for
+        $g(\rho,\theta)=f(\rho\cos\theta,\rho\sin\theta)$, the dot product has
+        the Gram matrix
+        $\mathrm{diag}(1,\rho^2)$ in the basis $(e_\rho,e_\theta)$ and
+        $\nabla f=\partial_\rho
         g\,e_\rho+\rho^{-2}\partial_\theta g\,e_\theta$ (\stars{2}).
   \item \exr{gradient-hessian:exr:3}: $x^2y-x^2-2y^2$ has a strict local
         maximum at $0$ and saddles at $(\pm2,1)$ (\stars{3}).

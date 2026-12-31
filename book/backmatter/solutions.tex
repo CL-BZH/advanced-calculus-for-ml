@@ -1116,12 +1116,13 @@ partial derivatives.
   \item $e_\rho\cdot e_\rho = 1$, $e_\rho\cdot e_\theta = 0$ and
         $e_\theta\cdot e_\theta = \rho^2$: $M = \diag(1, \rho^2)$, which
         is $J^\top J$ for the Jacobian matrix $J$.
-  \item By \cref{gradient-hessian:prop:gradient} the components of the
-        gradient are
-        $M^{-1}[\dd g]^\top
-        = (\partial g/\partial\rho,\ \rho^{-2}\,\partial g/\partial\theta)$:
+  \item By \cref{gradient-hessian:prop:gradient} the column of $\nabla f$ in
+        the basis $(e_\rho, e_\theta)$ is $M^{-1}[\dd g]^\top$, with the
+        entries $\partial g/\partial\rho$ and
+        $\rho^{-2}\,\partial g/\partial\theta$; at the point with polar
+        coordinates $(\rho, \theta)$,
         \[
-          \nabla g = \frac{\partial g}{\partial\rho}\,e_\rho
+          \nabla f = \frac{\partial g}{\partial\rho}\,e_\rho
           + \frac1{\rho^2}\frac{\partial g}{\partial\theta}\,e_\theta .
         \]
         The basis vector $e_\theta$ has length $\rho$: a unit change of
@@ -1151,7 +1152,8 @@ Symmetrically $\partial_yf(x, 0) = x$. Differentiating,
 $\partial_y(\partial_xf)(0, 0) = -1$ and
 $\partial_x(\partial_yf)(0, 0) = 1$. The theorem assumes that $f$ is of
 class $C^2$: here the second partial derivatives exist at the origin but
-are not continuous there.
+are not continuous there. The function is not even twice differentiable at
+the origin (\cref{gradient-hessian:ex:schwarz}).
 
 \solution{gradient-hessian:exr:5}
 At the origin $f = 1$, $[\dd f] = [e^x\cos y\ \ {-e^x\sin y}] = [1\ \ 0]$
@@ -1173,10 +1175,16 @@ order of $\norm h^3$.
   \item All $p_i$ are positive, so the variance vanishes exactly when
         $h$ is constant: on the line spanned by $(1,\dots,1)$. Indeed
         $\ell(z + c(1,\dots,1)) = \ell(z) + c$ is affine along it.
-  \item Let $m$ and $M$ be the smallest and largest $h_i$ and
-        $c = \frac12(m + M)$. The variance is at most
-        $\sum_ip_i(h_i - c)^2\leq\frac14(M - m)^2$, and
-        $(M - m)^2\leq2(M^2 + m^2)\leq2\norm h^2$. Hence
+  \item If all the $h_i$ are equal, the variance is $0$. Otherwise let
+        $\alpha < \beta$ be the smallest and the largest $h_i$, let
+        $c = \frac12(\alpha + \beta)$ and $\bar h = \sum_ip_ih_i$. Since
+        $\sum_ip_i(h_i - c)^2 = \sum_ip_i(h_i - \bar h)^2 + (\bar h - c)^2$
+        and $\abs{h_i - c}\leq\frac12(\beta - \alpha)$, the variance is at
+        most $\sum_ip_i(h_i - c)^2\leq\frac14(\beta - \alpha)^2$.
+
+        Moreover $(\beta - \alpha)^2\leq2(\alpha^2 + \beta^2)
+        \leq2\norm h^2$, because $\alpha$ and $\beta$ are two different
+        components of $h$. Hence
         $0\leq D^2\ell(z)(h, h)\leq\frac12\norm h^2$.
 \end{enumerate}
 
@@ -1188,14 +1196,15 @@ $a_1 = a_0 - \frac18(5, 8) = (1.875, 0)$, and $f(a_1) = 3.515625$. The
 one-step bound gives
 $f(a_1)\leq10.25 - \frac{89}{16} = 4.6875$, and the rate gives
 $f(a_1) - f_*\leq(1 - \frac28)\cdot10.25 = 7.6875$ with $f_* = 0$: both
-hold. The lower bound on the gradient used in the proof reads
-$89\geq2m(f - f_*) = 41$.
+hold. The bound (1) of the theorem with $K = 1$ reads
+$89\leq2L(f(a_0) - f_*) = 164$, and the lower bound on the gradient used in
+the proof of (2) reads $89\geq2m(f(a_0) - f_*) = 41$.
 
 \solution{gradient-hessian:exr:8}
 \begin{enumerate}
   \item $\gamma = (e^{x_1} - 1, 4x_2) = (e - 1, 4)$ and
-        $H = \diag(e^{x_1}, 4) = \diag(e, 4)$. The Newton step is
-        $-H^{-1}\gamma = -(1 - e^{-1}, 1)$ and the next point is
+        $H = \diag(e^{x_1}, 4) = \diag(e, 4)$. The Newton step, with column
+        $-H^{-1}\gamma$, is $-(1 - e^{-1}, 1)$, and the next point is
         $(e^{-1}, 0)\approx(0.368, 0)$.
   \item $u = P^{-1}x = (0, 1)$. The row of partial derivatives is
         $\gamma^\top P = [e - 1\ \ \ e + 3]$ and the Hessian matrix is
@@ -1228,9 +1237,13 @@ $89\geq2m(f - f_*) = 41$.
         $f'(\varphi(x_*)) = 0$, which leaves $s\,\varphi'(x_*)^2$.
         Example: $f(y) = y^2$ and $\varphi(x) = e^x - 1$ give
         $g(x) = (e^x - 1)^2$ and $g''(x) = 2e^x(2e^x - 1)$. At the minimum
-        $x_* = 0$, $g'' = 2 = s\,\varphi'(0)^2$; for $x < -\ln2$,
-        $g'' < 0$ although $f'' = 2$ everywhere. Convexity is preserved
-        by affine changes of variable only.
+        $x_* = 0$, $g'' = 2 = s\,\varphi'(0)^2$; for $x < -\log2$,
+        $g'' < 0$ although $f'' = 2$ everywhere. An affine change of
+        variable preserves the convexity of every convex function. No other
+        $\varphi$ does: applied to the convex functions $y\mapsto y$ and
+        $y\mapsto-y$, it would make $\varphi$ and $-\varphi$ both convex,
+        so $\varphi''\geq0$ and $\varphi''\leq0$, and $\varphi$ is
+        affine.
 \end{enumerate}
 
 \section{\nameref*{ch:contractions-newton}}
