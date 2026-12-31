@@ -11,10 +11,11 @@ same thing point by point, with the determinant of its differential:
 that is the change of variables theorem. It says how integrals are
 computed in curvilinear coordinates, and how a probability density
 changes when the variable is transformed: by composition \emph{and}
-division by a Jacobian determinant. A density is therefore not a
-function on the space. The same computation with a rectangular Jacobian
-matrix gives lengths, areas and volumes on submanifolds through the Gram
-determinant $\sqrt{\det G}$, the volume of a Riemannian manifold, and
+division by the absolute value of a Jacobian determinant. A density
+therefore does not transform as a function does. The same computation with
+a rectangular Jacobian matrix gives lengths, areas and volumes on
+submanifolds through $\sqrt{\det G}$, the square root of the Gram
+determinant, the volume of a Riemannian manifold, and
 the surprising geometry of high-dimensional balls and Gaussians. You
 will learn
 \begin{itemize}
@@ -33,7 +34,9 @@ will learn
 \prerequisites{\cref{ch:measures,ch:lebesgue-integral,ch:fubini}, the
 density \cref{lp-spaces:thm:dense}, diffeomorphisms and the
 inverse function theorem (\cref{ch:inverse-implicit}), and for the last
-sections the parametrizations of \cref{ch:submanifolds}. Integrals over
+sections the parametrizations of \cref{ch:submanifolds}. One box and
+\cref{change-of-variables:exr:9} use the Fisher metric of
+\cref{ch:natural-gradient}. Integrals over
 subsets of $\R^n$ are for Lebesgue measure $\lambda$, written $\dd x$.}
 \end{chapterintro}
 
@@ -50,10 +53,11 @@ this section; the work is to control the error of the linear
 approximation uniformly on small cubes.
 
 Throughout, $U$ and $V$ are open subsets of $\R^n$ and $g:U\to V$ is a
-diffeomorphism of class $C^1$ (\cref{inverse-implicit:def:diffeo}). By
-the inverse function theorem, an injective map of class $C^1$ on $U$
-whose differential is invertible at every point is a diffeomorphism
-onto its image, which is open.
+diffeomorphism of class $C^1$ (\cref{inverse-implicit:def:diffeo}). An
+injective map of class $C^1$ on $U$ whose differential is invertible at
+every point is a diffeomorphism onto its image, which is open: this is
+\cref{inverse-implicit:cor:open}, a consequence of the inverse function
+theorem.
 
 \begin{theorem}[Change of variables]\label{change-of-variables:thm:cov}
 For every measurable $f:V\to[0, \infty]$,
@@ -99,15 +103,17 @@ precise on cubes that shrink.
       -- (45:2) arc (45:22.5:2) -- cycle;
     \draw[bookaccent, thick] (22.5:2) -- (22.5:3) arc (22.5:45:3)
       -- (45:2) arc (45:22.5:2) -- cycle;
-    \node[right] at (26:3.05) {$r\,\dd\theta$};
+    \node[fill=white, inner sep=0.5pt] at (33.75:1.55)
+      {\small$r\,\dd\theta$};
     \node[below] at (15:2.55) {$\dd r$};
   \end{scope}
 \end{tikzpicture}
 \caption{The theorem for polar coordinates
 (\cref{change-of-variables:sec:polar}). A cell of the $(r, \theta)$ grid
-and its image, which has sides $\dd r$ and about $r\,\dd\theta$: the
-cells further from the origin are larger, by the factor
-$r = \abs{\det DP}$.}
+at distance $r$ from the origin and its image, which has straight sides of
+length $\dd r$ and an inner arc of length $r\,\dd\theta$: its area is about
+$r\,\dd r\,\dd\theta$, and the factor is $r = \abs{\det DP}$. The cells
+further from the origin are larger.}
 \label{change-of-variables:fig:polar}
 \end{figure}
 
@@ -119,8 +125,9 @@ $r = \abs{\det DP}$.}
         $f(y) = e^{-y}$, the theorem gives
         $1 = \int_0^\infty e^{-y}\,\dd y = \int_0^\infty e^{-x^2}2x\,
         \dd x$, the familiar substitution $y = x^2$.
-  \item \emph{A linear map.} For $g(x) = Tx$ with $T$ invertible,
-        $Dg = T$ everywhere, and the theorem with $f = 1_{T(A)}$ gives
+  \item \emph{A linear map.} For $g(x) = Tx$ on $U = V = \R^n$, with $T$
+        invertible, $Dg = T$ everywhere, and the theorem with
+        $f = 1_{T(A)}$, for a Borel set $A$, gives
         $\lambda(T(A)) = \abs{\det T}\lambda(A)$:
         \cref{measures:thm:linear} is the case of constant Jacobian.
 \end{enumerate}
@@ -140,6 +147,14 @@ each of its preimages. The remedy is to cut $U$ into pieces on which
 $g$ is injective, here $(-1, 0)$ and $(0, 1)$: on each, $g$ is a
 diffeomorphism onto $V$ and the theorem applies, and the two integrals
 add up to $2\int_Vf$.
+
+\emph{Points where $\det Dg = 0$ are removed first.} The map
+$g(x) = x^3$ is a bijection of $\R$ of class $C^1$, but not a
+diffeomorphism: $g'(0) = 0$, and $g^{-1}$ is not differentiable at $0$.
+On $U = \R\setminus\{0\}$ it is a diffeomorphism onto
+$V = \R\setminus\{0\}$. Since $\{0\}$ is a null set on both sides,
+$\int_\R f(y)\,\dd y = \int_\R f(x^3)\,3x^2\,\dd x$ for every measurable
+$f\geq0$.
 
 \emph{The factor is $\abs{\det Dg}$, without a sign.} The decreasing map
 $g(x) = 1 - x$ is a diffeomorphism of $(0, 1)$ onto itself. The
@@ -173,15 +188,16 @@ $\lambda(h(Q))\leq K^n\lambda(Q)$.
 Let $c$ be the centre of $Q$ and $r$ its half-side, so that
 $\lambda(Q) = (2r)^n$.
 \begin{enumerate}
-  \item \emph{Each point moves by at most $Kr$.} For $x\in Q$ the
+  \item \emph{Images are within $Kr$ of $h(c)$.} For $x\in Q$ the
         segment $[c, x]$ lies in $Q$, which is convex, and
         $\norm{Dh}\leq K$ on it. By the mean value inequality
         (\cref{contractions-newton:thm:mvi}),
         $\norm{h(x) - h(c)}_\infty\leq K\norm{x - c}_\infty\leq Kr$.
   \item \emph{The image lies in a cube.} So $h(Q)$ is contained in the
         closed cube of centre $h(c)$ and half-side $Kr$, of volume
-        $(2Kr)^n = K^n\lambda(Q)$. It is compact, as a continuous image
-        of a compact set, hence a Borel set, and by monotonicity
+        $(2Kr)^n = K^n\lambda(Q)$. The set $h(Q)$ is compact, as a
+        continuous image of a compact set, hence a Borel set, and by
+        monotonicity
         $\lambda(h(Q))\leq K^n\lambda(Q)$. \qedhere
 \end{enumerate}
 \end{proof}
@@ -204,7 +220,8 @@ Let $\epsilon > 0$.
         of $Q$ with $\norm{x_k - a_k}_\infty\leq1/k$ and
         \[
           \norm{Dg(a_k)^{-1}Dg(x_k)} > 1 + \epsilon .
-        \] Since $Q$ is compact (\cref{norms-banach:thm:bw}),
+        \]
+        Since $Q$ is compact (\cref{norms-banach:thm:bw}),
         a subsequence of $(a_k)$ converges to some $a\in Q$, and along it
         $x_k\to a$ as well. The maps $x\mapsto Dg(x)$ and
         $x\mapsto Dg(x)^{-1} = D(g^{-1})(g(x))$ are continuous, so
@@ -296,11 +313,8 @@ parallelogram of area $\abs{\det T_i}\,(1 + \epsilon)^2\lambda(Q_i)$.}
 \end{minipage}
   \item \emph{Adding up.} $g(Q) = \bigcup_ig(Q_i)$, so $\lambda(g(Q))\leq
         \sum_i\lambda(g(Q_i))$. The $Q_i$ overlap only along faces, which
-        are null sets: a face lies in a hyperplane $\{x_i = c\}$, the
-        image of $\{x_n = 0\}$, a null set
-        (\cref{measures:prop:lebesgue}~(4)), by a permutation of the
-        coordinates, of determinant $\pm1$, followed by a translation
-        (\cref{measures:thm:linear,measures:thm:translation}), so
+        are null sets, since each face lies in a hyperplane
+        (\cref{measures:cor:hyperplane}); so
         $\sum_i\int_{Q_i}\abs{\det Dg}
         = \int_Q\abs{\det Dg}$. Hence $\lambda(g(Q))\leq(1 + \epsilon)^n
         \int_Q\abs{\det Dg}\,\dd\lambda$, for every $\epsilon > 0$; let
@@ -323,9 +337,10 @@ $\lambda(g(A))\leq\int_A\abs{\det Dg}\,\dd\lambda$.
         $\rho(A) = \int_A\abs{\det Dg}\,\dd\lambda$
         (\cref{lebesgue-integral:cor:additive}). We must show
         $\nu\leq\rho$.
-  \item \emph{Dyadic cubes inside a good cube.} A \emph{dyadic cube} is a
-        half-open box $\prod_i[m_i2^{-j}, (m_i + 1)2^{-j})$ with integers
-        $m_i$ and $j\geq0$; two dyadic cubes are nested or disjoint. Let
+  \item \emph{Dyadic cubes inside a good cube.} Recall that a dyadic cube
+        is a half-open box $\prod_i[m_i2^{-j}, (m_i + 1)2^{-j})$ with
+        integers $m_i$ and $j\geq0$, and that two dyadic cubes are nested
+        or disjoint (proof of \cref{measures:prop:boxes}). Let
         $K$ be a dyadic cube whose closure $\bar K$ lies in $U$. For a
         dyadic cube $C\subset K$, \cref{change-of-variables:lem:local}
         applied to $\bar C$ gives $\nu(C)\leq\nu(\bar C)\leq\rho(\bar C)
@@ -335,8 +350,9 @@ $\lambda(g(A))\leq\int_A\abs{\det Dg}\,\dd\lambda$.
         for every $s = \sum_ic_i1_{C_i}$ with $c_i\geq0$ and $C_i$
         dyadic cubes in $K$.
   \item \emph{Borel sets inside $K$.} Let $B\subset K$ be a Borel set and
-        $\epsilon > 0$. The measure $\mu(E) = (\nu + \rho)(E\cap K)$ is
-        finite, so by \cref{lp-spaces:thm:dense} there is a combination
+        $\epsilon > 0$. The measure $\mu(E) = (\nu + \rho)(E\cap K)$ on
+        $\mathcal B(\R^n)$ is finite, since
+        $\nu(K)\leq\rho(K) < \infty$ by step~2, so by \cref{lp-spaces:thm:dense} there is a combination
         $\varphi$ of indicators of dyadic boxes with
         $\int\abs{1_B - \varphi}\,\dd\mu < \epsilon$. Cutting these boxes
         into dyadic cubes of one size, smaller than $K$, we may assume
@@ -362,11 +378,17 @@ $\lambda(g(A))\leq\int_A\abs{\det Dg}\,\dd\lambda$.
         three inequalities, $\nu(B)\leq\rho(B) + 2\epsilon$; therefore
         $\nu(B)\leq\rho(B)$, since $\epsilon$ is arbitrary.
   \item \emph{All of $U$.} Every point $x$ of the open set $U$ lies in a
-        dyadic cube with closure in $U$ (a small one), and in a largest
-        such cube $K_x$ of side at most $1$ (cubes containing $x$ are
-        nested). Two of these largest cubes are disjoint or equal, they
-        are countably many, and they cover $U$. Applying step~3 to the
-        pieces $A\cap K_x$ and adding gives $\nu(A)\leq\rho(A)$.
+        dyadic cube with closure in $U$ (a small one). Among the dyadic
+        cubes that contain $x$ and have their closure in $U$, let $K_x$
+        be the one of largest side; the sides are at most $1$, and there
+        is one cube of each side that contains $x$.
+
+        If $K_x$ and $K_y$ meet, one contains the other, say
+        $K_y\subset K_x$. Then $K_x$ contains $y$, so its side is at most
+        that of $K_y$, and $K_x = K_y$. So the cubes $K_x$ are disjoint or
+        equal, they are countably many, and they cover $U$. Applying
+        step~3 to the pieces $A\cap K_x$ and adding gives
+        $\nu(A)\leq\rho(A)$.
         \qedhere
 \end{enumerate}
 \end{proof}
@@ -463,11 +485,12 @@ of class $C^1$. Then $f(W)$ is a Borel null set of $\R^n$.
 The derivative is what makes this work, through the constant $K$:
 continuity alone is not enough. There are continuous maps of the
 interval $[0, 1]$ \emph{onto} the square $[0, 1]^2$, the space-filling
-curves, of which Peano gave the first example (W.~Rudin,
+curves; Peano gave the first example (W.~Rudin,
 \emph{Principles of Mathematical Analysis}, 3rd ed., Chapter~7,
 Exercise~14, constructs one). None of them is of class $C^1$ on
 $(0, 1)$: by the corollary the image of $(0, 1)$ would be a null set of
-$\R^2$, and the two end points add only two points to it.
+$\R^2$, and the two endpoints of the interval add at most two points to
+it.
 
 \section{How densities transform}\label{change-of-variables:sec:density}
 
@@ -479,8 +502,8 @@ divided by the same factor.
 
 \begin{theorem}[Density of a push-forward]
 \label{change-of-variables:thm:pushforward}
-Let $\mu$ be a measure on $U$ with density $p$ with respect to Lebesgue
-measure. Then $g_\#\mu$ has the density
+Let $\mu$ be a measure on $U$ with density $p:U\to[0, \infty]$ with respect
+to Lebesgue measure. Then the measure $g_\#\mu$ on $V$ has the density
 \[
   q(y) = p\bigl(g^{-1}(y)\bigr)\,\abs{\det D(g^{-1})(y)} ,
   \qquad\text{that is,}\qquad
@@ -492,7 +515,7 @@ measure. Then $g_\#\mu$ has the density
 Let $B\subset V$ be a Borel set.
 \begin{enumerate}
   \item \emph{The push-forward as an integral over $U$.} By definition
-        and \cref{fubini:lem:density},
+        of the push-forward and of a density,
         $g_\#\mu(B) = \mu(g^{-1}(B)) = \int_U1_{g^{-1}(B)}\,p\,\dd\lambda$.
   \item \emph{Changing variables.} Apply
         \cref{change-of-variables:thm:cov} to the diffeomorphism
@@ -510,29 +533,30 @@ Let $B\subset V$ be a Borel set.
 \begin{example}[From uniform to exponential, again]
 \label{change-of-variables:ex:exp}
 On $U = (0, 1)$ let $\mu$ be uniform, $p = 1$, and
-$g(u) = -\ln(1 - u)$, a diffeomorphism onto $V = (0, \infty)$ with
+$g(u) = -\log(1 - u)$, a diffeomorphism onto $V = (0, \infty)$ with
 $g'(u) = 1/(1 - u)$. The theorem gives the density
 $q(g(u)) = 1 - u$, that is, since $1 - u = e^{-y}$ for $y = g(u)$,
 $q(y) = e^{-y}$: the exponential density, found in
 \cref{measures:ex:inverse} from the distribution function.
 \end{example}
 
-In logarithms, $\ln q(g(x)) = \ln p(x) - \ln\abs{\det Dg(x)}$. For a
+In logarithms, $\log q(g(x)) = \log p(x) - \log\abs{\det Dg(x)}$. For a
 composition the determinants multiply, by the chain rule, so the
 corrections add:
-$\ln\abs{\det D(g_2\circ g_1)(x)}
-= \ln\abs{\det Dg_1(x)} + \ln\abs{\det Dg_2(g_1(x))}$.
+$\log\abs{\det D(g_2\circ g_1)(x)}
+= \log\abs{\det Dg_1(x)} + \log\abs{\det Dg_2(g_1(x))}$.
 
-\begin{keyidea}[A density is not a function]
+\begin{keyidea}[A density does not transform as a function]
 Under a change of variables $y = g(x)$ a \emph{function} keeps its
 values: $h$ becomes $h\circ g^{-1}$. A \emph{density} does not: it is
 also divided by $\abs{\det Dg}$, because it is a quantity per unit of
 volume and $g$ changes the unit from point to point. What is invariant
 is the measure: the probability of a set and of its image are the same
-(\cref{change-of-variables:fig:density}). This is the nonlinear form
-of the remark that closes \cref{measures:sec:lebesgue}; Part~V will
-describe the same behaviour as that of a differential form of top
-degree.
+(\cref{change-of-variables:fig:density}).
+
+This is the nonlinear form of \cref{measures:ex:linear}~(5). In Part~V a
+differential form of top degree will behave in the same way, with
+$\det Dg$ in place of its absolute value.
 \end{keyidea}
 
 \begin{figure}[ht]
@@ -541,7 +565,7 @@ degree.
     declare function={
       nn(\x) = exp(-\x*\x/2)/sqrt(2*pi);
       lnn(\y) = exp(-ln(\y)*ln(\y)/2)/(\y*sqrt(2*pi));}]
-  \begin{scope}[xscale=1.0, yscale=5.2]
+  \begin{scope}[xscale=1.15, yscale=5.2]
     \fill[bookaccent!30] plot[domain=-0.5:0.5, samples=30]
       ({\x}, {nn(\x)}) -- (0.5,0) -- (-0.5,0) -- cycle;
     \draw[->] (-3.1,0) -- (3.3,0) node[right] {$x$};
@@ -554,7 +578,7 @@ degree.
     \node[below right=0pt and -4pt] at (0.5,-0.012) {\small$\frac12$};
     \node[bookdef] at (1.6,0.33) {$p$};
   \end{scope}
-  \begin{scope}[xshift=5.2cm, xscale=1.5, yscale=5.2]
+  \begin{scope}[xshift=5.4cm, xscale=1.15, yscale=5.2]
     \fill[bookaccent!30] plot[domain=0.6065:1.6487, samples=40]
       ({\x}, {lnn(\x)}) -- (1.6487,0) -- (0.6065,0) -- cycle;
     \draw[->] (-0.1,0) -- (4.6,0) node[right] {$y$};
@@ -570,19 +594,20 @@ degree.
   \end{scope}
 \end{tikzpicture}
 \caption{A standard Gaussian density $p$ and the density
-$q(y) = p(\ln y)/y$ of its push-forward by $y = e^x$. The two shaded
-areas are equal: they are the probability of
+$q(y) = p(\log y)/y$ of its push-forward by $y = e^x$, drawn at the same
+scale. The two shaded areas are equal: they are the probability of
 $[-\frac12, \frac12]$ and of its image. The heights are not: the mode of
 $p$ is at $x = 0$, the mode of $q$ at $y = e^{-1}$, not at $e^0 = 1$.}
 \label{change-of-variables:fig:density}
 \end{figure}
 
 \begin{pitfall}[The most probable point depends on the coordinates]\pagelabel{change-of-variables:box:mode}
-The point where a density is largest is not carried along by a change
-of variables (\cref{change-of-variables:fig:density}). In the figure,
-$q(y) = p(\ln y)/y$, so
-$\ln q(y) = -\frac12(\ln y)^2 - \ln y - \frac12\ln(2\pi)$, whose
-derivative $-(\ln y + 1)/y$ vanishes at $\ln y = -1$: the mode of $q$ is
+The point where a density is largest is in general not carried along by a
+change of variables (\cref{change-of-variables:fig:density}). It is when
+$\abs{\det Dg}$ is constant, as for an affine map. In the figure,
+$q(y) = p(\log y)/y$, so
+$\log q(y) = -\frac12(\log y)^2 - \log y - \frac12\log(2\pi)$, whose
+derivative $-(\log y + 1)/y$ vanishes at $\log y = -1$: the mode of $q$ is
 $e^{-1}\approx0.37$, where $q(e^{-1}) = p(-1)\,e\approx0.242\times2.718
 \approx0.66$, while at the image $e^0 = 1$ of the mode of $p$,
 $q(1) = p(0)\approx0.40$. So ``the most
@@ -609,7 +634,8 @@ $x = m + Lz$ has the density
          {(2\pi)^{n/2}\sqrt{\det\Sigma}} ,
   \qquad\Sigma = LL^\top .
 \]
-The normalizing constant of a Gaussian is a Jacobian determinant.
+The factor $\abs{\det L} = \sqrt{\det\Sigma}$ in the normalizing constant
+of a Gaussian is a Jacobian determinant.
 \end{example}
 
 \section{Polar coordinates}\label{change-of-variables:sec:polar}
@@ -627,8 +653,8 @@ $P(r, \theta)$ exactly for $r = \norm{(x, y)} > 0$ and the unique
 $\theta\in(-\pi, \pi)$ with $(\cos\theta, \sin\theta) = (x, y)/r$. So
 $P$ is a diffeomorphism onto this open set
 (\cref{inverse-implicit:cor:open}), and the half-line, a piece of a line,
-is a null set (\cref{measures:prop:lebesgue}). So for every measurable $f\geq0$
-on $\R^2$, by
+is a null set (\cref{measures:prop:lebesgue}~(4)). So for every
+measurable $f\geq0$ on $\R^2$, by
 \cref{change-of-variables:thm:cov} and Tonelli's theorem,
 \[
   \int_{\R^2}f\,\dd\lambda
@@ -643,7 +669,7 @@ the one read off \cref{change-of-variables:fig:polar}.
 \section{The volume of a submanifold}
 \label{change-of-variables:sec:volume}
 
-Let $M$ be a submanifold of dimension $k$ of $\R^n$ with its usual inner
+Let $M$ be a submanifold of dimension $k\geq1$ of $\R^n$ with its usual inner
 product, and $\psi:\Omega\to M$ a parametrization of an open piece of
 $M$ (\cref{submanifolds:thm:four}), with $\Omega\subset\R^k$ open. The
 vectors $\partial_1\psi,\dots,\partial_k\psi$ at $u$, whose columns form the
@@ -654,10 +680,10 @@ matrix of $D\psi(u)$, are a basis of the tangent space at $\psi(u)$, with \emph{
 \]
 \noindent\begin{minipage}{\linewidth}
 By \cref{measures:prop:affine}, in the tangent space the unit cube of
-these coordinates has the $k$-dimensional volume $\sqrt{\det G(u)}$. So a
-small cell $\dd u$ of $\Omega$ is mapped to a piece of $M$ of volume
-about $\sqrt{\det G(u)}\,\dd u$
-(\cref{change-of-variables:fig:surface}).
+these coordinates has the $k$-dimensional volume $\sqrt{\det G(u)}$. So the
+piece of $M$ that is the image of a small cell $\dd u$ of $\Omega$ should
+have a volume of about $\sqrt{\det G(u)}\,\dd u$
+(\cref{change-of-variables:fig:surface}). The definition says exactly this.
 
 \smallskip
 \centering
@@ -685,9 +711,9 @@ about $\sqrt{\det G(u)}\,\dd u$
       .. controls (3.75,2.62) and (3.3,2.64) .. (2.9,2.58)
       .. controls (2.8,2.3) and (2.7,2.0) .. (p);
     \draw[->, bookpitfall, very thick] (p) -- (4.05,1.95)
-      node[below right=-1pt] {$\partial_1\psi$};
+      node[below right=-1pt] {$\partial_1\psi\,\dd u_1$};
     \draw[->, bookpitfall, very thick] (p) -- (2.95,2.85)
-      node[above left=-2pt] {$\partial_2\psi$};
+      node[above left=-2pt] {$\partial_2\psi\,\dd u_2$};
     \draw[bookpitfall, densely dashed] (4.05,1.95) -- (4.4,3.05)
       -- (2.95,2.85);
     \fill (p) circle (1.3pt) node[below] {$\psi(u)$};
@@ -730,8 +756,9 @@ $\int_{\tilde\psi^{-1}(A)}\sqrt{\det\tilde G}\,\dd\lambda
         $D\tilde\psi = (D\psi\circ h)\,Dh$, so
         $\tilde G = D\tilde\psi^\top D\tilde\psi = Dh^\top\,(G\circ h)\,
         Dh$. Taking determinants, $\det\tilde G = (\det Dh)^2\,
-        \det G\circ h$, and
-        $\sqrt{\det\tilde G} = \abs{\det Dh}\,\sqrt{\det G}\circ h$.
+        (\det G)\circ h$, and
+        $\sqrt{\det\tilde G}
+        = \abs{\det Dh}\,\bigl(\sqrt{\det G}\circ h\bigr)$.
   \item \emph{Changing variables.} Apply
         \cref{change-of-variables:thm:cov} to $h$ and the function
         $f = 1_{\psi^{-1}(A)}\sqrt{\det G}\geq0$. Since
@@ -767,7 +794,7 @@ set $A\subset M$,
 \leavevmode
 \begin{enumerate}
   \item Families as in \cref{change-of-variables:def:volM} exist, and
-        $M$ and the $B_j$ are Borel sets of $\R^n$.
+        for each of them $M$ and the $B_j$ are Borel sets of $\R^n$.
   \item $\operatorname{vol}_M$ is a measure on the Borel sets of $M$.
   \item It does not depend on the family of parametrizations.
   \item For a parametrization $\psi$ and a Borel set
@@ -785,33 +812,38 @@ set $A\subset M$,
 \leavevmode
 \begin{enumerate}
   \item \emph{Existence.} Every $p\in M$ has an open neighbourhood
-        $U$ with $M\cap U = \psi(\Omega)$ for a parametrization $\psi$,
-        and an open neighbourhood $U'$ with $M\cap U' = g^{-1}(0)$ for a
-        continuous $g:U'\to\R^{n-k}$ (\cref{submanifolds:thm:four}, (d)
+        $U_1$ with $M\cap U_1 = \psi(\Omega)$ for a parametrization $\psi$,
+        and an open neighbourhood $U_2$ with $M\cap U_2 = g^{-1}(0)$ for a
+        continuous $g:U_2\to\R^{n-k}$ (\cref{submanifolds:thm:four}, (d)
         and (b)). Choose an open ball $Q$ with rational centre and
-        rational radius such that $p\in Q\subset U\cap U'$. Then
+        rational radius such that $p\in Q\subset U_1\cap U_2$. Then
         $M\cap Q = \psi(\psi^{-1}(Q))$, the restriction of $\psi$ to the
         open set $\psi^{-1}(Q)$ is a parametrization, and
         $M\cap Q = g^{-1}(0)\cap Q$ is the intersection of a closed
-        subset of $U'$ with the open set $Q$, a Borel set of $\R^n$.
+        subset of $U_2$ with the open set $Q$, a Borel set of $\R^n$.
         There are countably many such balls, so countably many
-        parametrizations, with Borel images, cover $M$. Then $M$, a
-        countable union of these images, and the $B_j$ are Borel.
+        parametrizations, with Borel images, cover $M$; therefore $M$, a
+        countable union of these images, is a Borel set.
+
+        For any other family, each image $\psi_j(\Omega_j)$ is an open
+        piece of $M$, the intersection of $M$ with an open set of $\R^n$;
+        so it is a Borel set, and so are the $B_j$.
   \item \emph{A measure.} The Borel sets of $M$ are the Borel sets of
         $\R^n$ contained in $M$ (\cref{measures:lem:restriction}). The
         $B_j$ are disjoint and cover $M$, each $A\cap B_j$ is a Borel set
         of $\psi_j(\Omega_j)$, and each term $A\mapsto\nu_{\psi_j}(A\cap
-        B_j)$ is a measure. A countable sum of measures is a measure: for
-        disjoint $A_m$, exchange the two sums of non-negative terms
-        (\cref{fubini:ex:series}).
-  \item \emph{Independence.} For a second family with pieces $B'_k$,
-        $\nu_{\psi_j}(A\cap B_j) = \sum_k\nu_{\psi_j}(A\cap B_j\cap
-        B'_k)$, and $\nu_{\psi_j}(A\cap B_j\cap B'_k) =
-        \nu_{\psi'_k}(A\cap B_j\cap B'_k)$ by
+        B_j)$ is a measure. A countable sum of measures is a measure
+        (\cref{lebesgue-integral:lem:measures}~(1)).
+  \item \emph{Independence.} For a second family of parametrizations
+        $\tilde\psi_i$, with pieces $\tilde B_i$,
+        $\nu_{\psi_j}(A\cap B_j) = \sum_i\nu_{\psi_j}(A\cap B_j\cap
+        \tilde B_i)$, and $\nu_{\psi_j}(A\cap B_j\cap\tilde B_i) =
+        \nu_{\tilde\psi_i}(A\cap B_j\cap\tilde B_i)$ by
         \cref{change-of-variables:thm:independent}, the set lying in the
         two images. So both definitions equal
-        $\sum_{j,k}\nu_{\psi_j}(A\cap B_j\cap B'_k)$, the order of
-        summation being free for non-negative terms.
+        $\sum_{j,i}\nu_{\psi_j}(A\cap B_j\cap\tilde B_i)$, the order of
+        summation being free for non-negative terms
+        (\cref{fubini:ex:series}).
   \item \emph{Consistency.} For $A\subset\psi(\Omega)$, each $A\cap B_j$
         lies in the images of $\psi_j$ and of $\psi$, so
         $\nu_{\psi_j}(A\cap B_j) = \nu_\psi(A\cap B_j)$
@@ -828,18 +860,21 @@ set $A\subset M$,
 
 \begin{example}\label{change-of-variables:ex:volumes}
 \begin{enumerate}
-  \item \emph{Open sets.} For $k = n$, $\psi$ is a diffeomorphism and
-        $\sqrt{\det(D\psi^\top D\psi)} = \abs{\det D\psi}$: the volume
-        is Lebesgue measure, and the definition is
-        \cref{change-of-variables:cor:sets}.
+  \item \emph{Open sets.} For $k = n$, $M$ is an open set of $\R^n$,
+        $\psi$ is a diffeomorphism onto its image and
+        $\sqrt{\det(D\psi^\top D\psi)} = \abs{\det D\psi}$: by
+        \cref{change-of-variables:cor:sets}, the volume is Lebesgue
+        measure.
   \item \emph{Curves.} For $k = 1$, $G = \norm{\psi'(t)}^2$ and the
         volume is the length $\int\norm{\psi'(t)}\,\dd t$
         (\cref{riemannian-optimization:def:length}). For the circle of
         radius $R$, $\psi(t) = (R\cos t, R\sin t)$ on $(-\pi, \pi)$ has
         $\norm{\psi'(t)} = R$, and the length is
-        $\int_{-\pi}^\pi R\,\dd t = 2\pi R$.
+        $\int_{-\pi}^\pi R\,\dd t = 2\pi R$. The point $(-R, 0)$, which
+        $\psi$ omits, has length $0$: it is the image of the single
+        parameter $\pi$ by the same formula on $(0, 2\pi)$.
   \item \emph{Graphs.} For $\psi(u) = (u, \phi(u))$ with
-        $\phi:\Omega\to\R$, $G = I + \nabla\phi\,\nabla\phi^\top$ and
+        $\phi:\Omega\to\R$ of class $C^1$, $G = I + \nabla\phi\,\nabla\phi^\top$ and
         $\det G = 1 + \norm{\nabla\phi}^2$
         (\cref{contractions-newton:prop:woodbury}~(2)).
   \item \emph{The sphere.} With longitude $\theta$ and latitude
@@ -863,8 +898,9 @@ set $A\subset M$,
         \dd\varphi\,\dd\theta = 2\pi\cdot2 = 4\pi$; the meridian that the chart
         omits has area $0$: it is the image of a segment, a null set of
         $\R^2$, by the same chart rotated about the vertical axis, except
-        for the two poles, which are images of single points by a
-        stereographic parametrization.
+        for the two poles, which are images of single points by the
+        stereographic parametrizations (step~1 of the proof of
+        \cref{change-of-variables:thm:polar}).
 \end{enumerate}
 \end{example}
 
@@ -873,7 +909,8 @@ Only the Gram matrix entered. On a Riemannian manifold
 (\cref{riemannian-optimization:def:metric}) the Gram matrices $G$ and
 $\tilde G$ of the metric in two charts are related as in the proof of
 \cref{change-of-variables:thm:independent}, so
-$\sqrt{\det G(u)}\,\dd u$ defines the same measure in every chart: the
+$\sqrt{\det G(u)}\,\dd u$ defines the same measure in every chart, and the
+pieces are put together as in \cref{change-of-variables:def:volM}: this is the
 \emph{Riemannian volume}. A metric determines a measure; this is what
 \cref{riemannian-optimization:sec:outlook} announced.
 \end{remark}
@@ -889,9 +926,10 @@ $M\setminus\psi(\Omega)$.
 \end{proposition}
 
 \begin{proof}
-$\det G > 0$, since the columns of $D\psi$ are linearly independent
-($D\psi(u)$ is injective) and $G$ is their Gram matrix
-(\cref{inner-products:def:inner} and after), so the quotient is defined.
+The quotient is defined, since $\det G(u) > 0$: for $w\neq0$ in $\R^k$,
+$w^\top G(u)w = \norm{D\psi(u)w}^2 > 0$, because $D\psi(u)$ is injective, so
+the symmetric matrix $G(u)$ is positive definite and its determinant, the
+product of its eigenvalues, is positive.
 For a Borel set $A\subset\R^n$,
 $\psi^{-1}(A) = \psi^{-1}(A\cap\psi(\Omega))$, and in particular
 $\psi_\#\mu(\R^n\setminus M) = \mu(\emptyset) = 0$. With
@@ -920,6 +958,7 @@ $g(z)$.
 Let $S^{n-1}$ be the unit sphere of $\R^n$, $n\geq2$, and $\sigma$ its
 volume measure, the \emph{area}.
 
+\Needspace{16\baselineskip}
 \begin{theorem}[Polar coordinates in $\R^n$]
 \label{change-of-variables:thm:polar}
 For every measurable $f:\R^n\to[0, \infty]$,
@@ -940,9 +979,10 @@ For every measurable $f:\R^n\to[0, \infty]$,
         sphere: with $s = \norm u^2$, $\norm{2u}^2 + (s - 1)^2 = 4s + s^2
         - 2s + 1 = (s + 1)^2$, so $\norm{\psi(u)} = 1$. It is a
         bijection onto the sphere minus $e_n$, with inverse the
-        stereographic projection $\pi(x) = x'/(1 - x_n)$, where $x'$ is
+        stereographic projection $\pi(x) = z/(1 - x_n)$, where
+        $z = (x_1, \dots, x_{n-1})$ is
         made of the first $n - 1$ coordinates (substitute: $1 - \psi_n =
-        2/(s + 1)$, and for $x$ on the sphere $\norm{x'}^2 = 1 - x_n^2$).
+        2/(s + 1)$, and for $x$ on the sphere $\norm z^2 = 1 - x_n^2$).
         As $\pi$ is smooth on $\{x_n < 1\}$ and $\pi\circ\psi = \id$,
         $D\psi$ is injective and $\psi$ is a homeomorphism onto its
         image, so it is a parametrization
@@ -950,10 +990,9 @@ For every measurable $f:\R^n\to[0, \infty]$,
         matrix.
   \item \emph{Polar coordinates.} $\Phi(r, u) = r\psi(u)$ is a bijection
         of $(0, \infty)\times\R^{n-1}$ onto $\R^n$ minus the half-line
-        $\{te_n : t\geq0\}$, a null set (it lies in the hyperplane
-        $\{x_1 = 0\}$, the image of $\{x_n = 0\}$ by a permutation of the
-        coordinates, \cref{measures:prop:lebesgue}~(4) and
-        \cref{measures:thm:linear}): a point $x\neq0$ off this
+        $\{te_n : t\geq0\}$, a null set, since it lies in the hyperplane
+        $\{x_1 = 0\}$ (\cref{measures:cor:hyperplane}; here $n\geq2$ is
+        used): a point $x\neq0$ off this
         half-line is $r\omega$ with $r = \norm x$ and $\omega = x/r$ in
         the sphere minus $e_n$.
   \item \emph{Its Jacobian.} $D\Phi = \begin{bsmallmatrix}\psi & rD\psi
@@ -995,14 +1034,15 @@ and $R\to\infty$, by monotone convergence
   = \epsilon^se^{-\epsilon} - R^se^{-R}
   + s\int_\epsilon^Rt^{s-1}e^{-t}\,\dd t ,
 \]
-and the boundary terms tend to $0$; so $\Gamma(s + 1) = s\Gamma(s)$; with
-$\Gamma(1) = 1$, $\Gamma(n + 1) = n!$.
+and the boundary terms tend to $0$; so $\Gamma(s + 1) = s\Gamma(s)$. Since
+$\Gamma(1) = 1$, induction gives $\Gamma(n + 1) = n!$ for every integer
+$n\geq0$.
 The substitution $t = x^2$ gives $\Gamma(\frac12)
 = 2\int_0^\infty e^{-x^2}\,\dd x = \sqrt\pi$ by \cref{fubini:ex:gauss}.
 
 \begin{corollary}\label{change-of-variables:cor:ball}
-The area of the unit sphere and the volume of the ball of radius $R$ in
-$\R^n$ are
+The area of the unit sphere and the volume of the ball of radius $R > 0$ in
+$\R^n$, $n\geq2$, are
 \[
   \sigma(S^{n-1}) = \frac{2\pi^{n/2}}{\Gamma(\frac n2)} , \qquad
   \lambda\bigl(\{\norm x\leq R\}\bigr)
@@ -1018,7 +1058,7 @@ $\R^n$ are
         \cref{change-of-variables:thm:polar}. Since $e^{-\norm x^2} =
         \prod_ie^{-x_i^2}$, Tonelli's theorem (\cref{fubini:thm:tonelli},
         applied $n - 1$ times) gives $\int_{\R^n}e^{-\norm x^2}\dd x =
-        \bigl(\int_\R e^{-t^2}\dd t\bigr)^n = \pi^{n/2}$, by
+        \bigl(\int_\R e^{-t^2}\,\dd t\bigr)^n = \pi^{n/2}$, by
         \cref{fubini:ex:gauss}.
   \item \emph{The right-hand side.} The function is $e^{-r^2}$ on the
         sphere of radius $r$, so the theorem gives
@@ -1047,8 +1087,8 @@ $R$ has volume $\frac{4\pi}3R^3$.
 \begin{mlthread}[Machine learning: high-dimensional volume]
 \begin{itemize}
   \item \emph{Balls are all skin.} The fraction of the volume of a ball
-        that lies within $(1 - \epsilon)$ of its radius is
-        $(1 - \epsilon)^n$, by \cref{change-of-variables:cor:ball}: the
+        that lies at a distance less than $(1 - \epsilon)R$ from the
+        centre, with $0 < \epsilon < 1$, is $(1 - \epsilon)^n$, by \cref{change-of-variables:cor:ball}: the
         ratio of the volumes of the balls of radii $(1 - \epsilon)R$
         and $R$. For $n = 100$ and $\epsilon = 0.05$ it is
         $0.95^{100}\approx0.006$, less than $1\%$: almost all the
@@ -1060,8 +1100,9 @@ $R$ has volume $\frac{4\pi}3R^3$.
         $\sigma(S^{n-1})(2\pi)^{-n/2}\,r^{n-1}e^{-r^2/2}$
         (\cref{change-of-variables:fig:shell}): the factor $r^{n-1}$,
         which comes from the area of the sphere of radius $r$, beats
-        the decay of the density up to $r = \sqrt{n - 1}$. The mode of
-        the density, the origin, is nowhere near a typical sample. This
+        the decay of the density up to $r = \sqrt{n - 1}$. For large $n$
+        the mode of the density of the point, the origin, is nowhere near
+        a typical sample. This
         is the pitfall \emph{The most probable point depends on the
         coordinates} (p.~\pageref{change-of-variables:box:mode}) in its
         sharpest form.
@@ -1086,20 +1127,24 @@ $R$ has volume $\frac{4\pi}3R^3$.
 \end{tikzpicture}
 \captionof{figure}{The density of the distance to the origin of a standard
 Gaussian point of $\R^n$, proportional to $r^{n-1}e^{-r^2/2}$. It is
-largest at $r = \sqrt{n - 1}$ and its width does not grow with $n$: in
+largest at $r = \sqrt{n - 1}$, while its width hardly changes: its standard
+deviation is $0.66$, $0.70$ and $0.71$ for $n = 2, 10, 50$. In
 high dimension the samples lie in a thin shell, far from the origin
 where the density of the Gaussian itself is largest.}
 \label{change-of-variables:fig:shell}
 \end{minipage}
 \end{minipage}
   \item \emph{Consequences.} In a latent space of dimension $n$ with a
-        Gaussian prior, codes have norm about $\sqrt n$; the midpoint
+        Gaussian prior, $n$ large, codes drawn from the prior have norm about
+        $\sqrt n$; the midpoint
         of two independent codes has norm about $\sqrt{n/2}$ and falls
         inside the bubble, where the decoder has seen almost no
         training codes. Likewise the ball inscribed in a cube occupies
         a vanishing fraction of it
-        (\cref{change-of-variables:exr:8}): uniform samples of a cube
-        almost never fall near its centre.
+        when $n$ is large
+        (\cref{change-of-variables:exr:8}): uniform samples of the cube
+        $[-1, 1]^n$ almost never fall at a distance less than $1$ from
+        its centre.
 \end{itemize}
 \end{mlthread}
 
@@ -1110,32 +1155,35 @@ where the density of the Gaussian itself is largest.}
 A normalizing flow is a diffeomorphism $g_\theta$ of $\R^n$ applied to a
 simple distribution, usually $z\sim N(0, I)$ with density $p_Z$. By
 \cref{change-of-variables:thm:pushforward}, $x = g_\theta(z)$ has the
-density
+density $p_\theta$ given by
 \[
-  \ln p_\theta(x) = \ln p_Z(z) - \ln\abs{\det Dg_\theta(z)} ,
+  \log p_\theta(x) = \log p_Z(z) - \log\abs{\det Dg_\theta(z)} ,
   \qquad z = g_\theta^{-1}(x) .
 \]
 \begin{itemize}
   \item The model has an exact likelihood and can be trained by
         maximum likelihood, unlike the models of
         \cref{measures:sec:ml} that have no density.
-  \item A determinant of size $n$ costs about $n^3$ operations, so
-        flows are built from layers whose Jacobian matrix is
-        triangular: the determinant is the product of the diagonal. A
+  \item By elimination, a determinant of size $n$ costs of the order of
+        $n^3$ operations, so many flows are built from layers whose
+        Jacobian matrix is triangular: the determinant is the product of
+        the diagonal entries. A
         \emph{coupling layer} splits $x = (x_1, x_2)$ and sets
         $y_1 = x_1$, $y_2 = x_2\odot e^{s(x_1)} + t(x_1)$, for arbitrary
-        networks $s$ and $t$. Its Jacobian matrix is block triangular,
-        $\ln\abs{\det} = \sum_is_i(x_1)$, and the inverse is explicit
+        networks $s$ and $t$ of class $C^1$. Its Jacobian matrix is block triangular,
+        $\log\abs{\det} = \sum_is_i(x_1)$, and the inverse is explicit
         (\cref{change-of-variables:exr:6}).
   \item Layers compose and their log-determinants add, as noted after
         \cref{change-of-variables:thm:pushforward}.
   \item When the latent dimension is smaller than the data dimension,
+        and $g_\theta$ is a parametrization of a submanifold,
         \cref{change-of-variables:prop:injective} replaces the theorem:
         the density lives on a submanifold and the correction is
-        $\frac12\ln\det(Dg_\theta^\top Dg_\theta)$.
+        $\frac12\log\det(Dg_\theta^\top Dg_\theta)$.
   \item The differential entropy of the output is that of the input
-        plus $\E[\ln\abs{\det Dg_\theta(z)}]$, which generalizes the
-        term $\ln\abs a$ of \cref{lp-spaces:exr:8}.
+        plus $\E[\log\abs{\det Dg_\theta(z)}]$, when these integrals
+        exist, which generalizes the
+        term $\log\abs a$ of \cref{lp-spaces:exr:8}.
 \end{itemize}
 \end{mlthread}
 
@@ -1144,7 +1192,8 @@ parametrization]
 A ``uniform'' prior density on a parameter $\theta$ is not uniform
 after a change of parameter, by
 \cref{change-of-variables:thm:pushforward}: flat in a probability $p$
-is not flat in $\ln\frac p{1 - p}$. A statistical model carries a
+is not flat in $\log\frac p{1 - p}$. A statistical model whose Fisher
+matrix $F$ is invertible everywhere carries a
 Riemannian metric that no parametrization has to choose, the Fisher
 metric of \cref{ch:natural-gradient}. By
 \cref{change-of-variables:rem:riemann} its volume
@@ -1161,9 +1210,11 @@ distribution on the quarter circle of \cref{natural-gradient:fig:arc}
 \label{change-of-variables:sec:functionals}
 
 When a push-forward has no density in $\R^n$,
-\cref{change-of-variables:prop:injective} gives it a density with
-respect to the volume of a submanifold. It needs a submanifold and a
-parametrization of it. There is
+\cref{change-of-variables:prop:injective} can give it a density with
+respect to the volume of a submanifold. This needs a submanifold and a
+parametrization of it.
+
+There is
 another way to handle such measures, which needs neither: describe a
 measure by the integrals $\int\varphi\,\dd\mu$ of enough functions
 $\varphi$. Probability does this whenever it computes $\E[g(X)]$ from the
@@ -1181,7 +1232,7 @@ $\mu = \nu$.
 
 \begin{proof}
 \emph{Step 1: the two measures agree on open boxes.} Let $B$ be an open
-box, a product of open intervals, and
+box, a product of $n$ bounded non-empty open intervals, and
 $\varphi_k(x) = \min\bigl(1, k\operatorname{dist}(x, \R^n\setminus
 B)\bigr)$. Each $\varphi_k$ is continuous and vanishes outside $B$. For
 $x\in B$ the distance is positive, so $\varphi_k(x)$ increases to $1$;
@@ -1201,8 +1252,9 @@ concludes.
 \end{proof}
 
 \begin{intuition}
-A measure is known once its integrals of continuous functions are
-known. A density is one way of writing those integrals,
+A Borel measure that is finite on bounded sets is known once its integrals
+of the continuous functions that vanish outside a bounded set are known. A
+density is one way of writing those integrals,
 $\int\varphi\,p\,\dd\lambda$, but not the only one, and a measure without
 a density is still perfectly described by the map
 $\varphi\mapsto\int\varphi\,\dd\mu$.
@@ -1231,7 +1283,8 @@ The law of the next pose is the push-forward $\psi_\#(\rho\lambda^2)$.
         map $\psi$ is a parametrization of $H$: the third coordinate of
         $\psi(d, \phi)$ gives $\phi$, and then $d = x\cos\phi +
         y\sin\phi$, so $\psi$ is injective with a continuous inverse;
-        its columns $\partial_d\psi = (\cos\phi, \sin\phi, 0)$ and
+its partial derivatives
+        $\partial_d\psi = (\cos\phi, \sin\phi, 0)$ and
         $\partial_\phi\psi = (-d\sin\phi, d\cos\phi, 1)$ are orthogonal,
         with $G = \diag(1, 1 + d^2)$. By
         \cref{change-of-variables:prop:injective} the density with
@@ -1252,8 +1305,8 @@ The law of the next pose is the push-forward $\psi_\#(\rho\lambda^2)$.
         \]
         an ordinary integral in the plane, and by
         \cref{change-of-variables:prop:testfunctions} these numbers
-        determine the law. This is how filters for robot localization
-        compute with it: they push samples of $(d, \phi)$ through
+        determine the law. This is how particle filters for robot
+        localization compute with it: they push samples of $(d, \phi)$ through
         $\psi$.
 \end{enumerate}
 \end{example}
@@ -1284,8 +1337,8 @@ Let $\mathcal D(\R^n)$ be the space of $C^\infty$ functions
 $\R^n\to\R$ that vanish outside a bounded set, the \emph{test
 functions}. A \emph{distribution} is a linear map
 $T:\mathcal D(\R^n)\to\R$, written $\varphi\mapsto\langle T,
-\varphi\rangle$, such that for every closed ball $K$ there are $C$ and
-$m$ with
+\varphi\rangle$, such that for every closed ball $K$ there are $C\geq0$ and
+an integer $m\geq0$ with
 \[
   \abs{\langle T, \varphi\rangle}
   \leq C\sum_{\abs\alpha\leq m}\sup\abs{\partial^\alpha\varphi}
@@ -1344,7 +1397,7 @@ it had a density:
   p(y) = \int\delta\bigl(y - \psi(z)\bigr)\,\rho(z)\,\dd z .
 \]
 When the push-forward has no density, as for the robot, this $p$ is not
-a function of $y$, and $\delta(y - \psi(z))$ has no value at any point.
+a function of $y$, and neither is $\delta(y - \psi(z))$.
 The formula means: for every test function $\varphi$,
 \[
   \int\varphi(y)\,p(y)\,\dd y
@@ -1367,15 +1420,15 @@ smaller than the data space have no density, so their likelihood
 cannot be computed; but by
 \cref{change-of-variables:prop:testfunctions} a model is equal to the
 data distribution as soon as the two give the same integrals to every
-test function. Training methods that compare a model $\mu_\theta$ with
+continuous function that vanishes outside a bounded set. Training methods that compare a model $\mu_\theta$ with
 the data $\nu$ use exactly this: they look for a function $\varphi$
 in a class $\mathcal F$ on which $\int\varphi\,\dd\mu_\theta$ and
 $\int\varphi\,\dd\nu$ differ most, and reduce that difference. With
 $\mathcal F$ the functions of Lipschitz constant at most $1$, and for
-laws with a finite first moment, $\int\abs y\,\dd\mu(y) < \infty$, the
+laws with a finite first moment, $\int\norm y\,\dd\mu(y) < \infty$, the
 largest difference is the Wasserstein distance $W_1$ (C.~Villani,
 \emph{Optimal Transport, Old and New}, Remark~6.5), the quantity that the
-Wasserstein GAN estimates with a neural network as $\varphi$
+Wasserstein GAN approximates with a neural network as $\varphi$
 (M.~Arjovsky, S.~Chintala and L.~Bottou, Wasserstein generative
 adversarial networks, ICML, 2017). Both integrals are expectations, so
 they are estimated by averages over samples: no density is ever
@@ -1401,10 +1454,10 @@ orientation.
 \Cref{ch:multilinear-algebra,ch:differential-forms} introduce objects
 that transform with $\det Dg$ itself, differential forms, which can be
 integrated over oriented manifolds without any metric. Second, the
-divergence: the derivative of $\ln\abs{\det Dg_t}$ along a flow is the
+divergence: the derivative of $\log\abs{\det Dg_t}$ along a flow is the
 divergence of the velocity field, which governs how densities evolve
-in \cref{ch:odes-flows} and what the boundary term is in Stokes'
-theorem (\cref{ch:stokes}).
+in \cref{ch:odes-flows}, and whose integral over a domain is, by Stokes'
+theorem, an integral over its boundary (\cref{ch:stokes}).
 
 \paragraph{Sources.} The proof of the theorem, through the inequality
 $\lambda(g(A))\leq\int_A\abs{\det Dg}$ on cubes and its application to
@@ -1442,8 +1495,9 @@ with PyTorch in \notebook{20-change-of-variables.ipynb}.
         $\int_Vf(y)\,\dd y = \int_Uf(g(x))\abs{\det Dg(x)}\,\dd x$, and
         $\lambda(g(A)) = \int_A\abs{\det Dg}\,\dd\lambda$.
   \item If $\mu$ has density $p$, then $g_\#\mu$ has density
-        $q(g(x)) = p(x)/\abs{\det Dg(x)}$. Densities are not functions:
-        their modes move under a change of variables.
+        $q(g(x)) = p(x)/\abs{\det Dg(x)}$. Densities do not
+        transform as functions do: in general their modes are not carried
+        along.
   \item Polar coordinates: $\dd x\,\dd y = r\,\dd r\,\dd\theta$, and in
         $\R^n$, $\dd\lambda = r^{n-1}\,\dd r\,\dd\sigma$.
   \item The volume of a piece of submanifold is
@@ -1453,13 +1507,14 @@ with PyTorch in \notebook{20-change-of-variables.ipynb}.
   \item $\sigma(S^{n-1}) = 2\pi^{n/2}/\Gamma(\frac n2)$; in high
         dimension the volume of a ball is near its surface and a
         Gaussian sample is at distance about $\sqrt n$ from the mean.
-  \item A measure is determined by its integrals of continuous test
-        functions, so a law without a density, such as a push-forward
+  \item A Borel measure finite on bounded sets is determined by its
+        integrals of continuous functions that vanish outside a bounded
+        set, so a law without a density, such as a push-forward
         onto a submanifold, is handled as the functional
         $\varphi\mapsto\int\varphi\,\dd\mu$. Schwartz's distributions are
         such functionals on smooth test functions; the positive ones are
         measures, and $\delta$ is the simplest.
-  \item Flows: $\ln p_\theta(x) = \ln p_Z(z) - \ln\abs{\det Dg_\theta(z)}$.
+  \item Flows: $\log p_\theta(x) = \log p_Z(z) - \log\abs{\det Dg_\theta(z)}$.
         The measure $\sqrt{\det F}\,\dd\theta$ of the Fisher metric does
         not depend on the parametrization.
 \end{itemize}
@@ -1469,8 +1524,8 @@ with PyTorch in \notebook{20-change-of-variables.ipynb}.
 \addcontentsline{toc}{section}{Exercises}
 
 \begin{exercise}\label{change-of-variables:exr:1}
-Compute the area of the ellipse $\{x^2/a^2 + y^2/b^2\leq1\}$, and the
-volume of the ellipsoid $\{x\in\R^n : x^\top\Sigma^{-1}x\leq1\}$ for a
+Compute the area of the ellipse $\{x^2/a^2 + y^2/b^2\leq1\}$,
+$a, b > 0$, and the volume of the ellipsoid $\{x\in\R^n : x^\top\Sigma^{-1}x\leq1\}$ for a
 symmetric positive definite $\Sigma$, in terms of the volume $\omega_n$
 of the unit ball.
 \solutionlink{change-of-variables:exr:1}
@@ -1479,7 +1534,7 @@ of the unit ball.
 \begin{exercise}\label{change-of-variables:exr:2}
 \begin{enumerate}
   \item Compute $\int_{\R^2}(1 + \norm x^2)^{-2}\,\dd x$.
-  \item In $\R^n$, for which $a > 0$ is $\norm x^{-a}$ integrable on the
+  \item In $\R^n$, $n\geq2$, for which $a > 0$ is $\norm x^{-a}$ integrable on the
         unit ball? Outside it?
 \end{enumerate}
 \solutionlink{change-of-variables:exr:2}
@@ -1488,17 +1543,17 @@ of the unit ball.
 \begin{exercise}\label{change-of-variables:exr:3}
 Let $U_1, U_2$ be independent and uniform on $(0, 1)$.
 \begin{enumerate}
-  \item Find the densities of $-\ln U_1$ and of $U_1^2$.
+  \item Find the densities of $-\log U_1$ and of $U_1^2$.
   \item (Box--Muller.) Show that
-        $Z_1 = \sqrt{-2\ln U_1}\cos(2\pi U_2)$ and
-        $Z_2 = \sqrt{-2\ln U_1}\sin(2\pi U_2)$ are independent standard
+        $Z_1 = \sqrt{-2\log U_1}\cos(2\pi U_2)$ and
+        $Z_2 = \sqrt{-2\log U_1}\sin(2\pi U_2)$ are independent standard
         Gaussian variables.
 \end{enumerate}
 \solutionlink{change-of-variables:exr:3}
 \end{exercise}
 
 \begin{exercise}\label{change-of-variables:exr:4}
-Let $X\sim N(m, s^2)$ and $Y = e^X$. Find the density of $Y$, its mode
+Let $X\sim N(m, s^2)$, $s > 0$, and $Y = e^X$. Find the density of $Y$, its mode
 and its median, and compare them with the images of the mode and of the
 median of $X$.
 \solutionlink{change-of-variables:exr:4}
@@ -1509,8 +1564,8 @@ Let $\Sigma = LL^\top$ with $L$ lower triangular with positive diagonal
 (the Cholesky factor). Show that the logarithm of the Gaussian density
 of \cref{change-of-variables:ex:gauss} is
 \[
-  \ln q(x) = -\tfrac12\norm{L^{-1}(x - m)}^2 - \sum_i\ln L_{ii}
-  - \tfrac n2\ln(2\pi) ,
+  \log q(x) = -\tfrac12\norm{L^{-1}(x - m)}^2 - \sum_i\log L_{ii}
+  - \tfrac n2\log(2\pi) ,
 \]
 and explain why this is how it is computed in practice.
 \solutionlink{change-of-variables:exr:5}
@@ -1518,7 +1573,8 @@ and explain why this is how it is computed in practice.
 
 \begin{exercise}\label{change-of-variables:exr:6}
 For the coupling layer $y_1 = x_1$, $y_2 = x_2\odot e^{s(x_1)} + t(x_1)$
-on $\R^{d}\times\R^{n-d}$:
+on $\R^{d}\times\R^{n-d}$, with $s$ and $t$ of class $C^1$ from $\R^d$ to
+$\R^{n-d}$:
 \begin{enumerate}
   \item write the Jacobian matrix in blocks and its determinant;
   \item write the inverse map;
@@ -1544,7 +1600,7 @@ on $\R^{d}\times\R^{n-d}$:
 \begin{enumerate}
   \item Compute $\sigma(S^{n-1})$ and the volume of the unit ball for
         $n = 2, 3, 4$. What happens to the volume as $n\to\infty$?
-  \item For a standard Gaussian point $x$ of $\R^n$, compute
+  \item For a standard Gaussian point $x$ of $\R^n$, $n\geq2$, compute
         $\E[\norm x^2]$ and the mode of the density of $\norm x$.
 \end{enumerate}
 \solutionlink{change-of-variables:exr:8}
@@ -1557,7 +1613,7 @@ $(0, 1)$.
   \item Compute the total mass of $\sqrt{F(\theta)}\,\dd\theta$, and
         relate it to \cref{natural-gradient:prop:sphere}.
   \item Compute the Fisher information in the parameter
-        $\eta = \ln\frac\theta{1 - \theta}$ and check that
+        $\eta = \log\frac\theta{1 - \theta}$ and check that
         $\sqrt{F}\,\dd\theta$ and $\sqrt{F_\eta}\,\dd\eta$ are the same
         measure.
   \item What is the density, in $\eta$, of the prior that is uniform
@@ -1576,7 +1632,8 @@ $(0, 1)$.
         let $\varphi_k(x) = \beta(x)\sin(kx)$. Compute
         $\langle\delta_0', \varphi_k\rangle$ and bound
         $\sup\abs{\varphi_k}$.
-  \item Conclude that there is no measure $\mu$ with
+  \item Conclude that there is no Borel measure $\mu$ finite on bounded
+        sets with
         $\langle\delta_0', \varphi\rangle = \int\varphi\,\dd\mu$ for
         every test function $\varphi$.
   \item Show that

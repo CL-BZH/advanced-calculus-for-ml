@@ -2901,7 +2901,9 @@ The linear map $g(u, v) = (au, bv)$ sends the unit disc onto the
 ellipse and has determinant $ab$: the area is $\pi ab$
 (\cref{change-of-variables:cor:sets}, or already
 \cref{measures:thm:linear}). For the ellipsoid write
-$\Sigma = LL^\top$; then $x^\top\Sigma^{-1}x = \norm{L^{-1}x}^2$, so the
+$\Sigma = LL^\top$ with $L$ invertible (for example the Cholesky
+factor, \cref{inner-products:cor:cholesky});
+then $x^\top\Sigma^{-1}x = \norm{L^{-1}x}^2$, so the
 ellipsoid is the image of the unit ball by $L$, of volume
 $\abs{\det L}\,\omega_n = \sqrt{\det\Sigma}\;\omega_n$.
 
@@ -2920,19 +2922,24 @@ $\abs{\det L}\,\omega_n = \sqrt{\det\Sigma}\;\omega_n$.
 
 \solution{change-of-variables:exr:3}
 \begin{enumerate}
-  \item $g(u) = -\ln u$ is a diffeomorphism of $(0, 1)$ onto
+  \item $g(u) = -\log u$ is a diffeomorphism of $(0, 1)$ onto
         $(0, \infty)$ with inverse $e^{-y}$, so the density is
         $1\cdot\abs{\frac{\dd}{\dd y}e^{-y}} = e^{-y}$: an exponential
         variable. For $u^2$ the inverse is $\sqrt y$ and the density is
         $\frac1{2\sqrt y}$ on $(0, 1)$.
-  \item Let $R = \sqrt{-2\ln U_1}$ and $\Theta = 2\pi U_2$. The map
+  \item Let $R = \sqrt{-2\log U_1}$ and $\Theta = 2\pi U_2$. The map
         $(u_1, u_2)\mapsto(r, \theta)$ is a diffeomorphism of the open
         square onto $(0, \infty)\times(0, 2\pi)$ with inverse
         $(e^{-r^2/2}, \theta/2\pi)$, whose Jacobian determinant has
         absolute value $re^{-r^2/2}/(2\pi)$: that is the density of
-        $(R, \Theta)$. Then $(Z_1, Z_2) = P(R, \Theta)$, and by
+        $(R, \Theta)$.
+
+        Then $(Z_1, Z_2) = P(R, \Theta)$ with the polar map
+        $P(r, \theta) = (r\cos\theta, r\sin\theta)$, here on
+        $(0, \infty)\times(0, 2\pi)$: it is a diffeomorphism onto the
+        plane without the half-line $\{(x, 0) : x\geq0\}$, a null set. By
         \cref{change-of-variables:thm:pushforward} with
-        $\abs{\det DP} = r$ its density is
+        $\abs{\det DP} = r$, the density of $(Z_1, Z_2)$ is
         \[
           \frac{re^{-r^2/2}}{2\pi}\cdot\frac1r
           = \frac{e^{-z_1^2/2}}{\sqrt{2\pi}}\cdot
@@ -2942,13 +2949,13 @@ $\abs{\det L}\,\omega_n = \sqrt{\det\Sigma}\;\omega_n$.
 \end{enumerate}
 
 \solution{change-of-variables:exr:4}
-With $g = \exp$ and $g^{-1} = \ln$,
+With $g = \exp$ and $g^{-1} = \log$,
 \[
   q(y) = \frac1{ys\sqrt{2\pi}}
-         \exp\Bigl(-\frac{(\ln y - m)^2}{2s^2}\Bigr) ,
+         \exp\Bigl(-\frac{(\log y - m)^2}{2s^2}\Bigr) ,
   \qquad y > 0 .
 \]
-In the variable $t = \ln y$, $\ln q = -\frac{(t - m)^2}{2s^2} - t$ up to
+In the variable $t = \log y$, $\log q = -\frac{(t - m)^2}{2s^2} - t$ up to
 a constant, which is largest for $t = m - s^2$: the mode of $Y$ is
 $e^{m - s^2}$, smaller than the image $e^m$ of the mode of $X$. The
 median of $Y$ is $e^m$, the image of the median of $X$, because
@@ -2996,14 +3003,28 @@ the diagonal.
 \begin{enumerate}
   \item With $\Gamma(1) = 1$, $\Gamma(\frac32) = \frac{\sqrt\pi}2$ and
         $\Gamma(2) = 1$: the areas are $2\pi$, $4\pi$, $2\pi^2$ and the
-        volumes $\pi$, $\frac43\pi$, $\frac12\pi^2$. As
-        $\Gamma(\frac n2 + 1)$ grows faster than any power
-        $\pi^{n/2}$, the volume of the unit ball tends to $0$; it is
-        largest for $n = 5$. Since the cube $[-1, 1]^n$ has volume
+        volumes $\pi$, $\frac43\pi$, $\frac12\pi^2$.
+
+        Let $\omega_n = \pi^{n/2}/\Gamma(\frac n2 + 1)$ be the volume of
+        the unit ball; for $n = 1$ it is $2$, the length of $[-1, 1]$.
+        Since $\Gamma(\frac n2 + 1) = \frac n2\Gamma(\frac n2)$,
+        \[
+          \omega_n = \frac{2\pi}n\,\omega_{n-2} \qquad(n\geq3) .
+        \]
+        For $n\geq13$ the factor $2\pi/n$ is less than $\frac12$, so along
+        the even $n$ and along the odd $n$ the volume is at least halved at
+        each step: $\omega_n\to0$.
+
+        The factor is greater than $1$ for $n\leq6$ and less than $1$ for
+        $n\geq7$. So the largest volume is $\omega_5$ or $\omega_6$, and
+        $\omega_5 = \frac8{15}\pi^2\approx5.26$ is larger than
+        $\omega_6 = \frac16\pi^3\approx5.17$.
+
+        Since the cube $[-1, 1]^n$ has volume
         $2^n$, the ball fills a vanishing fraction of it.
   \item $\E[\norm x^2] = \sum_i\E[x_i^2] = n$. The density of the
         radius is proportional to $r^{n-1}e^{-r^2/2}$; its logarithm
-        $(n - 1)\ln r - \frac{r^2}2$ has derivative
+        $(n - 1)\log r - \frac{r^2}2$ has derivative
         $\frac{n - 1}r - r$, which vanishes at $r = \sqrt{n - 1}$.
 \end{enumerate}
 
@@ -3013,7 +3034,7 @@ the diagonal.
         $\int_0^1\frac{\dd\theta}{\sqrt{\theta(1 - \theta)}}
         = \int_0^{\pi/2}2\,\dd t = \pi$. The map
         $S(\theta) = 2(\sqrt\theta, \sqrt{1 - \theta})$ sends the model
-        onto a quarter of the circle of radius $2$, of length $\pi$,
+        onto the open quarter, with positive coordinates, of the circle of radius $2$, of length $\pi$,
         and the Fisher metric is the pull-back of the metric of that
         circle: the Riemannian volume is the length along the arc.
   \item $\theta = 1/(1 + e^{-\eta})$ and
@@ -3042,8 +3063,9 @@ the diagonal.
   \item If such a $\mu$ existed, (1) and (2) would give
         $k/e = \abs{\int\varphi_k\,\dd\mu}\leq\mu([-1, 1])/e$ for every
         $k$, which is impossible since $\mu([-1, 1])$ is finite. The
-        functional $\delta_0'$ grows with the slope of $\varphi$, which
-        no integral against a measure can do.
+        functional $\delta_0'$ depends on the slope of $\varphi$ at $0$,
+        and the slope is not bounded by a multiple of
+        $\sup\abs\varphi$.
   \item $\varphi$ is differentiable at $0$, so
         $\varphi(\pm\epsilon) = \varphi(0) \pm \epsilon\varphi'(0)
         + o(\epsilon)$, and
@@ -3052,8 +3074,9 @@ the diagonal.
         The left-hand side is
         $\int\varphi\,\dd\mu_\epsilon$ for the signed combination
         $\mu_\epsilon = (\delta_{-\epsilon} - \delta_\epsilon)/(2\epsilon)$
-        of two point masses, whose total variation $1/\epsilon$ blows
-        up: the limit exists as a functional, not as a measure.
+        of two point masses. The masses $\pm1/(2\epsilon)$ blow up as
+        $\epsilon\to0$: the limit exists as a functional, and by (3) it is
+        not a measure.
 \end{enumerate}
 
 \section{\nameref*{ch:distributions}}
