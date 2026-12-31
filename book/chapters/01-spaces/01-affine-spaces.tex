@@ -23,15 +23,16 @@ You will learn
         vectors react differently when the origin moves;
   \item which combinations of points are meaningful (weights summing to $1$
         give a point, weights summing to $0$ give a vector);
-  \item affine subspaces, convexity, and affine maps $x\mapsto Ax + b$, where
-        $A$ belongs to the map and $b$ to the choice of origins;
+  \item affine subspaces, convexity, and affine maps $x\mapsto Ax + \beta$,
+        where $A$ does not depend on the origins, while $\beta$ changes when
+        an origin moves;
   \item the \emph{origin test}, which detects formulas that secretly depend
         on the origin, such as weight decay.
 \end{itemize}
 \prerequisites{vector spaces, linear maps, bases and matrices, at the level
-of a first course in linear algebra (\linalgbook{}, Chapters~1--3). \Cref{ch:duality} revisits them. All
-vector spaces in this chapter are real; from
-\cref{affine-spaces:sec:coordinates} on they are finite-dimensional.}
+of a first course in linear algebra (\linalgbook{}, Chapters~1--3).
+\Cref{ch:duality} revisits them. All vector spaces in this chapter are real;
+from \cref{affine-spaces:sec:coordinates} on they are finite-dimensional.}
 \end{chapterintro}
 
 \section{Two kinds of data}\label{affine-spaces:sec:two-kinds}
@@ -47,7 +48,7 @@ Some quantities answer the question ``where?'' and others the question
   \item \emph{Temperatures and temperature differences.} A temperature of
         $20^\circ$C is a level on a scale whose zero is conventional.
         ``$5$ degrees warmer'' is a difference. Twice ``$5$ degrees warmer''
-        is ``$10$ degrees warmer'' on every scale with the same unit, but
+        is ``$10$ degrees warmer'', wherever the zero of the scale is, but
         twice $20^\circ$C is $40^\circ$C, whereas the same level reads
         $20 + 273.15 = 293.15$~K, and twice $293.15$~K is $586.3$~K, that
         is, $586.3 - 273.15 = 313.15^\circ$C. Doubling a
@@ -185,10 +186,10 @@ The affine structure does not see them.
 Let $A$ be an $m\times n$ matrix and $b\in\R^m$, and suppose that the set
 $S = \{x\in\R^n : Ax = b\}$ is not empty. If $b\neq0$, $S$ is not a vector
 space: it does not contain $0$, and the sum of two solutions is not a
-solution, since $A(x + y) = 2b$. But the difference of two solutions lies
-in $\ker A$, and a solution plus an element of $\ker A$ is a solution. So
-$S$ is an affine space with direction $\ker A$, and it has no natural
-origin: no solution is more special than another.
+solution, since $A(x + y) = 2b\neq b$. But the difference of two solutions
+lies in $\ker A$, and a solution plus an element of $\ker A$ is a solution. So
+$S$ is an affine space with direction $\ker A$, and this structure singles out
+no solution that could serve as a zero.
 \end{example}
 
 \begin{example}[Probability vectors]\label{affine-spaces:ex:simplex}
@@ -228,6 +229,9 @@ $a - a = 0$, so $a + 0 = a$; and if $b = a + u$ and $c = b + v$, then
 $c - a = (b - a) + (c - b) = u + v$, so $(a + u) + v = a + (u + v)$;
 axiom~3 is the bijection. The one adopted here puts forward
 the operation that an update rule uses.
+
+Some authors also count the empty set as an affine space. Here an affine space
+has at least one point, so that an origin can always be chosen.
 \end{remark}
 
 \section{Origins and coordinates}\label{affine-spaces:sec:coordinates}
@@ -256,19 +260,19 @@ program does. The representation depends on the choices, and points and
 vectors do not react in the same way when the origin changes.
 
 \begin{proposition}[Moving the origin]\label{affine-spaces:prop:origin-change}
-Let $o' = o + w$ be another origin, with the same basis. If a point $a$ has
-coordinates $x$ in the frame $(o; e_1,\dots,e_n)$ and $x'$ in the frame
-$(o'; e_1,\dots,e_n)$, and $w$ has components $\omega$, then
+Let $\tilde o = o + w$ be another origin, with the same basis. If a point $a$
+has coordinates $x$ in the frame $(o; e_1,\dots,e_n)$ and $\tilde x$ in the
+frame $(\tilde o; e_1,\dots,e_n)$, and $w$ has components $\omega$, then
 \[
-  x' = x - \omega .
+  \tilde x = x - \omega .
 \]
 The coordinates of a vector are the same in both frames.
 \end{proposition}
 
 \begin{proof}
 By rule (4) of \cref{affine-spaces:prop:rules} with $u = 0$ and $v = w$,
-$a - o' = (a + 0) - (o + w) = (a - o) - w$. Taking components in the basis
-gives $x' = x - \omega$. The coordinates of a vector are its components in
+$a - \tilde o = (a + 0) - (o + w) = (a - o) - w$. Taking components in the basis
+gives $\tilde x = x - \omega$. The coordinates of a vector are its components in
 the basis, which has not changed.
 \end{proof}
 
@@ -277,19 +281,19 @@ the basis, which has not changed.
 \begin{tikzpicture}[>=Stealth, scale=1.1]
   \fill[bookaccent] (0,0) circle (1.6pt) node[below left] {$o$};
   \fill[bookpitfall] (2.2,0.4) circle (1.6pt) node[below right]
-    {$o' = o + w$};
+    {$\tilde o = o + w$};
   \fill (3.2,2.2) circle (1.6pt) node[above right] {$a$};
   \draw[->, very thick, bookdef] (0,0) -- (2.2,0.4)
     node[midway, below] {$w$};
   \draw[->, thick, bookaccent] (0,0) -- (3.2,2.2)
     node[midway, above left] {$a - o$};
   \draw[->, thick, bookpitfall] (2.2,0.4) -- (3.2,2.2);
-  \node[bookpitfall, anchor=west] at (3.0,1.25) {$a - o' = (a - o) - w$};
+  \node[bookpitfall, anchor=west] at (3.0,1.25) {$a - \tilde o = (a - o) - w$};
   \draw[->, thick] (6.6,0.3) -- (7.9,1.5) node[midway, right] {$\,v$};
 \end{tikzpicture}
-\caption{Moving the origin from $o$ (blue) to $o' = o + w$ (red), where
+\caption{Moving the origin from $o$ (blue) to $\tilde o = o + w$ (red), where
 $w$ is the green arrow. The point $a$ has not moved, but the vector that
-represents it changes from $a - o$ (blue arrow) to $a - o' = (a - o) - w$
+represents it changes from $a - o$ (blue arrow) to $a - \tilde o = (a - o) - w$
 (red arrow). The vector $v$ (black arrow) is attached to no origin, and
 its components are the same in both frames.}
 \label{affine-spaces:fig:origin-change}
@@ -308,11 +312,11 @@ The temperature scales of \cref{affine-spaces:sec:two-kinds} are frames of a
 one-dimensional affine space. Celsius and Kelvin share the basis vector
 (one degree) and differ by the origin, with $\omega = -273.15$ when passing
 from Celsius to Kelvin coordinates: the Kelvin origin, absolute zero, is
-the point $o' = o + w$ that lies $273.15$ degrees below the Celsius origin
+the point $\tilde o = o + w$ that lies $273.15$ degrees below the Celsius origin
 $o$. \Cref{affine-spaces:prop:origin-change} then gives
-$x' = x - \omega = x + 273.15$, so the level of Celsius coordinate $x = 20$
-has Kelvin coordinate $x' = 293.15$, while a difference of $5$ degrees has
-the coordinate $5$ on both scales. Celsius and Fahrenheit differ by both
+$\tilde x = x - \omega = x + 273.15$, so the level of Celsius coordinate $x =
+20$ has Kelvin coordinate $\tilde x = 293.15$, while a difference of $5$ degrees
+has the coordinate $5$ on both scales. Celsius and Fahrenheit differ by both
 the origin and the basis vector.
 
 \section{Affine combinations}\label{affine-spaces:sec:combinations}
@@ -334,16 +338,16 @@ Let $a_1,\dots,a_k\in\Aff$, $\lambda_1,\dots,\lambda_k\in\R$ and $o\in\Aff$.
 \end{proposition}
 
 \begin{proof}
-Replace $o$ by $o' = o + w$. By rule~(4) of \cref{affine-spaces:prop:rules}
-(as in the proof of \cref{affine-spaces:prop:origin-change}),
-$a_i - o' = (a_i - o) - w$, so
+Replace $o$ by $\tilde o = o + w$. By rule~(4) of
+\cref{affine-spaces:prop:rules} (as in the proof of
+\cref{affine-spaces:prop:origin-change}), $a_i - \tilde o = (a_i - o) - w$, so
 \[
-  \sum_i\lambda_i(a_i - o') = \sum_i\lambda_i(a_i - o)
+  \sum_i\lambda_i(a_i - \tilde o) = \sum_i\lambda_i(a_i - o)
   - \Bigl(\sum_i\lambda_i\Bigr)w
 \]
-and, since $o' = o + w$, by axiom 2,
+and, since $\tilde o = o + w$, by axiom 2,
 \[
-  o' + \sum_i\lambda_i(a_i - o')
+  \tilde o + \sum_i\lambda_i(a_i - \tilde o)
   = o + \Bigl(w + \sum_i\lambda_i(a_i - o)
   - \Bigl(\sum_i\lambda_i\Bigr)w\Bigr)
   = \Bigl(o + \sum_i\lambda_i(a_i - o)\Bigr)
@@ -379,42 +383,48 @@ is the second difference $a - 2b + c$. The expression $2a - b$ (weights $2$
 and $-1$) is a point: computed with the origin $a$ it is
 $a + 2(a - a) - (b - a) = a - (b - a)$, the reflection of $b$ through $a$.
 The expressions
-$a + b$ and $2a$ have total weight $2$ and are not defined. In the plane,
-take a frame with origin $o$ in which $a$ and $b$ have coordinates $(1, 2)$
-and $(3, 1)$, and a second origin $o'$ with coordinates $(1, 1)$. Computed
-from $o$, the ``sum'' is the point of coordinates $(4, 3)$. Computed from
-$o'$, the new coordinates of $a$ and $b$ are $(0, 1)$ and $(2, 0)$, their
-sum is $(2, 1)$, which is the point of old coordinates
-$(2, 1) + (1, 1) = (3, 2)$. Here $w = o' - o$ has components $(1, 1)$, and
+$a + b$ and $2a$ have total weight $2$ and are not defined.
+\end{example}
+
+\Needspace{26\baselineskip}
+\begin{example}[The ``sum'' of two points, computed from two origins]
+\label{affine-spaces:ex:two-origins}
+In the plane, take a frame with origin $o$ in which $a$ and $b$ have coordinates
+$(1, 2)$ and $(3, 1)$, and a second origin $\tilde o$ with coordinates $(1, 1)$.
+Computed from $o$, the ``sum'' is the point of coordinates $(4, 3)$. Computed
+from $\tilde o$, the new coordinates of $a$ and $b$ are $(0, 1)$ and $(2, 0)$,
+their sum is $(2, 1)$, which is the point of old coordinates
+$(2, 1) + (1, 1) = (3, 2)$. Here $w = \tilde o - o$ has components $(1, 1)$, and
 the second result minus the first is $(3, 2) - (4, 3) = (-1, -1)$, the
 components of $-w$: this is the shift $(1 - \sum_i\lambda_i)w = (1 - 2)w$
-found in the proof of \cref{affine-spaces:prop:affine-comb}. The
-midpoint is the same point in both computations: from $o$, its coordinates
-are $\frac12(1, 2) + \frac12(3, 1) = (2, 1.5)$; from $o'$, its new
+found in the proof of \cref{affine-spaces:prop:affine-comb}.
+
+The midpoint is the same point in both computations: from $o$, its coordinates
+are $\frac12(1, 2) + \frac12(3, 1) = (2, 1.5)$; from $\tilde o$, its new
 coordinates are $\frac12(0, 1) + \frac12(2, 0) = (1, 0.5)$, that is, old
 coordinates $(1, 0.5) + (1, 1) = (2, 1.5)$
 (\cref{affine-spaces:fig:sum-midpoint}).
 \end{example}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.25]
   % parallelogram built from the origin o
   \draw[dashed, bookaccent] (0,0) -- (1,2) -- (4,3) -- (3,1) -- cycle;
-  % parallelogram built from the origin o'
+  % parallelogram built from the origin \tilde o
   \draw[dotted, thick, bookpitfall] (1,1) -- (1,2) -- (3,2) -- (3,1) -- cycle;
   \draw[thin, gray] (1,2) -- (3,1);
   \fill[bookaccent] (0,0) circle (1.6pt) node[below left] {$o$};
-  \fill[bookpitfall] (1,1) circle (1.6pt) node[below left] {$o'$};
+  \fill[bookpitfall] (1,1) circle (1.6pt) node[below left] {$\tilde o$};
   \fill (1,2) circle (1.6pt) node[above left] {$a$};
   \fill (3,1) circle (1.6pt) node[below right] {$b$};
   \fill[bookaccent] (4,3) circle (1.6pt) node[above right] {$s$};
-  \fill[bookpitfall] (3,2) circle (1.6pt) node[above right] {$s'$};
+  \fill[bookpitfall] (3,2) circle (1.6pt) node[above right] {$\tilde s$};
   \fill[bookdef] (2,1.5) circle (2pt) node[above right] {$m$};
 \end{tikzpicture}
 \caption{The ``sum'' of two points depends on the origin used to compute it:
-$s$ is ``$a + b$'' computed from $o$ (blue, dashed) and $s'$ is
-``$a + b$'' computed from $o'$ (red, dotted). The midpoint
+$s$ is ``$a + b$'' computed from $o$ (blue, dashed) and $\tilde s$ is
+``$a + b$'' computed from $\tilde o$ (red, dotted). The midpoint
 $m = \frac12a + \frac12b$ (green) does not depend on the origin: it is the
 centre of both parallelograms.}
 \label{affine-spaces:fig:sum-midpoint}
@@ -464,16 +474,22 @@ $f:C\to\R$ on a convex set is \emph{convex} if
 \]
 \end{definition}
 
-Convexity is therefore an affine notion. It needs neither an origin nor a
-way to measure lengths and angles, and it will be available long before
-inner products enter in \cref{ch:inner-products}. The domain $C$ of a
+The empty set and the sets with one point are convex: the condition asks
+nothing of the first, and $(1 - t)a + ta = a$ for the others.
+
+Convexity is an affine notion. It needs neither an origin nor a
+way to measure lengths and angles, and it is available before
+inner products enter in \cref{ch:inner-products}.
+
+\Needspace{18\baselineskip}
+The domain $C$ of a
 convex function is required to be convex so that the point
 $(1 - t)a + tb$, at which $f$ is evaluated, belongs to $C$. The inequality
 says that between $a$ and $b$ the graph of $f$ lies on or below the chord
 joining $(a, f(a))$ to $(b, f(b))$
 (\cref{affine-spaces:fig:convex}).
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \noindent
 \begin{tikzpicture}[>=Stealth, scale=0.95]
   \draw[thick, bookaccent, fill=bookaccent!8] (1.5,0.9) ellipse
@@ -518,8 +534,8 @@ at most the value $(1 - t)f(a) + tf(b)$ read on the chord (green dot).}
 \end{figure}
 
 \begin{mlthread}[Machine learning: averages of models]
-Several common techniques average parameter vectors, and all of them are
-affine combinations.
+Several common techniques average the parameters of models, and all of them
+are affine combinations.
 \begin{itemize}
   \item \emph{Iterate averaging}, $\bar\theta_K = \frac1K\sum_{k=1}^K\theta_k$
         (Polyak and Juditsky, 1992), and its variants along a training run
@@ -539,19 +555,21 @@ affine combinations.
         on the points is $1 - \sum_i\lambda_i + \sum_i\lambda_i = 1$.
 \end{itemize}
 On the data side, \emph{mixup} (Zhang et al., 2018) trains on convex
-combinations $(1 - t)x_i + tx_j$ of pairs of inputs, and centring a data
-set replaces the points $x_i$ by the vectors $x_i - \bar x$, where
-$\bar x = \frac1n\sum_ix_i$ is their mean. A covariance matrix is built
+combinations $(1 - t)x_i + tx_j$ of pairs of inputs, with the same
+combination of their labels.
+
+Centring a data set replaces the points $x_i$ by the vectors $x_i - \bar x$,
+where $\bar x = \frac1n\sum_ix_i$ is their mean. A covariance matrix is built
 from these vectors, which is why it does not depend on the origin.
 \end{mlthread}
 
 \section{Affine subspaces}\label{affine-spaces:sec:subspaces}
 
-The solutions of a linear system (\cref{affine-spaces:ex:system}) and
-the probability vectors (\cref{affine-spaces:ex:simplex}) are lines,
-planes or hyperplanes that need not pass through any distinguished
-point. They are the flat pieces of an affine space: one point, plus all
-the displacements of a linear subspace.
+The set $S$ of solutions of a linear system
+(\cref{affine-spaces:ex:system}) and the hyperplane $H$ that contains the
+probability vectors (\cref{affine-spaces:ex:simplex}) are flat subsets of
+$\R^n$ that need not pass through $0$. Each of them consists of one point,
+plus all the displacements of a linear subspace.
 
 \begin{definition}[Affine subspace]\label{affine-spaces:def:subspace}
 A non-empty subset $\Bff\subset\Aff$ is an \emph{affine subspace} if there
@@ -561,6 +579,10 @@ are a point $b\in\Bff$ and a linear subspace $W\subset V$ such that
 \]
 \end{definition}
 
+With this definition the empty set is not an affine subspace; some books
+admit it.
+
+\Needspace{15\baselineskip}
 \Cref{affine-spaces:fig:subspace} shows two such subspaces of the plane,
 built on the same line $W$ of displacements from two different points.
 
@@ -570,12 +592,12 @@ built on the same line $W$ of displacements from two different points.
   \draw[thick, bookaccent] (-0.6,-0.3) -- (5.4,2.7)
     node[right] {$\Bff = b + W$};
   \draw[thick, bookaccent!50] (0.4,-1.5) -- (6.4,1.5)
-    node[right] {$\Bff' = b' + W$};
+    node[right] {$\mathcal D = d + W$};
   \fill (1,0.5) circle (1.6pt) node[above left] {$b$};
   \fill (3,1.5) circle (1.6pt) node[above left] {$c$};
   \draw[->, very thick, bookdef] (1,0.5) -- (3,1.5)
     node[midway, below right] {$c - b\in W$};
-  \fill (2,-0.7) circle (1.6pt) node[below right] {$b'$};
+  \fill (2,-0.7) circle (1.6pt) node[below right] {$d$};
 \end{tikzpicture}
 \caption{An affine subspace is a point plus a linear subspace of
 displacements. Two parallel lines share the direction $W$; neither of them
@@ -586,8 +608,8 @@ is a vector space, and neither contains a preferred point.}
 \begin{proposition}\label{affine-spaces:prop:subspace}
 Let $\Bff = b + W$ be an affine subspace of $\Aff$.
 \begin{enumerate}
-  \item For every $b'\in\Bff$, $\Bff = b' + W$, and
-        $W = \{c - b' : c\in\Bff\}$. In particular $W$ is determined by
+  \item For every $p\in\Bff$, $\Bff = p + W$, and
+        $W = \{c - p : c\in\Bff\}$. In particular $W$ is determined by
         $\Bff$; it is called the \emph{direction} of $\Bff$.
   \item With the operation of $\Aff$ restricted to $\Bff\times W$, $\Bff$ is
         an affine space with direction $W$.
@@ -595,20 +617,21 @@ Let $\Bff = b + W$ be an affine subspace of $\Aff$.
 \end{proposition}
 
 \begin{proof}
-(1) Write $b' = b + w_0$ with $w_0\in W$. For $w\in W$,
-$b' + w = b + (w_0 + w)\in b + W$ and $b + w = b' + (w - w_0)\in b' + W$,
-because $W$ is a linear subspace. So $b + W = b' + W$. Then
-$\{c - b' : c\in\Bff\} = \{(b' + w) - b' : w\in W\} = W$.
+(1) Write $p = b + w_0$ with $w_0\in W$. For $w\in W$,
+$p + w = b + (w_0 + w)\in b + W$ and $b + w = p + (w - w_0)\in p + W$,
+because $W$ is a linear subspace. So $b + W = p + W$. Then
+$\{c - p : c\in\Bff\} = \{(p + w) - p : w\in W\} = W$.
 
-(2) By (1), $b' + w\in\Bff$ for all $b'\in\Bff$ and $w\in W$, so the
-operation is well defined. Axioms 1 and 2 hold in $\Bff$ because they hold
-in $\Aff$. For axiom 3, let $b', c\in\Bff$. By (1), $c - b'\in W$, and it is
-the only vector of $V$, hence of $W$, that leads from $b'$ to $c$.
+(2) The set $\Bff$ is not empty, since it contains $b$. By (1),
+$p + w\in\Bff$ for all $p\in\Bff$ and $w\in W$, so the operation maps
+$\Bff\times W$ into $\Bff$. Axioms 1 and 2 hold in $\Bff$ because they hold
+in $\Aff$. For axiom 3, let $p, c\in\Bff$. By (1), $c - p\in W$, and it is
+the only vector of $V$, hence of $W$, that leads from $p$ to $c$.
 \end{proof}
 
-Affine subspaces of dimension $0$, $1$ and $n - 1$ are the points, the
-\emph{lines} and the \emph{hyperplanes} of $\Aff$. Two affine subspaces with
-the same direction are \emph{parallel}, like the two lines of
+Affine subspaces of dimension $0$, $1$ and $n - 1$ are the sets with one
+point, the \emph{lines} and the \emph{hyperplanes} of $\Aff$. Two affine
+subspaces with the same direction are \emph{parallel}, like the two lines of
 \cref{affine-spaces:fig:subspace}. The spaces $S$ and $H$ of
 \cref{affine-spaces:ex:system,affine-spaces:ex:simplex} are affine
 subspaces of $\R^n$.
@@ -644,31 +667,26 @@ not the affine combination $3(1, 0) - 2(0, 0) = (3, 0)$: it is convex,
 and it is not an affine subspace.
 \end{example}
 
-\begin{definition}[Affine hull, convex hull]
+\begin{definition}[Affine hull, convex hull]\label{affine-spaces:def:hulls}
 The \emph{affine hull} $\aff(S)$ of a non-empty set $S\subset\Aff$ is the
 set of all affine combinations of points of $S$, and its \emph{convex hull}
 $\conv(S)$ is the set of all convex combinations of points of $S$.
 \end{definition}
 
-\paragraph{The affine hull is the smallest affine subspace containing
-$S$.} By \cref{affine-spaces:prop:associativity}, an affine combination of
-affine combinations of points of $S$ is again an affine combination of
-points of $S$ (list together the finitely many points used by all of them,
-with the weight $0$ on the points that a combination does not use).
-Therefore, by \cref{affine-spaces:prop:subspace-comb}, $\aff(S)$ is an
-affine subspace. Every affine subspace that contains $S$ contains all the
-affine combinations of points of $S$, again by
-\cref{affine-spaces:prop:subspace-comb}, that is, it contains $\aff(S)$.
+\begin{proposition}[Convex sets and convex combinations]
+\label{affine-spaces:prop:convex-comb}
+A subset $C\subset\Aff$ is convex if and only if every convex combination of
+points of $C$ belongs to $C$.
+\end{proposition}
 
-\paragraph{The convex hull is the smallest convex set containing $S$.}
-The set $\conv(S)$ is convex: a point of the segment joining two convex
-combinations of points of $S$ is a convex combination of convex
-combinations, and the weights $\sum_j\mu_j\lambda_{ji}$ produced by
-\cref{affine-spaces:prop:associativity} are non-negative when the
-$\lambda_{ji}$ and the $\mu_j$ are. It remains to show that a convex set
-$C$ that contains $S$ contains $\conv(S)$, and for this that $C$ contains
-every convex combination $\sum_{i=1}^k\lambda_ia_i$ of its own points. The
-proof is by induction on $k$. For $k = 1$ the combination is $a_1$. Let
+\begin{proof}
+If every convex combination of points of $C$ belongs to $C$, then in
+particular $(1 - t)a + tb\in C$ for all $a, b\in C$ and $t\in[0, 1]$, so $C$
+is convex.
+
+Conversely, let $C$ be convex. We show by induction on $k$ that $C$ contains
+every convex combination $\sum_{i=1}^k\lambda_ia_i$ of $k$ of its points. For
+$k = 1$ the combination is $a_1$. Let
 $k\geq2$ and suppose the claim holds for combinations of $k - 1$ points.
 If $\lambda_k = 1$, the other weights are non-negative and sum to $0$, so
 they vanish, and the combination is $a_k\in C$. If $\lambda_k\neq1$, then
@@ -687,6 +705,39 @@ $a_k$ and the weights $1 - \lambda_k$ and $\lambda_k$),
 \]
 The left-hand side is a point of the segment $[b, a_k]$; hence, since $C$
 is convex, $\sum_{i\leq k}\lambda_ia_i\in C$.
+\end{proof}
+
+\begin{proposition}[The hulls are the smallest sets of their kind]
+\label{affine-spaces:prop:hulls}
+Let $S\subset\Aff$ be a non-empty set.
+\begin{enumerate}
+  \item $\aff(S)$ is an affine subspace that contains $S$, and every affine
+        subspace that contains $S$ contains $\aff(S)$.
+  \item $\conv(S)$ is a convex set that contains $S$, and every convex set
+        that contains $S$ contains $\conv(S)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Both hulls contain $S$, because a point $a\in S$ is the combination $1\,a$.
+
+(1) By \cref{affine-spaces:prop:associativity}, an affine combination of
+affine combinations of points of $S$ is again an affine combination of
+points of $S$ (list together the finitely many points used by all of them,
+with the weight $0$ on the points that a combination does not use).
+Therefore, by \cref{affine-spaces:prop:subspace-comb}, $\aff(S)$ is an
+affine subspace. Every affine subspace that contains $S$ contains all the
+affine combinations of points of $S$, again by
+\cref{affine-spaces:prop:subspace-comb}, that is, it contains $\aff(S)$.
+
+(2) A point of the segment joining two convex
+combinations of points of $S$ is a convex combination of convex
+combinations, and the weights $\sum_j\mu_j\lambda_{ji}$ produced by
+\cref{affine-spaces:prop:associativity} are non-negative when the
+$\lambda_{ji}$ and the $\mu_j$ are; therefore $\conv(S)$ is convex. By
+\cref{affine-spaces:prop:convex-comb}, a convex set that contains $S$ contains
+every convex combination of points of $S$, that is, it contains $\conv(S)$.
+\end{proof}
 
 For instance, a point $p = (p_1,\dots,p_n)$ of $\R^n$ is the combination
 $\sum_ip_ie_i$ of the points $e_1,\dots,e_n$ (whose columns form the identity
@@ -764,7 +815,7 @@ Let $a = o + u$ be any point. By axiom 2 and the linearity of $L$,
 \end{proof}
 
 \paragraph{In coordinates.} Choose frames $(o; e_1,\dots,e_n)$ of $\Aff$ and
-$(q; e'_1,\dots,e'_m)$ of $\Bff$. Let $A$ be the matrix of $\lin f$ in the
+$(q; h_1,\dots,h_m)$ of $\Bff$. Let $A$ be the matrix of $\lin f$ in the
 two bases and let $\beta$ be the coordinates of the point $f(o)$, that is,
 the components of $f(o) - q$. If $a$ has coordinates $x$, then
 $f(a) = f(o) + \lin f(a - o)$, so
@@ -774,13 +825,18 @@ are
   y = Ax + \beta .
 \]
 Conversely, by \cref{affine-spaces:prop:one-point}, every map of this form
-is affine. Now move the origin of $\Aff$ by a vector of components
+is affine.
+
+Now move the origin of $\Aff$ by a vector of components
 $\omega$: by \cref{affine-spaces:prop:origin-change} the new coordinates
-of $a$ are $x' = x - \omega$, so $x = x' + \omega$ and
+of $a$ are $\tilde x = x - \omega$, so $x = \tilde x + \omega$ and
 \[
-  y = A(x' + \omega) + \beta = Ax' + (\beta + A\omega) .
+  y = A(\tilde x + \omega) + \beta = A\tilde x + (\beta + A\omega) .
 \]
-The matrix has not changed; the constant term has.
+The matrix has not changed; the constant term has changed by $A\omega$. If
+it is the origin $q$ of $\Bff$ that moves, by a vector of components $\kappa$,
+the new coordinates of $f(a)$ are $y - \kappa = Ax + (\beta - \kappa)$: again
+only the constant term changes.
 
 \begin{keyidea}
 In $y = Ax + \beta$, the matrix $A$ represents the linear part of the map
@@ -858,7 +914,8 @@ Hence $f^{-1}(b + w) = f^{-1}(b) + (\lin f)^{-1}(w)$, and
 $(\lin f)^{-1}$ is linear, so $f^{-1}$ is affine with linear part
 $(\lin f)^{-1}$.
 
-(3) By axiom 2, $\tau_u(a + v) = a + v + u = \tau_u(a) + v$. Conversely, if
+(3) By axiom 2 and the commutativity of the addition of $V$,
+$\tau_u(a + v) = a + (v + u) = a + (u + v) = \tau_u(a) + v$. Conversely, if
 $\lin f = \id_V$ then, by rule (4) of \cref{affine-spaces:prop:rules},
 $f(a + v) - (a + v) = (f(a) + v) - (a + v) = f(a) - a$ for all $v$. So the
 vector $u = f(a) - a$ is the same for all points, and $f = \tau_u$.
@@ -886,14 +943,17 @@ rule (1) of \cref{affine-spaces:prop:rules} this equals $c$ if and only if
 $\lin f(v) = 0$. So $f^{-1}(c) = a_0 + \ker\lin f$.
 \end{proof}
 
+\Needspace{23\baselineskip}
 \begin{example}[Level sets of an affine function]
 \label{affine-spaces:ex:fibre}
 For $f(x, y) = x + 2y - 3$ on $\R^2$, the level set $f^{-1}(0)$ is the
 line through $(3, 0)$ with direction $\ker\lin f = \{(u, v) : u + 2v =
 0\}$, spanned by $(2, -1)$. All the level sets $f^{-1}(c)$ are parallel
-to it (\cref{affine-spaces:fig:fibre}). For $f(x, y) = (x + y, 2x + 2y)$ from $\R^2$ to $\R^2$, the level
-set of $(1, 3)$ is empty, since every value has second coordinate twice
-the first.
+to it (\cref{affine-spaces:fig:fibre}).
+
+For $f(x, y) = (x + y, 2x + 2y)$ from
+$\R^2$ to $\R^2$, the level set of $(1, 3)$ is empty, since every value has
+second coordinate twice the first.
 \end{example}
 
 \begin{figure}[H]
@@ -937,6 +997,10 @@ and
   f^k(a) - c = (\lin f)^k(a - c)
 \]
 for every point $a$ and every $k\geq0$.
+
+If $1$ is an eigenvalue of $\lin f$, then $f$ has either no fixed point or
+infinitely many, and in the second case they form an affine subspace with
+direction $\ker(\id_V - \lin f)$.
 \end{proposition}
 
 \begin{proof}
@@ -953,12 +1017,18 @@ $f^k(a) = c + (\lin f)^k(a - c)$, then
   f^{k+1}(a) = f\bigl(c + (\lin f)^k(a - c)\bigr)
   = c + \lin f\bigl((\lin f)^k(a - c)\bigr)
   = c + (\lin f)^{k+1}(a - c) .
-\qedhere
 \]
+
+Suppose now that $1$ is an eigenvalue of $\lin f$ and that $f$ has a fixed
+point $c$. For $v\in V$, $f(c + v) = c + \lin f(v)$, so $c + v$ is fixed if
+and only if $\lin f(v) = v$. Therefore the set of fixed points is
+$c + \ker(\id_V - \lin f)$; since this kernel contains a vector $v\neq0$, the
+points $c + tv$, $t\in\R$, are infinitely many fixed points.
 \end{proof}
 
 \begin{pitfall}[When $1$ is an eigenvalue of the linear part]
-The hypothesis cannot be dropped, and both conclusions can fail. A
+When $1$ is an eigenvalue of $\lin f$, the fixed point may fail to exist, and it
+may fail to be unique. A
 translation $\tau_u$ with $u\neq0$ has linear part $\id_V$, of which $1$ is
 an eigenvalue, and it has no fixed point, since $a + u = a$ only for
 $u = 0$ (\cref{affine-spaces:prop:rules}~(1)). The identity map of $\Aff$
@@ -966,12 +1036,18 @@ has the same linear part, and every point is fixed. On $\R^2$, the map
 $f(x, y) = (x, \frac12y + 1)$ has linear part $(u, v)\mapsto(u, \frac12v)$,
 with eigenvalue $1$: its fixed points are the solutions of
 $y = \frac12y + 1$, the whole line $y = 2$.
+
+The finite dimension matters too. On the space of real polynomials in one
+variable $X$, the affine map $f(p) = Xp + 1$ has linear part $p\mapsto Xp$,
+of which $1$ is not an eigenvalue, since $Xp = p$ forces $p = 0$. A fixed
+point would satisfy $(1 - X)p = 1$, which is impossible: for $p\neq0$ the
+left-hand side has degree at least $1$, and for $p = 0$ it is $0$.
 \end{pitfall}
 
 \begin{intuition}
-Seen from its fixed point, an affine map is linear. The position of a
+Seen from a fixed point $c$, an affine map is linear. The position of a
 point relative to $c$ is a vector, and the map transforms this vector by
-$\lin f$. All questions about the iterates of $f$ become questions about
+$\lin f$. Questions about the iterates of such a map become questions about
 the powers of a linear map.
 \end{intuition}
 
@@ -979,16 +1055,16 @@ the powers of a linear map.
 \label{affine-spaces:ex:quadratic}
 In coordinates, let $L(x) = \frac12x^\top Hx - b^\top x$ with $H$ symmetric
 and invertible. The vector of its partial derivatives is $Hx - b$, and one
-step of gradient descent with step size $\eta$ is
+step of gradient descent with step size $\eta > 0$ is
 \[
   x\ \longmapsto\ x - \eta(Hx - b) = (I - \eta H)x + \eta b ,
 \]
 an affine map with linear part $I - \eta H$. A point $x$ is fixed if and
-only if $\eta(Hx - b) = 0$, that is, $Hx = b$ (for $\eta\neq0$): the fixed
+only if $\eta(Hx - b) = 0$, that is, $Hx = b$: the fixed
 point is the solution $x^* = H^{-1}b$. The number $1$ is not an eigenvalue
 of $I - \eta H$, because $(I - \eta H)v = v$ means $\eta Hv = 0$, hence
-$v = 0$ since $H$ is invertible. So \cref{affine-spaces:prop:fixed-point}
-applies:
+$v = 0$ since $\eta\neq0$ and $H$ is invertible. So
+\cref{affine-spaces:prop:fixed-point} applies:
 \[
   x_k - x^* = (I - \eta H)^k(x_0 - x^*) .
 \]
@@ -1017,9 +1093,11 @@ follow from this section.
         $g$ preserves barycentres (\cref{affine-spaces:prop:map-comb}), so
         $f\bigl(g((1 - t)a + tb)\bigr) = f\bigl((1 - t)g(a) + tg(b)\bigr)
         \leq(1 - t)f(g(a)) + tf(g(b))$ (\cref{affine-spaces:exr:9}). This is why
-        least squares and
-        logistic regression are convex problems in their parameters: the
-        predictions depend on the parameters through an affine map.
+        least squares and logistic regression are convex problems in their
+        parameters: the loss is a convex function of the output of the model
+        (the prediction for least squares, the logits for logistic
+        regression), and this output depends on the parameters through an
+        affine map.
 \end{itemize}
 \end{mlthread}
 
@@ -1090,14 +1168,20 @@ With this convention:
 \end{proposition}
 
 \begin{proof}
-(1) and (2) are block products: the first row of
+(1) The last coordinates of the columns are all $1$, so the last coordinate
+of the weighted sum is $\sum_i\lambda_i$, and the statement is that of
+\cref{affine-spaces:prop:affine-comb}.
+
+(2) This is a block product: the first row of
 $\begin{bsmallmatrix}A & \beta\\0 & 1\end{bsmallmatrix}$ times the column
 $\begin{bsmallmatrix}x\\t\end{bsmallmatrix}$ is $Ax + t\beta$, and its
 second row gives $0\cdot x + 1\cdot t = t$. With $t = 1$ this is
 $\begin{bsmallmatrix}Ax + \beta\\1\end{bsmallmatrix}$, the coordinates of
 the image point with the height $1$; with $t = 0$ it is
 $\begin{bsmallmatrix}Av\\0\end{bsmallmatrix}$, the components of the
-image vector with the height $0$. For (3),
+image vector with the height $0$.
+
+(3) The product of the two matrices is
 \[
   \begin{bmatrix}A_2 & \beta_2\\0 & 1\end{bmatrix}
   \begin{bmatrix}A_1 & \beta_1\\0 & 1\end{bmatrix}
@@ -1130,7 +1214,10 @@ to be a point, and unchanged if it is meant to be a vector or a number.
 
 By \cref{affine-spaces:prop:origin-change}, moving the origin by $w$ means
 replacing every array $x$ that stores a point by $x - \omega$ and leaving
-every array that stores a vector unchanged. \Cref{affine-spaces:tab:test}
+every array that stores a vector unchanged.
+
+\Needspace{26\baselineskip}
+\Cref{affine-spaces:tab:test}
 applies the test to common expressions. The last two lines anticipate
 \cref{ch:inner-products}: the distance between two points is the length of
 a vector, whereas the ``norm of a point'' and the cosine similarity
@@ -1140,7 +1227,7 @@ $(1, 0)$ and $(0, 1)$ have cosine similarity $0$; seen from the origin
 placed at $(-1, -1)$ their coordinates are $(2, 1)$ and $(1, 2)$, and the
 cosine similarity is $\frac45$. Their distance is $\sqrt2$ in both cases.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -1164,7 +1251,8 @@ points and $v$ stores a vector.}
 \end{table}
 
 \paragraph{Update rules.} A training algorithm produces at each step a
-vector to add to the current point. Abstractly, it uses a map
+vector to add to the current point. In the simplest case this vector depends
+only on the current point: the algorithm uses a map
 $g:\Aff\to V$, a \emph{vector field}, and iterates
 \begin{equation}\label{affine-spaces:eq:update}
   a_{k+1} = a_k + \eta\,g(a_k) .
@@ -1175,37 +1263,41 @@ such a field, and what else that requires, is the subject of
 \eqref{affine-spaces:eq:update} is a point plus a vector, and it passes the
 test: if $x_k$ are the coordinates of $a_k$ and $\gamma(x)$ those of
 $g(a)$, then in the frame with origin moved by $w$ the same field reads
-$\gamma'(x') = \gamma(x' + \omega)$ (the point of new coordinates $x'$ has
-old coordinates $x' + \omega$, and the components of a vector do not
-change). If $x'_k = x_k - \omega$, then
+$\tilde\gamma(\tilde x) = \gamma(\tilde x + \omega)$ (the point of new
+coordinates $\tilde x$ has old coordinates $\tilde x + \omega$, and the
+components of a vector do not change). If $\tilde x_k = x_k - \omega$, then
 \[
-  x'_{k+1} = x'_k + \eta\gamma'(x'_k)
+  \tilde x_{k+1} = \tilde x_k + \eta\tilde\gamma(\tilde x_k)
   = (x_k - \omega) + \eta\gamma(x_k) = x_{k+1} - \omega :
 \]
-the two computations describe the same point $a_{k+1}$. The same holds for the heavy-ball momentum update,
-which adds the vector $\beta(a_k - a_{k-1})$, and for the averages of
-\cref{affine-spaces:sec:combinations}.
+the two computations describe the same point $a_{k+1}$.
+
+The heavy-ball momentum update, which also adds the vector
+$\beta(a_k - a_{k-1})$, passes the test for the same reason, and so do the
+averages of \cref{affine-spaces:sec:combinations}.
 
 \begin{example}[Weight decay has a hidden origin]
 \label{affine-spaces:ex:decay}
-Weight decay modifies the update \eqref{affine-spaces:eq:update} into
+Weight decay, with a coefficient $\lambda > 0$ and a step $\eta > 0$, modifies
+the update \eqref{affine-spaces:eq:update} into
 \[
   x_{k+1} = (1 - \eta\lambda)x_k + \eta\gamma(x_k) .
 \]
 The coefficient of the point $x_k$ is not $1$, and the formula fails the
 test: computed in two frames whose origins differ by $w$, from the same
 point, it gives two points that differ by the vector $\eta\lambda w$
-(\cref{affine-spaces:exr:5}). Indeed, with $x'_k = x_k - \omega$ and
-$\gamma'(x') = \gamma(x' + \omega)$, the update in the second frame gives
-$(1 - \eta\lambda)(x_k - \omega) + \eta\gamma(x_k) = x_{k+1} - \omega +
-\eta\lambda\omega$, not $x_{k+1} - \omega$. Written without coordinates, with
-$o$ the
+(\cref{affine-spaces:exr:5}). Indeed, with $\tilde x_k = x_k - \omega$ and
+$\tilde\gamma(\tilde x) = \gamma(\tilde x + \omega)$, the update in the second
+frame gives $(1 - \eta\lambda)(x_k - \omega) + \eta\gamma(x_k) = x_{k+1} -
+\omega + \eta\lambda\omega$, not $x_{k+1} - \omega$. Written without
+coordinates, with $o$ the
 point whose coordinates are zero, the update is
 \[
   a_{k+1} = \bigl(o + (1 - \eta\lambda)(a_k - o)\bigr) + \eta\,g(a_k) :
 \]
-a contraction of ratio $1 - \eta\lambda$ towards $o$, followed by the usual
-step. Each frame contracts towards its own origin.
+the vector from $o$ to the point is multiplied by $1 - \eta\lambda$, which for
+$0 < \eta\lambda < 1$ is a contraction towards $o$, and the usual step
+follows. Each frame contracts towards its own origin.
 
 To see the effect on the result, take $g(a) = c - a$, a field that pulls
 every point towards a point $c$ (it is $-\nabla L$ for
@@ -1223,7 +1315,8 @@ and fixed point
   a^* = \frac1{1 + \lambda}\,c + \frac\lambda{1 + \lambda}\,o ,
 \]
 the solution of $(c - a) + \lambda(o - a) = 0$, a barycentre of $c$ and
-$o$. By \cref{affine-spaces:prop:fixed-point},
+$o$. Since $\eta(1 + \lambda)\neq0$, $\rho\neq1$, and
+\cref{affine-spaces:prop:fixed-point} gives
 $a_k - a^* = \rho^k(a_0 - a^*)$; for $0 < \eta < 2/(1 + \lambda)$,
 $\abs\rho < 1$, so the coordinates of $a_k - a^*$ tend to $0$: the
 iterates converge to $a^*$.
@@ -1235,9 +1328,9 @@ iterates converge to $a^*$.
 For instance, with $\lambda = 1$ the fixed point of
 \cref{affine-spaces:ex:decay} is the midpoint
 $a^* = \frac12c + \frac12o$. For $c$ of coordinates $(3, 1)$: if $o$ is the
-point $(0, 0)$, training ends at
+point $(0, 0)$, the iterates converge to
 $\frac12(3, 1) + \frac12(0, 0) = (1.5, 0.5)$; if the decay is centred at
-the point $o'$ of coordinates $(2, 2)$ instead, it ends at
+the point $\tilde o$ of coordinates $(2, 2)$ instead, they converge to
 $\frac12(3, 1) + \frac12(2, 2) = (2.5, 1.5)$
 (\cref{affine-spaces:fig:decay}).
 \end{minipage}\hfill
@@ -1247,7 +1340,7 @@ $\frac12(3, 1) + \frac12(2, 2) = (2.5, 1.5)$
   \draw[thin, gray!60] (0,0) -- (3,1) -- (2,2);
   \fill (3,1) circle (1.6pt) node[right] {$c$};
   \fill[bookaccent] (0,0) circle (1.6pt) node[below left] {$o$};
-  \fill[bookpitfall] (2,2) circle (1.6pt) node[above right] {$o'$};
+  \fill[bookpitfall] (2,2) circle (1.6pt) node[above right] {$\tilde o$};
   \fill (0.5,2.5) circle (1.6pt) node[above left] {$a_0$};
   % iterates a* + 2^{-k}(a_0 - a*), k = 0..6 (rho = 1 - 0.25*2 = 0.5)
   \draw[bookaccent, thick, mark=*, mark size=1.2pt] plot[domain=0:6,
@@ -1259,11 +1352,11 @@ $\frac12(3, 1) + \frac12(2, 2) = (2.5, 1.5)$
     {1.5 + (2.5 - 1.5)*pow(0.5,\x)});
   \draw[bookpitfall, thick] (2.5,1.5) circle (2.2pt);
   \node[bookaccent, anchor=north west] at (1.5,0.45) {$a^*$ (decay to $o$)};
-  \node[bookpitfall, anchor=west] at (2.56,1.55) {$a^*$ (decay to $o'$)};
+  \node[bookpitfall, anchor=west] at (2.56,1.55) {$a^*$ (decay to $\tilde o$)};
 \end{tikzpicture}
 \end{minipage}
 \captionof{figure}{The same training run with weight decay centred at two
-different points, $o$ (blue) and $o'$ (red), with $\lambda = 1$,
+different points, $o$ (blue) and $\tilde o$ (red), with $\lambda = 1$,
 $\eta = 0.25$ and the field $g(a) = c - a$: the first six steps of each
 run from $a_0$, and their limits (open circles). Each run converges to the
 midpoint of $c$ and its own centre of decay.}
@@ -1287,7 +1380,7 @@ the update is
   x_{k+1} = (1 - \eta\lambda)x_k + s_k .
 \]
 Decoupling changes how the decay interacts with the rescaling. It does not
-change the geometry. The step $s_k$ of Adam is a vector that passes the
+remove the hidden origin. The step $s_k$ of Adam is a vector that passes the
 origin test, and the factor $1 - \eta\lambda$ is the same contraction
 towards the point whose coordinates are zero:
 $a_{k+1} = \bigl(o + (1 - \eta\lambda)(a_k - o)\bigr) + s_k$. (Adam's
@@ -1308,9 +1401,10 @@ parameter space of a neural network is a genuine vector space, in which
 the zero weights are the network whose output ignores its input. For a
 network fine-tuned from pretrained weights $\theta_0$, pulling towards
 $\theta_0$, that is, replacing $\lambda\theta$ by $\lambda(\theta - \theta_0)$,
-is often the better choice (the L2-SP regularizer of Li, Grandvalet and
-Davoine, 2018). The test sorts formulas into those that use an origin and
-those that do not, so that the choice is made knowingly.
+is another choice, the L2-SP regularizer, which Li, Grandvalet and
+Davoine (2018) recommend for transfer learning. The test sorts formulas into
+those that use an origin and those that do not, so that the choice is made
+knowingly.
 \end{pitfall}
 
 Moving the origin is one of two natural changes of frame. The other one,
@@ -1335,11 +1429,11 @@ and convexity. It has no lengths and no angles, so no notion of
   \item \Cref{ch:differential} defines the differential of a map
         $f:\Aff\to\Bff$ at a point $a$ as the linear part of the affine map
         that best approximates $f$ near $a$. The velocity of a curve
-        $\gamma$ in $\Aff$,
+        $t\mapsto a(t)$ in $\Aff$, when it exists,
         \[
-          \gamma'(t) = \lim_{h\to0}\frac{\gamma(t + h) - \gamma(t)}h ,
+          a'(t) = \lim_{h\to0}\frac{a(t + h) - a(t)}h ,
         \]
-        is a limit of vectors of $V$, whatever the point $\gamma(t)$. In an
+        is a limit of vectors of $V$, whatever the point $a(t)$. In an
         affine space, velocities at all points live in the same space $V$.
         This is what allows a vector computed at $a_k$ to be added to
         $a_k$, and it is exactly what is lost on a curved space
@@ -1350,8 +1444,8 @@ and convexity. It has no lengths and no angles, so no notion of
 subject differently. Hubbard and Hubbard (\emph{Vector Calculus, Linear
 Algebra, and Differential Forms}, 5th ed., \S1.1) distinguish points from
 vectors, with separate notations and the rules that points cannot be added
-while vectors can, without naming the structure; the temperature example
-is adapted from theirs. Loomis and Sternberg (\emph{Advanced Calculus},
+while vectors can, without naming the structure; temperatures are
+one of their examples. Loomis and Sternberg (\emph{Advanced Calculus},
 \S1.2) build the
 correspondence between Euclidean space and $\R^3$ from a chosen origin and
 then transfer the geometric language to the vector space; affine subspaces
@@ -1386,7 +1480,7 @@ numerical claims of this chapter with PyTorch.
 \begin{itemize}
   \item An affine space is a set of points on which a vector space of
         displacements acts: point $+$ vector $=$ point, point $-$ point $=$
-        vector, with exactly one displacement between any two points.
+        vector, with exactly one displacement from any point to any other.
         There is no sum of points and no origin.
   \item Choosing an origin represents points by vectors. When the origin
         moves by $w$, coordinates of points change by $-w$; coordinates of
@@ -1398,7 +1492,8 @@ numerical claims of this chapter with PyTorch.
         solution sets of linear systems are the typical example.
   \item An affine map is $x\mapsto Ax + \beta$ in coordinates. The matrix
         $A$ is its linear part and acts on displacements; $\beta$ depends
-        on the origins. Seen from a fixed point, an affine map is linear.
+        on the origins. Seen from a fixed point, if there is one, an affine
+        map is linear.
   \item Storing points with a last coordinate $1$ and vectors with a last
         coordinate $0$ makes these rules automatic (the bias trick).
   \item The origin test detects formulas that depend on the origin.
@@ -1452,10 +1547,11 @@ from $a$. Conclude that the three medians of a triangle meet at $g$.
 
 \begin{exercise}\label{affine-spaces:exr:5}
 Weight decay is run in coordinates $x$ and in the coordinates
-$x' = x - \omega$ of a frame whose origin has been moved by $w$:
+$\tilde x = x - \omega$ of a frame whose origin has been moved by $w$:
 $x\mapsto(1 - \eta\lambda)x + \eta\gamma(x)$ and
-$x'\mapsto(1 - \eta\lambda)x' + \eta\gamma'(x')$, with
-$\gamma'(x') = \gamma(x' + \omega)$.
+$\tilde x\mapsto(1 - \eta\lambda)\tilde x + \eta\tilde\gamma(\tilde x)$, with
+$\tilde\gamma(\tilde x) = \gamma(\tilde x + \omega)$. Here $\eta > 0$ and
+$\lambda > 0$.
 \begin{enumerate}
   \item Starting from the same point, by how much do the two new points
         differ after one step?
@@ -1509,7 +1605,7 @@ affine map $y = Ax + \beta$, with $A$ invertible.
         affine map.
   \item Write the matrix $T_\omega$ of the translation by $\omega$ and
         verify that $MT_\omega$ is the matrix of the same map in the
-        coordinates $x' = x - \omega$, with the change of constant term
+        coordinates $\tilde x = x - \omega$, with the change of constant term
         $\beta\mapsto\beta + A\omega$ of \cref{affine-spaces:sec:maps}.
 \end{enumerate}
 \solutionlink{affine-spaces:exr:8}
