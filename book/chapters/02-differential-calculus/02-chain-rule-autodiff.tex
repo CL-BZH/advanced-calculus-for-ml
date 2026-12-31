@@ -33,8 +33,9 @@ computes is a covector. You will learn
 \section{The chain rule}\label{chain-rule-autodiff:sec:chain}
 
 Throughout, $\Aff$, $\Bff$ and $\mathcal C$ are normed affine spaces with
-directions $V$, $W$ and $X$; $U\subset\Aff$ and $U'\subset\Bff$ are open,
-and $f:U\to\Bff$ and $g:U'\to\mathcal C$ are maps with $f(U)\subset U'$.
+directions $V$, $W$ and $X$; $U\subset\Aff$ and $\tilde U\subset\Bff$ are
+open, and $f:U\to\Bff$ and $g:\tilde U\to\mathcal C$ are maps with
+$f(U)\subset\tilde U$, so that $g\circ f$ is defined on $U$.
 
 \begin{theorem}[Chain rule]\label{chain-rule-autodiff:thm:chain}
 If $f$ is differentiable at $a$ and $g$ is differentiable at $b = f(a)$,
@@ -71,14 +72,21 @@ satisfies the definition of the differential of $g\circ f$ at $a$.
 \end{proof}
 
 Note where each differential is taken: $Df$ at the point $a$, and $Dg$
-at the point $b = f(a)$ where $f$ has sent $a$, not at $a$ (the map $g$
-is not even defined on $\Aff$). In one variable this is the familiar
+at the point $b = f(a)$ where $f$ has sent $a$, not at $a$ (in general the
+map $g$ is not even defined on $\Aff$). In one variable this is the familiar
 $(g\circ f)'(a) = g'\bigl(f(a)\bigr)\,f'(a)$: for $f(x) = x^2$ and
 $g(y) = \sin y$, $\frac{\dd}{\dd x}\sin(x^2) = \cos(x^2)\cdot2x$, with
-the cosine evaluated at $x^2$. Both hypotheses are needed: for
-$f(x) = x$ and $g(y) = \abs y$ at $a = 0$, the composition $\abs x$ is
-not differentiable at $0$, although $f$ is; what fails is the
-differentiability of $g$ at $b = f(0) = 0$.
+the cosine evaluated at $x^2$.
+
+Neither hypothesis can be dropped. For $f(x) = x$ and $g(y) = \abs y$ at
+$a = 0$, the map $f$ is differentiable at $0$ and $g$ is not differentiable
+at $b = f(0) = 0$; for $f(x) = \abs x$ and $g(y) = y$, the map $g$ is
+differentiable at $0$ and $f$ is not. In both cases the composition is
+$x\mapsto\abs x$, which is not differentiable at $0$.
+
+The two hypotheses are sufficient, not necessary: for $f(x) = \abs x$ and
+$g(y) = y^2$, the composition $x\mapsto x^2$ is differentiable at $0$
+although $f$ is not.
 
 \begin{keyidea}
 The tangent affine map of a composition is the composition of the tangent
@@ -132,7 +140,7 @@ directly gives the same row.
           Dp(a)h = B\bigl(Df_1(a)h, f_2(a)\bigr)
                  + B\bigl(f_1(a), Df_2(a)h\bigr) .
         \]
-  \item \emph{(Inverse.)} If $f:U\to U'$ is a bijection, differentiable at
+  \item \emph{(Inverse.)} If $f:U\to\tilde U$ is a bijection, differentiable at
         $a$, whose inverse is differentiable at $b = f(a)$, then $Df(a)$
         is invertible and $D(f^{-1})(b) = Df(a)^{-1}$. In particular
         $\dim V = \dim W$.
@@ -145,11 +153,15 @@ $D(g\circ f)(a) = Dg(f(a))\circ Df(a)$. The map $a\mapsto Df(a)$ is
 continuous by hypothesis, and so is $a\mapsto Dg(f(a))$, as the
 composition of the continuous maps $f$
 (\cref{differential:prop:first}) and $Dg$. The composition of linear
-maps is continuous as well: writing $B'A' - BA = B'(A' - A) + (B' - B)A$,
+maps is continuous as well: for $A, \tilde A\in L(V, W)$ and
+$B, \tilde B\in L(W, X)$, writing
+$\tilde B\tilde A - BA = \tilde B(\tilde A - A) + (\tilde B - B)A$,
 \[
-  \norm{B'A' - BA}\leq\norm{B'}\norm{A' - A} + \norm{B' - B}\norm A ,
+  \norm{\tilde B\tilde A - BA}
+  \leq\norm{\tilde B}\norm{\tilde A - A} + \norm{\tilde B - B}\norm A ,
 \]
-which tends to $0$ when $A'\to A$ and $B'\to B$. Therefore
+which tends to $0$ when $\tilde A\to A$ and $\tilde B\to B$, since
+$\norm{\tilde B}$ then tends to $\norm B$. Therefore
 $a\mapsto D(g\circ f)(a)$ is continuous.
 
 (2) $p = B\circ(f_1, f_2)$. The pair $(f_1, f_2)$ is differentiable at
@@ -164,7 +176,7 @@ $(u, v) = (f_1(a), f_2(a))$ and $(h_1, h_2) = (Df_1(a)h, Df_2(a)h)$,
 \]
 
 (3) The identity map is affine with linear part $\id$. Differentiating
-$f^{-1}\circ f = \id_U$ at $a$ and $f\circ f^{-1} = \id_{U'}$ at $b$ by
+$f^{-1}\circ f = \id_U$ at $a$ and $f\circ f^{-1} = \id_{\tilde U}$ at $b$ by
 the chain rule gives
 $D(f^{-1})(b)\circ Df(a) = \id_V$ and
 $Df(a)\circ D(f^{-1})(b) = \id_W$: the linear map $Df(a)$ has the
@@ -179,9 +191,9 @@ is a bijection of $\R$ onto itself, differentiable everywhere, with
 $f'(0) = 0$. Its inverse $f^{-1}(y) = y^{1/3}$ is not differentiable at
 $0 = f(0)$: the quotient $\bigl(f^{-1}(y) - f^{-1}(0)\bigr)/y = y^{-2/3}$
 has no finite limit as $y\to0$. This agrees with item~(3): if $f^{-1}$
-were differentiable at $0$, $f'(0)$ would be invertible. That an
-invertible differential is also \emph{sufficient}, near the point, is the
-inverse function theorem (\cref{ch:inverse-implicit}).
+were differentiable at $0$, $f'(0)$ would be invertible. That for a map of
+class $C^1$ an invertible differential is also \emph{sufficient}, near the
+point, is the inverse function theorem (\cref{ch:inverse-implicit}).
 \end{pitfall}
 
 \begin{example}\label{chain-rule-autodiff:ex:first}
@@ -197,7 +209,7 @@ inverse function theorem (\cref{ch:inverse-implicit}).
           = \frac{2\inner xh}{2\norm x}
           = \frac{\inner xh}{\norm x} .
         \]
-        At $x = 0$ the norm is not differentiable
+        At $x = 0$ the norm of a space $V\neq\{0\}$ is not differentiable
         (\cref{differential:exr:2}), and the formula has no meaning.
   \item \emph{Along a curve.} If $c$ is a differentiable curve in $U$ and
         $L:U\to\R$ is differentiable, then
@@ -279,7 +291,7 @@ multiplication on the right (\cref{duality:thm:transpose}).
 \begin{figure}[ht]
 \centering
 \begin{tikzcd}[row sep=large, column sep=huge]
-  \Aff \arrow[r, "f"] & \Bff \arrow[r, "g"] & \mathcal C
+  U \arrow[r, "f"] & \tilde U \arrow[r, "g"] & \mathcal C
     & \text{points} \\
   V \arrow[r, "Df(a)"] & W \arrow[r, "Dg(b)"] & X
     & \text{velocities} \\
@@ -344,7 +356,7 @@ columns, not from a metric.
 \label{chain-rule-autodiff:sec:modes}
 
 Let $f = f_N\circ\dots\circ f_1$ be a composition of differentiable maps
-between affine spaces $\Aff_0,\dots,\Aff_N$ with directions
+between open subsets of affine spaces $\Aff_0,\dots,\Aff_N$ with directions
 $V_0,\dots,V_N$ of dimensions $d_0 = n,\dots,d_N = m$. Evaluating $f$ at
 $a_0$ produces the intermediate points
 \[
@@ -355,6 +367,9 @@ induction,
 \[
   Df(a_0) = J_N\circ J_{N-1}\circ\dots\circ J_1 .
 \]
+When bases are fixed, the same letter $J_k$ also stands for the matrix of
+this linear map, the $d_k\times d_{k-1}$ Jacobian matrix of $f_k$ at
+$a_{k-1}$.
 
 \begin{proposition}[Two recursions]\label{chain-rule-autodiff:prop:modes}
 \begin{enumerate}
@@ -387,8 +402,9 @@ The two recursions do not use the same information at the same time.
         $a_{k-1}$, $v_{k-1}$ can be forgotten once $a_k$, $v_k$ are known.
   \item In reverse mode, the first step needs $J_N$, which depends on
         $a_{N-1}$, the last intermediate point. The function must be
-        evaluated first, and the points $a_0,\dots,a_{N-1}$ kept, before
-        the covector travels back (\cref{chain-rule-autodiff:fig:modes}).
+        evaluated first, and the points $a_0,\dots,a_{N-1}$ kept (or
+        computed again when they are needed), before the covector travels
+        back (\cref{chain-rule-autodiff:fig:modes}).
 \end{itemize}
 \par\medskip
 {\centering
@@ -449,9 +465,13 @@ $a_1 = (2, 1)$ and $a_2 = 7$, and
 \emph{Forward mode} with $v_0 = (1, 0)$: $v_1 = J_1v_0 = (1, 1)$ and
 $v_2 = J_2v_1 = 7$. A second pass with $v_0 = (0, 1)$ gives
 $v_1 = (2, -1)$ and $v_2 = 5$. Two passes, one partial derivative each.
-\emph{Reverse mode} with $\psi_2 = [1]$: $\psi_1 = [1]J_2 = [4\ \ 3]$ and
-$\psi_0 = [4\ \ 3]J_1 = [7\ \ 5]$. One pass gives the whole row
-$[\dd f(a_0)] = [7\ \ 5]$. Indeed
+
+\emph{Reverse mode} with the covector $\psi_2$ of row $[\psi_2] = [1]$:
+$[\psi_1] = [1]J_2 = [4\ \ 3]$ and
+$[\psi_0] = [4\ \ 3]J_1 = [7\ \ 5]$. One pass gives the whole row
+$[\dd f(a_0)] = [7\ \ 5]$.
+
+Indeed
 $f(x) = x_1^2x_2^2 + 3x_1 - 3x_2$ has the partial derivatives
 $2x_1x_2^2 + 3 = 7$ and $2x_1^2x_2 - 3 = 5$ at $(2, 1)$.
 \end{example}
@@ -459,10 +479,10 @@ $2x_1x_2^2 + 3 = 7$ and $2x_1^2x_2 - 3 = 5$ at $(2, 1)$.
 \begin{proposition}[What one pass gives]\label{chain-rule-autodiff:prop:cost}
 Let $J$ be the $m\times n$ Jacobian matrix of $f$ at $a_0$.
 \begin{enumerate}
-  \item One forward pass with $v = e_j$ gives the $j$th column of $J$. The
-        whole matrix takes $n$ passes.
-  \item One reverse pass with $\psi = e_i^*$ gives the $i$th row of $J$.
-        The whole matrix takes $m$ passes.
+  \item One forward pass with $v = e_j$ gives the $j$th column of $J$, so
+        $n$ passes give the whole matrix.
+  \item One reverse pass with $\psi = e_i^*$ gives the $i$th row of $J$, so
+        $m$ passes give the whole matrix.
   \item For a scalar function ($m = 1$), one reverse pass gives all $n$
         partial derivatives.
 \end{enumerate}
@@ -479,26 +499,33 @@ $m = 1$ the matrix $J$ is the single row $[\dd f(a_0)]$ of the $n$
 partial derivatives (\cref{differential:sec:covector}).
 \end{proof}
 
-In terms of matrices, both modes compute the product
-$J_N\cdots J_2J_1$, and they differ by the order in which the
-multiplications are done: from the right, starting with a column, or from
-the left, starting with a row. Multiplying a row by $J_k$ costs about
+In terms of matrices, one pass multiplies the product
+$J_N\cdots J_2J_1$ by a column on its right (forward mode) or by a row on
+its left (reverse mode), and does the multiplications from that side.
+Multiplying a row or a column by $J_k$ costs about
 $d_kd_{k-1}$ operations, so one pass of either mode costs about
 $\sum_kd_kd_{k-1}$, the same order as evaluating $f$ when the $f_k$ are
-dense layers. For general programs the cost of one pass of either mode is
+dense layers.
+
+For general programs the cost of one pass of either mode is
 bounded by a small constant times the cost of evaluating $f$,
 independently of $n$ and $m$ (Griewank and Walther call this, for reverse
 mode and $m = 1$, the \emph{cheap gradient principle}). The price of
-reverse mode is memory: the intermediate points must all be kept.
+reverse mode is memory: the intermediate points must be kept, or computed
+again when the covector reaches them, which costs time instead.
 
 \begin{mlthread}[Machine learning: why training uses reverse mode]
 A loss is a function of $n$ parameters with $m = 1$. With $n = 10^8$,
 forward mode would need $10^8$ passes to produce what reverse mode
-produces in one. This single fact is why deep learning is feasible.
+produces in one: a pass with $v$ returns the single number $\dd L(a)(v)$,
+and a covector on a space of dimension $n$ is determined by its values on
+$n$ linearly independent vectors, not by fewer. At the scale of present
+networks, training with exact partial derivatives relies on reverse mode.
+
 Forward mode remains the right tool when the roles are exchanged:
 \begin{itemize}
   \item a directional derivative $\dd L(a)(v)$ along one direction costs
-        one forward pass and no storage;
+        one forward pass, and the intermediate points need not be kept;
   \item a map with few inputs and many outputs (a curve, a generator fed
         with a low-dimensional code) has a Jacobian matrix with few
         columns. In \texttt{torch.func}, \texttt{jacfwd} builds a Jacobian
@@ -516,8 +543,10 @@ and for $k = 1,\dots,N$,
   z_k = W_ka_{k-1} + b_k, \qquad a_k = \sigma_k(z_k),
 \]
 where $W_k$ is a $d_k\times d_{k-1}$ matrix, $b_k\in\R^{d_k}$, and
-$\sigma_k$ applies a function $s_k$ of class $C^1$ to each coordinate (for
-the last layer it may be the identity). The loss is
+$\sigma_k$ applies a function $s_k:\R\to\R$ of class $C^1$ to each
+coordinate (for the last layer it may be the identity). We write
+$s_k'(z_k)$ for the tuple of the numbers $s_k'\bigl((z_k)_i\bigr)$,
+$i = 1,\dots,d_k$. The loss is
 $L = \ell(a_N)$ for a differentiable $\ell:\R^{d_N}\to\R$. The parameters
 are $\theta = (W_1, b_1,\dots,W_N, b_N)$, and for fixed $x$ the loss is a
 differentiable function $L(\theta)$: it is a composition of
@@ -525,8 +554,8 @@ differentiable maps (\cref{chain-rule-autodiff:thm:chain}), the products
 $W_ka_{k-1}$ being bilinear (\cref{differential:prop:bilinear}).
 
 \begin{theorem}[Backpropagation]\label{chain-rule-autodiff:thm:backprop}
-After the evaluation of the network, define rows
-$\delta_k\in(\R^{d_k})^*$ for $k = N,\dots,1$ by
+After the evaluation of the network, define for $k = N,\dots,1$ the rows
+$\delta_k$, which are $1\times d_k$ matrices, by
 \[
   \delta_N = [\dd\ell(a_N)]\,\diag\bigl(s_N'(z_N)\bigr),
   \qquad
@@ -547,20 +576,31 @@ In components,
 \end{theorem}
 
 \begin{proof}
-\emph{The rows $\delta_k$.} For each $k$, let $\Lambda_k$ be the loss as a
-function of $z_k$, the later parameters being fixed:
+\emph{Step 1: the rows $\delta_k$.} For each $k$, let
+$\Lambda_k:\R^{d_k}\to\R$ be the loss as a function of the value $z$ given
+to $z_k$, the later parameters being fixed:
 $\Lambda_N = \ell\circ\sigma_N$ and
 $\Lambda_{k-1}(z) = \Lambda_k\bigl(W_k\sigma_{k-1}(z) + b_k\bigr)$. We show
-by descending induction that $[\dd\Lambda_k(z_k)] = \delta_k$. For
-$k = N$, \cref{chain-rule-autodiff:prop:two-readings}(3) and
-$D\sigma_N(z_N) = \diag(s_N'(z_N))$ give the first formula. For the
-induction step, $\Lambda_{k-1}$ is the composition of $\sigma_{k-1}$, the
-affine map $a\mapsto W_ka + b_k$ with linear part $W_k$, and $\Lambda_k$;
-its differential at $z_{k-1}$ is the row
-$[\dd\Lambda_k(z_k)]\,W_k\,\diag(s_{k-1}'(z_{k-1}))$.
+by descending induction that $[\dd\Lambda_k(z_k)] = \delta_k$.
 
-\emph{The parameters.} The differential $\dd L(\theta)$ is linear in the
-increment, so it is the sum of its values on the increments that change
+The $i$th component of $\sigma_k(z)$ is $s_k(z_i)$, which depends on $z_i$
+only; therefore the Jacobian matrix of $\sigma_k$ at $z_k$ is
+$\diag(s_k'(z_k))$.
+
+For $k = N$, \cref{chain-rule-autodiff:prop:two-readings}(3) gives
+$[\dd\Lambda_N(z_N)] = [\dd\ell(a_N)]\,\diag(s_N'(z_N)) = \delta_N$.
+
+For the induction step, $\Lambda_{k-1}$ is the composition of
+$\sigma_{k-1}$, the affine map $a\mapsto W_ka + b_k$ with linear part
+$W_k$, and $\Lambda_k$; by the chain rule the row of its differential at
+$z_{k-1}$ is
+\[
+  [\dd\Lambda_k(z_k)]\,W_k\,\diag\bigl(s_{k-1}'(z_{k-1})\bigr)
+  = \delta_k\,W_k\,\diag\bigl(s_{k-1}'(z_{k-1})\bigr) = \delta_{k-1} .
+\]
+
+\emph{Step 2: the parameters.} The differential $\dd L(\theta)$ is linear in
+the increment, so it is the sum of its values on the increments that change
 one layer only. As a function of $(W_k, b_k)$ alone,
 $L = \Lambda_k(W_ka_{k-1} + b_k)$, where $a_{k-1}$ does not depend on
 $(W_k, b_k)$. The map $(W_k, b_k)\mapsto W_ka_{k-1} + b_k$ is linear, so
@@ -595,8 +635,8 @@ so $\delta_2 = [3]$. Then, with $s_1'(z_1) = (2z_{1,1}, 2z_{1,2}) = (2, 2)$,
   = \begin{bmatrix}6 & 18\end{bmatrix} .
 \]
 \emph{Partial derivatives.} For the second layer,
-$\partial L/\partial b_2 = \delta_2 = 3$ and
-$\partial L/\partial(W_2)_{1j} = \delta_2\,(a_1)_j$: the array
+$\partial L/\partial b_2 = (\delta_2)_1 = 3$ and
+$\partial L/\partial(W_2)_{1j} = (\delta_2)_1\,(a_1)_j$: the array
 $[3\ \ 3]$. For the first layer, $\partial L/\partial(b_1)_i = (\delta_1)_i$:
 the array $(6, 18)$; and
 $\partial L/\partial(W_1)_{ij} = (\delta_1)_i(a_0)_j$: the array
@@ -615,7 +655,7 @@ Several remarks are in order.
         of \cref{chain-rule-autodiff:prop:modes}(2): a row multiplied on
         the right by the matrices of the layers, from the last to the
         first. The evaluation of the network (the \emph{forward pass})
-        must come first, and its $z_k$ and $a_k$ must be kept.
+        must come first, and its $z_k$ and $a_k$ are needed afterwards.
   \item \emph{No inner product is used.} Every step is a pull-back by a
         dual operator. Written with columns, the recursion reads
         $\delta_{k-1}^\top
@@ -623,14 +663,22 @@ Several remarks are in order.
         and $W_k^\top$ is the matrix of $\dual{W_k}$.
   \item \emph{The array for $W_k$ is an outer product.} The partial
         derivatives with respect to $W_k$ form the $d_k\times d_{k-1}$
-        array $\delta_k^\top a_{k-1}^\top$, of rank one for a single
-        example, and of rank at most the batch size for a batch. As a
+        array $\delta_k^\top a_{k-1}^\top$, of rank at most one for a
+        single example (it is zero if $\delta_k$ or $a_{k-1}$ is zero), and
+        of rank at most the batch size for a batch. As a
         linear form on matrices it is
         $H\mapsto\delta_kHa_{k-1} = \tr(a_{k-1}\delta_k\,H)$: the
         transpose between $a_{k-1}\delta_k$ and the stored array is the
         one of \cref{differential:rem:frobenius}.
   \item \emph{The cost} is one forward pass and one backward pass of the
         same order, whatever the number of parameters.
+  \item \emph{ReLU.} The proof uses only that each $s_k$ is differentiable
+        at the numbers $(z_k)_i$ that occur. The function
+        $s(t) = \max(t, 0)$ is differentiable except at $t = 0$, so the
+        theorem holds for a ReLU network whenever no $(z_k)_i$ is $0$. If
+        one of them is $0$, the loss need not be differentiable at
+        $\theta$; PyTorch then uses the convention $s'(0) = 0$, and the
+        arrays it returns need not be the components of a differential.
 \end{itemize}
 
 \begin{mlthread}[Machine learning: \texttt{backward()}, then the optimizer]
@@ -641,8 +689,8 @@ stored. Nothing metric has happened so far. The optimizer step
 \texttt{p -= lr * p.grad} then subtracts these components from the
 coordinates of the parameters. This treats a covector as a displacement:
 it applies the Riesz map of the dot product of the stored coordinates,
-without saying so. It is the update \eqref{duality:eq:gd}, which changes
-when the parameters are stored in another basis
+without saying so. It is the update \eqref{duality:eq:gd}, which in general
+changes when the parameters are stored in another basis
 (\cref{duality:prop:gd}). Choosing that inner product on purpose is the
 subject of \cref{ch:gradient-hessian,ch:natural-gradient}.
 \end{mlthread}
@@ -656,10 +704,12 @@ norms,
   \max_i\abs{s_{k-1}'(z_{k-1,i})} ,
 \]
 where $\norm{W_k}$ is the largest singular value of $W_k$
-(\cref{spectral-svd:cor:svd}). Through many layers the covector is
-multiplied by a product of such factors: it shrinks geometrically if they
-are below $1$ (saturated activations, small weights) and may grow
-geometrically if they are above $1$. A \emph{residual} layer
+(\cref{spectral-svd:cor:svd}). Through many layers the norm of the
+covector is bounded by a product of such factors: it shrinks geometrically
+if they all stay below a constant $c < 1$ (saturated activations, small
+weights), and it may grow geometrically if they are above $1$.
+
+A \emph{residual} layer
 $a_k = a_{k-1} + F_k(a_{k-1})$ has the differential $\id + DF_k(a_{k-1})$,
 so its pull-back is $\psi\mapsto\psi + \dual{DF_k(a_{k-1})}\psi$: the
 covector is passed back unchanged, plus a correction (He et al., 2016).
@@ -833,7 +883,8 @@ more to obtain the Hessian, whose products with vectors are computed by
 combining the two modes of this chapter.
 \Cref{ch:contractions-newton} bounds the error of the first-order
 approximation, and \cref{ch:inverse-implicit} proves that a $C^1$ map
-with invertible differential is locally invertible, the converse of
+with invertible differential is locally invertible, with an inverse of
+class $C^1$: a local converse of
 \cref{chain-rule-autodiff:cor:consequences}(3).
 
 \paragraph{Sources.} The chain rule is Theorem~6.2 of Chapter~3 of
@@ -841,9 +892,10 @@ Loomis and Sternberg, \emph{Advanced Calculus}, proved with the calculus
 of $o$ and $O$ as here; their Theorem~8.4 is the product rule for a
 bounded bilinear map. Hubbard and Hubbard give the rules of
 differentiation in Theorem~1.8.1 and the chain rule in Theorem~1.8.3 of
-\emph{Vector Calculus, Linear Algebra, and Differential Forms}. Neither
-book treats the dual statement or automatic differentiation. For the
-latter, the reference is A.~Griewank and A.~Walther, \emph{Evaluating
+\emph{Vector Calculus, Linear Algebra, and Differential Forms}. The dual
+statement does not appear next to these theorems; both books meet it later,
+as the pull-back of differential forms. Neither treats automatic
+differentiation, for which the reference is A.~Griewank and A.~Walther, \emph{Evaluating
 Derivatives}, 2nd ed., SIAM, 2008, whose \S3.3 is entitled ``Cheap
 Gradient Principle with Examples''; a survey for machine learning is
 A.~G.~Baydin, B.~A.~Pearlmutter, A.~A.~Radul and J.~M.~Siskind, Automatic

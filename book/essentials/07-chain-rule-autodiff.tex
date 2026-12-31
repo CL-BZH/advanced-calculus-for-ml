@@ -77,15 +77,16 @@ mode: $v_0=v$, $v_k=J_kv_{k-1}$ gives $v_N=Df(a_0)v$. Reverse mode:
 $\psi_N=\psi$, $\psi_{k-1}=\dual{J_k}\psi_k$ gives
 $\psi_0=\dual{Df(a_0)}\psi$. For an $m\times n$ Jacobian, a forward pass
 with $e_j$ gives column $j$ and a reverse pass with $e_i^*$ gives row $i$,
-so the whole matrix costs $n$ forward or $m$ reverse passes, and a scalar
-function needs one reverse pass (\bk{chain-rule-autodiff:prop:cost}).
+so $n$ forward or $m$ reverse passes give the whole matrix, and for a scalar
+function one reverse pass is enough (\bk{chain-rule-autodiff:prop:cost}).
 \end{essthm}
 
 \begin{essthm}[3]{Backpropagation}{chain-rule-autodiff:thm:backprop}
 Consider a network $z_k=W_ka_{k-1}+b_k$, $a_k=\sigma_k(z_k)$ for
 $k=1,\dots,N$, with $a_0=x$, $\sigma_k$ applying a $C^1$ function $s_k$ to
 each coordinate, and loss $L(\theta)=\ell(a_N)$ for a differentiable $\ell$
-and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Define rows
+and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Write $s_k'(z_k)$ for the tuple of the
+numbers $s_k'((z_k)_i)$. Define rows
 $\delta_N=[\dd\ell(a_N)]\diag(s_N'(z_N))$ and
 $\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$. Then $\dd
 L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+ \beta_k)$;
@@ -98,8 +99,9 @@ The setting is that of \bk{chain-rule-autodiff:thm:backprop}.
 \emph{Step 1.} Let $\Lambda_k$ be the loss as a function of $z_k$, the later
 parameters fixed. By descending induction, $[\dd\Lambda_k(z_k)]=\delta_k$:
 for $k=N$, $\Lambda_N=\ell\circ\sigma_N$; and $\Lambda_{k-1}$ is $\sigma_{k-1}$,
-then $a\mapsto W_ka+b_k$, then $\Lambda_k$, whose differential is
-$\delta_kW_k\diag(s'_{k-1}(z_{k-1}))$ by the chain rule.
+then $a\mapsto W_ka+b_k$, then $\Lambda_k$, so by the chain rule the row of
+its differential at $z_{k-1}$ is
+$\delta_kW_k\diag(s_{k-1}'(z_{k-1}))=\delta_{k-1}$.
 \emph{Step 2.} $\dd L(\theta)$ is linear, so it is the sum of its values on
 increments of one layer at a time. As a function of $(W_k,b_k)$,
 $L=\Lambda_k(W_ka_{k-1}+b_k)$, with $a_{k-1}$ fixed; the chain rule gives
