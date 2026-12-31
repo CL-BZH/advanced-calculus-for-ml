@@ -7,13 +7,16 @@
 \begin{chapterintro}
 The differential of a loss is a covector, and backpropagation computes it.
 To move the parameters one needs a vector. This chapter separates what a
-function provides by itself from what an inner product adds. The function
-alone gives the differential, the second differential (a symmetric
+function provides by itself from what an inner product adds.
+
+The function alone gives the differential, the second differential (a symmetric
 bilinear form), Taylor's formula, the classification of critical points,
 convexity and Newton's method. The inner product gives the gradient, the
 eigenvalues of the Hessian, the constants of smoothness and strong
 convexity, and with them the admissible learning rates and the speed of
-gradient descent. Keeping the two lists apart explains why Newton's method
+gradient descent.
+
+Keeping the two lists apart explains why Newton's method
 does not care in which basis the parameters are stored, and why gradient
 descent does. You will learn
 \begin{itemize}
@@ -76,24 +79,46 @@ representatives in \cref{ch:inner-products} applies.
 \end{proposition}
 
 \begin{proof}
-(1) is \cref{inner-products:thm:riesz}. (2) holds because $R_V$ is an
-isomorphism: $R_V^{-1}\bigl(\dd f(a)\bigr) = 0$ if and only if
-$\dd f(a) = 0$. (3) and (4) are \cref{inner-products:prop:riesz-geometry}
-applied to $\phi = \dd f(a)$, with $D_hf(a) = \dd f(a)(h)$
-(\cref{differential:cor:directional}) and the dual norm
-(\cref{inner-products:def:dual-norm,inner-products:prop:dual-norm}). The
-argument is short enough to be repeated. For (3): if
-$h\in\ker\dd f(a)$, then $\inner{\nabla f(a)}h = \dd f(a)(h) = 0$. For
-(4): for a unit vector $h$, by the Cauchy--Schwarz inequality
-(\cref{inner-products:thm:cs}),
+(1) is \cref{inner-products:thm:riesz}. In an orthonormal basis $M = I$, and
+$[\dd f(a)]^\top$ is the column of the partial derivatives.
+
+(2) The map $R_V$ is an isomorphism; therefore
+$R_V^{-1}\bigl(\dd f(a)\bigr) = 0$ if and only if $\dd f(a) = 0$, that is, if
+and only if $a$ is a critical point.
+
+(3) and (4) are \cref{inner-products:prop:riesz-geometry}
+applied to $\phi = \dd f(a)$. The argument is short enough to be repeated.
+
+(3) If $h\in\ker\dd f(a)$, then
+$\inner{\nabla f(a)}h = \dd f(a)(h) = 0$.
+
+(4) For a unit vector $h$, by \cref{differential:cor:directional} and the
+Cauchy--Schwarz inequality (\cref{inner-products:thm:cs}),
 \[
   D_hf(a) = \dd f(a)(h) = \inner{\nabla f(a)}h
   \leq\norm{\nabla f(a)}\,\norm h = \norm{\nabla f(a)} ,
 \]
 with equality if and only if $h$ is a non-negative multiple of
 $\nabla f(a)$, that is, $h = \nabla f(a)/\norm{\nabla f(a)}$ since
-$\norm h = 1$.
+$\norm h = 1$. The largest value $\norm{\nabla f(a)}$ is the
+dual norm $\norm{\dd f(a)}_*$
+(\cref{inner-products:def:dual-norm,inner-products:prop:dual-norm}).
 \end{proof}
+
+\begin{pitfall}[The gradient is not the column of partial derivatives]
+The array of partial derivatives, written as a column, is
+$[\dd f(a)]^\top$. The column of the gradient is $M^{-1}$ times this
+column. The two coincide for every function exactly when the basis is
+orthonormal for the chosen inner product, that is, when $M = I$.
+
+A library that calls the array of partial
+derivatives ``the gradient'' has silently chosen the inner product for
+which the storage basis is orthonormal.
+
+``Steepest'' also depends on that
+choice: the direction of steepest ascent is steepest among vectors of
+length $1$, and the inner product decides which vectors have length $1$.
+\end{pitfall}
 
 % the text and its figure are kept on one page
 \par\medskip\noindent
@@ -159,17 +184,6 @@ of right angle agree with the inner product.}
 \end{minipage}
 \par\medskip
 
-\begin{pitfall}[The gradient is not the column of partial derivatives]
-The array of partial derivatives, written as a column, is
-$[\dd f(a)]^\top$. The column of the gradient is $M^{-1}$ times this
-column. The two coincide for every function exactly when the basis is
-orthonormal for the chosen inner product, that is, when $M = I$. A library that calls the array of partial
-derivatives ``the gradient'' has silently chosen the inner product for
-which the storage basis is orthonormal. ``Steepest'' also depends on that
-choice: the direction of steepest ascent is steepest among vectors of
-length $1$, and the inner product decides which vectors have length $1$.
-\end{pitfall}
-
 \paragraph{Gradient descent.} With a gradient, the update of
 \cref{ch:affine-spaces} has a meaning: a point plus a vector,
 \begin{equation}\label{gradient-hessian:eq:gd}
@@ -178,11 +192,14 @@ length $1$, and the inner product decides which vectors have length $1$.
   x_{k+1} = x_k - \eta\,M^{-1}\gamma_k ,
 \end{equation}
 where $\gamma_k = [\dd f(a_k)]^\top$ is the array of partial derivatives.
-This is the update \eqref{inner-products:eq:metric-gd}. It passes the
+This is the update \eqref{inner-products:eq:metric-gd}. The update passes the
 origin test, and it passes the basis test
 (\cref{inner-products:prop:basis-test}): once the inner product is fixed,
-the next point is the same in every frame. What it depends on is the inner
-product itself. By the chain rule along a curve
+the next point is the same in every frame. The next point depends, however,
+on the inner product itself.
+
+Why does moving against the gradient decrease $f$? By the chain rule along a
+curve
 (\cref{chain-rule-autodiff:ex:first}), a curve moving with velocity
 $c'(t) = -\nabla f(c(t))$ satisfies
 \begin{align*}
@@ -192,8 +209,9 @@ $c'(t) = -\nabla f(c(t))$ satisfies
   = -\norm{\nabla f(c(t))}^2\leq0 ,
 \end{align*}
 so $f$ never increases along it, and decreases as long as the gradient is
-not $0$, for any inner product. How much a finite step
-decreases $f$ is the subject of \cref{gradient-hessian:sec:convex}.
+not $0$, for any inner product. A finite step is another matter: a step that
+is too long can increase $f$. How long a step may be, and how much it
+decreases $f$, is the subject of \cref{gradient-hessian:sec:convex}.
 
 \begin{mlthread}[Machine learning: one covector, many optimizers]
 Backpropagation delivers $\gamma$, and the updates below differ by the map
@@ -241,6 +259,39 @@ $x\mapsto\dd f(x)(k) = D_kf(x)$:
   D^2f(a)(h, k) = D_h(D_kf)(a)
   = \frac{\dd}{\dd t}\Big|_{t=0}\dd f(a + th)(k) .
 \end{equation}
+In words: $D^2f(a)(h, k)$ says how fast the derivative of $f$ along $k$
+changes when the point moves away from $a$ with velocity $h$. For $k = h$ it
+is the second derivative at $t = 0$ of the function $t\mapsto f(a + th)$ of
+one variable.
+
+\begin{example}[Two simple cases]\label{gradient-hessian:ex:simple}
+\begin{enumerate}
+  \item \emph{One variable.} For $f:\R\to\R$, $\dd f(x)(k) = f'(x)k$, whose
+        derivative at $a$ along $h$ is
+        \[
+          D^2f(a)(h, k) = f''(a)\,hk .
+        \]
+        For $f(x) = x^3$ and $a = 2$ this is $12\,hk$.
+  \item \emph{Quadratic functions.} On a vector space $V$ let
+        $f(x) = \frac12b(x, x) + \phi(x) + c$, where $b$ is a symmetric
+        bilinear form, $\phi$ a linear form and $c$ a number. By
+        \cref{differential:ex:quadratic}, $\dd f(x) = b(x, \cdot) + \phi$, so
+        \[
+          \dd f(a + h) - \dd f(a) = b(a + h, \cdot) - b(a, \cdot)
+          = b(h, \cdot) .
+        \]
+        This difference is linear in $h$, without remainder; therefore
+        $D(\dd f)(a)h = b(h, \cdot)$ and
+        \[
+          D^2f(a) = b \qquad\text{at every point } a .
+        \]
+        For instance $f(x_1, x_2) = x_1^2 + x_1x_2 - x_2^2$ is
+        $\frac12b(x, x)$ for the form $b$ with Gram matrix
+        $\begin{bsmallmatrix}2 & 1\\1 & -2\end{bsmallmatrix}$, and its second
+        differential at every point is
+        $b(h, k) = 2h_1k_1 + h_1k_2 + h_2k_1 - 2h_2k_2$.
+\end{enumerate}
+\end{example}
 
 \begin{proposition}[Hessian matrix]\label{gradient-hessian:prop:matrix}
 Let $f$ be twice differentiable at $a$. In a frame with basis $(e_i)$, the
@@ -257,13 +308,21 @@ and only if all its second partial derivatives exist and are continuous.
 By \eqref{gradient-hessian:eq:iterated} with $h = e_i$ and $k = e_j$,
 $D^2f(a)(e_i, e_j) = D_{e_i}(D_{e_j}f)(a) = \partial_i(\partial_jf)(a)$.
 By bilinearity, for $h = \sum_ih_ie_i$ and $k = \sum_jk_je_j$,
-$D^2f(a)(h, k) = \sum_{i,j}h_iH_{ij}k_j = [h]^\top H[k]$. The components
-of $\dd f$ in the dual basis are
-the functions $\partial_jf$, so by \cref{differential:cor:c1} applied to
-$\dd f$, this map is of class $C^1$ if and only if the partial derivatives
-$\partial_i(\partial_jf)$ exist and are continuous. When they do, each
-$\partial_jf$ is of class $C^1$, hence continuous, so $f$ is of class $C^1$
-and $\dd f$ is defined.
+$D^2f(a)(h, k) = \sum_{i,j}h_iH_{ij}k_j = [h]^\top H[k]$.
+
+For the last statement, suppose first that $f$ is of class $C^2$. The
+components of the map $\dd f$ in the dual basis are the functions
+$\partial_jf$, and $\dd f$ is of class $C^1$; therefore, by
+\cref{differential:cor:c1}, the partial derivatives
+$\partial_i(\partial_jf)$ exist and are continuous.
+
+Conversely, suppose that all $\partial_i(\partial_jf)$ exist and are
+continuous. By \cref{differential:cor:c1} each function $\partial_jf$ is of
+class $C^1$, hence continuous; by the same corollary applied to $f$, the
+function $f$ is differentiable, so $\dd f$ is defined. Its components
+$\partial_jf$ have continuous partial derivatives; thus, by
+\cref{differential:cor:c1} once more, $\dd f$ is of class $C^1$, that is, $f$
+is of class $C^2$.
 \end{proof}
 
 The same idea defines every order of regularity.
@@ -290,36 +349,69 @@ and are continuous; this does not depend on the frames
 \end{proposition}
 
 \begin{proof}
-(1) A change of frame of $\Bff$ replaces the components of $f$ by fixed
-affine combinations of them, which have the same partial derivatives up
-to constant linear combinations. A change of frame of $\Aff$ replaces $f$
-by $f\circ\varphi$ with $\varphi$ affine,
-$\varphi(\tilde x) = P\tilde x + c$ in
-coordinates. If $F$ has continuous first partial derivatives,
-$\partial_j(F\circ\varphi) = \sum_iP_{ij}(\partial_iF)\circ\varphi$ by
-the chain rule (\cref{chain-rule-autodiff:thm:chain,differential:thm:jacobian});
-by induction on the order, each partial derivative of order $j\leq k$ of
-$F\circ\varphi$ is a fixed linear combination of the $(\partial^\alpha
-F)\circ\varphi$ with $\abs\alpha = j$, hence exists and is continuous.
-The same argument with $\varphi^{-1}$ gives the converse. For $k = 1$ this
-is \cref{differential:cor:c1}, and for $k = 2$
+(1) \emph{The frame of $\Bff$.} A change of this frame replaces the
+components $f_l$ of $f$ by functions
+$\tilde f_i = \sum_lQ_{il}f_l + c_i$ with constants $Q_{il}$ and $c_i$. Each
+partial derivative of $\tilde f_i$ of order at least $1$ is the combination,
+with the same coefficients $Q_{il}$, of the corresponding partial derivatives
+of the $f_l$. So it exists and is continuous if those of the $f_l$ are.
+
+\emph{The frame of $\Aff$.} In coordinates, a change of this frame replaces a
+component $F$ of $f$ by $F\circ\varphi$, where
+$\varphi(\tilde x) = P\tilde x + c$ is affine. Let $F$ have continuous partial
+derivatives up to order $k$. We show by induction on $q\leq k$ that every
+partial derivative of order $q$ of $F\circ\varphi$ is a sum, with constant
+coefficients, of functions $G\circ\varphi$, where $G$ is a partial derivative
+of order $q$ of $F$.
+
+For $q = 1$ this is the chain rule
+(\cref{chain-rule-autodiff:thm:chain,differential:thm:jacobian}):
+\[
+  \partial_j(F\circ\varphi) = \sum_iP_{ij}\,(\partial_iF)\circ\varphi .
+\]
+Suppose that the claim holds for an order $q < k$. The functions $G$ that
+appear have continuous first partial derivatives, since $q + 1\leq k$. The
+formula for $q = 1$, applied to each $G$ in place of $F$, gives the claim for
+the order $q + 1$.
+
+Each $G\circ\varphi$ is continuous, as a composition of continuous maps; hence
+$F\circ\varphi$ has continuous partial derivatives up to order $k$.
+Conversely $F = (F\circ\varphi)\circ\varphi^{-1}$ and $\varphi^{-1}$ is affine
+too, so the same reasoning goes back from $F\circ\varphi$ to $F$.
+
+\emph{The orders $1$ and $2$.} For $k = 1$ the class is the class $C^1$ by
+\cref{differential:cor:c1}, and for $k = 2$ the class $C^2$ by
 \cref{gradient-hessian:prop:matrix}.
 
-(2) In coordinates, $f$ is of class $C^k$ ($k\geq2$) if and only if it is of
-class $C^1$ and its first partial derivatives are of class $C^{k-1}$. We prove
-both statements together by induction on $k$. For $k = 1$, the partial
-derivatives $\partial_j(f + g) = \partial_jf + \partial_jg$ and
-$\partial_j(fg) = (\partial_jf)g + f\partial_jg$ are continuous, and
-compositions are \cref{chain-rule-autodiff:cor:consequences}~(1). Let
-$k\geq2$ and assume the statements for $k - 1$. For $f$, $g$ of class
-$C^k$, the same formulas express $\partial_j(f + g)$ and $\partial_j(fg)$
-by sums and products of functions of class $C^{k-1}$, which are of class
-$C^{k-1}$. For maps $F$ and $G$ of class $C^k$, $F\circ G$ is of class
-$C^1$, and the chain rule gives
-$\partial_j(F\circ G)_l = \sum_i(\partial_iF_l\circ G)\,\partial_jG_i$:
-$\partial_iF_l\circ G$ is a composition of maps of class $C^{k-1}$, and
-$\partial_jG_i$ is of class $C^{k-1}$, so by the induction hypothesis the
-right-hand side is of class $C^{k-1}$.
+(2) We use the following form of the definition: for $k\geq2$, $f$ is of class
+$C^k$ if and only if $f$ is of class $C^1$ and, in coordinates, the first
+partial derivatives of its components are of class $C^{k-1}$. The proof is by
+induction on $k$, for sums, products and compositions together.
+
+\emph{The case $k = 1$.} The partial derivatives
+\[
+  \partial_j(f + g) = \partial_jf + \partial_jg
+  \qquad\text{and}\qquad
+  \partial_j(fg) = (\partial_jf)g + f\,\partial_jg
+\]
+are continuous, and compositions are
+\cref{chain-rule-autodiff:cor:consequences}(1).
+
+\emph{From $k - 1$ to $k$, sums and products.} Let $f$ and $g$ be of class
+$C^k$. In the two formulas above, $f$, $g$, $\partial_jf$ and $\partial_jg$
+are of class $C^{k-1}$. By the induction hypothesis their sums and products
+are of class $C^{k-1}$; hence $f + g$ and $fg$ are of class $C^k$.
+
+\emph{From $k - 1$ to $k$, compositions.} Let $F$ and $G$ be maps of class
+$C^k$ between coordinate spaces. Then $F\circ G$ is of class $C^1$, and by the
+chain rule
+\[
+  \partial_j(F\circ G)_l
+  = \sum_i\bigl((\partial_iF_l)\circ G\bigr)\,\partial_jG_i .
+\]
+Here $(\partial_iF_l)\circ G$ is a composition of maps of class $C^{k-1}$, and
+$\partial_jG_i$ is of class $C^{k-1}$. By the induction hypothesis the
+right-hand side is of class $C^{k-1}$; therefore $F\circ G$ is of class $C^k$.
 \end{proof}
 
 \begin{example}[A Hessian matrix]\label{gradient-hessian:ex:matrix}
@@ -328,8 +420,9 @@ For $f(x, y) = x^3 + xy^2$, $\partial_xf = 3x^2 + y^2$ and $\partial_yf =
 \[
   H = \begin{bmatrix}6x & 2y\\ 2y & 2x\end{bmatrix} ,
   \qquad
-  D^2f(a)(h, k) = 6x\,h_1k_1 + 2y(h_1k_2 + h_2k_1) + 2x\,h_2k_2 .
+  D^2f(a)(h, k) = 6x\,h_1k_1 + 2y(h_1k_2 + h_2k_1) + 2x\,h_2k_2
 \]
+at the point $a = (x, y)$.
 The two off-diagonal entries, $\partial_y\partial_xf = 2y$ and
 $\partial_x\partial_yf = 2y$, agree, as the next theorem says they must.
 \end{example}
@@ -341,7 +434,42 @@ $D^2f(a)(h, k) = D^2f(a)(k, h)$. In coordinates,
 $\partial_i\partial_jf = \partial_j\partial_if$.
 \end{theorem}
 
-\begin{proof}
+\Needspace{25\baselineskip}
+Why should the order of the two derivatives not matter? In one variable,
+$f'(a)$ is the limit of a difference of two values of $f$, divided by the
+length of the step. A second derivative along $h$ and then along $k$ comes in
+the same way from four values of $f$, at the vertices of a small
+parallelogram, with the signs of \cref{gradient-hessian:fig:second-difference}.
+This \emph{second difference} is the same number whether one first subtracts
+along $h$ or along $k$. The proof shows that it approximates both
+$D^2f(a)(k, h)$ and $D^2f(a)(h, k)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.0]
+  \coordinate (a) at (0,0);
+  \coordinate (b) at (4,0.5);
+  \coordinate (c) at (1.2,2);
+  \coordinate (d) at (5.2,2.5);
+  \draw[gray] (b) -- (d) -- (c);
+  \draw[->, very thick, bookdef] (a) -- (3.86,0.4825)
+    node[midway, below=2pt] {$sh$};
+  \draw[->, very thick, bookaccent] (a) -- (1.12,1.8667)
+    node[midway, left=3pt] {$tk$};
+  \foreach \p in {a,b,c,d} \fill (\p) circle (2pt);
+  \node[anchor=north east] at (a) {$+f(a)$};
+  \node[anchor=north west] at (b) {$-f(a + sh)$};
+  \node[anchor=south east] at (c) {$-f(a + tk)$};
+  \node[anchor=south west] at (d) {$+f(a + sh + tk)$};
+\end{tikzpicture}
+\caption{The second difference $\Delta(s, t)$ is the sum of the values of $f$
+at the four vertices of a parallelogram, with the signs written there.
+Exchanging the side $sh$ (green) and the side $tk$ (blue) exchanges the two
+vertices with the sign $-$ and does not change the sum.}
+\label{gradient-hessian:fig:second-difference}
+\end{figure}
+
+\begin{proof}[Proof of \cref{gradient-hessian:thm:schwarz}]
 Fix $h$ and $k$.
 \begin{enumerate}
   \item \emph{A symmetric second difference.} For $s, t\neq0$ so small that
@@ -350,8 +478,8 @@ Fix $h$ and $k$.
         \[
           \Delta(s, t) = f(a + sh + tk) - f(a + sh) - f(a + tk) + f(a) .
         \]
-        It is unchanged when the pairs $(s, h)$ and $(t, k)$ are
-        exchanged.
+        The number $\Delta(s, t)$ is unchanged when the pairs $(s, h)$ and
+        $(t, k)$ are exchanged.
   \item \emph{A first mean value theorem.} Let $\varphi(\sigma) = f(a +
         \sigma h + tk) - f(a + \sigma h)$, so that $\Delta(s, t) =
         \varphi(s) - \varphi(0)$. By the mean value theorem there is
@@ -368,8 +496,8 @@ Fix $h$ and $k$.
         \[
           \Delta(s, t) = st\,D^2f(a + \sigma h + \tau k)(k, h) .
         \]
-  \item \emph{The other order.} By the symmetry of step~1, the same
-        argument with the roles exchanged gives $\tilde\sigma$ between $0$
+  \item \emph{The other order.} By step~1, steps 2 and 3 can be carried out
+        with $(s, h)$ and $(t, k)$ exchanged: they give $\tilde\sigma$ between $0$
         and $s$ and $\tilde\tau$ between $0$ and $t$ with
         $\Delta(s, t)
         = st\,D^2f(a + \tilde\sigma h + \tilde\tau k)(h, k)$.
@@ -414,9 +542,17 @@ subtracting, by linearity of $D(\dd f)(a)$,
   \dd f(a + \sigma h + tk) - \dd f(a + \sigma h)
   = t\,D(\dd f)(a)k + \rho(\sigma h + tk) - \rho(\sigma h) .
 \]
-Both vectors $v$ have norm at most $ct$. Let $\varepsilon > 0$. For $t$
-small enough, $\norm{\rho(v)}_*\leq\varepsilon\norm v\leq\varepsilon ct$ for
-both, hence by Step~1
+We evaluate both sides at $h$, divide by $t$, and use Step~1 and
+$\bigl(D(\dd f)(a)k\bigr)(h) = D^2f(a)(k, h)$:
+\[
+  \frac{\Delta(t)}{t^2} - D^2f(a)(k, h)
+  = \frac1t\bigl(\rho(\sigma h + tk) - \rho(\sigma h)\bigr)(h) .
+\]
+
+The vectors $\sigma h + tk$ and $\sigma h$ have norm at most $ct$, since
+$0 < \sigma < t$. Let $\varepsilon > 0$. Because $\rho(v) = o(v)$, for $t$
+small enough $\norm{\rho(v)}_*\leq\varepsilon\norm v\leq\varepsilon ct$ for
+both vectors $v$; hence
 \[
   \Bigl|\frac{\Delta(t)}{t^2} - D^2f(a)(k, h)\Bigr|
   \leq\frac1t\cdot2\varepsilon ct\,\norm h = 2\varepsilon c\norm h .
@@ -434,21 +570,36 @@ enough.
 
 \begin{example}[Mixed partial derivatives that differ]
 \label{gradient-hessian:ex:schwarz}
-For $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$, extended by $0$ at the
-origin, $\partial_xf(0, y) = \lim_{x\to0}f(x, y)/x
-= \lim_{x\to0}y(x^2 - y^2)/(x^2 + y^2) = -y$ for $y\neq0$, and also for
-$y = 0$, since $f(x, 0) = 0$; likewise $\partial_yf(x, 0) =
-\lim_{y\to0}f(x, y)/y = x$. So $\partial_y\partial_xf(0, 0) = -1$ and
-$\partial_x\partial_yf(0,
-0) = 1$. The second partial derivatives exist but are not continuous at
+Let $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$ for $(x, y)\neq(0, 0)$ and
+$f(0, 0) = 0$. This function is $0$ on both axes. For $y\neq0$,
+\[
+  \partial_xf(0, y) = \lim_{x\to0}\frac{f(x, y) - f(0, y)}x
+  = \lim_{x\to0}\frac{y(x^2 - y^2)}{x^2 + y^2} = -y ,
+\]
+and also for $y = 0$, since $f(x, 0) = 0$. In the other variable, for
+$x\neq0$,
+\[
+  \partial_yf(x, 0) = \lim_{y\to0}\frac{f(x, y) - f(x, 0)}y
+  = \lim_{y\to0}\frac{x(x^2 - y^2)}{x^2 + y^2} = x ,
+\]
+and also for $x = 0$. Differentiating $-y$ and $x$,
+\[
+  \partial_y\partial_xf(0, 0) = -1, \qquad
+  \partial_x\partial_yf(0, 0) = 1 .
+\]
+The second partial derivatives exist but are not continuous at
 the origin, and the theorem does not apply there.
 
 By \cref{gradient-hessian:prop:symmetry-point}, $f$ cannot be twice
-differentiable at the origin. Directly: off the origin
-$\partial_xf(x, y) = y(x^4 + 4x^2y^2 - y^4)/(x^2 + y^2)^2$. Since
-$\partial_xf(x, 0) = 0$ and $\partial_xf(0, y) = -y$, the differential of
-$\partial_xf$ at the origin could only be $(h_1, h_2)\mapsto-h_2$; but
-$\partial_xf(t, t) = t$, and the difference $t - (-t) = 2t$ is not $o(t)$.
+differentiable at the origin. This can be seen directly on $\partial_xf$. Off
+the origin
+\[
+  \partial_xf(x, y) = \frac{y(x^4 + 4x^2y^2 - y^4)}{(x^2 + y^2)^2} .
+\]
+Since $\partial_xf(x, 0) = 0$ and $\partial_xf(0, y) = -y$, the differential of
+$\partial_xf$ at the origin could only be the linear form
+$(h_1, h_2)\mapsto-h_2$. But on the diagonal $\partial_xf(t, t) = t$, whereas
+this linear form gives $-t$: the difference $2t$ is not $o(t)$.
 \end{example}
 
 \begin{proposition}[Affine changes of variable]
@@ -466,28 +617,45 @@ becomes $P^\top HP$.
 \end{proposition}
 
 \begin{proof}
-The first formula is \cref{chain-rule-autodiff:prop:two-readings}, since
-$D\varphi(x) = A$ at every point. For the second,
-$\dd g(x)(k) = \dd f(\varphi(x))(Ak)$; the derivative along $h$ of
-$x\mapsto\dd f(\varphi(x))(Ak)$ is, by the chain rule,
-$D^2f(\varphi(x))(Ah, Ak)$. A change of basis is the case where $\varphi$
-is the identity of $\Aff$ read in two frames: in coordinates
+The first formula is \cref{chain-rule-autodiff:prop:two-readings}(3), since
+$D\varphi(x) = A$ at every point.
+
+For the second, fix $k$. By the first formula
+$\dd g(x)(k) = \dd f(\varphi(x))(Ak)$: the function $x\mapsto\dd g(x)(k)$ is
+the composition of $\varphi$ and of $y\mapsto\dd f(y)(Ak)$. The derivative of
+the latter at $\varphi(x)$ along a vector $w$ is $D^2f(\varphi(x))(w, Ak)$ by
+\eqref{gradient-hessian:eq:iterated}. The map $\varphi$ sends the velocity $h$
+to $w = Ah$; therefore, by the chain rule,
+$D^2g(x)(h, k) = D^2f(\varphi(x))(Ah, Ak)$.
+
+A change of basis is the case where $\varphi$
+is the identity of $\Aff$ read in two frames. In coordinates
 $\varphi(\tilde x) = P\tilde x$, so $[Ah] = P[h]$, and
-$D^2g(h, k) = (P[h])^\top H(P[k]) = [h]^\top(P^\top HP)[k]$.
+\[
+  D^2g(x)(h, k) = (P[h])^\top H\,(P[k]) = [h]^\top(P^\top HP)[k] .
+\]
+Hence the Hessian matrix of $g$ is $P^\top HP$.
 \end{proof}
 
 \begin{pitfall}[$P^\top HP$ is not $P^{-1}HP$]
 The Hessian matrix is the Gram matrix of a bilinear form, so it changes
 as $P^\top HP$; the matrix of an operator changes as $P^{-1}HP$
 (\cref{duality:prop:vector-change}). The two rules agree for every $H$ only
-when $P^\top = P^{-1}$ (take $H = I$), that is, for orthogonal $P$. For
+when $P^\top = P^{-1}$ (take $H = I$), that is, for orthogonal $P$.
+
+For
 $f(x) = x^2$ on $\R$ and the new coordinate $\tilde x$ with
 $x = 3\tilde x$: $g(\tilde x) = 9\tilde x^2$ has second derivative
-$18 = 3\cdot2\cdot3$, whereas $P^{-1}HP = \frac13\cdot2\cdot3 = 2$. In
+$18 = 3\cdot2\cdot3$, whereas $P^{-1}HP = \frac13\cdot2\cdot3 = 2$.
+
+In
 particular the eigenvalues of the Hessian \emph{matrix} are not attached
 to the function: only their signs are
 (\cref{spectral-svd:thm:sylvester}).
 \end{pitfall}
+
+What happens when the change of variable $\varphi$ is not affine? Then
+$D\varphi(x)$ itself varies with $x$, and a second term appears.
 
 For a map $\varphi$ with values in an affine space, of class $C^2$, write
 $D^2\varphi(x)(h, k)$ for the derivative along $h$ of
@@ -508,15 +676,29 @@ of an affine space, $f$ of class $C^2$ on $U$, and $g = f\circ\varphi$. Then
 
 \begin{proof}
 By the chain rule, $\dd g(x)(k) = \dd f(\varphi(x))\bigl(D\varphi(x)k\bigr)$
-for every $k$. This is the evaluation, a bilinear map, of the covector
-$\alpha(x) = \dd f(\varphi(x))$ at the vector $v(x) = D\varphi(x)k$. By the
-product rule (\cref{chain-rule-autodiff:cor:consequences}~(2)) its
-derivative along $h$
-is $\bigl(D\alpha(x)h\bigr)(v(x)) + \alpha(x)\bigl(Dv(x)h\bigr)$. By the
-chain rule $D\alpha(x)h = D(\dd f)(\varphi(x))\bigl(D\varphi(x)h\bigr)$,
-so the first term is $D^2f(\varphi(x))(D\varphi(x)h, D\varphi(x)k)$;
-and $Dv(x)h = D^2\varphi(x)(h, k)$. By \eqref{gradient-hessian:eq:iterated}
-the sum is $D^2g(x)(h, k)$.
+for every $k$. Fix $k$, and put
+\[
+  \alpha(x) = \dd f(\varphi(x))\in V^*, \qquad
+  v(x) = D\varphi(x)k\in V ,
+\]
+where $V$ is the direction of the space that contains $U$. Then
+$\dd g(x)(k) = \alpha(x)\bigl(v(x)\bigr)$ depends on $x$ twice, through the
+covector and through the vector. The evaluation
+$(\psi, w)\mapsto\psi(w)$ is a bilinear map; therefore, by the
+product rule (\cref{chain-rule-autodiff:cor:consequences}(2)), the
+derivative of $x\mapsto\dd g(x)(k)$ along $h$ is
+\[
+  \bigl(D\alpha(x)h\bigr)\bigl(v(x)\bigr) + \alpha(x)\bigl(Dv(x)h\bigr) ,
+\]
+and by \eqref{gradient-hessian:eq:iterated} this number is $D^2g(x)(h, k)$.
+
+\emph{First term.} By the chain rule
+$D\alpha(x)h = D(\dd f)(\varphi(x))\bigl(D\varphi(x)h\bigr)$; hence the first
+term is $D^2f(\varphi(x))\bigl(D\varphi(x)h, D\varphi(x)k\bigr)$.
+
+\emph{Second term.} By definition $Dv(x)h = D^2\varphi(x)(h, k)$; hence
+the second term $\alpha(x)\bigl(Dv(x)h\bigr)$ is
+$\dd f(\varphi(x))\bigl(D^2\varphi(x)(h, k)\bigr)$.
 \end{proof}
 
 \begin{remark}[Changes of variable that are not affine]
@@ -524,7 +706,11 @@ the sum is $D^2g(x)(h, k)$.
 For a general $\varphi$ a second term appears, which involves the
 \emph{first} differential of $f$
 (\cref{gradient-hessian:prop:composition}). In one variable,
-$(f\circ\varphi)'' = f''(\varphi)\,\varphi'^2 + f'(\varphi)\,\varphi''$.
+$(f\circ\varphi)'' = f''(\varphi)\,\varphi'^2 + f'(\varphi)\,\varphi''$. For
+$f(y) = y^2$ and $\varphi(x) = x^2$ this gives
+$2\cdot(2x)^2 + 2x^2\cdot2 = 8x^2 + 4x^2 = 12x^2$, the second derivative of
+$x^4$.
+
 The second differential is therefore a well-defined bilinear form on an
 affine space, where the allowed changes of frame are affine, and at the
 critical points of $f$ on any space, where the extra term vanishes. Away
@@ -534,6 +720,11 @@ from critical points, on a curved space, it needs an additional structure
 
 \section{Taylor's formula and critical points}
 \label{gradient-hessian:sec:taylor}
+
+The differential replaces $f$ near $a$ by an affine function, with an error
+$o(h)$. The second differential gives the next term. The idea of the proof is
+to look at $f$ along the segment from $a$ to $a + h$ only, where it is a
+function of one variable.
 
 \begin{theorem}[Taylor's formula of order two]
 \label{gradient-hessian:thm:taylor}
@@ -555,8 +746,13 @@ By \cref{differential:thm:velocity}, $g'(t) = \dd f(a + th)(h)$, and by
 \eqref{gradient-hessian:eq:iterated} applied at the point $a + th$,
 $g''(t) = D^2f(a + th)(h, h)$, which is continuous. Taylor's formula with
 Lagrange remainder in one variable gives
-$g(1) = g(0) + g'(0) + \frac12g''(\theta)$ for some $\theta\in(0, 1)$,
-which is the first formula. For the second statement, let $h$ be so small
+\[
+  g(1) = g(0) + g'(0) + \tfrac12g''(\theta)
+  \qquad\text{for some }\theta\in(0, 1) ,
+\]
+which is the first formula.
+
+For the second statement, let $h$ be so small
 that the segment $[a, a + h]$ lies in $U$. By the first formula,
 $r(h) = \frac12D^2f(a + \theta h)(h, h) - \frac12D^2f(a)(h, h)$, with
 $\theta$ depending on $h$, and
@@ -568,9 +764,12 @@ $\theta$ depending on $h$, and
 where we used
 $\abs{(\Lambda h)(h)}\leq\norm{\Lambda h}_*\norm h\leq\norm\Lambda\norm h^2$
 for the linear map $\Lambda = D(\dd f)(a + \theta h) - D(\dd f)(a)$ from
-$V$ to $V^*$. Since $\norm{\theta h}\leq\norm h$, the point $a + \theta h$
-tends to $a$ as $h\to0$, and the operator norm on the right tends to $0$
-because $x\mapsto D(\dd f)(x)$ is continuous ($f$ is of class $C^2$).
+$V$ to $V^*$.
+
+Since $\norm{\theta h}\leq\norm h$, the point $a + \theta h$
+tends to $a$ as $h\to0$. The map $x\mapsto D(\dd f)(x)$ is continuous, because
+$f$ is of class $C^2$; hence the operator norm on the right tends to $0$, and
+$r(h)/\norm h^2\to0$.
 \end{proof}
 
 \begin{example*}[The formula on a polynomial]\pagelabel{gradient-hessian:exs:taylor}
@@ -593,8 +792,9 @@ first-order remainder $0.035$ is not.
 To second order, a function is its tangent affine function plus half a
 quadratic form. The quadratic model
 $h\mapsto f(a) + \dd f(a)(h) + \frac12D^2f(a)(h, h)$ is built from a
-number, a covector and a symmetric bilinear form. It involves no inner
-product, and it is the object studied in \cref{ch:spectral-svd}.
+number, a covector and a symmetric bilinear form. The model involves no inner
+product; quadratic functions of this kind were studied in
+\cref{ch:spectral-svd}.
 \end{intuition}
 
 \paragraph{Higher differentials.}\pagelabel{gradient-hessian:par:higher}
@@ -602,12 +802,22 @@ Higher differentials are defined in the same way, by induction. The
 number $D^kf(a)(h_1,\dots,h_k)$ is the derivative along $h_1$ of
 $x\mapsto D^{k-1}f(x)(h_2,\dots,h_k)$; for $f$ of class $C^k$
 (\cref{gradient-hessian:def:ck}) they exist and depend continuously on
-the point. For $f$ of class $C^k$,
-$D^kf(a)$ is a symmetric $k$-linear form, and
-$f(a + h) = \sum_{j\leq k}\frac1{j!}D^jf(a)(h,\dots,h) + r(h)$ with
-$r(h)/\norm h^k\to0$. We quote these two facts (Loomis and Sternberg,
+the point. On $\R$, $D^3f(a)(h_1, h_2, h_3) = f^{(3)}(a)\,h_1h_2h_3$; for
+$f(x) = x^3$ this is $6\,h_1h_2h_3$.
+
+For $f$ of class $C^k$, $D^kf(a)$ is a symmetric $k$-linear form, and
+\[
+  f(a + h) = f(a) + \sum_{j=1}^k\frac1{j!}D^jf(a)(h,\dots,h) + r(h),
+  \qquad \frac{r(h)}{\norm h^k}\to0 .
+\]
+We quote these two facts (Loomis and Sternberg,
 \emph{Advanced Calculus}, \S3.16--3.17) and shall not need them before
 \cref{ch:multilinear-algebra}.
+
+At a critical point the term $\dd f(a)(h)$ of Taylor's formula is $0$, and
+$f(a + h) - f(a)$ is $\frac12D^2f(a)(h, h)$ up to a smaller error. The sign of
+the quadratic form should then tell whether $f$ increases or decreases around
+$a$.
 
 \begin{theorem}[Second-order conditions]
 \label{gradient-hessian:thm:second-order}
@@ -635,15 +845,21 @@ function $g$ has a local minimum at $t = 0$, with $g'(0) = 0$. By
 Taylor's formula in one variable,
 $g(t) - g(0) = t^2\bigl(\frac12g''(0) + \rho(t)\bigr)$ with $\rho(t)\to0$
 as $t\to0$. If $g''(0)$ were negative, the bracket would be negative for
-small $t\neq0$, and $g(t) < g(0)$: a contradiction. So
-$q(h) = g''(0)\geq0$.
+small $t\neq0$, and $g(t) < g(0)$: a contradiction. Therefore
+$q(h) = g''(0)\geq0$ for every $h$, that is, $D^2f(a)$ is positive
+semidefinite.
 
 (2) If $V = \{0\}$ there is no $h\neq0$ and nothing to prove. Otherwise
-choose a norm on $V$. The form $q$ is continuous and positive on the unit sphere, which is
+choose a norm on $V$. We first bound $q$ from below by a multiple of
+$\norm h^2$, then show that this bound absorbs the remainder.
+
+The function $q$ is continuous and positive on the unit sphere, which is
 compact, so it has a positive minimum $c$ there
 (\cref{norms-banach:thm:extreme}). For $h\neq0$, the vector $h/\norm h$
 is on the unit sphere and $q$ is homogeneous of degree two, so
-$q(h) = \norm h^2q(h/\norm h)\geq c\norm h^2$. By
+$q(h) = \norm h^2q(h/\norm h)\geq c\norm h^2$.
+
+By
 \cref{gradient-hessian:thm:taylor} there is $\delta > 0$ such that
 $\abs{r(h)}\leq\frac c4\norm h^2$ for $\norm h < \delta$. Since $\dd
 f(a) = 0$, for $0 < \norm h < \delta$,
@@ -658,37 +874,25 @@ minimum means.
 one variable has $g'(0) = 0$ and $g''(0) = q(h) > 0$; by (2) applied to
 $g$ on $\R$, $g$ has a strict local minimum at $0$: there are points
 $a + th$ arbitrarily close to $a$ with $f(a + th) > f(a)$, so $a$ is not
-a local maximum. The function $t\mapsto-f(a + tk)$ has derivative $0$ and
+a local maximum.
+
+The function $t\mapsto-f(a + tk)$ has derivative $0$ and
 second derivative $-q(k) > 0$ at $0$; by (2) again, there are points
 $a + tk$ arbitrarily close to $a$ with $f(a + tk) < f(a)$, so $a$ is not a
 local minimum.
 \end{proof}
 
-\begin{pitfall}[Semidefinite does not decide]
-Between the necessary condition (1) and the sufficient condition (2)
-there is a gap: a critical point where $D^2f(a)$ is positive semidefinite
-but not definite. There the second differential does not decide whether $a$
-is a local minimum: unless it is $0$, it only excludes a local maximum. On
-$\R^2$, the three functions
-\[
-  f_1(x, y) = x^2 + y^4, \qquad f_2(x, y) = x^2 - y^4, \qquad
-  f_3(x, y) = x^2 + y^3
-\]
-have the same differential $0$ and the same Hessian matrix $\diag(2, 0)$
-at the origin, positive semidefinite of signature $(1, 0)$. Yet $f_1$ has
-a strict minimum there ($f_1 > 0$ off the origin), while $f_2$ and $f_3$
-have neither a minimum nor a maximum: $f_2(t, 0) = t^2 > 0$ and
-$f_2(0, t) = -t^4 < 0$ for $t\neq0$; $f_3(0, t) = t^3$ takes both signs. In
-these examples the terms of higher order, in the direction where the
-quadratic form vanishes, decide. In particular the converse of (1) is
-false.
-\end{pitfall}
-
-The three cases are read off the signature $(p, m)$ of $D^2f(a)$
-(\cref{spectral-svd:def:signature}): $p = n$ in (2) (a strict local
-minimum), $m = n$ in its version for maxima, $p > 0$ and $m > 0$ in (3). When
-the form is degenerate and semidefinite, the second
-differential does not decide.
+On a space of dimension $n$, the three cases are read off the signature
+$(p, m)$ of $D^2f(a)$, where $p$ and $m$ are the numbers of positive and of
+negative squares (\cref{spectral-svd:def:signature}):
+\begin{itemize}
+  \item $p = n$: a strict local minimum, by (2);
+  \item $m = n$: a strict local maximum, by (2) applied to $-f$;
+  \item $p > 0$ and $m > 0$: a saddle point, by (3).
+\end{itemize}
+In the remaining cases the form is degenerate and semidefinite, and the second
+differential does not decide: see ``Semidefinite does not decide''
+(p.~\pageref{gradient-hessian:box:semidefinite}).
 
 When the form is non-degenerate and $f$ is of class $C^3$, the signature
 decides everything: by Morse's lemma (\cref{inverse-implicit:thm:morse}) the
@@ -711,12 +915,18 @@ is needed to determine it}.
 $f(x, y) = x^3 - 3x + y^2$ has $[\dd f] = [3x^2 - 3\ \ \ 2y]$ and the
 Hessian matrix $\diag(6x, 2)$. The row vanishes when $x^2 = 1$ and
 $y = 0$: the critical points are $(1, 0)$ and $(-1, 0)$
-(\cref{gradient-hessian:fig:critical}). At $(1, 0)$ the
+(\cref{gradient-hessian:fig:critical}).
+
+At $(1, 0)$ the
 Hessian matrix is $\diag(6, 2)$, with
 $D^2f(h, h) = 6h_1^2 + 2h_2^2$ of signature $(2, 0)$: a strict local
-minimum, where $f = -2$. At $(-1, 0)$ it is $\diag(-6, 2)$, with
+minimum, where $f = -2$.
+
+At $(-1, 0)$ the Hessian matrix is $\diag(-6, 2)$, with
 $D^2f(h, h) = -6h_1^2 + 2h_2^2$ of signature $(1, 1)$: a saddle point,
-where $f = 2$. The minimum is only local: $f(x, 0) = x^3 - 3x\to-\infty$
+where $f = 2$.
+
+The minimum is only local: $f(x, 0) = x^3 - 3x\to-\infty$
 as $x\to-\infty$.
 \end{example}
 \par\medskip
@@ -770,7 +980,79 @@ along the $x$-axis direction.}
 \end{minipage}
 \par\medskip
 
+\Needspace{10\baselineskip}
+\begin{pitfall}[Semidefinite does not decide]\pagelabel{gradient-hessian:box:semidefinite}
+Between the necessary condition (1) and the sufficient condition (2)
+there is a gap: a critical point where $D^2f(a)$ is positive semidefinite
+but not definite. There the second differential does not decide whether $a$
+is a local minimum: unless it is $0$, it only excludes a local maximum.
+
+On $\R^2$, the three functions
+\[
+  f_1(x, y) = x^2 + y^4, \qquad f_2(x, y) = x^2 - y^4, \qquad
+  f_3(x, y) = x^2 + y^3
+\]
+have the same differential $0$ and the same Hessian matrix $\diag(2, 0)$
+at the origin, positive semidefinite of signature $(1, 0)$.
+
+\begin{keeptogether}
+Yet the three functions behave differently
+(\cref{gradient-hessian:fig:semidefinite}):
+\begin{itemize}
+  \item $f_1$ has a strict minimum at the origin, since $f_1 > 0$ elsewhere;
+  \item $f_2$ has neither a minimum nor a maximum: $f_2(t, 0) = t^2 > 0$ and
+        $f_2(0, t) = -t^4 < 0$ for $t\neq0$;
+  \item $f_3$ has neither a minimum nor a maximum: $f_3(0, t) = t^3$ takes
+        both signs.
+\end{itemize}
+In these examples the terms of higher order, in the direction where the
+quadratic form vanishes, decide. In particular the converse of (1) is
+false.
+
+{\centering
+\begin{tikzpicture}[scale=1.25]
+  \foreach \x/\n in {0/1, 4.2/2, 8.4/3}{
+    \begin{scope}[xshift=\x cm]
+      \clip (-1.3,-1.3) rectangle (1.3,1.3);
+      \ifnum\n=2
+        \fill[bookpitfall!25] plot[domain=-1.35:1.35, samples=40, variable=\s]
+          ({\s*\s},{\s}) -- (-1.8225,1.35)
+          -- plot[domain=1.35:-1.35, samples=40, variable=\s]
+          ({-\s*\s},{\s}) -- cycle;
+        \draw[bookpitfall, thick] plot[domain=-1.35:1.35, samples=40,
+          variable=\s] ({\s*\s},{\s});
+        \draw[bookpitfall, thick] plot[domain=-1.35:1.35, samples=40,
+          variable=\s] ({-\s*\s},{\s});
+      \fi
+      \ifnum\n=3
+        \fill[bookpitfall!25] plot[domain=-1.15:1.15, samples=60,
+          variable=\s] ({\s*\s*\s},{-\s*\s}) -- cycle;
+        \draw[bookpitfall, thick] plot[domain=-1.15:1.15, samples=60,
+          variable=\s] ({\s*\s*\s},{-\s*\s});
+      \fi
+    \end{scope}
+    \begin{scope}[xshift=\x cm]
+      \draw[->, gray] (-1.35,0) -- (1.45,0);
+      \draw[->, gray] (0,-1.35) -- (0,1.45);
+      \fill (0,0) circle (1.3pt);
+      \node[anchor=north] at (0,-1.4) {$f_{\n}$};
+    \end{scope}
+  }
+\end{tikzpicture}\par}
+\captionof{figure}{The regions of the square
+$-1.3\leq x, y\leq1.3$ where $f_1$, $f_2$ and $f_3$ are negative (light red),
+bounded by the curve where the function is $0$ (dark red). There is none for
+$f_1$. For $f_2$ and $f_3$ the region touches the origin (black dot), which is
+therefore not a local minimum.}
+\label{gradient-hessian:fig:semidefinite}
+\end{keeptogether}
+\end{pitfall}
+
 \section{The Hessian operator}\label{gradient-hessian:sec:hessian}
+
+The signature is all that the function alone gives. To say \emph{how much} $f$
+curves, in which directions most, one compares $D^2f(a)(h, h)$ with
+$\norm h^2$, and this needs an inner product.
 
 Let $\Aff$ be Euclidean again. By
 \cref{spectral-svd:prop:form-operator}, the symmetric form $D^2f(a)$
@@ -801,16 +1083,22 @@ self-adjoint operator $\operatorname{Hess}f(a):V\to V$ such that
 \cref{spectral-svd:cor:matrix}. For (1) directly: with $S$ the matrix of
 $\operatorname{Hess}f(a)$,
 $\inner h{\operatorname{Hess}f(a)k} = [h]^\top MS[k]$ and
-$D^2f(a)(h, k) = [h]^\top H[k]$ for all $h$ and $k$, so $MS = H$.
+$D^2f(a)(h, k) = [h]^\top H[k]$ for all $h$ and $k$, so $MS = H$ and
+$S = M^{-1}H$.
+
 (2) $\nabla f = R_V^{-1}\circ\dd f$ and
 $R_V^{-1}$ is linear, so by the chain rule
 $D(\nabla f)(a) = R_V^{-1}\circ D(\dd f)(a)$. By the definition of the
-Riesz map, $\inner h{R_V^{-1}\psi} = \psi(h)$ for every covector $\psi$;
-with $\psi = D(\dd f)(a)k$,
-$\inner h{D(\nabla f)(a)k} = \bigl(D(\dd f)(a)k\bigr)(h)
-= D^2f(a)(k, h) = D^2f(a)(h, k)$, the last equality by the symmetry of
+Riesz map, $\inner h{R_V^{-1}\psi} = \psi(h)$ for every covector $\psi$. With
+$\psi = D(\dd f)(a)k$ this gives
+\[
+  \inner h{D(\nabla f)(a)k} = \bigl(D(\dd f)(a)k\bigr)(h)
+  = D^2f(a)(k, h) = D^2f(a)(h, k) ,
+\]
+the last equality by the symmetry of
 $D^2f(a)$ (\cref{gradient-hessian:thm:schwarz}). So $D(\nabla f)(a)$
-satisfies the relation that defines $\operatorname{Hess}f(a)$.
+satisfies the relation that defines $\operatorname{Hess}f(a)$; therefore the
+two operators are equal.
 \end{proof}
 
 \begin{example*}[One form, two Hessian operators]\pagelabel{gradient-hessian:exs:two-hessians}
@@ -829,13 +1117,15 @@ eigenvalue of the Hessian matrix $H$, that is, of the Hessian operator for
 the dot product of the storage coordinates. Two facts from this chapter
 limit what that number means.
 \begin{itemize}
-  \item It depends on the inner product: it is the largest eigenvalue of
-        $M^{-1}H$.
-  \item It depends on the parametrization, even at a minimum. If the same
+  \item The number depends on the inner product: for the inner product with
+        Gram matrix $M$, the largest eigenvalue is the one of $M^{-1}H$.
+  \item The number depends on the parametrization, even at a minimum. If the same
         model is parametrized through $\varphi$, the Hessian matrix at the
         minimum becomes $P^\top HP$ with $P$ the Jacobian matrix of
         $\varphi$ (\cref{gradient-hessian:prop:composition}, where the
-        second term vanishes since $\dd f = 0$). Already with
+        second term vanishes since $\dd f = 0$).
+
+        Already with
         $\varphi(x) = cx$, $c\neq0$, all the eigenvalues are multiplied by
         $c^2$: if $H\neq0$, the largest one can be made as large or as
         small as one wishes without changing the functions that the model
@@ -853,8 +1143,13 @@ signature: the numbers of positive, of negative and of zero eigenvalues.
 \subsection{Convexity: an affine notion}
 
 Convex sets and convex functions were defined in
-\cref{affine-spaces:def:convex} with affine combinations only.
+\cref{affine-spaces:def:convex} with affine combinations only: $f$ is convex
+if $f\bigl((1 - t)a + tb\bigr)\leq(1 - t)f(a) + tf(b)$ for all points $a$, $b$
+and $t\in[0, 1]$. The definition is hard to check on a formula. For
+differentiable functions there are two easier tests, on $\dd f$ and on
+$D^2f$, and neither needs an inner product.
 
+\Needspace{15\baselineskip}
 \begin{theorem}[Characterizations of convexity]
 \label{gradient-hessian:thm:convex}
 Let $f$ be differentiable on a convex open set $U$. The following are
@@ -904,17 +1199,23 @@ that (2) and (3) imply each other when $f$ is of class $C^2$.
 The function $f(x) = \log(e^{x_1} + e^{x_2})$ on $\R^2$ has the partial
 derivatives $\partial_if = e^{x_i}/(e^{x_1} + e^{x_2}) = p_i$: its gradient
 for the dot product is $p = (e^{x_1}, e^{x_2})/(e^{x_1} + e^{x_2})$, the
-softmax. By the quotient rule, $\partial_jp_i = \delta_{ij}p_i - p_ip_j$,
-so the Hessian matrix is $\diag(p) - pp^\top$. For every $h$, with
-$\bar h = \sum_ip_ih_i$ (the mean of $h$ under $p$) and since
+softmax.
+
+By the quotient rule, $\partial_jp_i = \delta_{ij}p_i - p_ip_j$,
+so the Hessian matrix is $\diag(p) - pp^\top$. Let $h\in\R^2$ and
+$\bar h = \sum_ip_ih_i$, the mean of $h$ under $p$. Then
+\[
+  h^\top(\diag(p) - pp^\top)h = \sum_ip_ih_i^2 - \bar h^2 .
+\]
+This number is the variance of $h$ under $p$. Indeed, since
 $\sum_ip_i = 1$,
 \[
-  h^\top(\diag(p) - pp^\top)h = \sum_ip_ih_i^2 - \bar h^2
-  = \sum_ip_i(h_i - \bar h)^2\geq0 ,
+  \sum_ip_i(h_i - \bar h)^2
+  = \sum_ip_ih_i^2 - 2\bar h\sum_ip_ih_i + \bar h^2\sum_ip_i
+  = \sum_ip_ih_i^2 - \bar h^2 ,
 \]
-the variance of $h$ under $p$; the second equality is the expansion
-$\sum_ip_i(h_i - \bar h)^2 = \sum_ip_ih_i^2 - 2\bar h\sum_ip_ih_i
-+ \bar h^2\sum_ip_i = \sum_ip_ih_i^2 - 2\bar h^2 + \bar h^2$.
+and the left-hand side is non-negative, like every $p_i$.
+
 By (3) of \cref{gradient-hessian:thm:convex}, $f$ is convex, and by (2) its
 graph lies above its tangent planes.
 \end{example}
@@ -1015,9 +1316,29 @@ Let $L\geq m > 0$. The function $f$ is
 
 By \cref{spectral-svd:thm:minmax} these conditions say that the
 eigenvalues of $\operatorname{Hess}f(a)$ lie in $[-L, L]$, respectively in
-$[m, \infty)$, at every point. Unlike convexity, they involve the norm:
+$[m, \infty)$, at every point.
+
+On $\R$ the two conditions are $\abs{f''}\leq L$ and $f''\geq m$ everywhere.
+For instance:
+\begin{itemize}
+  \item $f(x) = x^2$ has $f'' = 2$: it is $2$-smooth and $2$-strongly convex;
+  \item $f(x) = \log(1 + e^x)$ has $f'(x) = e^x/(1 + e^x)$, a number $p$ in
+        $(0, 1)$, and $f''(x) = p(1 - p)$. So $f''(x)\in(0, \frac14]$, with
+        $f''(0) = \frac14$, and $f''(x)\to0$ as $x\to\infty$: the function is $\frac14$-smooth and convex, and it
+        is not $m$-strongly convex for any $m > 0$;
+  \item $f(x) = x^4$ has $f''(x) = 12x^2$, unbounded and equal to $0$ at $0$:
+        the function is convex, not $L$-smooth for any $L$, and not
+        $m$-strongly convex for any $m > 0$.
+\end{itemize}
+
+Unlike convexity, the two conditions involve the norm:
 the constants $L$ and $m$ change with the inner product, as the
-eigenvalues of $M^{-1}H$ do. The usual definition of $L$-smoothness,
+eigenvalues of $M^{-1}H$ do. In the example ``One form, two Hessian
+operators'' (p.~\pageref{gradient-hessian:exs:two-hessians}) the best
+constants are $L = m = 2$ for the dot product, and $L = 2$, $m = \frac12$ for
+the inner product with $M = \diag(1, 4)$.
+
+The usual definition of $L$-smoothness,
 ``$\nabla f$ is Lipschitz with constant $L$'', is equivalent for $C^2$
 functions (\cref{ch:contractions-newton}).
 
@@ -1042,7 +1363,9 @@ $\xi = a + \theta h$ of that segment such that
 \]
 (1) If $f$ is $L$-smooth,
 $\frac12D^2f(\xi)(h, h)\leq\frac12\abs{D^2f(\xi)(h, h)}
-\leq\frac L2\norm h^2$. (2) If $f$ is $m$-strongly convex,
+\leq\frac L2\norm h^2$.
+
+(2) If $f$ is $m$-strongly convex,
 $\frac12D^2f(\xi)(h, h)\geq\frac m2\norm h^2$.
 \end{proof}
 
@@ -1090,13 +1413,16 @@ $\frac1L(1 - \frac12) = \frac1{2L}$.
 For a quadratic loss with positive definite second differential, the
 smallest possible $L$ is the largest eigenvalue $\lambda_1$ of
 $M^{-1}H$, and the condition $\eta < 2/L$ is the exact threshold
-$\eta < 2/\lambda_1$ of \cref{spectral-svd:thm:gd}. The bound $2/L$
+$\eta < 2/\lambda_1$ of \cref{spectral-svd:thm:gd}.
+
+The bound $2/L$
 cannot be improved in general: for $f(x) = \frac L2x^2$ on $\R$, which is
 $L$-smooth, the step is $x_+ = x - \eta Lx = (1 - \eta L)x$, and
 $\abs{1 - \eta L} > 1$ as soon as $\eta > 2/L$. With $L = 4$ and
 $\eta = 0.6$, the iterates from $x_0 = 1$ are $-1.4$, $1.96$,
 $-2.744,\dots$: the loss increases at every step.
 
+\Needspace{15\baselineskip}
 \begin{theorem}[Convergence of gradient descent]
 \label{gradient-hessian:thm:rates}
 Let $f$ be $L$-smooth on the whole space $\Aff$, and let
@@ -1118,30 +1444,49 @@ $a_{k+1} = a_k - \frac1L\nabla f(a_k)$.
 \end{theorem}
 
 \begin{proof}
-(1) By \cref{gradient-hessian:cor:step},
-$\frac1{2L}\norm{\nabla f(a_k)}^2\leq f(a_k) - f(a_{k+1})$. Summing over
-$k < K$, the right-hand sides telescope to
-$f(a_0) - f(a_K)\leq f(a_0) - f_*$, and the smallest of $K$ terms is at
-most their average.
+(1) By \cref{gradient-hessian:cor:step} with $\eta = 1/L$,
+$\frac1{2L}\norm{\nabla f(a_k)}^2\leq f(a_k) - f(a_{k+1})$. We add these
+inequalities for $k = 0,\dots,K - 1$. On the right-hand side all the
+intermediate values cancel:
+\[
+  \frac1{2L}\sum_{k=0}^{K-1}\norm{\nabla f(a_k)}^2
+  \leq f(a_0) - f(a_K)\leq f(a_0) - f_* .
+\]
+The smallest of the $K$ terms is at most their average, so
+\[
+  \min_{0\leq k<K}\norm{\nabla f(a_k)}^2
+  \leq\frac1K\sum_{k=0}^{K-1}\norm{\nabla f(a_k)}^2
+  \leq\frac{2L\bigl(f(a_0) - f_*\bigr)}K .
+\]
 
-(2) \emph{Existence of a minimizer.} By
+(2) The path: $f$ has exactly one minimizer; far from the minimum the gradient
+cannot be small; so each step gains a fixed fraction of the excess
+$f(a_k) - f_*$.
+
+\emph{Step 1: existence of a minimizer.} By
 \cref{gradient-hessian:prop:bounds}(2) at $a_0$ and the Cauchy--Schwarz
-inequality,
-$f(b)\geq f(a_0) - \norm{\nabla f(a_0)}\norm{b - a_0}
-+ \frac m2\norm{b - a_0}^2$,
-which exceeds $f(a_0)$ as soon as $\frac m2\norm{b - a_0} >
-\norm{\nabla f(a_0)}$, that is, outside the closed ball $B$ of centre
-$a_0$ and radius $2\norm{\nabla f(a_0)}/m$. The
-continuous function $f$ has a minimum on $B$, which is compact, being
-closed and bounded in finite dimension
-(\cref{norms-banach:thm:extreme}). This minimum is at most $f(a_0)$, since
-$a_0\in B$, and $f > f(a_0)$ outside $B$; therefore it is a minimum over
-$\Aff$. If
-$a_*$ is a minimizer then $\dd f(a_*) = 0$ and
-\cref{gradient-hessian:prop:bounds}(2) gives
-$f(b)\geq f_* + \frac m2\norm{b - a_*}^2$, so it is unique.
+inequality, for every $b\in\Aff$
+\[
+  f(b)\geq f(a_0) - \norm{\nabla f(a_0)}\,\norm{b - a_0}
+  + \frac m2\norm{b - a_0}^2 .
+\]
+The right-hand side exceeds $f(a_0)$ as soon as $\frac m2\norm{b - a_0} >
+\norm{\nabla f(a_0)}$. So $f > f(a_0)$ outside the closed ball $B$ of centre
+$a_0$ and radius $2\norm{\nabla f(a_0)}/m$.
 
-\emph{A lower bound on the gradient.} For every $a$,
+The ball $B$ is closed and bounded in finite dimension, hence compact, and
+$f$ is continuous; therefore, by \cref{norms-banach:thm:extreme}, $f$ has a
+minimum on $B$. This minimum is at most $f(a_0)$, since
+$a_0\in B$, and $f > f(a_0)$ outside $B$; therefore it is a minimum over
+$\Aff$.
+
+\emph{Step 2: uniqueness.} Let $a_*$ be a minimizer. Then $\dd f(a_*) = 0$
+(\cref{differential:thm:fermat}), and
+\cref{gradient-hessian:prop:bounds}(2) at $a_*$ gives
+$f(b)\geq f_* + \frac m2\norm{b - a_*}^2 > f_*$ for every $b\neq a_*$. Thus
+no other point is a minimizer.
+
+\emph{Step 3: a lower bound on the gradient.} For every $a$,
 \cref{gradient-hessian:prop:bounds}(2) with $b = a_*$ and $v = a_* - a$
 gives
 \[
@@ -1153,18 +1498,35 @@ $\inner gv + \frac m2\norm v^2
 = \frac m2\norm{v + g/m}^2 - \frac1{2m}\norm g^2$. Hence
 $\norm{\nabla f(a)}^2\geq2m\bigl(f(a) - f_*\bigr)$.
 
-\emph{Conclusion.} By \cref{gradient-hessian:cor:step} with
-$\eta = 1/L$, then the lower bound on the gradient at $a = a_k$,
-\begin{align*}
+\emph{Step 4: one step, then $k$ steps.} By \cref{gradient-hessian:cor:step}
+with $\eta = 1/L$, then the lower bound on the gradient at $a = a_k$,
+\[\begin{aligned}
   f(a_{k+1}) - f_*
   &\leq f(a_k) - f_* - \frac1{2L}\norm{\nabla f(a_k)}^2\\
   &\leq f(a_k) - f_* - \frac{2m}{2L}\bigl(f(a_k) - f_*\bigr)
   = \Bigl(1 - \frac mL\Bigr)\bigl(f(a_k) - f_*\bigr) .
-\end{align*}
+\end{aligned}\]
 Applying this inequality $k$ times, from $a_0$, gives the bound of the
 statement; the factor $1 - m/L$ lies in $[0, 1)$ because
 $0 < m\leq L$.
 \end{proof}
+
+\begin{example}[Two steps against the bound]
+\label{gradient-hessian:ex:rates}
+Let $f(x) = \frac12(4x_1^2 + x_2^2)$ as in \cref{gradient-hessian:ex:bounds},
+with $L = 4$, $m = 1$ and $f_* = 0$. The gradient is $(4x_1, x_2)$, and a step
+with $\eta = \frac14$ sends $(x_1, x_2)$ to $(0, \frac34x_2)$. From
+$a_0 = (1, 1)$ the iterates are $a_1 = (0, \frac34)$ and
+$a_2 = (0, \frac9{16})$, with the values
+\[
+  f(a_0) = 2.5, \qquad f(a_1) = \tfrac9{32}\approx0.281, \qquad
+  f(a_2) = \tfrac{81}{512}\approx0.158 .
+\]
+The bound (2), $(1 - \frac14)^k\cdot2.5$, gives $1.875$ for $k = 1$ and
+$\approx1.406$ for $k = 2$: true, and far from sharp here. From the first step
+on, only the direction of smallest curvature is left, and $f$ is multiplied at
+each step by $(\frac34)^2 = \frac9{16}$, less than the guaranteed $\frac34$.
+\end{example}
 
 \begin{mlthread}[Machine learning: learning rates and conditioning]
 \begin{itemize}
@@ -1183,7 +1545,9 @@ $0 < m\leq L$.
         geometrically.
   \item Both $L$ and $m$ are eigenvalue bounds for $M^{-1}H$. Changing
         the inner product changes $\kappa$: this is what a preconditioner
-        is for. The best case is $\kappa = 1$. For a quadratic function with
+        is for.
+
+        The best case is $\kappa = 1$. For a quadratic function with
         positive definite second differential, it is reached when that
         second differential is itself taken as the inner product. Taking
         $D^2f(a_k)$ at each step, for a general function, leads to
@@ -1198,8 +1562,8 @@ A symmetric bilinear form is also a linear map $V\to V^*$
 \[
   \Phi_a:V\to V^*, \qquad \Phi_a(h) = D^2f(a)(h, \cdot) ,
 \]
-which is $D(\dd f)(a)$, with matrix $H$. It turns vectors into covectors.
-When it is invertible, its inverse turns covectors into vectors, which is
+which is $D(\dd f)(a)$, with matrix $H$. The map $\Phi_a$ turns vectors into
+covectors. When $\Phi_a$ is invertible, the inverse map turns covectors into vectors, which is
 what an optimizer needs, and no inner product has been chosen.
 
 \begin{definition}[Newton step]\label{gradient-hessian:def:newton}
@@ -1213,6 +1577,51 @@ The \emph{Newton step} at $a$ is the vector
 and \emph{Newton's method} is the iteration $a_{k+1} = a_k + n(a_k)$, as
 long as $a_k$ lies in the domain of $f$ and $D^2f(a_k)$ is non-degenerate.
 \end{definition}
+
+The step is found by solving a linear system: $n(a)$ is the vector with
+$D^2f(a)\bigl(n(a), \cdot\bigr) = -\dd f(a)$, or $H[n(a)] = -\gamma$.
+
+\Needspace{26\baselineskip}
+\begin{example}[Two steps from the same point]
+\label{gradient-hessian:ex:newton-quadratic}
+Let $f(x) = \frac12(x_1^2 + 4x_2^2)$ on $\R^2$, with
+$H = \diag(1, 4)$, and $a = (2, 1)$. The partial derivatives $x_1$ and
+$4x_2$ are $2$ and $4$ at $a$.
+\begin{itemize}
+  \item \emph{Gradient descent.} For the dot product
+        $\nabla f(a) = (2, 4)$, and $L = 4$. The step of size
+        $\frac14$ is $(-\frac12, -1)$ and leads to $(\frac32, 0)$.
+  \item \emph{Newton's method.} The entries of $-H^{-1}\gamma$ are
+        $-\frac21$ and $-\frac44$, so $n(a) = (-2, -1)$ and
+        $a + n(a) = (0, 0)$: the minimizer, in one step.
+\end{itemize}
+The gradient step is perpendicular to the level curve of $f$ through $a$; the
+Newton step points to the common centre of the level curves
+(\cref{gradient-hessian:fig:newton}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.9]
+  \draw[->, gray] (-3.1,0) -- (3.2,0) node[below] {$x_1$};
+  \draw[->, gray] (0,-1.6) -- (0,1.75) node[left] {$x_2$};
+  % level c of (x1^2 + 4 x2^2)/2: semi-axes sqrt(2c), sqrt(c/2)
+  \foreach \c in {0.25,1,2.25,4}
+    \draw[bookaccent!70] (0,0) ellipse ({sqrt(2*\c)} and {sqrt(\c/2)});
+  \draw[->, very thick, bookpitfall] (2,1) -- (1.5,0);
+  \draw[->, very thick, bookdef] (2,1) -- (0.03,0.015);
+  \fill (2,1) circle (1.2pt);
+  \node[anchor=south west, inner sep=2pt] at (2.02,1) {$a$};
+  \node[bookpitfall, font=\footnotesize, inner sep=0pt]
+    at (2.33,0.42) {$-\frac14\nabla f(a)$};
+  \node[bookdef, font=\small, inner sep=0pt] at (0.98,0.73) {$n(a)$};
+\end{tikzpicture}
+\caption{The two steps of \cref{gradient-hessian:ex:newton-quadratic}, on the
+level curves $f = \frac14, 1, \frac94, 4$ (blue). The gradient step for the
+dot product (red) leaves $a$ at a right angle to the level curve $f = 4$. The
+Newton step (green) goes to the minimizer.}
+\label{gradient-hessian:fig:newton}
+\end{figure}
 
 \begin{proposition}[Properties of the Newton step]
 \label{gradient-hessian:prop:newton}
@@ -1247,11 +1656,14 @@ whose differential at $h$ is $D^2f(a)(h, \cdot) = \Phi_a(h)$
 (\cref{differential:ex:quadratic}). So
 $\dd Q_a(h) = \dd f(a) + \Phi_a(h)$, which vanishes if and only if
 $\Phi_a(h) = -\dd f(a)$, that is, since $\Phi_a$ is invertible, exactly at
-$h = -\Phi_a^{-1}\bigl(\dd f(a)\bigr) = n(a)$. If $D^2f(a)$ is positive
-definite, $Q_a$ is convex, its second differential being $D^2f(a)$ at
-every point
-(\cref{gradient-hessian:thm:convex}), and the critical point is a
-minimizer (\cref{gradient-hessian:cor:global}); it is the only one, because
+$h = -\Phi_a^{-1}\bigl(\dd f(a)\bigr) = n(a)$.
+
+Suppose now that $D^2f(a)$ is positive definite. The second differential of
+$Q_a$ is $D^2f(a)$ at every point
+(\cref{gradient-hessian:ex:simple}(2)); therefore, by
+\cref{gradient-hessian:thm:convex}, $Q_a$ is convex, and by
+\cref{gradient-hessian:cor:global} its critical point $n(a)$ is a
+minimizer. There is no other minimizer, because
 a minimizer is a critical point (\cref{differential:thm:fermat}) and $n(a)$
 is the only critical point.
 
@@ -1263,9 +1675,16 @@ $f$ at $a$ for this inner product is $\Phi_a^{-1}\bigl(\dd f(a)\bigr)
 
 (3) By
 \cref{gradient-hessian:prop:affine},
-$\dd g(x) = \dual A\,\dd f(\varphi(x))$ and the map $\Phi$ of $g$ at $x$
-is $\dual A\,\Phi_{\varphi(x)}A$, a composition of isomorphisms
-(\cref{duality:prop:rules}(3)), hence invertible. Therefore
+$\dd g(x) = \dual A\,\dd f(\varphi(x))$ and
+$D^2g(x)(h, k) = D^2f(\varphi(x))(Ah, Ak)$. The second formula says that the
+map $h\mapsto D^2g(x)(h, \cdot)$ is
+\[
+  h\mapsto\bigl(\Phi_{\varphi(x)}(Ah)\bigr)\circ A
+  = \dual A\,\Phi_{\varphi(x)}Ah .
+\]
+This map is $\dual A\,\Phi_{\varphi(x)}A$, a composition of isomorphisms
+(\cref{duality:prop:rules}(3)), hence invertible: the Newton step of $g$ at
+$x$ exists. We compute it:
 \begin{align*}
   n_g(x) &= -\bigl(\dual A\,\Phi_{\varphi(x)}A\bigr)^{-1}
   \dual A\,\dd f(\varphi(x))
@@ -1276,6 +1695,11 @@ is $\dual A\,\Phi_{\varphi(x)}A$, a composition of isomorphisms
 and, $\varphi$ being affine with linear part $A$,
 $\varphi(x + n_g(x)) = \varphi(x) + A\,n_g(x)
 = \varphi(x) + n(\varphi(x))$.
+
+So if $x_k$ and $a_k = \varphi(x_k)$ are the iterates of the two methods after
+$k$ steps, then $\varphi(x_{k+1}) = a_{k+1}$. By induction from
+$a_0 = \varphi(x_0)$, $a_k = \varphi(x_k)$ for every $k$ for which the
+iterates are defined.
 \end{proof}
 
 \begin{example*}[One Newton step by hand]\pagelabel{gradient-hessian:exs:newton-step}
@@ -1289,7 +1713,9 @@ $-H^{-1}\gamma$ are $-\frac4{12}$ and $-\frac22$, and
   \qquad a + n(a) = \bigl(\tfrac23, 0\bigr) .
 \]
 In the second coordinate $f$ is quadratic, and one step lands on the
-minimizer $x_2 = 0$. In the first coordinate $f$ is not quadratic: the
+minimizer $x_2 = 0$.
+
+In the first coordinate $f$ is not quadratic: the
 step $-4x_1^3/(12x_1^2) = -x_1/3$ multiplies $x_1$ by $\frac23$, and the
 following iterates are $\frac23$, $\frac49$, $\frac8{27},\dots$ They
 converge to the minimizer $0$, but only geometrically: at $x_1 = 0$ the
@@ -1299,17 +1725,24 @@ of \cref{ch:contractions-newton} requires a non-degenerate one.
 
 \begin{keyidea}
 Gradient descent needs an inner product, and its trajectory depends on
-which one is chosen. Newton's method needs none: the function supplies
-the map from covectors to vectors. It therefore passes the origin test
+which one is chosen.
+
+Newton's method needs none: the function supplies
+the map from covectors to vectors. The method therefore passes the origin test
 and the basis test, and its behaviour does not depend on how the
-parameters are scaled, rotated or mixed. On a quadratic function with
-positive definite second differential it reaches the minimum in one
-step (\cref{gradient-hessian:tab:updates}): such a function is its own
+parameters are scaled, rotated or mixed.
+
+On a quadratic function with
+positive definite second differential Newton's method reaches the minimum in
+one step: such a function is its own
 quadratic model at every point, so the step goes to the minimizer of
 $f$ by (1) of \cref{gradient-hessian:prop:newton}.
 \end{keyidea}
 
-\begin{table}[ht]
+\Needspace{11\baselineskip}
+\Cref{gradient-hessian:tab:updates} compares the three updates met so far.
+
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{@{}llll@{}}
@@ -1330,11 +1763,16 @@ product; the third involves no choice.}
 Newton's method has a price. In dimension $n$ the Hessian matrix has $n^2$
 entries, and solving the linear system with matrix $H$ and right-hand side
 $-\gamma$ by elimination costs of the order of $n^3$ operations, out of
-reach when $n$ is the number of parameters of a large network. The step is
-guaranteed to be a descent direction only where the second differential
+reach when $n$ is the number of parameters of a large network.
+
+There is a second difficulty. The method looks for a point where $\dd f$
+vanishes, whatever the nature of that point. The Newton step is guaranteed to
+be a descent direction only where the second differential
 is positive definite, and near a non-degenerate saddle point the method is
-attracted to the saddle. Its
-convergence, extremely fast near a non-degenerate minimum, is proved in
+attracted to the saddle. For $f(x) = x_1^2 - x_2^2$, for instance, one step
+leads from any point to the saddle $(0, 0)$.
+
+The convergence of the method, extremely fast near a non-degenerate minimum, is proved in
 \cref{ch:contractions-newton}.
 
 \begin{mlthread}[Machine learning: Hessian--vector products]
@@ -1344,12 +1782,20 @@ they are cheap. By \eqref{gradient-hessian:eq:iterated},
   \Phi_a(v) = D^2f(a)(v, \cdot)
   = \frac{\dd}{\dd t}\Big|_{t=0}\dd f(a + tv) ,
 \]
-the push-forward of the velocity $v$ by the map $\dd f$. So $Hv$ is
+the push-forward of the velocity $v$ by the map $\dd f$. For
+$f(x, y) = x^3 + xy^2$, $a = (1, 1)$ and $v = (1, 0)$, the array
+$\gamma = (3x^2 + y^2, 2xy)$ at $a + tv$ is $(3(1 + t)^2 + 1, 2(1 + t))$,
+with derivative $(6, 2)$ at $t = 0$: the first column of the Hessian matrix
+$\begin{bsmallmatrix}6 & 2\\2 & 2\end{bsmallmatrix}$.
+
+So $Hv$ is
 obtained by applying forward mode to the program that computes $\gamma$
 by reverse mode (\cref{ch:chain-rule-autodiff}), at the cost of a small
 multiple of one evaluation of $\gamma$, without ever forming $H$
 (Pearlmutter, 1994). Equivalently, $Hv$ is the array of partial
-derivatives of the scalar function $x\mapsto\gamma(x)^\top v$. With such
+derivatives of the scalar function $x\mapsto\gamma(x)^\top v$.
+
+With such
 products one can estimate the eigenvalue of $H$ of largest absolute value by
 power iteration, or, where $H$ is positive definite, compute the Newton step
 approximately by the conjugate gradient method: this is one way to run
@@ -1370,7 +1816,9 @@ come from the problem, and may vary from point to point, is developed in
 \paragraph{Sources.} Loomis and Sternberg treat the second differential,
 its symmetry (Theorem~16.3) and the classification of critical points
 (Theorem~16.4) in \S3.16 of \emph{Advanced Calculus}, and Taylor's
-formula in \S3.17. Hubbard and Hubbard prove the equality of crossed
+formula in \S3.17.
+
+Hubbard and Hubbard prove the equality of crossed
 partial derivatives (Theorem~3.3.8; like Theorem~16.3 of Loomis and
 Sternberg, it assumes only what
 \cref{gradient-hessian:prop:symmetry-point} assumes) and Taylor's theorem in several
@@ -1378,6 +1826,7 @@ variables (Theorem~3.3.16) in \S3.3, and classify critical points by the
 signature of the quadratic form in \S3.6 (Theorem~3.6.8); their gradient
 is the transpose of the row of partial derivatives (\S1.7), that is, the
 gradient for the dot product.
+
 Y.~Nesterov, \emph{Lectures on Convex Optimization}, 2nd ed.,
 Springer, 2018, proves the descent lemma (his Lemma~1.2.3, as a
 two-sided bound on $f(y) - f(x) - \inner{\nabla f(x)}{y - x}$), lists
@@ -1387,16 +1836,20 @@ equivalent forms of convexity for $L$-smooth functions
 \cref{gradient-hessian:thm:rates}; his Theorem~2.1.15 is the linear
 rate for strongly convex functions, with steps up to $2/(m + L)$: it bounds
 the distance to the minimizer and, for the step $2/(m + L)$, also the values,
-by means of the initial distance. S.~Boyd and
+by means of the initial distance.
+
+S.~Boyd and
 L.~Vandenberghe, \emph{Convex Optimization}, Cambridge University
 Press, 2004, state the first-order characterization of convexity in
 \S3.1.3 and emphasize the affine invariance of Newton's method in
 \S9.5, as we do in \cref{gradient-hessian:prop:newton}.
+
 J.~J.~Callahan, \emph{Advanced Calculus: A Geometric View}, Springer,
 2010, devotes his Chapter~7 to critical points, one variable in \S7.1
 and two in \S7.2, with the figures that go with them; his \S7.3 is
 Morse's lemma (\cref{inverse-implicit:thm:morse}), which gives the normal
 form of a function near a non-degenerate critical point.
+
 Hessian--vector products: B.~A.~Pearlmutter, Fast exact multiplication
 by the Hessian, \emph{Neural Computation}, 1994. Sharp minima and
 reparametrization: L.~Dinh, R.~Pascanu, S.~Bengio and Y.~Bengio, Sharp
@@ -1475,15 +1928,25 @@ Jacobian matrix of \cref{differential:ex:polar}, are a basis.
 \begin{exercise}\label{gradient-hessian:exr:3}
 Find and classify the critical points of
 $f(x, y) = x^2y - x^2 - 2y^2$ on $\R^2$.
+\hint{$\partial_xf = 2x(y - 1)$ vanishes in two cases; treat them one after
+the other.}
 \solutionlink{gradient-hessian:exr:3}
 \end{exercise}
 
 \begin{exercise}\label{gradient-hessian:exr:4}
-Let $f(x, y) = xy(x^2 - y^2)/(x^2 + y^2)$ for $(x, y)\neq(0, 0)$ and
-$f(0, 0) = 0$. Show that $\partial_xf(0, y) = -y$ and
-$\partial_yf(x, 0) = x$, and deduce that the two mixed second partial
-derivatives at the origin are $-1$ and $1$. Why does this not contradict
-\cref{gradient-hessian:thm:schwarz}?
+Let $f(x, y) = x^3y/(x^2 + y^2)$ for $(x, y)\neq(0, 0)$ and
+$f(0, 0) = 0$.
+\begin{enumerate}
+  \item Compute $\partial_xf(0, y)$ for every $y$ and $\partial_yf(x, 0)$ for
+        every $x$, and deduce the two mixed second partial derivatives at the
+        origin. Why does the result not contradict
+        \cref{gradient-hessian:thm:schwarz}?
+  \item Compute $\partial_yf$ off the origin, and show directly that
+        $\partial_yf$ is not differentiable at the origin.
+\end{enumerate}
+\hint{Follow \cref{gradient-hessian:ex:schwarz}. For (2), the values of
+$\partial_yf$ on the two axes leave one candidate for the differential;
+compare it with the values on the diagonal.}
 \solutionlink{gradient-hessian:exr:4}
 \end{exercise}
 
@@ -1494,7 +1957,8 @@ compare its value with $f$ at $(0.1, 0.2)$.
 \end{exercise}
 
 \begin{exercise}\label{gradient-hessian:exr:6}
-Let $\ell(z) = \log\sum_ie^{z_i}$ on $\R^n$ and $p$ the softmax of $z$.
+This exercise extends \cref{gradient-hessian:ex:convex} from $2$ to $n$
+variables, $n\geq2$. Let $\ell(z) = \log\sum_ie^{z_i}$ on $\R^n$ and $p$ the softmax of $z$.
 \begin{enumerate}
   \item Show that $D^2\ell(z)(h, h) = \sum_ip_ih_i^2 - (\sum_ip_ih_i)^2$,
         the variance of $h$ under $p$, and that $\ell$ is convex.
@@ -1502,6 +1966,9 @@ Let $\ell(z) = \log\sum_ie^{z_i}$ on $\R^n$ and $p$ the softmax of $z$.
         which it vanishes.
   \item Show that $\ell$ is $\frac12$-smooth for the dot product.
 \end{enumerate}
+\hint{For (3), the variance of $h$ is at most the mean of $(h_i - c)^2$ for
+every number $c$; take for $c$ the midpoint between the smallest and the
+largest $h_i$.}
 \solutionlink{gradient-hessian:exr:6}
 \end{exercise}
 
@@ -1535,9 +2002,12 @@ $f''(y_*) = s > 0$.
         of $g$ at its minimum. What happens to the ``sharpness''?
   \item For $g = f\circ\varphi$ with a general $\varphi:\R\to\R$ of class
         $C^2$, $\varphi'\neq0$ everywhere and $\varphi(x_*) = y_*$, show
-        that $g''$ at the minimum $x_*$ is $s\,\varphi'(x_*)^2$, and that away from the minimum $g''$ can be
-        negative even though $f'' > 0$ everywhere. Give an example.
+        that $g''$ at the minimum $x_*$ is $s\,\varphi'(x_*)^2$. Show by an
+        example that away from the minimum $g''$ can be
+        negative even though $f'' > 0$ everywhere.
 \end{enumerate}
+\hint{For the example, take $f(y) = y^2$ and a function $\varphi$ that is
+bounded below.}
 \solutionlink{gradient-hessian:exr:9}
 \end{exercise}
 \end{notechapter}
