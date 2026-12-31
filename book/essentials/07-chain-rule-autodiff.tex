@@ -4,7 +4,7 @@ Differentiation}{The differential of a composite is the composite of the
 differentials. Read on velocities, the chain rule pushes them forward;
 read on covectors, it pulls them back, in the opposite order. These two
 readings are the forward and reverse modes of automatic differentiation:
-one forward pass gives a column of the Jacobian, one reverse pass a row,
+one forward pass gives a column of the Jacobian matrix, one reverse pass a row,
 so a scalar loss needs a single reverse pass. Backpropagation is reverse
 mode on a layered network. Where a value is used twice the pulled-back
 covectors add.}
@@ -16,8 +16,8 @@ Let $\Aff,\Bff,\mathcal C$ be normed affine spaces with directions $V,W,X$,
 $f$ defined on an open set of $\Aff$ with values in an open set of $\Bff$, and
 $g$ defined there with values in $\mathcal C$. If $f$ is differentiable at $a$
 and $g$ at $b=f(a)$, then $g\circ f$ is differentiable at $a$ and $D(g\circ
-f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian of $g\circ f$ is the product
-$J_g(b)J_f(a)$, that is $\partial z_i/\partial x_j=\sum_k(\partial
+f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian matrix of $g\circ f$ is the
+product $J_g(b)J_f(a)$, that is $\partial z_i/\partial x_j=\sum_k(\partial
 z_i/\partial y_k) (\partial y_k/\partial x_j)$
 (\bk{chain-rule-autodiff:cor:jacobian}).
 \end{essthm}
@@ -75,7 +75,7 @@ $V_{k-1}$ and $V_k$, $f=f_N\circ\dots\circ f_1$, $a_k=f_k(a_{k-1})$, and
 $J_k=Df_k(a_{k-1})$; let $v\in V_0$ and $\psi\in V_N^*$. Forward
 mode: $v_0=v$, $v_k=J_kv_{k-1}$ gives $v_N=Df(a_0)v$. Reverse mode:
 $\psi_N=\psi$, $\psi_{k-1}=\dual{J_k}\psi_k$ gives
-$\psi_0=\dual{Df(a_0)}\psi$. For an $m\times n$ Jacobian, a forward pass
+$\psi_0=\dual{Df(a_0)}\psi$. For an $m\times n$ Jacobian matrix, a forward pass
 with $e_j$ gives column $j$ and a reverse pass with $e_i^*$ gives row $i$,
 so $n$ forward or $m$ reverse passes give the whole matrix, and for a scalar
 function one reverse pass is enough (\bk{chain-rule-autodiff:prop:cost}).
@@ -126,13 +126,14 @@ $\sin x$ and $x\cos x$ and adds them: $(x\sin x)'=\sin x+x\cos x$.
 \end{essex}
 
 \begin{essmethod}[3]{compute the differential of a loss by hand in reverse mode}
-Let $f=f_N\circ\dots\circ f_1$, with $a_k=f_k(a_{k-1})$ and Jacobians $J_k$
-of $f_k$ at $a_{k-1}$, be followed by a differentiable loss $\ell$.
+Let $f=f_N\circ\dots\circ f_1$, with $a_k=f_k(a_{k-1})$ and Jacobian matrices
+$J_k$ of $f_k$ at $a_{k-1}$, be followed by a differentiable loss $\ell$.
 \begin{steps}
   \item Forward pass: evaluate the intermediate values $a_1,\dots,a_N$ and
         keep them.
   \item Backward pass: start from the covector $\psi_N=\dd\ell(a_N)$ and
-        pull it back, $\psi_{k-1}=\dual{J_k}\psi_k$, with the local Jacobians
+        pull it back, $\psi_{k-1}=\dual{J_k}\psi_k$, with the local Jacobian
+        matrices
         at the stored values (\bk{chain-rule-autodiff:prop:modes}).
   \item A value used several times receives the sum of the covectors
         sent back by its uses (\bk{chain-rule-autodiff:prop:fanout}); the
@@ -155,7 +156,7 @@ w_1=\partial L/\partial b_1=2$ (\exr{chain-rule-autodiff:exr:7}).
         inner product; the ``vector'' of a vector--Jacobian product is a
         covector. The transpose in backpropagation comes from storing rows
         as columns, not from a metric.
-  \item The order of the products matters for the cost: for Jacobians of
+  \item The order of the products matters for the cost: for Jacobian matrices of
         sizes $100\times1000$, $100\times100$, $1\times100$, computing
         $J_3(J_2J_1)$ takes about $92$ times more multiplications than
         $(J_3J_2)J_1$ (\exr{chain-rule-autodiff:exr:6}).
@@ -178,7 +179,7 @@ w_1=\partial L/\partial b_1=2$ (\exr{chain-rule-autodiff:exr:7}).
         differential $\frac1{\norm x}(h-\inner uh\,u)$, with kernel the line
         of $x$ and image $x^\perp$ (\stars{2}).
   \item \exr{chain-rule-autodiff:exr:4}: Jacobi's formula gives
-        $\frac{d}{dt}\det(A_0+tI)|_0=3$ (\stars{1}).
+        $\frac{\dd}{\dd t}\det(A_0+tI)|_0=3$ (\stars{1}).
   \item \exr{chain-rule-autodiff:exr:5}: if $\norm{u(t)}$ is constant then
         $u'\perp u$; a scale-invariant $L$ has $\dd L(w)w=0$ (\stars{2}).
   \item \exr{chain-rule-autodiff:exr:6}: $1.01\times10^7$ against
