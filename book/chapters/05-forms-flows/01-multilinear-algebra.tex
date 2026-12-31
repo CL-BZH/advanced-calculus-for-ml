@@ -7,7 +7,7 @@
 \begin{chapterintro}
 Part~I studied linear maps and bilinear forms. This chapter studies
 functions of several vectors that are linear in each: tensors. Two
-kinds matter most. The symmetric ones are the higher differentials of
+kinds matter most. The symmetric ones include the higher differentials of
 \cref{ch:gradient-hessian}. The alternating ones, which change sign
 when two arguments are exchanged, measure signed lengths, areas and
 volumes: they are what will be integrated over curves, surfaces and
@@ -43,7 +43,7 @@ the exterior algebra and the Hodge star).}
 Many quantities of calculus depend on several vectors at once, and
 linearly on each: an inner product on two vectors, a second differential
 on two displacements, the area spanned by two vectors (up to sign), a
-determinant on $n$ columns. They are not linear maps of all their
+determinant on $n$ columns. They are not linear in all their
 arguments together, but they are linear in each one, and this is
 enough for a calculus as rich as linear algebra.
 
@@ -59,17 +59,20 @@ the others are fixed. A multilinear map with values in $\R$ is a
   \item A bilinear form (\cref{duality:def:bilinear}), in particular an
         inner product; the evaluation $(\phi, v)\mapsto\phi(v)$ on
         $V^*\times V$.
-  \item The second differential $D^2f(a)$, and more generally
-        $D^kf(a)$, a $k$-linear form on the space of displacements
-        (\cref{ch:gradient-hessian}).
+  \item The second differential $D^2f(a)$ of a function of class $C^2$,
+        and more generally $D^kf(a)$ for $f$ of class $C^k$, a $k$-linear
+        form on the space of displacements (\cref{ch:gradient-hessian}).
   \item The product of matrices $(A, B)\mapsto AB$, and the map
-        $(W, x)\mapsto Wx$ of a linear layer: a network is not linear
-        in its weights and inputs together, but each layer is linear in
-        each.
-  \item An attention score $(q, k)\mapsto q^\top Mk$, bilinear in the
-        query and the key.
+        $(W, x)\mapsto Wx$ of a linear layer without bias: it is linear in
+        the weights $W$ and linear in the input $x$, but not in the pair
+        $(W, x)$. (An activation function that follows it is in general not
+        linear at all.)
+  \item An attention score $(q, k)\mapsto q^\top Mk$ before the softmax,
+        bilinear in the query and the key.
 \end{enumerate}
-A multilinear map is not linear: $T(2u, 2v) = 4\,T(u, v)$.
+A bilinear map is linear in the pair of its arguments only if it is zero:
+$T(2u, 2v) = 4\,T(u, v)$, while linearity in $(u, v)$ would give
+$2\,T(u, v)$.
 \end{example}
 
 Among multilinear maps, those whose arguments are vectors and covectors
@@ -89,16 +92,22 @@ Its \emph{components} in the basis $e$ are the $n^{p+q}$ numbers
   = T\bigl(e_{i_1}^*,\dots,e_{i_p}^*,\,e_{j_1},\dots,e_{j_q}\bigr) .
 \]
 The \emph{tensor product} of a tensor $S$ of type $(p, q)$ and a tensor
-$T$ of type $(p', q')$ is the tensor of type $(p + p', q + q')$
+$T$ of type $(r, s)$ is the tensor of type $(p + r, q + s)$
 obtained by multiplying their values, each on its own arguments:
 \[
 \begin{aligned}
-  &(S\otimes T)(\phi_1,\dots,\phi_{p+p'}, v_1,\dots,v_{q+q'})\\
+  &(S\otimes T)(\phi_1,\dots,\phi_{p+r}, v_1,\dots,v_{q+s})\\
   &\qquad= S(\phi_1,\dots,\phi_p, v_1,\dots,v_q)\,
-    T(\phi_{p+1},\dots,\phi_{p+p'}, v_{q+1},\dots,v_{q+q'}) .
+    T(\phi_{p+1},\dots,\phi_{p+r}, v_{q+1},\dots,v_{q+s}) .
 \end{aligned}
 \]
 \end{definition}
+
+The tensors of type $(0, 0)$, with no argument, are the numbers. The tensor
+product is bilinear in $(S, T)$, and it is associative: on given arguments,
+$(S\otimes T)\otimes U$ and $S\otimes(T\otimes U)$ both take the product of
+the three values of $S$, $T$ and $U$. So products of several tensors are
+written without parentheses.
 
 A tensor of type $(0, 1)$ is a covector. A tensor of type $(1, 0)$ is a
 linear form on $V^*$, that is, a vector: every such form is the
@@ -106,12 +115,25 @@ evaluation $\phi\mapsto\phi(v)$ at exactly one vector $v$, and it is
 identified with $v$ by the natural isomorphism of
 \cref{duality:thm:bidual}. No basis and no inner product is chosen in
 this identification, unlike any identification of $V$ with $V^*$. A
-tensor of type $(0, 2)$ is a bilinear form. An operator $A:V\to V$ is a
-tensor of type $(1, 1)$, namely $(\phi, v)\mapsto\phi(Av)$, with
-components $e_i^*(Ae_j) = A_{ij}$. A tensor of type $(2, 0)$ is a
-bilinear form on covectors, like a covariance. For two covectors,
+tensor of type $(0, 2)$ is a bilinear form.
+
+An operator $A:V\to V$ gives the
+tensor $(\phi, v)\mapsto\phi(Av)$ of type $(1, 1)$, with
+components $e_i^*(Ae_j) = A_{ij}$. Conversely, every tensor $T$ of type
+$(1, 1)$ comes from exactly one operator: for fixed $v$, the map
+$\phi\mapsto T(\phi, v)$ is a linear form on $V^*$, so it is the evaluation
+at exactly one vector $Av$, and $Av$ depends linearly on $v$ because
+$T(\phi, v)$ does. An operator is identified with its tensor.
+
+A tensor of type $(2, 0)$ is a
+bilinear form on covectors. An example is the covariance of a random vector
+$X$, which gives to $(\phi, \psi)$ the number
+$\Cov\bigl(\phi(X), \psi(X)\bigr)$.
+
+For two covectors,
 $(\phi\otimes\psi)(u, v) = \phi(u)\,\psi(v)$; note that
-$\phi\otimes\psi\neq\psi\otimes\phi$ in general.
+$\phi\otimes\psi\neq\psi\otimes\phi$ in general
+(\cref{multilinear-algebra:exr:2}).
 
 \begin{theorem}[Components]\label{multilinear-algebra:thm:components}
 The tensors
@@ -119,10 +141,10 @@ $e_{i_1}\otimes\dots\otimes e_{i_p}\otimes
 e_{j_1}^*\otimes\dots\otimes e_{j_q}^*$
 form a basis of the space of tensors of type $(p, q)$, which has
 dimension $n^{p+q}$; the coordinates of $T$ in this basis are its
-components. If $P$ is the change of basis matrix from $e$ to $e'$
-(\cref{duality:def:change}), the components in $e'$ are
+components. If $P$ is the change of basis matrix from $e$ to $\tilde e$
+(\cref{duality:def:change}), the components in $\tilde e$ are
 \[
-  T'_{i_1\dots i_p;\,j_1\dots j_q}
+  \tilde T_{i_1\dots i_p;\,j_1\dots j_q}
   = \sum_{a, b}(P^{-1})_{i_1a_1}\cdots(P^{-1})_{i_pa_p}\;
     P_{b_1j_1}\cdots P_{b_qj_q}\;T_{a_1\dots a_p;\,b_1\dots b_q} .
 \]
@@ -154,11 +176,11 @@ $\phi\mapsto\phi(e_i)$.
         evaluating on $(e_{a_1}^*, \dots, e_{b_q})$ gives $c_{a;b} = 0$
         by step~1. So they form a basis of $n^{p+q}$ elements, and by
         step~2 the coordinates of $T$ are its components.
-  \item \emph{Change of basis.} The components in $e'$ are
-        $T(e'^{\,*}_{i_1}, \dots, e'_{j_q})$. Substitute
-        $e'^{\,*}_i = \sum_a(P^{-1})_{ia}e_a^*$
+  \item \emph{Change of basis.} The components in $\tilde e$ are
+        $T(\tilde e_{i_1}^*, \dots, \tilde e_{j_q})$. Substitute
+        $\tilde e_i^* = \sum_a(P^{-1})_{ia}e_a^*$
         (\cref{duality:prop:covector-change}) and
-        $e'_j = \sum_bP_{bj}e_b$ (\cref{duality:def:change}) in each
+        $\tilde e_j = \sum_bP_{bj}e_b$ (\cref{duality:def:change}) in each
         argument and expand by multilinearity: this is the formula.
         \qedhere
 \end{enumerate}
@@ -166,18 +188,20 @@ $\phi\mapsto\phi(e_i)$.
 
 \begin{example}[Components and their changes]
 \label{multilinear-algebra:ex:components}
-On $V = \R^2$ with the basis $e$, change to $e'_1 = 2e_1$,
-$e'_2 = e_2$, so that $P = \diag(2, 1)$.
+On $V = \R^2$ with the basis $e$, change to $\tilde e_1 = 2e_1$,
+$\tilde e_2 = e_2$, so that $P = \diag(2, 1)$.
 \begin{enumerate}
   \item \emph{A bilinear form} $G$ with $G_{11} = 1$: the new component is
-        $G'_{11} = G(e'_1, e'_1) = 4G_{11} = 4$, one factor $P_{11} = 2$
+        $\tilde G_{11} = G(\tilde e_1, \tilde e_1) = 4G_{11} = 4$, one factor $P_{11} = 2$
         per slot, as in $P^\top GP$.
   \item \emph{A vector} $v = e_1$ has the new component
-        $e'^{\,*}_1(v) = \frac12$: one factor $(P^{-1})_{11}$.
+        $\tilde e_1^*(v) = \frac12$: one factor $(P^{-1})_{11}$.
   \item \emph{An operator} $A$ with $A_{11} = e_1^*(Ae_1) = 3$ keeps
-        $A'_{11} = e'^{\,*}_1(Ae'_1) = \frac12\cdot2\cdot3 = 3$: one factor
-        of each kind, which cancel. This is why the trace and the
-        eigenvalues of an operator are invariant.
+        $\tilde A_{11} = \tilde e_1^*(A\tilde e_1) = \frac12\cdot2\cdot3 = 3$: one factor
+        of each kind, and here they cancel. The other entries may change:
+        $\tilde A_{12} = \tilde e_1^*(A\tilde e_2) = \frac12A_{12}$. What a
+        general $P$ leaves unchanged is not each diagonal entry but their
+        sum, the trace (\cref{multilinear-algebra:prop:contraction}).
 \end{enumerate}
 \end{example}
 
@@ -195,7 +219,7 @@ all indices below and says in words what they are.
 \centering
 \begin{tabular}{@{}llll@{}}
 \toprule
-type & example & in $e' = eP$ & invariant \\
+type & example & in $\tilde e = eP$ & invariant \\
 \midrule
 $(1, 0)$ & vector & $P^{-1}[v]$ & \\
 $(0, 1)$ & covector, differential & $[\phi]P$ & \\
@@ -204,13 +228,15 @@ $(0, 2)$ & inner product, Hessian & $P^\top GP$
   & symmetry, rank, signs \\
 $(2, 0)$ & covariance & $P^{-1}BP^{-\top}$ & symmetry, rank, signs \\
 $(0, n)$, alternating & volume form & $(\det P)\,c$
-  & sign, if $\det P > 0$ \\
+  & being $0$; the sign, if $\det P > 0$ \\
 \bottomrule
 \end{tabular}
 \caption{Arrays of numbers with the same shape can represent tensors of
 different types. The type decides how the array changes with the basis,
-and therefore which numbers computed from it mean something. The last
-line is \cref{multilinear-algebra:thm:det}.}
+and therefore which numbers computed from it mean something. We write
+$\tilde e = eP$ for $\tilde e_j = \sum_iP_{ij}e_i$. In the last line, which
+is \cref{multilinear-algebra:thm:det}, $c$ is the value of the form on
+$(e_1,\dots,e_n)$.}
 \label{multilinear-algebra:tab:types}
 \end{table}
 
@@ -218,11 +244,12 @@ The trace of a matrix, $\sum_iA_{ii}$, is invariant under
 $A\mapsto P^{-1}AP$, while the ``trace'' $\sum_iG_{ii}$ of the Gram
 matrix of a bilinear form is not invariant under $G\mapsto P^\top GP$.
 The difference is that $A$ has one slot of each kind and $G$ two of the
-same kind. Summing a covector slot against a vector slot is the
+same kind. Summing a covector slot against a vector slot is an
 operation that never depends on the basis.
 
 \begin{definition}[Contraction]\label{multilinear-algebra:def:contraction}
-The \emph{contraction} of a tensor of type $(p, q)$, with $p, q\geq1$,
+Let $e$ be a basis of $V$. The \emph{contraction} in the basis $e$ of a
+tensor of type $(p, q)$, with $p, q\geq1$,
 over one slot for covectors and one slot for vectors is the tensor of
 type $(p - 1, q - 1)$ obtained by putting $e_i^*$ and $e_i$ in these two
 slots and summing over $i$.
@@ -230,20 +257,22 @@ slots and summing over $i$.
 
 \begin{proposition}\label{multilinear-algebra:prop:contraction}
 A contraction does not depend on the basis. The contraction of an
-operator is its trace; $\phi(v)$, $Av$ and $AB$ are contractions of
-$v\otimes\phi$, $A\otimes v$ and $A\otimes B$.
+operator is its trace, and $\phi(v)$ is the contraction of $v\otimes\phi$.
+The contraction of $A\otimes v$ over the vector slot of $A$ and the covector
+slot of $v$ is $Av$; that of $A\otimes B$ over the vector slot of $A$ and the
+covector slot of $B$ is $AB$.
 \end{proposition}
 
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{Independence of the basis.} In the basis $e'$ the sum is
-        $\sum_iT(\dots, e'^{\,*}_i, \dots, e'_i, \dots)$. Substituting
-        $e'^{\,*}_i = \sum_a(P^{-1})_{ia}e_a^*$ and $e'_i =
+  \item \emph{Independence of the basis.} In the basis $\tilde e$ the sum is
+        $\sum_iT(\dots, \tilde e_i^*, \dots, \tilde e_i, \dots)$. Substituting
+        $\tilde e_i^* = \sum_a(P^{-1})_{ia}e_a^*$ and $\tilde e_i =
         \sum_bP_{bi}e_b$ and expanding by multilinearity in the two
         slots,
         \[
-          \sum_iT(\dots,e'^{\,*}_i,\dots,e'_i,\dots)
+          \sum_iT(\dots,\tilde e_i^*,\dots,\tilde e_i,\dots)
           = \sum_{a, b}\Bigl(\sum_iP_{bi}(P^{-1})_{ia}\Bigr)\,
             T(\dots,e_a^*,\dots,e_b,\dots) .
         \]
@@ -254,10 +283,15 @@ $v\otimes\phi$, $A\otimes v$ and $A\otimes B$.
         \sum_iA_{ii}$, its trace; that of $v\otimes\phi$ is
         $\sum_ie_i^*(v)\phi(e_i) = \sum_iv_i\phi_i = \phi(v)$; contracting
         the vector slot of $A$ with $v$ gives $\sum_jA_{ij}v_j$, the
-        components of $Av$; and contracting the inner slots of $A\otimes
-        B$ gives $\sum_jA_{ij}B_{jk}$, those of $AB$. \qedhere
+        components of $Av$; and contracting the vector slot of $A$ with the
+        covector slot of $B$ gives $\sum_jA_{ij}B_{jk}$, those of $AB$.
+        \qedhere
 \end{enumerate}
 \end{proof}
+
+The two slots have to be named: over the covector slot of $A$ and the vector
+slot of $B$, the contraction of $A\otimes B$ is $\sum_iB_{ki}A_{ij}$, the
+operator $BA$.
 
 Two slots of the same kind cannot be contracted without more structure:
 $\sum_iG_{ii}$ is not invariant under $G\mapsto P^\top GP$. For
@@ -283,18 +317,29 @@ invariant (\cref{multilinear-algebra:prop:sharp}).
         change, and only their signs survive
         (\cref{spectral-svd:thm:sylvester}). So ``the largest eigenvalue of the
         Hessian'', a common measure of the sharpness of a minimum,
-        depends on the parametrization. Rescaling one layer of a ReLU
-        network by $\alpha$ and the next by $1/\alpha$ leaves the
-        function unchanged and changes that number at will. Comparing
-        a Hessian $H$ with a metric $G$ gives the operator $G^{-1}H$,
-        of type $(1, 1)$, whose eigenvalues are invariant
+        depends on the parametrization. For instance, multiplying the
+        weights and biases of one layer of a ReLU
+        network by $\alpha > 0$ and the weights of the next layer by
+        $1/\alpha$ leaves the function unchanged. The second derivative of the
+        loss $L$ with respect to one weight $w$ is divided by $\alpha^2$ if
+        $w$ belongs to the first of the two layers, and multiplied by
+        $\alpha^2$ if $w$ belongs to the second. So at a minimum where one of
+        these numbers $\partial^2L/\partial w^2$ is not zero, the largest
+        eigenvalue, which is at least every diagonal entry, can be made as
+        large as one wishes.
+
+        At a critical point, comparing the
+        Hessian $H$ with a metric $G$ gives the operator $G^{-1}H$,
+        of type $(1, 1)$, whose eigenvalues do not depend on the
+        parametrization; they depend on the metric
         (\cref{riemannian-optimization:prop:hessian}).
-  \item \emph{Rank.} A tensor of the form
-        $a\otimes b\otimes\dots$ has \emph{rank one}; the rank of a
+  \item \emph{Rank.} A product $a\otimes b\otimes\dots$ of non-zero vectors
+        and covectors has \emph{rank one}; the rank of a
         tensor is the smallest number of rank-one terms that add up to
-        it. For type $(1, 1)$ this is the rank of the matrix, and a
-        low-rank adapter is a sum of $r$ terms $b_i\otimes a_i$
-        (\cref{spectral-svd:sec:low-rank}). The number of indices of an
+        it. For type $(1, 1)$ this is the rank of the matrix. A
+        low-rank adapter is a sum of $r$ terms $b_i\otimes a_i$, with
+        vectors $b_i$ of the output space and covectors $a_i$ of the input
+        space (\cref{spectral-svd:sec:low-rank}). The number of indices of an
         array, which libraries sometimes call its rank, is the
         \emph{order} $p + q$.
 \end{itemize}
@@ -331,8 +376,8 @@ of two elements has sign $-1$.
         one factor per pair $i < j$. Substituting $x_{\sigma(i)}$ for $x_i$
         permutes the pairs: the factor for $(i, j)$ becomes
         $x_{\sigma(j)} - x_{\sigma(i)}$, which is a factor of $\Delta$ if
-        $\sigma(i) < \sigma(j)$ and minus one if $\sigma(i) > \sigma(j)$.
-        So $\Delta(x_{\sigma(1)},\dots,x_{\sigma(k)}) =
+        $\sigma(i) < \sigma(j)$, and the opposite of a factor of $\Delta$ if
+        $\sigma(i) > \sigma(j)$. So $\Delta(x_{\sigma(1)},\dots,x_{\sigma(k)}) =
         \operatorname{sgn}(\sigma)\Delta(x)$.
   \item \emph{The product rule.} Applying step~1 to $\tau$ and then to
         $\sigma$ (in the variables $y_i = x_{\tau(i)}$) gives
@@ -418,10 +463,12 @@ In particular $\Lambda^kV^* = \{0\}$ for $k > n$.
         and $v, v$ vanish by (3), so $\omega(\dots, u, \dots, v, \dots) =
         -\omega(\dots, v, \dots, u, \dots)$.
   \item \emph{(3)$\Rightarrow$(4).} If the $v_i$ are dependent, one of
-        them, say $v_1$, is a combination $\sum_{i>1}c_iv_i$ of the
-        others. By linearity in the first slot,
-        $\omega(v_1, \dots) = \sum_{i>1}c_i\,\omega(v_i, v_2, \dots,
-        v_k)$, and each term has $v_i$ twice.
+        them, $v_j$, is a combination $\sum_{i\neq j}c_iv_i$ of the
+        others (for $k = 1$ the empty combination, $v_1 = 0$). By linearity
+        in the $j$th slot, $\omega(v_1, \dots, v_k)$ is the sum over
+        $i\neq j$ of $c_i$ times the value of $\omega$ on the list in which
+        $v_j$ is replaced by $v_i$. This list has $v_i$ in the slots $i$ and
+        $j$, so by (3) the value is $0$.
   \item \emph{(4)$\Rightarrow$(3)}, since two equal vectors are
         dependent. Finally, for $k > n$, any $k$ vectors are dependent,
         so every alternating $k$-form is $0$. \qedhere
@@ -433,37 +480,68 @@ In particular $\Lambda^kV^* = \{0\}$ for $k > n$.
 On $\R^2$, $\omega(u, v) = u_1v_2 - u_2v_1$ is alternating: exchanging
 $u$ and $v$ changes its sign, $\omega(u, u) = 0$, and $\omega(u, 2u) = 0$.
 It is the signed area of the parallelogram spanned by $u$ and $v$,
-positive when $v$ is counterclockwise from $u$. The inner product
+positive when the turn from $u$ to $v$ by an angle less than $\pi$ is
+counterclockwise. The inner product
 $u_1v_1 + u_2v_2$ is symmetric, not alternating.
 \end{example}
 
-For any $k$-linear form $T$ put
-$\mathcal A(T) = \sum_\sigma\operatorname{sgn}(\sigma)\,\sigma T$, the
-sum over all $k!$ permutations. For every permutation $\tau$,
+Every $k$-linear form can be made alternating by a sum over the
+permutations.
+
+\begin{lemma}[Sum over the permutations]
+\label{multilinear-algebra:lem:alternate}
+For a $k$-linear form $T$ put
 \[
-  \tau\mathcal A(T)
-  = \sum_\sigma\operatorname{sgn}(\sigma)\,(\tau\sigma)T
-  = \operatorname{sgn}(\tau)\,\mathcal A(T) , \qquad
-  \mathcal A(\tau T) = \operatorname{sgn}(\tau)\,\mathcal A(T) ,
+  \mathcal A(T) = \sum_\sigma\operatorname{sgn}(\sigma)\,\sigma T ,
 \]
-by the change of index $\rho = \tau\sigma$, respectively
-$\rho = \sigma\tau$. In detail, for the first: $\rho = \tau\sigma$ runs
-over all permutations when $\sigma$ does, and $\operatorname{sgn}(\rho)
-= \operatorname{sgn}(\tau)\operatorname{sgn}(\sigma)$
-(\cref{multilinear-algebra:lem:sign}), so
-$\operatorname{sgn}(\sigma) = \operatorname{sgn}(\tau)
-\operatorname{sgn}(\rho)$ because $\operatorname{sgn}(\tau)^2 = 1$; hence
+the sum over all $k!$ permutations of $\{1,\dots,k\}$. Then $\mathcal A$ is
+linear, and for every permutation $\tau$
 \[
-  \sum_\sigma\operatorname{sgn}(\sigma)\,(\tau\sigma)T
-  = \operatorname{sgn}(\tau)\sum_\rho\operatorname{sgn}(\rho)\,\rho T
-  = \operatorname{sgn}(\tau)\,\mathcal A(T) .
+  \tau\mathcal A(T) = \operatorname{sgn}(\tau)\,\mathcal A(T) , \qquad
+  \mathcal A(\tau T) = \operatorname{sgn}(\tau)\,\mathcal A(T) .
 \]
-For the second, $\sigma(\tau T) = (\sigma\tau)T$ and the same
-computation with $\rho = \sigma\tau$ applies. The first identity says
-that $\mathcal A(T)$ is alternating. And if $\omega$ is already
-alternating, each of the $k!$ terms of $\mathcal A(\omega)$ is
-$\operatorname{sgn}(\sigma)\,\sigma\omega = \operatorname{sgn}(\sigma)^2
-\omega = \omega$, so $\mathcal A(\omega) = k!\,\omega$.
+In particular $\mathcal A(T)$ is alternating. If $\omega$ is alternating,
+$\mathcal A(\omega) = k!\,\omega$.
+\end{lemma}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Linearity.} $T\mapsto\sigma T$ is linear for each $\sigma$, by
+        the definition of $\sigma T$, and $\mathcal A$ is a combination of
+        these maps.
+  \item \emph{The first identity.} The permutation $\rho = \tau\sigma$ runs
+        over all permutations when $\sigma$ does, and
+        $\operatorname{sgn}(\rho)
+        = \operatorname{sgn}(\tau)\operatorname{sgn}(\sigma)$
+        (\cref{multilinear-algebra:lem:sign}), so
+        $\operatorname{sgn}(\sigma) = \operatorname{sgn}(\tau)
+        \operatorname{sgn}(\rho)$ because $\operatorname{sgn}(\tau)^2 = 1$.
+        Since $\tau(\sigma T) = (\tau\sigma)T$,
+        \[
+          \tau\mathcal A(T)
+          = \sum_\sigma\operatorname{sgn}(\sigma)\,(\tau\sigma)T
+          = \operatorname{sgn}(\tau)\sum_\rho\operatorname{sgn}(\rho)\,\rho T
+          = \operatorname{sgn}(\tau)\,\mathcal A(T) .
+        \]
+        For all $\tau$ together, this says that $\mathcal A(T)$ is
+        alternating.
+  \item \emph{The second identity.} Here $\sigma(\tau T) = (\sigma\tau)T$,
+        and $\rho = \sigma\tau$ runs over all permutations when $\sigma$
+        does, with $\operatorname{sgn}(\sigma) = \operatorname{sgn}(\tau)
+        \operatorname{sgn}(\rho)$. Hence
+        \[
+          \mathcal A(\tau T)
+          = \sum_\sigma\operatorname{sgn}(\sigma)\,(\sigma\tau)T
+          = \operatorname{sgn}(\tau)\sum_\rho\operatorname{sgn}(\rho)\,\rho T
+          = \operatorname{sgn}(\tau)\,\mathcal A(T) .
+        \]
+  \item \emph{Alternating forms.} If $\omega$ is alternating, each of the
+        $k!$ terms of $\mathcal A(\omega)$ is
+        $\operatorname{sgn}(\sigma)\,\sigma\omega
+        = \operatorname{sgn}(\sigma)^2\omega = \omega$. \qedhere
+\end{enumerate}
+\end{proof}
 
 \section{The wedge product}\label{multilinear-algebra:sec:wedge}
 
@@ -471,8 +549,10 @@ Covectors measure one direction each. To measure the area of a
 parallelogram as seen by two covectors, or the volume of a
 parallelepiped seen by $k$ of them, one needs a way to combine forms of
 low degree into forms of higher degree that stays alternating. The
-tensor product does not, since $\phi\otimes\psi$ is not alternating; the
-wedge product is its alternating part.
+tensor product does not, since $\phi\otimes\psi$ is not alternating when
+$\phi$ and $\psi$ are not $0$ (choose $u$ with $\phi(u)\psi(u)\neq0$). The
+wedge product makes it alternating by the sum $\mathcal A$ of
+\cref{multilinear-algebra:lem:alternate}.
 
 \begin{definition}[Wedge product]\label{multilinear-algebra:def:wedge}
 The \emph{wedge product} of $\omega\in\Lambda^kV^*$ and
@@ -486,7 +566,18 @@ $(\omega\wedge\eta)(v_1,\dots,v_{k+l}) = \frac1{k!\,l!}\sum_\sigma
 \eta(v_{\sigma(k+1)},\dots,v_{\sigma(k+l)})$.
 \end{definition}
 
+If $k = 0$, $\omega$ is a number and $\omega\otimes\eta = \omega\eta$ is
+alternating already, so $\omega\wedge\eta = \frac1{l!}\,l!\,\omega\eta
+= \omega\eta$: the wedge product with a number is the multiple. If
+$k + l > n$, the product is $0$, as every form of degree larger than $n$
+(\cref{multilinear-algebra:prop:alternating}).
+
 \Needspace{25\baselineskip}
+For two covectors, $k = l = 1$, the sum has two terms, the identity
+and the exchange:
+$(\phi\wedge\psi)(u, v) = \phi(u)\psi(v) - \phi(v)\psi(u)$
+(\cref{multilinear-algebra:fig:cells}).
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.05]
@@ -516,12 +607,9 @@ $2\cdot1.75 - 0.5\cdot0 = 3.5$ cells. No length or angle is involved.}
 \label{multilinear-algebra:fig:cells}
 \end{figure}
 
-For two covectors, $k = l = 1$, the sum has two terms, the identity
-and the exchange:
-$(\phi\wedge\psi)(u, v) = \phi(u)\psi(v) - \phi(v)\psi(u)$
-(\cref{multilinear-algebra:fig:cells}). For a $2$-form $\omega$ and a
+For a $2$-form $\omega$ and a
 covector $\phi$, the sum has $3! = 6$ terms, equal in pairs: the
-permutations $\sigma$ and $\sigma'$ that put the same two vectors in
+two permutations that put the same two vectors in
 $\omega$, in the two possible orders, have opposite signs and give
 opposite values of $\omega$. The factor $\frac1{2!\,1!}$ removes the
 repetition, and three terms remain:
@@ -531,17 +619,24 @@ repetition, and three terms remain:
 \]
 In general $\omega\wedge\eta$ is the sum, over the ways of choosing
 which $k$ of the $k + l$ vectors go into $\omega$ (kept in their
-order, the others going into $\eta$ in their order), of the signed
-products: $\binom{k+l}k$ terms instead of $(k + l)!$.
+order, the others going into $\eta$ in their order), of the
+products, each with the sign of the permutation that lists the vectors in
+this way: $\binom{k+l}k$ terms instead of $(k + l)!$. Indeed, reordering the
+$k$ vectors in $\omega$ and the $l$ vectors in $\eta$ multiplies the sign of
+the permutation and the product of the two values by the same $\pm1$, so
+the $k!\,l!$ permutations that make the same choice give equal terms, and
+the factor $\frac1{k!\,l!}$ keeps one of them.
 
 \begin{pitfall}[Two normalizations of the wedge product]
 Some texts divide by $(k + l)!$ instead of $k!\,l!$. Their product of
 two covectors is $\frac12\bigl(\phi(u)\psi(v) - \phi(v)\psi(u)\bigr)$,
 half of ours, and their $e_1^*\wedge\dots\wedge e_n^*$ takes the value
-$\frac1{n!}$ on $(e_1, \dots, e_n)$ instead of $1$. The rules of
-\cref{multilinear-algebra:thm:wedge}~(1)--(3) hold for both; the
-determinant formula (4), and every formula of this book that evaluates
-a wedge product on vectors, is for the normalization $\frac1{k!\,l!}$.
+$\frac1{n!}$ on $(e_1, \dots, e_n)$ instead of $1$. Both products are
+bilinear and associative and obey the sign rule (3) of
+\cref{multilinear-algebra:thm:wedge}. But the formula with the factorials
+in (2), the determinant formula (4), and every formula of this book that
+evaluates a wedge product on vectors, are for the normalization
+$\frac1{k!\,l!}$.
 \end{pitfall}
 
 \begin{theorem}[Rules for the wedge product]
@@ -580,17 +675,21 @@ matrix, by Leibniz's formula, which we take as its definition.
         $S$ any multilinear form. Then $\mathcal A(T)\otimes S =
         \sum_\tau\operatorname{sgn}(\tau)\,\hat\tau(T\otimes S)$, where
         $\hat\tau$ permutes the first $m$ arguments as $\tau$ does and
-        fixes the others; and $\operatorname{sgn}(\hat\tau) =
+        fixes the others: $(\tau T)\otimes S = \hat\tau(T\otimes S)$. And $\operatorname{sgn}(\hat\tau) =
         \operatorname{sgn}(\tau)$, both counting the same inversions.
         Since $\mathcal A(\hat\tau U) = \operatorname{sgn}(\hat\tau)
-        \mathcal A(U)$ (shown before this section),
+        \mathcal A(U)$ (\cref{multilinear-algebra:lem:alternate}),
         \[
           \mathcal A\bigl(\mathcal A(T)\otimes S\bigr)
           = \sum_\tau\operatorname{sgn}(\tau)^2\mathcal A(T\otimes S)
           = m!\,\mathcal A(T\otimes S) ,
         \]
-        and in the same way $\mathcal A(S\otimes\mathcal A(T)) =
-        m!\,\mathcal A(S\otimes T)$.
+        the sum having $m!$ terms. If $T$ stands on the right, let
+        $\hat\tau$ permute the last $m$ arguments as $\tau$ does and fix the
+        others: the inversions of $\hat\tau$ are again those of $\tau$, and
+        $\mathcal A(S\otimes\mathcal A(T)) = \sum_\tau
+        \operatorname{sgn}(\tau)\,\mathcal A\bigl(\hat\tau(S\otimes T)\bigr)
+        = m!\,\mathcal A(S\otimes T)$.
   \item \emph{Associativity (2).} For forms of degrees $k, l, m$, by the
         definition and step~2,
         \[
@@ -599,8 +698,17 @@ matrix, by Leibniz's formula, which we take as its definition.
           \otimes\eta)}{k!\,l!}\otimes\theta\Bigr)
           = \frac1{k!\,l!\,m!}\mathcal A(\omega\otimes\eta\otimes\theta) ,
         \]
-        and $\omega\wedge(\eta\wedge\theta)$ gives the same expression.
-        For $r$ factors, induct on $r$: if
+        because $\mathcal A(\mathcal A(\omega\otimes\eta)\otimes\theta)
+        = (k + l)!\,\mathcal A(\omega\otimes\eta\otimes\theta)$, and
+        \[
+          \omega\wedge(\eta\wedge\theta)
+          = \frac1{k!\,(l + m)!}\mathcal A\Bigl(\omega\otimes
+            \frac{\mathcal A(\eta\otimes\theta)}{l!\,m!}\Bigr)
+          = \frac1{k!\,l!\,m!}\mathcal A(\omega\otimes\eta\otimes\theta) .
+        \]
+        For $r$ factors, induct on $r$. For $r = 1$ the formula is
+        $\omega_1 = \mathcal A(\omega_1)/k_1!$
+        (\cref{multilinear-algebra:lem:alternate}). If
         $\Omega = \omega_1\wedge\dots\wedge\omega_{r-1}
         = \mathcal A(U)/(k_1!\cdots k_{r-1}!)$ with
         $U = \omega_1\otimes\dots\otimes\omega_{r-1}$, of degree
@@ -614,13 +722,16 @@ matrix, by Leibniz's formula, which we take as its definition.
         \]
         which is the formula for $r$ factors.
   \item \emph{Graded commutativity (3).} $\eta\otimes\omega =
-        \rho(\omega\otimes\eta)$, where $\rho$ moves the last $l$
-        arguments in front of the first $k$. Moving each of the $l$
-        arguments past the $k$ others takes $k$ exchanges of neighbours,
-        so $\rho$ is a product of $kl$ of them and
+        \rho(\omega\otimes\eta)$ for the permutation $\rho$ with
+        $\rho(i) = l + i$ for $i\leq k$ and $\rho(k + j) = j$ for $j\leq l$:
+        both sides take the value $\eta(v_1, \dots, v_l)\,\omega(v_{l+1},
+        \dots, v_{l+k})$. A pair of indices is in the wrong order after
+        $\rho$ exactly when the first index is $\leq k$ and the second is
+        $> k$. There are $kl$ such pairs, so
         $\operatorname{sgn}(\rho) = (-1)^{kl}$. Hence
         $\mathcal A(\eta\otimes\omega) = (-1)^{kl}\mathcal A(\omega\otimes
-        \eta)$. For covectors $k = l = 1$; and $\phi\wedge\phi = -\phi
+        \eta)$, and dividing by $k!\,l!$ gives (3). For covectors
+        $k = l = 1$; and $\phi\wedge\phi = -\phi
         \wedge\phi$ gives $\phi\wedge\phi = 0$.
   \item \emph{Covectors (4).} By (2) with all $k_i = 1$,
         $\phi_1\wedge\dots\wedge\phi_k = \mathcal A(\phi_1\otimes\dots
@@ -643,7 +754,8 @@ coordinate of $v$; and $(e_1^*\wedge e_2^*\wedge e_3^*)(u, v, w) =
 
 For an increasing multi-index $I = (i_1 < \dots < i_k)$ write
 $e_I^* = e_{i_1}^*\wedge\dots\wedge e_{i_k}^*$ and
-$e_I = (e_{i_1},\dots,e_{i_k})$.
+$e_I = (e_{i_1},\dots,e_{i_k})$. For $k = 0$ the only multi-index is the
+empty one, and its form is the number $1$.
 
 \begin{theorem}[Basis of $\Lambda^kV^*$]\label{multilinear-algebra:thm:basis}
 The forms $e_I^*$, for the increasing multi-indices $I$ of length $k$,
@@ -652,7 +764,7 @@ are a basis of $\Lambda^kV^*$, and
   \omega = \sum_I\omega(e_I)\,e_I^*\qquad\text{for every }
   \omega\in\Lambda^kV^* .
 \]
-So $\dim\Lambda^kV^* = \binom nk$; in particular $\Lambda^nV^*$ is a
+So $\dim\Lambda^kV^* = \binom nk$ (which is $0$ for $k > n$); in particular $\Lambda^nV^*$ is a
 line, spanned by $e_1^*\wedge\dots\wedge e_n^*$.
 \end{theorem}
 
@@ -687,7 +799,7 @@ line, spanned by $e_1^*\wedge\dots\wedge e_n^*$.
 
 \begin{example}[Expanding a $2$-form]\label{multilinear-algebra:ex:basis}
 On $\R^3$ let $\omega(u, v) = \det[u\ v\ w]$ for a fixed $w = (1, 2, 3)$:
-the volume of the parallelepiped on $u$, $v$, $w$. It is alternating and
+the signed volume of the parallelepiped on $u$, $v$, $w$. It is alternating and
 bilinear, so by the theorem
 $\omega = \omega(e_1, e_2)\,e_1^*\wedge e_2^* + \omega(e_1, e_3)\,
 e_1^*\wedge e_3^* + \omega(e_2, e_3)\,e_2^*\wedge e_3^*$. In Leibniz's
@@ -699,34 +811,11 @@ $\omega(e_1, e_3) = -2$ and $\omega(e_2, e_3) = 1$:
            + e_2^*\wedge e_3^* .
 \]
 For instance $\omega(e_1 + e_2, e_3) = -2 + 1 = -1$, which is the
-determinant of $(1, 1, 0)$, $(0, 0, 1)$, $(1, 2, 3)$.
+determinant of the matrix whose columns are those of $(1, 1, 0)$,
+$(0, 0, 1)$ and $(1, 2, 3)$.
 \end{example}
 
-\begin{corollary}\label{multilinear-algebra:cor:independent}
-Covectors $\phi_1,\dots,\phi_k$ are linearly independent if and only
-if $\phi_1\wedge\dots\wedge\phi_k\neq0$.
-\end{corollary}
-
-\begin{proof}
-\leavevmode
-\begin{enumerate}
-  \item \emph{Dependent covectors.} If, say, $\phi_1 = \sum_{i>1}
-        c_i\phi_i$, then by bilinearity $\phi_1\wedge\phi_2\wedge\dots
-        \wedge\phi_k = \sum_{i>1}c_i\,\phi_i\wedge\phi_2\wedge\dots\wedge
-        \phi_k$. Each term contains $\phi_i$ twice; by graded
-        commutativity it can be brought next to itself, and
-        $\phi_i\wedge\phi_i = 0$ by (3) of
-        \cref{multilinear-algebra:thm:wedge}. So the product is $0$.
-  \item \emph{Independent covectors.} Complete them into a basis
-        $\phi_1, \dots, \phi_n$ of $V^*$. It is the dual basis $e^*$ of
-        a basis $e$ of $V$ (\cref{duality:thm:bidual}). Then
-        $\phi_1\wedge\dots\wedge\phi_k = e_{(1, \dots, k)}^*$, a basis
-        form of the theorem, which is not $0$; indeed it takes the value
-        $1$ on $(e_1, \dots, e_k)$. \qedhere
-\end{enumerate}
-\end{proof}
-
-\Needspace{30\baselineskip}
+\Needspace{26\baselineskip}
 \begin{example}[Forms on $\R^3$]\label{multilinear-algebra:ex:r3}
 The spaces $\Lambda^kV^*$ have dimensions $1, 3, 3, 1$ for
 $k = 0, 1, 2, 3$. A $2$-form is
@@ -735,7 +824,8 @@ $\omega = a\,e_2^*\wedge e_3^* + b\,e_3^*\wedge e_1^*
 = u_1v_2 - u_2v_1$ is the signed area of the shadow of the parallelogram
 on $u$ and $v$ in the plane of the first two coordinates
 (\cref{multilinear-algebra:fig:shadow}). That $2$-forms and vectors of
-$\R^3$ both have three components is a coincidence of dimension $3$,
+$\R^3$ both have three components is a coincidence of dimension $3$
+($\binom n2 = n$ holds for no other $n\geq1$),
 exploited in \cref{multilinear-algebra:sec:metric}.
 \end{example}
 
@@ -771,6 +861,32 @@ weighted sum of them.}
 \label{multilinear-algebra:fig:shadow}
 \end{figure}
 
+\begin{corollary}\label{multilinear-algebra:cor:independent}
+Covectors $\phi_1,\dots,\phi_k$ are linearly independent if and only
+if $\phi_1\wedge\dots\wedge\phi_k\neq0$.
+\end{corollary}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Dependent covectors.} One of them is a combination of the
+        others. Exchanging two factors only changes the sign of the
+        product, so we may suppose that it is the first,
+        $\phi_1 = \sum_{i>1}c_i\phi_i$ (for $k = 1$, $\phi_1 = 0$). Then by bilinearity $\phi_1\wedge\phi_2\wedge\dots
+        \wedge\phi_k = \sum_{i>1}c_i\,\phi_i\wedge\phi_2\wedge\dots\wedge
+        \phi_k$. Each term contains $\phi_i$ twice; by graded
+        commutativity it can be brought next to itself, and
+        $\phi_i\wedge\phi_i = 0$ by (3) of
+        \cref{multilinear-algebra:thm:wedge}. So the product is $0$.
+  \item \emph{Independent covectors.} Complete them into a basis
+        $\phi_1, \dots, \phi_n$ of $V^*$. It is the dual basis $e^*$ of
+        a basis $e$ of $V$ (\cref{duality:thm:bidual}). Then
+        $\phi_1\wedge\dots\wedge\phi_k = e_{(1, \dots, k)}^*$, a basis
+        form of the theorem, which is not $0$; indeed it takes the value
+        $1$ on $(e_1, \dots, e_k)$. \qedhere
+\end{enumerate}
+\end{proof}
+
 \section{Pull-back and the determinant}\label{multilinear-algebra:sec:det}
 
 A linear map $A:V\to W$ sends parallelepipeds of $V$ to parallelepipeds
@@ -788,40 +904,64 @@ $\omega\in\Lambda^kW^*$ by $A$ is the $k$-form on $V$
 \end{definition}
 
 For $k = 1$ this is the dual operator: $A^*\psi = \psi\circ A
-= \dual A\psi$ (\cref{duality:def:dual-operator}). The pull-back is
-linear in $\omega$, and directly from the definitions
-\[
-  (AB)^* = B^*A^* , \qquad
-  A^*(\omega\wedge\eta) = A^*\omega\wedge A^*\eta .
-\]
-(In this part the star on a map applied to a form, $A^*\omega$ or
+= \dual A\psi$ (\cref{duality:def:dual-operator}). For $k = 0$ a form is a
+number, with no argument to map, and $A^*c = c$.
+
+In this part the star on a map applied to a form, $A^*\omega$ or
 $F^*\omega$, means pull-back. The adjoint of \cref{ch:inner-products}
 appears only as $\adj\dd$, $\adj{\operatorname{grad}}$ and $\adj A$ for
-an operator, never applied to a form.) Both rules are checked by evaluating on
-vectors:
-$((AB)^*\omega)(v_1, \dots) = \omega(ABv_1, \dots) = (A^*\omega)(Bv_1,
-\dots) = (B^*A^*\omega)(v_1, \dots)$. For the second rule, extend the
-notation $A^*T = T(A\,\cdot, \dots, A\,\cdot)$ to every multilinear form
-$T$ on $W$. Then
-\[
-  A^*(\omega\otimes\eta) = A^*\omega\otimes A^*\eta , \qquad
-  A^*(\sigma T) = \sigma(A^*T)\quad\text{for every permutation }\sigma .
-\]
-On $(v_1, \dots, v_{k+l})$, both sides of the first identity take the
-value
-\[
-  \omega(Av_1, \dots, Av_k)\,\eta(Av_{k+1}, \dots, Av_{k+l}) ,
-\]
-and both sides of the second take the value
-$T(Av_{\sigma(1)}, \dots, Av_{\sigma(k+l)})$. Summing the second
-identity over $\sigma$ with the signs gives
-$A^*\mathcal A(T) = \mathcal A(A^*T)$, and therefore
-\[
-  A^*(\omega\wedge\eta)
-  = \frac1{k!\,l!}\,A^*\mathcal A(\omega\otimes\eta)
-  = \frac1{k!\,l!}\,\mathcal A(A^*\omega\otimes A^*\eta)
-  = A^*\omega\wedge A^*\eta .
-\]
+an operator, never applied to a form.
+
+\begin{proposition}[Rules for the pull-back]
+\label{multilinear-algebra:prop:pullback}
+Let $A:V\to W$ and $B:U\to V$ be linear maps, and $\omega$, $\eta$ forms on
+$W$.
+\begin{enumerate}
+  \item $A^*$ is linear on each $\Lambda^kW^*$, and
+        $(AB)^* = B^*A^*$.
+  \item $A^*(\omega\wedge\eta) = A^*\omega\wedge A^*\eta$.
+\end{enumerate}
+\end{proposition}
+
+\Needspace{5\baselineskip}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item \emph{Composition (1).} Linearity in $\omega$ is read on the
+        definition. For $u_1, \dots, u_k\in U$,
+        \[
+          \begin{aligned}
+          \bigl((AB)^*\omega\bigr)(u_1, \dots, u_k)
+          &= \omega(ABu_1, \dots, ABu_k)
+          = (A^*\omega)(Bu_1, \dots, Bu_k)\\
+          &= (B^*A^*\omega)(u_1, \dots, u_k) .
+          \end{aligned}
+        \]
+  \item \emph{Two identities for multilinear forms.} Extend the
+        notation $A^*T = T(A\,\cdot, \dots, A\,\cdot)$ to every multilinear
+        form $T$ on $W$. For $\omega$ of degree $k$ and $\eta$ of degree $l$,
+        \[
+          A^*(\omega\otimes\eta) = A^*\omega\otimes A^*\eta , \qquad
+          A^*(\sigma T) = \sigma(A^*T)\quad
+          \text{for every permutation }\sigma .
+        \]
+        On $(v_1, \dots, v_{k+l})$, both sides of the first identity take the
+        value
+        \[
+          \omega(Av_1, \dots, Av_k)\,\eta(Av_{k+1}, \dots, Av_{k+l}) ,
+        \]
+        and, for $T$ of degree $k + l$, both sides of the second take the
+        value $T(Av_{\sigma(1)}, \dots, Av_{\sigma(k+l)})$.
+  \item \emph{Products (2).} Summing the second identity over $\sigma$ with
+        the signs gives $A^*\mathcal A(T) = \mathcal A(A^*T)$; therefore
+        \[
+          A^*(\omega\wedge\eta)
+          = \frac1{k!\,l!}\,A^*\mathcal A(\omega\otimes\eta)
+          = \frac1{k!\,l!}\,\mathcal A(A^*\omega\otimes A^*\eta)
+          = A^*\omega\wedge A^*\eta . \qedhere
+        \]
+\end{enumerate}
+\end{proof}
 
 \begin{example}[A pull-back]\label{multilinear-algebra:ex:pullback}
 Let $A:\R^2\to\R^3$, $A(s, t) = (s, t, s + t)$, the parametrization of a
@@ -839,7 +979,7 @@ the image of the unit square has signed area $1$.
 \end{example}
 
 \begin{lemma}\label{multilinear-algebra:lem:line}
-Let $A:V\to V$ be linear, $n = \dim V\geq1$. There is a unique number
+Let $A:V\to V$ be linear and $n = \dim V$. There is a unique number
 $c$ with $A^*\omega = c\,\omega$ for every $\omega\in\Lambda^nV^*$.
 \end{lemma}
 
@@ -860,17 +1000,21 @@ of \cref{multilinear-algebra:lem:line}:
 \]
 \end{definition}
 
-\begin{theorem}\label{multilinear-algebra:thm:det}
+For $V = \{0\}$, $\Lambda^0V^* = \R$ and $A^*c = c$: the only operator of the
+zero space has determinant $1$.
+
+\begin{theorem}[Rules for the determinant]\label{multilinear-algebra:thm:det}
+Let $A$ and $B$ be operators of a space $V$ of dimension $n$.
 \begin{enumerate}
   \item $\det(AB) = \det A\,\det B$ and $\det I = 1$.
   \item $A$ is invertible if and only if $\det A\neq0$, and then
         $\det(A^{-1}) = 1/\det A$.
   \item In any basis, $\det A$ is the determinant of the matrix of $A$.
-        In particular the determinant of a matrix does not change under
-        $A\mapsto P^{-1}AP$, and
-        $\det(A^\top) = \det A$.
-  \item If $e' = eP$ is another basis, then
-        $\omega(e'_1,\dots,e'_n) = (\det P)\,\omega(e_1,\dots,e_n)$ for
+        In particular the determinant of a square matrix $M$ does not change
+        under $M\mapsto P^{-1}MP$. Moreover $\det(M^\top) = \det M$, so the
+        dual operator $\dual A:V^*\to V^*$ has the determinant of $A$.
+  \item If $\tilde e = eP$ is another basis, then
+        $\omega(\tilde e_1,\dots,\tilde e_n) = (\det P)\,\omega(e_1,\dots,e_n)$ for
         every $\omega\in\Lambda^nV^*$.
 \end{enumerate}
 \end{theorem}
@@ -902,7 +1046,9 @@ not $0$ and takes the value $1$ on $(e_1, \dots, e_n)$.
         = \prod_jM_{j\sigma^{-1}(j)}$. As $\sigma$ runs over all
         permutations so does $\sigma^{-1}$, with the same sign (since
         $\sigma\sigma^{-1} = \mathrm{id}$ has sign $1$). So
-        $\det M^\top = \det M$.
+        $\det M^\top = \det M$. The matrix of $\dual A$ in the dual basis is
+        $[A]^\top$ (\cref{duality:thm:transpose}), so
+        $\det\dual A = \det A$ by step~2.
   \item \emph{Invertibility (2).} If $A$ is invertible, (1) gives
         $\det A\det A^{-1} = \det I = 1$, so $\det A\neq0$. If not, the
         $Ae_j$ are dependent (if they were independent, they would be a
@@ -911,14 +1057,14 @@ not $0$ and takes the value $1$ on $(e_1, \dots, e_n)$.
         $\omega(Ae_1,\dots,Ae_n) = 0$ by (4) of
         \cref{multilinear-algebra:prop:alternating}, so $\det A = 0$.
   \item \emph{Change of basis (4).} Let $A$ be the operator with
-        $Ae_j = e'_j$; its matrix in $e$ is $P$. Then for every
-        $n$-form, $\omega(e'_1, \dots) = \omega(Ae_1, \dots) =
+        $Ae_j = \tilde e_j$; its matrix in $e$ is $P$. Then for every
+        $n$-form, $\omega(\tilde e_1, \dots) = \omega(Ae_1, \dots) =
         (A^*\omega)(e_1, \dots) = \det P\,\omega(e_1, \dots)$, by
         step~2. \qedhere
 \end{enumerate}
 \end{proof}
 
-\Needspace{25\baselineskip}
+\Needspace{20\baselineskip}
 \begin{example}[A shear and a scaling]\label{multilinear-algebra:ex:det}
 On $\R^2$ let $S(x, y) = (x + 2y, y)$ and $D(x, y) = (3x, y)$. The shear
 $S$ maps the unit square to a parallelogram with the same base and
@@ -967,31 +1113,37 @@ Right: the scaling $D$ stretches the base to $3$, so $\det D = 3$.}
 
 \begin{keyidea}[The determinant is a change of volume]
 A non-zero $n$-form $\omega$ is a way of measuring signed volumes:
-$\omega(v_1,\dots,v_n)$ is the volume of the parallelepiped on
+$\omega(v_1,\dots,v_n)$ is the signed volume of the parallelepiped on
 $v_1,\dots,v_n$, in the unit for which some chosen basis has volume
-$1$. Two such forms differ by a constant, so the ratio
+$1$. Two such forms differ by a constant factor, so for every basis
+$(v_1,\dots,v_n)$ the ratio
 \[
   \det A = \frac{\omega(Av_1,\dots,Av_n)}{\omega(v_1,\dots,v_n)}
 \]
 does not depend on the unit, nor on the parallelepiped. The determinant
 of an operator needs no basis and no inner product. The determinant of a
-bilinear form does: by (3) and (1),
+bilinear form does need one: by (3) and (1) of
+\cref{multilinear-algebra:thm:det}, a change of basis multiplies the
+determinant of its Gram matrix,
 $\det(P^\top GP) = (\det P)^2\det G$.
 \end{keyidea}
 
-The absolute value $\abs{\omega(v_1,\dots,v_n)}$ is the Lebesgue measure
-of the parallelepiped in the frame where $\abs\omega = 1$
-(\cref{measures:thm:linear}). Forgetting the sign of an $n$-form gives a
+For $\omega\neq0$, the absolute value $\abs{\omega(v_1,\dots,v_n)}$ is the
+Lebesgue measure of the parallelepiped in the coordinates of a basis on
+which $\abs\omega = 1$
+(\cref{measures:thm:linear}). Forgetting the sign of a non-zero $n$-form
+gives a
 translation-invariant measure; this is the passage from $\det$ to
 $\abs{\det}$ between this chapter and \cref{ch:change-of-variables}.
 
 \begin{proposition}[Minors]\label{multilinear-algebra:prop:minors}
 Let $A:V\to W$ be linear, with matrix $[A]$ in bases $e$ of $V$ and $f$
-of $W$. For an increasing multi-index $J$ of length $k$,
+of $W$. For an increasing multi-index $J$ of length $k\geq1$,
 \[
   A^*f_J^* = \sum_I\det\bigl([A]_{J, I}\bigr)\,e_I^* ,
 \]
-where $[A]_{J, I}$ is the $k\times k$ matrix of the rows $J$ and columns
+where $I$ runs over the increasing multi-indices of length $k$ and
+$[A]_{J, I}$ is the $k\times k$ matrix of the rows $J$ and columns
 $I$ of $[A]$. Consequently, for matrices $A$ and $B$ that can be
 multiplied (Cauchy--Binet),
 \[
@@ -1000,9 +1152,12 @@ multiplied (Cauchy--Binet),
   \qquad
   \det\bigl(M^\top M\bigr) = \sum_K\bigl(\det M_K\bigr)^2
 \]
-for an $n\times k$ matrix $M$, where $M_K$ is formed by the rows $K$.
+for an $n\times k$ matrix $M$, where $M_K$ is formed by the rows $K$ and
+the sums run over the increasing $K$ of length $k$. (If there is none, the
+sum is $0$.)
 \end{proposition}
 
+\Needspace{5\baselineskip}
 \begin{proof}
 \leavevmode
 \begin{enumerate}
@@ -1037,7 +1192,8 @@ for an $n\times k$ matrix $M$, where $M_K$ is formed by the rows $K$.
 
 \begin{example}[Area of a parallelogram in space]
 \label{multilinear-algebra:ex:minors}
-Let $M$ have the columns $u = (1, 0, 0)$ and $v = (0, 1, 1)$. Its three
+Let $M$ be the matrix whose columns are those of $u = (1, 0, 0)$ and
+$v = (0, 1, 1)$. Its three
 $2\times2$ minors are $\det M_{(1, 2)} = 1$, $\det M_{(1, 3)} = 1$ and
 $\det M_{(2, 3)} = 0$: the signed areas of the shadows on the three
 coordinate planes. So $\det(M^\top M) = 1 + 1 + 0 = 2$. Directly,
@@ -1053,7 +1209,7 @@ the squares of the volumes of its shadows on the coordinate $k$-planes.
 
 \section{Orientation}\label{multilinear-algebra:sec:orientation}
 
-An $n$-form gives each basis a signed volume, and changing the basis
+A non-zero $n$-form gives each basis a signed volume, and changing the basis
 multiplies it by $\det P$ (\cref{multilinear-algebra:thm:det}). The
 value itself depends on the form, but whether two bases get the same
 sign does not: it depends only on the sign of $\det P$. This sign
@@ -1062,9 +1218,11 @@ right-handed from left-handed frames in space, and it is what the
 integration of forms will need.
 
 \begin{definition}[Orientation]\label{multilinear-algebra:def:orientation}
-Two bases $e$ and $e' = eP$ of $V$ have the \emph{same orientation} if
+Let $n\geq1$. Two bases $e$ and $\tilde e = eP$ of $V$ (that is,
+$\tilde e_j = \sum_iP_{ij}e_i$) have the \emph{same orientation} if
 $\det P > 0$. An \emph{orientation} of $V$ is the choice of a class for
-this relation, whose bases are called \emph{positive}.
+this relation, whose bases are called \emph{positive}; the others are
+\emph{negative}.
 \end{definition}
 
 \begin{proposition}\label{multilinear-algebra:prop:orientation}
@@ -1074,32 +1232,57 @@ the line $\Lambda^nV^*$ without $0$: the class of the bases on which
 the forms of that half are positive.
 \end{proposition}
 
+\Needspace{5\baselineskip}
 \begin{proof}
-The relation is an equivalence: $\det I = 1 > 0$; if $e' = eP$ then
-$e = e'P^{-1}$ with $\det P^{-1} = 1/\det P$, of the same sign; and if
-$e'' = e'Q$ then $e'' = e(PQ)$ with $\det(PQ) = \det P\det Q$. There
-are exactly two classes: every basis $e'$ has the orientation of $e$ or
-of $(-e_1, e_2, \dots, e_n)$, according to the sign of $\det P$ (with
-$D = \diag(-1, 1,\dots, 1)$, so that $(-e_1, e_2, \dots, e_n) = eD$ and
-$D^2 = I$: if $\det P < 0$, then $e' = eP = (eD)(DP)$ and
-$\det(DP) = \det D\det P = -\det P > 0$); and these two differ,
-since $(-e_1, e_2,\dots, e_n) = eD$ with $\det D = -1 < 0$. The two
-descriptions agree by (4) of \cref{multilinear-algebra:thm:det}: a
-non-zero $n$-form has the same sign on $e$ and $e'$ exactly when
-$\det P > 0$, and two non-zero $n$-forms are proportional
-(\cref{multilinear-algebra:thm:basis}), with a positive factor exactly
-when they lie in the same half.
+\leavevmode
+\begin{enumerate}
+  \item \emph{An equivalence relation.} The matrix from $e$ to $e$ is $I$,
+        and $\det I = 1 > 0$. If $\tilde e = eP$, then $e = \tilde eP^{-1}$,
+        and $\det P^{-1} = 1/\det P$ has the sign of $\det P$. If
+        $\tilde e = eP$ and $\hat e = \tilde eQ$, then $\hat e = e(PQ)$ with
+        $\det(PQ) = \det P\det Q$, which is positive if $\det P$ and
+        $\det Q$ are.
+  \item \emph{Two classes.} Let $e$ be a basis and
+        $D = \diag(-1, 1,\dots, 1)$. The basis
+        $eD = (-e_1, e_2, \dots, e_n)$ is not in the class of $e$, since
+        $\det D = -1 < 0$. Any other basis $\tilde e = eP$ is in one of the
+        two classes: if $\det P > 0$, in that of $e$; if $\det P < 0$, then
+        $D^2 = I$ gives $\tilde e = (eD)(DP)$ with
+        $\det(DP) = -\det P > 0$, so $\tilde e$ is in the class of $eD$.
+  \item \emph{Halves of the line.} Let $\omega\neq0$ be an $n$-form. By (4)
+        of \cref{multilinear-algebra:thm:det}, $\omega$ has the same sign on
+        $e$ and on $eP$ exactly when $\det P > 0$; hence the bases on which
+        $\omega$ is positive form one class. Two non-zero $n$-forms are
+        proportional (\cref{multilinear-algebra:thm:basis}). They give the
+        same class if the factor is positive, that is, if they lie in the
+        same half of the line, and different classes if the factor is
+        negative. So the two halves correspond to the two classes. \qedhere
+\end{enumerate}
 \end{proof}
 
-An invertible operator of $V$ maps
-positive bases to positive bases if $\det A > 0$, and to negative ones
-if $\det A < 0$: it \emph{preserves} or \emph{reverses} the orientation.
-Indeed, for a basis $e$, $(Ae_1,\dots,Ae_n) = eM$ with $M$ the matrix of
-$A$ in $e$, and $\det M = \det A$ (\cref{multilinear-algebra:thm:det}~(3)).
+The space $V = \{0\}$ has only one basis, the empty one, but
+$\Lambda^0V^* = \R$ still has two halves: an orientation of $\{0\}$ is by
+convention the choice of a sign, $+$ or $-$.
+
+\begin{proposition}[Operators and orientation]
+\label{multilinear-algebra:prop:preserve}
+Let $A$ be an invertible operator of $V$, $n\geq1$. If $\det A > 0$, $A$ maps
+each basis to a basis of the same orientation; if $\det A < 0$, to a basis of
+the opposite orientation. One says that $A$ \emph{preserves}, respectively
+\emph{reverses}, the orientation.
+\end{proposition}
+
+\begin{proof}
+For a basis $e$, $(Ae_1,\dots,Ae_n) = eM$ with $M$ the matrix of $A$ in $e$,
+and $\det M = \det A$ by (3) of \cref{multilinear-algebra:thm:det}. The
+conclusion is the definition of the same orientation.
+\end{proof}
+
+\Needspace{18\baselineskip}
 On $\R^n$ the standard orientation is that of the standard basis. A
 vector space has no preferred orientation; exchanging two basis
-vectors, or changing the sign of one, reverses it
-(\cref{multilinear-algebra:fig:orientation}).
+vectors, or changing the sign of one, gives a basis of the opposite
+orientation (\cref{multilinear-algebra:fig:orientation}).
 
 \begin{figure}[H]
 \centering
@@ -1114,9 +1297,9 @@ vectors, or changing the sign of one, reverses it
   \end{scope}
   \begin{scope}[xshift=3.9cm]
     \draw[->, very thick, bookpitfall] (0,0) -- (0.5,1.7)
-      node[above] {$e'_1 = e_2$};
+      node[above] {$\tilde e_1 = e_2$};
     \draw[->, very thick, bookpitfall] (0,0) -- (1.8,0.3)
-      node[right] {$e'_2 = e_1$};
+      node[right] {$\tilde e_2 = e_1$};
     \draw[->, thick] (0.213,0.724) arc (73.6:9.5:0.76);
     \node at (0.9,-0.6) {$(e_2, e_1)$};
   \end{scope}
@@ -1142,7 +1325,8 @@ vectors, or changing the sign of one, reverses it
   \end{scope}
 \end{tikzpicture}
 \caption{The two orientations of a plane are the two senses of rotation
-from the first basis vector to the second. In space, a basis and its
+from the first basis vector to the second, by the angle less than $\pi$.
+In space, a basis and its
 mirror image have opposite orientations. Neither is the correct one
 until a choice is made.}
 \label{multilinear-algebra:fig:orientation}
@@ -1150,11 +1334,11 @@ until a choice is made.}
 
 \section{What an inner product adds}\label{multilinear-algebra:sec:metric}
 
-Let now $V$ carry an inner product, with Gram matrix $G$ in the basis
-$e$ and Riesz map $R:V\to V^*$ (\cref{inner-products:def:riesz}). The
+Let now $V$, of dimension $n\geq1$, carry an inner product, with Gram matrix
+$G$ in the basis $e$ and Riesz map $R:V\to V^*$ (\cref{inner-products:def:riesz}). The
 Riesz map turns a slot for covectors into a slot for vectors and back:
-with an inner product, tensors of types $(p, q)$ and $(p', q')$ with
-$p + q = p' + q'$ can be identified, and the identification changes the
+with an inner product, tensors of types $(p, q)$ and $(r, s)$ with
+$p + q = r + s$ can be identified, and the identification changes the
 components by factors $G$ or $G^{-1}$. This is the only place where
 ``vector'' and ``covector'' may be confused, and it is the choice of an
 inner product that allows it. The case used most is a bilinear form.
@@ -1171,8 +1355,9 @@ the basis.
 For fixed $v$, $u\mapsto T(u, v)$ is a covector, so there is exactly one
 $w$ with $T(u, v) = \inner uw$ for all $u$
 (\cref{inner-products:thm:riesz}); put $T^\sharp v = w$. By uniqueness,
-$T^\sharp(av + bv') = aT^\sharp v + bT^\sharp v'$, since the right side
-satisfies the defining identity for $av + bv'$. In components,
+$T^\sharp(av + bw) = aT^\sharp v + bT^\sharp w$ for vectors $v, w$ and
+numbers $a, b$, since the right side
+satisfies the defining identity for $av + bw$. In components,
 $\inner u{T^\sharp v} = [u]^\top G\,[T^\sharp][v]$ and
 $T(u, v) = [u]^\top[T][v]$ for all $[u]$, $[v]$, so
 $G[T^\sharp] = [T]$. The trace of an operator is the trace of its matrix
@@ -1229,7 +1414,8 @@ area $2$.
 
 Without the orientation only $\abs{\operatorname{vol}}$ is defined:
 that is the measure $\sqrt{\det G}\,\lambda_e$ of
-\cref{measures:prop:affine} and the volume of
+\cref{measures:prop:affine}, where $\lambda_e$ is the Lebesgue measure of
+the coordinates in the basis $e$, and the volume of
 \cref{change-of-variables:sec:volume}.
 
 The inner product of $V$ gives one on $V^*$,
@@ -1262,14 +1448,16 @@ families of covectors (the determinant of the empty matrix is $1$).
         $(i_a)$ and $(j_b)$, repeated or not. If a list has a repeated
         index, the left side is $0$ (a repeated factor), and so is the
         right side, which has two equal rows or columns. Otherwise,
-        reordering gives $o_{i_1}^*\wedge\dots\wedge o_{i_k}^* =
-        \operatorname{sgn}(\pi)\,o_I^*$ and similarly
-        $\operatorname{sgn}(\pi')\,o_J^*$, with $I$, $J$ increasing; the
-        left side is $\operatorname{sgn}(\pi)\operatorname{sgn}(\pi')
+        let $\pi$ and $\rho$ be the permutations that put the two lists in
+        increasing order $I$ and $J$. Then $o_{i_1}^*\wedge\dots\wedge
+        o_{i_k}^* = \operatorname{sgn}(\pi)\,o_I^*$ and
+        $o_{j_1}^*\wedge\dots\wedge o_{j_k}^* =
+        \operatorname{sgn}(\rho)\,o_J^*$, so the
+        left side is $\operatorname{sgn}(\pi)\operatorname{sgn}(\rho)\,
         \delta_{IJ}$. On the right, $[\delta_{i_aj_b}]$ has a zero row
         unless the two lists have the same elements, and then it is the
         matrix of the permutation that reorders one list into the other,
-        with determinant $\operatorname{sgn}(\pi)\operatorname{sgn}(\pi')$.
+        with determinant $\operatorname{sgn}(\pi)\operatorname{sgn}(\rho)$.
   \item \emph{All covectors.} Both sides are multilinear in the
         $\phi_a$ and in the $\psi_b$: the left side since $\wedge$ is
         multilinear and the inner product bilinear, the right side since
@@ -1279,14 +1467,15 @@ families of covectors (the determinant of the empty matrix is $1$).
         $\phi_1\wedge\dots\wedge\phi_k$ span $\Lambda^kV^*$, so a
         bilinear form is determined by its values on them. The formula
         does not mention $o$: the candidate built from another
-        orthonormal basis $o'$ satisfies it as well, hence is the same
-        inner product, and the $o'^*_I$ are orthonormal for it.
+        orthonormal basis $\tilde o$ satisfies it as well, hence is the same
+        inner product, and the $\tilde o_I^*$ are orthonormal for it.
         \qedhere
 \end{enumerate}
 \end{proof}
 
 \begin{theorem}[Hodge star]\label{multilinear-algebra:thm:hodge}
-On an oriented inner product space, for each $k$ there is exactly one
+On an oriented inner product space, for each $k$ with $0\leq k\leq n$ there
+is exactly one
 linear map $\star:\Lambda^kV^*\to\Lambda^{n-k}V^*$ such that
 \[
   \alpha\wedge\star\beta = \inner\alpha\beta\operatorname{vol}
@@ -1324,10 +1513,11 @@ $\star1 = \operatorname{vol}$.
         $\alpha\wedge\star\beta = \inner\alpha\beta\operatorname{vol}$ are
         bilinear in $(\alpha, \beta)$, and they agree on basis forms by
         step~2.
-  \item \emph{Uniqueness.} If $\gamma'$ is a form with
-        $\alpha\wedge\gamma' = \inner\alpha\beta\operatorname{vol}$ for
-        all $\alpha$ (for instance $\star'\beta$ for another such map
-        $\star'$), then $\gamma = \star\beta - \gamma'$ satisfies
+  \item \emph{Uniqueness.} If $\theta$ is a form with
+        $\alpha\wedge\theta = \inner\alpha\beta\operatorname{vol}$ for
+        all $\alpha$ (for instance the image of $\beta$ by another map with
+        the property of $\star$), then $\gamma = \star\beta - \theta$
+        satisfies
         $\alpha\wedge\gamma = 0$ for all $\alpha$. Write $\gamma =
         \sum_Lc_Lo_L^*$ over increasing $L$
         of length $n - k$. Taking $\alpha = o_J^*$ kills all terms except
@@ -1341,10 +1531,10 @@ $\star1 = \operatorname{vol}$.
         \epsilon_I^2\,o_I^* = (-1)^{k(n-k)}o_I^*$. For $k = 0$, $I$ is
         empty, $I^c = (1, \dots, n)$ and $\star1 = \operatorname{vol}$.
   \item \emph{Every positive orthonormal basis.} The construction of
-        step~1 from another positive orthonormal basis $o'$ gives a map
-        with the same property, hence, by step~4, the same map: the
-        formula $\star\,o_I^* = \pm o_{I^c}^*$ holds for every such
-        basis. \qedhere
+        step~1 from another positive orthonormal basis $\tilde o$ gives a
+        map with the same property, hence, by step~4, the same map: the
+        formula $\star\,\tilde o_I^* = \pm\tilde o_{I^c}^*$ holds for every
+        such basis. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1396,10 +1586,12 @@ value of $Ru\wedge Rv\wedge Rw$ on $(e_1, e_2, e_3)$ is
 $\det[u\ v\ w]$ (\cref{multilinear-algebra:thm:wedge}~(4), the entries
 being $(Ru)(e_j) = u_j$ and so on, and $\det M^\top = \det M$), so
 $Ru\wedge Rv\wedge Rw = \det[u\ v\ w]\operatorname{vol}$. The
-cross product uses both the inner product and the orientation; it
-changes sign with the orientation, and the construction has no
-analogue in other dimensions, where $\binom n2\neq n$ and
-$\star(Ru\wedge Rv)$ is not a covector.
+cross product uses both the inner product and the orientation, and it
+changes sign with the orientation. The construction gives a vector only in
+dimension $3$: in dimension $n$ the form $\star(Ru\wedge Rv)$ has the degree
+$n - 2$, which is $1$ for $n = 3$ only. (In $\R^n$ it takes $n - 1$ vectors
+to produce a vector in this way, $R^{-1}\star(Ru_1\wedge\dots\wedge
+Ru_{n-1})$.)
 \end{example}
 
 \begin{remark}[The antisymmetric matrix of a vector]
@@ -1413,14 +1605,18 @@ is antisymmetric (one also says skew-symmetric). It is the same object
 as the $2$-form $\star(Ru)$, that is,
 $(v, w)\mapsto\operatorname{vol}(u, v, w) = \inner{u\times v}w$: the
 form is of type $(0, 2)$, with array $-[u]_\times$, and the inner
-product turns it into the operator of type $(1, 1)$ with array
-$[u]_\times$. Its three entries are the three components of a $2$-form,
+product turns it into the operator $v\mapsto u\times v$ of type $(1, 1)$, with
+array $[u]_\times$. (Here it is the second slot of the form that is
+converted. \Cref{multilinear-algebra:prop:sharp} converts the first, and
+since the form is alternating it gives the opposite operator,
+$w\mapsto-u\times w$.) Its three entries are the three components of a $2$-form,
 the coincidence $\binom32 = 3$ once more. In dimension $n$ a $2$-form
 is still an antisymmetric array, with $\binom n2$ independent entries,
-but it no longer corresponds to a vector: what a product
-$Ru\wedge Rv$ singles out is the plane of $u$ and $v$, with a sense of
+but for $n\geq4$ it no longer corresponds to a vector: what a product
+$Ru\wedge Rv\neq0$ singles out is the plane of $u$ and $v$, with a sense of
 rotation and a magnitude, not an axis. So $Ru\wedge Rv$ makes sense in
-every dimension, and $u\times v$ only in dimension $3$. Antisymmetric
+every dimension, and the vector $R^{-1}\star(Ru\wedge Rv)$ only in dimension
+$3$. Antisymmetric
 matrices were the tangent vectors of the
 orthogonal group at the identity (\cref{submanifolds:tab:examples});
 they return in \cref{ch:odes-flows} as the velocities of rotations.
@@ -1439,7 +1635,7 @@ structure on $V$ & what it defines \\
 none & tensors, contraction, trace; $k$-forms, $\wedge$, pull-back;
   $\det$ of an operator \\
 an orientation & positive bases; the sign of an $n$-form;
-  ``counter-clockwise'' \\
+  ``counterclockwise'' \\
 an inner product & $R:V\to V^*$; lengths and angles; the measure
   $\abs{\operatorname{vol}}$; $\det$ of a bilinear form \\
 both & the form $\operatorname{vol}$; the Hodge star; the cross product
@@ -1452,19 +1648,24 @@ both & the form $\operatorname{vol}$; the Hodge star; the cross product
 
 \begin{mlthread}[Machine learning: determinants as volumes]
 \begin{itemize}
-  \item \emph{Flows.} The log-determinants of the layers of a
+  \item \emph{Flows.} The logarithms $\log\abs{\det}$ of the layers of a
         normalizing flow add (\cref{change-of-variables:sec:ml})
         because the determinant is multiplicative, and it is
         multiplicative because pulling back the volume form twice is
-        pulling it back by the composition. A coupling layer has a
-        positive determinant: it preserves orientation, like every
-        diffeomorphism that can be joined to the identity by a path of
-        diffeomorphisms (\cref{ch:odes-flows}).
+        pulling it back by the composition. A coupling layer
+        $y_2 = x_2\odot e^{s(x_1)} + t(x_1)$ has a
+        positive determinant, $e^{\sum_is_i(x_1)}$: it preserves orientation.
+        So does every diffeomorphism that can be joined to the identity by a
+        path of diffeomorphisms $\varphi_t$ whose differential
+        $D\varphi_t(x)$ is continuous in $t$, since a determinant that is
+        never $0$ keeps its sign along the path (\cref{ch:odes-flows}). A
+        layer that exchanges two coordinates reverses it.
   \item \emph{Volume in a subspace.} For $k$ feature vectors in
         $\R^n$, whose columns form the matrix $M$, the Gram determinant
         $\det(M^\top M)$ is the squared volume of the parallelepiped
-        they span. It is large when the vectors are long and far from
-        parallel, and $0$ when they are dependent. Determinantal point
+        they span. It is $0$ when the vectors are dependent, and small when
+        one of them, of moderate length, is close to the span of the others,
+        even if no two of them are nearly parallel. Determinantal point
         processes select diverse subsets of items by making the
         probability of a subset proportional to this number.
   \item \emph{Derivative of the determinant.} Differentiating
@@ -1472,8 +1673,9 @@ both & the form $\operatorname{vol}$; the Hodge star; the cross product
         $\tr(A)\,\omega(e_1,\dots,e_n)$: the trace is the derivative of
         the determinant at the identity
         (\cref{multilinear-algebra:exr:6}). Hence the gradient
-        $\Sigma^{-1}$ of $\ln\det\Sigma$ that appears in Gaussian
-        likelihoods, and the divergence in continuous flows.
+        $\Sigma^{-1}$ of $\log\det\Sigma$ that appears in Gaussian
+        likelihoods (for the inner product $\tr(AB)$ of symmetric matrices),
+        and the divergence in continuous flows.
 \end{itemize}
 \end{mlthread}
 
@@ -1525,15 +1727,16 @@ with PyTorch in \notebook{22-multilinear-algebra.ipynb}.
         $(\phi_1\wedge\dots\wedge\phi_k)(v_1,\dots,v_k)
         = \det[\phi_i(v_j)]$.
   \item $A^*\omega = \omega(A\,\cdot,\dots,A\,\cdot)$;
-        $(AB)^* = B^*A^*$; on $n$-forms $A^*$ is multiplication by
-        $\det A$. Hence $\det(AB) = \det A\det B$, and the determinant
+        $(AB)^* = B^*A^*$; on the $n$-forms of $V$, for an operator $A$ of $V$, $A^*$ is
+        multiplication by $\det A$. Hence $\det(AB) = \det A\det B$, and the determinant
         of an operator needs no basis.
-  \item An orientation is a choice of sign for $n$-forms, or of a class
-        of bases.
+  \item An orientation is the choice of one of the two classes of bases,
+        or of one half of the line $\Lambda^nV^*$ without $0$.
   \item With an inner product and an orientation:
         $\operatorname{vol} = \sqrt{\det G}\,e_1^*\wedge\dots\wedge e_n^*$,
+        in a positive basis,
         and $\alpha\wedge\star\beta = \inner\alpha\beta\operatorname{vol}$.
-        The cross product is $R^{-1}\star(Ru\wedge Rv)$.
+        The cross product of $\R^3$ is $R^{-1}\star(Ru\wedge Rv)$.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1543,8 +1746,8 @@ with PyTorch in \notebook{22-multilinear-algebra.ipynb}.
 \begin{exercise}\label{multilinear-algebra:exr:1}
 In a basis $e$ of $\R^2$ the array
 $\begin{bsmallmatrix}2 & 1\\ 0 & 1\end{bsmallmatrix}$ represents an
-operator $A$, and also a bilinear form $b$. Let $e'_1 = e_1$,
-$e'_2 = e_1 + e_2$. Compute both arrays in $e'$. Which of trace and
+operator $A$, and also a bilinear form $b$. Let $\tilde e_1 = e_1$,
+$\tilde e_2 = e_1 + e_2$. Compute both arrays in $\tilde e$. Which of trace and
 determinant are unchanged, in each case?
 \solutionlink{multilinear-algebra:exr:1}
 \end{exercise}
