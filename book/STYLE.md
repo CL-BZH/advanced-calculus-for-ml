@@ -121,6 +121,16 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $\lambda$, $\mu_j$ | | multipliers of equality and of inequality constraints; $\mu$, $\nu$ are otherwise measures ($\nu$ is a second norm in Chapter 4) |
 | $M$, $G$ | | Gram matrix of the inner product: $M$ in Parts I and II, $G$ from Chapter 12 on, where $M$ is a manifold |
 | $(\rho, \theta)$, $(r, \theta)$ | | polar coordinates: the first up to Chapter 12, the second from Chapter 13 on |
+| $\varepsilon$, $\epsilon$ | `\varepsilon`, `\epsilon` | a small positive number; signs $\pm1$, errors of an iteration |
+| $\mathcal L_\lambda$, $f_\star(s)$ | | Lagrangian at fixed multipliers; optimal value for the level $s$ of the constraint |
+| $\Gamma$ | | antisymmetric matrices ($\Omega$ is an open set or a sample space) |
+| $\rho_0$, $Q_x$ | | carrier of an exponential family; conditional law of $y$ given $x$ |
+| $P_\star$, $p_\star$ | | law of the data and its density |
+| $g_\sigma$ | | density of the centred Gaussian law with standard deviation $\sigma$ |
+| $\operatorname{Alt}$ | | sum over the permutations with their signs, without the factor $1/k!$ |
+| $\chi$, $\beta$, $b$ | | smooth step, smooth bump, sum of bumps (Chapters 20, 21, 24) |
+| $\mathcal N$, $\mathcal E$ | | nodes and edges of a graph |
+| $\varphi_t$ | | flow of a vector field (Chapter 26); $\varphi$ is otherwise a chart |
 
 The transpose symbol is reserved for the dual operator and for the
 transpose of a matrix; the upper star on an operator is reserved for the
