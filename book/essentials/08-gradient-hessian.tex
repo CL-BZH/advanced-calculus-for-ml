@@ -1,8 +1,8 @@
 % Essentials of Chapter 8: Gradient and Hessian
 \esschapter{ch:gradient-hessian}{Gradient, Hessian and Taylor's Formula}{The
 gradient is the vector that represents the differential through an inner
-product; it changes with the inner product and is the column of partial
-derivatives only in an orthonormal basis. The second differential is a
+product; it changes with the inner product, and its column is that of the
+partial derivatives in an orthonormal basis, not in general. The second differential is a
 symmetric bilinear form that needs no inner product; with one it becomes
 the Hessian operator. Taylor's formula gives the second-order conditions,
 convexity is read on the second differential, and smoothness and strong
@@ -335,9 +335,8 @@ is $\diag(6x,2)$.
 The minimum is only local: $f(x,0)\to-\infty$ as $x\to-\infty$.
 \end{essex}
 
-\begin{essex}[2]{Semidefinite does not decide}{gradient-hessian:sec:taylor}
-(Book, p.~\pageref*{book-gradient-hessian:box:semidefinite}.) On $\R^2$ the
-functions
+\begin{essex}[2]{Semidefinite does not decide}{gradient-hessian:box:semidefinite}
+On $\R^2$ the functions
 \[
   f_1(x,y)=x^2+y^4,\qquad f_2(x,y)=x^2-y^4,\qquad f_3(x,y)=x^2+y^3
 \]
@@ -499,18 +498,27 @@ quotient $L/m$ is the \emph{condition number}.
 
 \begin{essproof}[2]{each step gains a fixed fraction}{gradient-hessian:thm:rates}
 Let $f$ be a $C^2$ function on a finite-dimensional Euclidean affine space,
-$L$-smooth ($\abs{D^2f(a)(h,h)}\le L\norm h^2$), and $a_{k+1}=a_k-\frac1L\nabla
-f(a_k)$. By the bound on one step (\bk{gradient-hessian:cor:step}),
+$L$-smooth with $L>0$ ($\abs{D^2f(a)(h,h)}\le L\norm h^2$ for all $a$ and $h$),
+and $a_{k+1}=a_k-\frac1L\nabla f(a_k)$. We bound the smallest gradient met by the
+iterates, then the excess loss when $f$ is also strongly convex.
+
+By the bound on one step (\bk{gradient-hessian:cor:step}),
 \[
   \tfrac1{2L}\norm{\nabla f(a_k)}^2\le f(a_k)-f(a_{k+1}) .
 \]
 
-\emph{Part (1).} Let $f$ have the infimum $f_\star$. Add these inequalities for
+\emph{Part (1): $\min_{k<K}\norm{\nabla f(a_k)}^2\le2L(f(a_0)-f_\star)/K$,} if
+$f$ has the infimum $f_\star>-\infty$. Add these inequalities for
 $k=0,\dots,K-1$: the intermediate values cancel, and
 $\frac1{2L}\sum_{k<K}\norm{\nabla f(a_k)}^2\le f(a_0)-f_\star$. The smallest of
 the $K$ terms is at most their average.
 
-\emph{Part (2).} Now let also $D^2f(a)(h,h)\ge m\norm h^2$ for all $a$ and $h$.
+\emph{Part (2): $f(a_k)-f_\star\le(1-\frac mL)^k(f(a_0)-f_\star)$,} if also
+$D^2f(a)(h,h)\ge m\norm h^2$ for all $a$ and $h$, with $m>0$. The \emph{lower
+quadratic bound} (\bk{gradient-hessian:prop:bounds}) is, for all $a$ and $b$,
+\[
+  f(b)\ge f(a)+\inner{\nabla f(a)}{b-a}+\tfrac m2\norm{b-a}^2 .
+\]
 
 \emph{Step 1: a minimizer exists.} The lower quadratic bound at $a_0$ gives
 $f>f(a_0)$ outside the closed ball of centre $a_0$ and radius $2\norm{\nabla
@@ -528,9 +536,12 @@ with $v=a_\star-a$,
 \]
 that is, $\norm{\nabla f(a)}^2\ge2m\bigl(f(a)-f_\star\bigr)$.
 
-\emph{Step 4: one step.} Together, $f(a_{k+1})-f_\star\le
-f(a_k)-f_\star-\frac1{2L}\norm{\nabla f(a_k)}^2 \le\bigl(1-\frac
-mL\bigr)\bigl(f(a_k)-f_\star\bigr)$. Apply this $k$ times from $a_0$.
+\emph{Step 4: one step.} Together,
+\[
+  f(a_{k+1})-f_\star\le f(a_k)-f_\star-\tfrac1{2L}\norm{\nabla f(a_k)}^2
+  \le\Bigl(1-\frac mL\Bigr)\bigl(f(a_k)-f_\star\bigr) .
+\]
+Apply this $k$ times from $a_0$.
 \end{essproof}
 
 \Needspace{20\baselineskip}
@@ -597,7 +608,8 @@ minimizer.
 \begin{essthm}[2]{Three updates}{gradient-hessian:sec:newton}
 Let $x$ be the coordinates of the current point, $\gamma$ the column of the
 partial derivatives of a loss at this point, $H$ its Hessian matrix there, $M$
-the Gram matrix of a fixed inner product and $\eta>0$. An update passes the
+the Gram matrix of a fixed inner product and $\eta>0$; for Newton's method $H$ is
+supposed invertible. An update passes the
 \emph{origin test}, respectively the \emph{basis test}, if the next point is the
 same when it is computed after a change of origin, respectively of basis.
 \begin{center}
@@ -630,14 +642,21 @@ matrix of $f$ at $a$.
 \end{steps}
 The cost is a small multiple of that of $\gamma$; $H$, with its $n^2$ entries,
 is never formed.
+
+\emph{Example.} For $f(x,y)=x^3+xy^2$, $a=(1,1)$ and $v=(1,0)$, the array
+$\gamma(a+tv)=\bigl(3(1+t)^2+1,\ 2(1+t)\bigr)$ has at $t=0$ the derivative
+$(6,2)$. By step 3, $\gamma(x,y)^\top[v]=3x^2+y^2$ has at $(1,1)$ the partial
+derivatives $6x=6$ and $2y=2$. Both are the first column of
+$H=\begin{bsmallmatrix}6&2\\2&2\end{bsmallmatrix}$.
 \end{essmethod}
 
 \esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
 \begin{tight}
-  \item \emph{The gradient is not the column of the partial derivatives}: it is
-        $M^{-1}[\dd f(a)]^\top$. At $(1,1)$, $x^2+3xy$ has the gradients
+  \item \emph{The column of the gradient is not that of the partial
+        derivatives}, but $M^{-1}[\dd f(a)]^\top$, where $M$ is the Gram matrix
+        of the inner product. At $(1,1)$, $x^2+3xy$ has the gradients
         $(5,3)$, $(5,\frac34)$ and $(\frac73,\frac13)$ for the inner products
         with Gram matrices $I$, $\diag(1,4)$ and
         $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$
