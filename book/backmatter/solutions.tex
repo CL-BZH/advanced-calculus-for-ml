@@ -5372,30 +5372,46 @@ $\dd(RY) = (\partial_xb - \partial_ya)\,\dd x\wedge\dd y
         $c\geq0$, $y_c(0) = 0$. The functions $y_c$, $c\geq0$, are
         distinct solutions with $x(0) = 0$.
   \item The iteration is
-        $x_{k+1}(t) = 1 + \int_0^tx_k(s)\,\dd s$
+        $x_{k+1}(t) = 1 + \int_0^t2s\,x_k(s)\,\dd s$
         (\cref{odes-flows:thm:picard}), from $x_0 = 1$. So
-        $x_1(t) = 1 + \int_0^t1\,\dd s = 1 + t$ and
-        $x_2(t) = 1 + \int_0^t(1 + s)\,\dd s = 1 + t + t^2/2$. If
-        $x_k(t) = \sum_{j\leq k}t^j/j!$, then
-        $x_{k+1}(t) = 1 + \sum_{j\leq k}\int_0^ts^j/j!\,\dd s
-        = 1 + \sum_{j\leq k}t^{j+1}/(j + 1)!
-        = \sum_{j\leq k+1}t^j/j!$. By induction the iterates are the
-        partial sums of the series of $e^t$
-        (\cref{odes-flows:ex:picard}).
+        \begin{align*}
+          x_1(t) &= 1 + \int_0^t2s\,\dd s = 1 + t^2 , \\
+          x_2(t) &= 1 + \int_0^t(2s + 2s^3)\,\dd s
+                  = 1 + t^2 + \tfrac{t^4}2 , \\
+          x_3(t) &= 1 + \int_0^t(2s + 2s^3 + s^5)\,\dd s
+                  = 1 + t^2 + \tfrac{t^4}2 + \tfrac{t^6}6 .
+        \end{align*}
+        This suggests $x_k(t) = \sum_{j\leq k}t^{2j}/j!$, the partial sums of
+        the series of $e^{t^2}$.
+
+        \emph{Proof by induction.} The formula holds for $k = 0$. If it holds
+        for $k$, then
+        \[
+          x_{k+1}(t) = 1 + \sum_{j\leq k}\frac1{j!}\int_0^t2s^{2j+1}\,\dd s
+          = 1 + \sum_{j\leq k}\frac{t^{2(j+1)}}{(j + 1)!}
+          = \sum_{j\leq k+1}\frac{t^{2j}}{j!} .
+        \]
+        On a compact interval $[-\tau, \tau]$ the field $2tx$ is Lipschitz in
+        $x$ with $L = 2\tau$, so by \cref{odes-flows:thm:picard} the iterates
+        converge to the solution. Hence the solution is $x(t) = e^{t^2}$;
+        indeed its derivative is $2te^{t^2}$.
 \end{enumerate}
 
 \solution{odes-flows:exr:2}
-\emph{First matrix.} $A^2 = 0$, so the series stops after two terms:
+\emph{First matrix.} Here $A^2 = 0$, so the series stops after two terms:
 $e^{tA} = I + tA
 = \begin{bsmallmatrix}1 & t\\ 0 & 1\end{bsmallmatrix}$, a shear.
 
-\emph{Second matrix.} $A^2 = -I$, so $A^{2m} = (-1)^mI$ and
+\emph{Second matrix.} Here $A^2 = -I$, so $A^{2m} = (-1)^mI$ and
 $A^{2m+1} = (-1)^mA$, and
-$e^{tA} = \bigl(\sum_m\frac{(-1)^mt^{2m}}{(2m)!}\bigr)I
-+ \bigl(\sum_m\frac{(-1)^mt^{2m+1}}{(2m+1)!}\bigr)A
-= \cos t\,I + \sin t\,A
-= \begin{bsmallmatrix}\cos t & -\sin t\\ \sin t & \cos t
-\end{bsmallmatrix}$, the rotation of angle $t$.
+\[
+  e^{tA} = \Bigl(\sum_m\frac{(-1)^mt^{2m}}{(2m)!}\Bigr)I
+  + \Bigl(\sum_m\frac{(-1)^mt^{2m+1}}{(2m+1)!}\Bigr)A
+  = \cos t\,I + \sin t\,A
+  = \begin{bmatrix}\cos t & -\sin t\\ \sin t & \cos t
+  \end{bmatrix} ,
+\]
+the rotation of angle $t$.
 
 \emph{Third matrix.} The powers of a diagonal matrix are taken entry by
 entry, so $e^{tA} = \diag(e^t, e^{-t})$.
@@ -5443,58 +5459,77 @@ its flow consists of isometries by \cref{odes-flows:ex:rotations}.
 
 \solution{odes-flows:exr:4}
 \begin{enumerate}
-  \item The equations $x' = x$, $y' = -y$ are solved separately:
-        $\varphi_t(x, y) = (e^tx, e^{-t}y)$. The divergence is
-        $\operatorname{div}X = \partial_xx + \partial_y(-y) = 1 - 1
-        = 0$. The pull-back replaces $x$ by $e^tx$ and $y$ by
-        $e^{-t}y$:
-        $\varphi_t^*(\dd x\wedge\dd y)
-        = \dd(e^tx)\wedge\dd(e^{-t}y)
-        = e^te^{-t}\,\dd x\wedge\dd y = \dd x\wedge\dd y$. The flow
+  \item The equations are $x' = y$ and $y' = 0$. So $y$ is constant and $x$
+        moves with the constant velocity $y$:
+        $\varphi_t(x, y) = (x + ty, y)$. The divergence is
+        $\operatorname{div}X = \partial_xy + \partial_y0 = 0$. The pull-back
+        replaces $x$ by $x + ty$ and leaves $y$:
+        \[
+          \varphi_t^*(\dd x\wedge\dd y)
+          = \dd(x + ty)\wedge\dd y
+          = \dd x\wedge\dd y + t\,\dd y\wedge\dd y = \dd x\wedge\dd y .
+        \]
+        The flow
         preserves areas, as \cref{odes-flows:thm:liouville} says of a
         field with divergence $0$.
   \item \emph{From the definition.}
-        $\varphi_t^*\omega = (e^tx)\,\dd(e^{-t}y)
-        = e^te^{-t}\,x\,\dd y = \omega$ for every $t$, so
-        $\mathcal L_X\omega = \frac{\dd}{\dd t}\big|_{t=0}\omega = 0$.
+        $\varphi_t^*\omega = (x + ty)\,\dd y$, whose derivative at $t = 0$ is
+        $\mathcal L_X\omega = y\,\dd y$.
 
-        \emph{By Cartan's formula.} $i_X\omega = x\,\dd y(X) = x\cdot(-y)
-        = -xy$, so $\dd(i_X\omega) = -y\,\dd x - x\,\dd y$. And
+        \emph{By Cartan's formula.} First $i_X\omega = x\,\dd y(X) = 0$,
+        because the second component of $X$ is $0$; so
+        $\dd(i_X\omega) = 0$. And
         $\dd\omega = \dd x\wedge\dd y$, so
         $i_X\,\dd\omega = \dd x(X)\,\dd y - \dd y(X)\,\dd x
-        = x\,\dd y + y\,\dd x$. The sum
-        $\dd(i_X\omega) + i_X\,\dd\omega$ is $0$, in agreement with (2)
+        = y\,\dd y$. The sum
+        $\dd(i_X\omega) + i_X\,\dd\omega$ is $y\,\dd y$, in agreement with (2)
         of \cref{odes-flows:thm:cartan}.
 \end{enumerate}
 
 \solution{odes-flows:exr:5}
 \begin{enumerate}
-  \item The solution of $x' = -x$ with $x(0) = a$ is
-        $\varphi_t(a) = e^{-t}a$, with $D\varphi_t = e^{-t}$. By (2) of
+  \item With $h = x - 1$ the equation $x' = 1 - x$ reads $h' = -h$, so
+        $h(t) = e^{-t}h(0)$ and
+        $\varphi_t(a) = 1 + e^{-t}(a - 1)$, with $D\varphi_t = e^{-t}$. By (2)
+        of
         \cref{odes-flows:thm:transport},
-        $p_t(e^{-t}a)\,e^{-t} = p_0(a)$; writing $x = e^{-t}a$, that
-        is, $a = e^tx$,
+        $p_t(\varphi_t(a))\,e^{-t} = p_0(a)$. The point $a$ with
+        $\varphi_t(a) = x$ is $a = 1 + e^t(x - 1)$, so
         \[
-          p_t(x) = e^t\,p_0(e^tx)
-          = \frac{e^t}{\sqrt{2\pi}}\,e^{-e^{2t}x^2/2} ,
+          p_t(x) = e^t\,p_0\bigl(1 + e^t(x - 1)\bigr) .
         \]
-        the Gaussian density of mean $0$ and variance $e^{-2t}$. Then
+        This is the density of $1 + e^{-t}(Z - 1)$ for a standard Gaussian
+        variable $Z$: the Gaussian density of mean $1 - e^{-t}$ and variance
+        $e^{-2t}$. When $t\to\infty$ the mean tends to $1$ and the variance to
+        $0$: all the mass is concentrated near the point $1$, where the field
+        is $0$.
+
+        The formula for the logarithm:
         $\log p_t(\varphi_t(a)) = \log\bigl(e^t\,p_0(a)\bigr)
         = \log p_0(a) + t$. On the other side
-        $\operatorname{div}X = \partial_x(-x) = -1$, so
+        $\operatorname{div}X = \partial_x(1 - x) = -1$, so
         $-\int_0^t\operatorname{div}X(\varphi_s(a))\,\dd s = t$: the
         formula holds.
   \item The continuity equation is
-        $\partial_tp_t + \operatorname{div}(p_tX) = 0$. From
-        $\log p_t(x) = t - \frac12e^{2t}x^2 - \frac12\log(2\pi)$,
+        $\partial_tp_t + \operatorname{div}(p_tX) = 0$. Put
+        $z = 1 + e^t(x - 1)$, for which
         \[
-          \partial_tp_t = p_t\,\partial_t\log p_t
-          = (1 - e^{2t}x^2)\,p_t ,
-          \qquad
-          \partial_xp_t = p_t\,\partial_x\log p_t = -e^{2t}x\,p_t .
+          \partial_tz = e^t(x - 1) = z - 1 , \qquad \partial_xz = e^t .
         \]
-        And $\operatorname{div}(p_tX) = \partial_x(-x\,p_t)
-        = -p_t - x\,\partial_xp_t = -p_t + e^{2t}x^2\,p_t$. The sum of
+        From
+        $\log p_t(x) = t - \frac12z^2 - \frac12\log(2\pi)$,
+        \begin{align*}
+          \partial_tp_t &= p_t\,\partial_t\log p_t
+          = \bigl(1 - z(z - 1)\bigr)\,p_t , \\
+          \partial_xp_t &= p_t\,\partial_x\log p_t = -z\,e^t\,p_t .
+        \end{align*}
+        And
+        \[
+          \operatorname{div}(p_tX) = \partial_x\bigl((1 - x)\,p_t\bigr)
+          = -p_t + (1 - x)\,\partial_xp_t
+          = -p_t + z\,e^t(x - 1)\,p_t = \bigl(-1 + z(z - 1)\bigr)\,p_t .
+        \]
+        The sum of
         $\partial_tp_t$ and $\operatorname{div}(p_tX)$ is $0$.
 \end{enumerate}
 
@@ -5548,45 +5583,64 @@ Here $\operatorname{grad}f(x) = \lambda x$.
         = \lambda^2e^{-\lambda t}\leq\lambda^2$ for $t\geq0$: one may
         take $M = \lambda^2$. The bound of
         \cref{odes-flows:prop:euler} is
-        $\frac{M\eta}{2L}(e^{LT} - 1)
-        = \frac{\lambda\eta}2(e^{\lambda T} - 1)$. For $\lambda = 1$,
-        $T = 1$, $\eta = 0.1$ it is $0.05\times(e - 1) = 0.05\times1.718
-        = 0.086$. The actual error after $k = 10$ steps is
-        $\abs{0.9^{10} - e^{-1}} = \abs{0.3487 - 0.3679} = 0.019$,
-        a little less than a quarter of the bound.
+        \[
+          \frac{M\eta}{2L}(e^{LT} - 1)
+          = \frac{\lambda\eta}2(e^{\lambda T} - 1) .
+        \]
+        For $\lambda = 2$,
+        $T = 1$, $\eta = 0.1$ it is $0.1\cdot(e^2 - 1)\approx0.1\cdot6.389
+        \approx0.639$. The actual error after $k = 10$ steps is
+        $\abs{0.8^{10} - e^{-2}}\approx\abs{0.1074 - 0.1353}\approx0.028$,
+        more than twenty times smaller.
+
+        \emph{Why.} The bound uses only $\norm{DX}\leq L$, so it also covers
+        the field $+\lambda x$, whose flow multiplies the errors made at each
+        step by $e^{\lambda t}$. The present field multiplies them by
+        $e^{-\lambda t}$: errors made early are forgotten.
 \end{enumerate}
 
 \solution{odes-flows:exr:8}
-The solution is $x(t) = e^{\theta t}a$, so
-$\ell(x(T)) = c\,e^{\theta T}a$.
+Write $\delta = x(T) - y$ for the error at the time $T$.
 \begin{enumerate}
-  \item Here $X(x) = \theta x$, $DX = \theta$ and
-        $\dd\ell = c$, so the adjoint equation of
+  \item With $h = x - \theta$ the equation reads $h' = -h$, so
+        $x(t) = \theta + e^{-t}(a - \theta)$. On the line a covector is given
+        by one number, its value on the vector $1$; so
+        $\dd\ell(x(T))$ is the number $\delta$. Since $D_xX = -1$, the adjoint
+        equation of
         \cref{odes-flows:prop:adjoint}~(1) is
-        $\alpha' = -\theta\alpha$ with $\alpha(T) = c$. Its solution is
-        $\alpha(t) = c\,e^{\theta(T - t)}$: indeed
-        $\alpha'(t) = -\theta\,c\,e^{\theta(T - t)}$ and
-        $\alpha(T) = c$. So $\alpha(0) = c\,e^{\theta T}$, which is the
-        derivative of $a\mapsto c\,e^{\theta T}a$.
-  \item The derivative of the field with respect to the parameter is
-        $D_\theta X(x(t), \theta) = x(t) = e^{\theta t}a$. The formula of
-        \cref{odes-flows:cor:local}, which applies since $\theta x$ is of
-        class $C^2$ in $(x, \theta)$, gives
+        \[
+          \alpha' = \alpha , \qquad \alpha(T) = \delta ,
+        \]
+        with the solution
+        $\alpha(t) = e^{t - T}\delta$. So $\alpha(0) = e^{-T}\delta$.
+
+        Directly, the chain rule gives the derivative of
+        $\frac12(x(T) - y)^2$ with respect to $a$: it is $\delta$ times the
+        derivative $e^{-T}$ of $x(T)$. The two agree.
+  \item The field $X(x, \theta) = \theta - x$ is a linear map of the pair
+        $(x, \theta)$, so its differential is constant, and
+        \eqref{odes-flows:eq:standing} holds. Here
+        $D_\theta X = 1$, and the formula of
+        \cref{odes-flows:prop:adjoint}~(2) gives
         \[
           \int_0^T\alpha(t)\,D_\theta X\,\dd t
-          = \int_0^Tc\,e^{\theta(T - t)}\,e^{\theta t}a\,\dd t
-          = \int_0^Tc\,e^{\theta T}a\,\dd t = cT\,e^{\theta T}a .
+          = \delta\int_0^Te^{t - T}\,\dd t
+          = \delta\,(1 - e^{-T}) .
         \]
-        Directly, the derivative of
-        $\theta\mapsto c\,e^{\theta T}a$ is $cT\,e^{\theta T}a$.
+        Directly, $x(T) = \theta(1 - e^{-T}) + e^{-T}a$ has the derivative
+        $1 - e^{-T}$ with respect to $\theta$, and the chain rule gives
+        $\delta\,(1 - e^{-T})$ again.
 \end{enumerate}
 
 \solution{odes-flows:exr:9}
 \begin{enumerate}
   \item Here $V = \R$, $A = -1$, $b = 1$ and $a = 0$, so
         \cref{odes-flows:cor:duhamel} gives
-        $x(t) = e^{-t}\cdot0 + \int_0^te^{-(t-s)}\,\dd s
-        = e^{-t}\bigl[e^s\bigr]_0^t = e^{-t}(e^t - 1) = 1 - e^{-t}$. As
+        \[
+          x(t) = e^{-t}\cdot0 + \int_0^te^{-(t-s)}\,\dd s
+          = e^{-t}\bigl[e^s\bigr]_0^t = e^{-t}(e^t - 1) = 1 - e^{-t} .
+        \]
+        As
         $t\to\infty$, $x(t)\to1$, the equilibrium of the equation (the
         point where $-x + 1 = 0$).
   \item The system is $x' = Ax + b(t)$ with
@@ -5599,8 +5653,8 @@ $\ell(x(T)) = c\,e^{\theta T}a$.
         $x' = Ax$ and $e^{tA} = E(t)$ by uniqueness
         (\cref{odes-flows:thm:exp}). By
         \cref{odes-flows:cor:duhamel} with $a = 0$,
-        $x(t) = \int_0^tE(t - s)\,b(s)\,\dd s$, and the first component
-        of $E(t - s)(0, \cos s)$ is $\sin(t - s)\cos s$:
+        $x(t) = \int_0^te^{(t-s)A}\,b(s)\,\dd s$, and the first component
+        of $e^{(t-s)A}(0, \cos s)$ is $\sin(t - s)\cos s$:
         \begin{align*}
           x_1(t) = \int_0^t\sin(t - s)\cos s\,\dd s
           &= \frac12\int_0^t\bigl(\sin t + \sin(t - 2s)\bigr)\,\dd s
