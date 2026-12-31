@@ -22,19 +22,27 @@ solution sets of equations into manifolds. You will learn
         differential of the implicit function;
   \item the local form of submersions and immersions, which prepares
         \cref{ch:submanifolds};
+  \item Morse's lemma: near a non-degenerate critical point a function is,
+        in suitable coordinates, a sum of squares with signs;
   \item implicit differentiation, with its uses for fixed-point layers
         and for gradients with respect to hyperparameters;
   \item why invertible networks are built to be invertible globally, which
-        the theorem does not provide.
+        the theorem does not provide;
+  \item the derivative of a simple eigenvalue and of a simple singular
+        value.
 \end{itemize}
 \prerequisites{\cref{ch:differential,ch:chain-rule-autodiff,%
-ch:contractions-newton}. All spaces are finite-dimensional.}
+ch:contractions-newton}; the second differential
+(\cref{ch:gradient-hessian}); the signature of a symmetric form
+(\cref{ch:spectral-svd}) for Morse's lemma, and the dual operator
+(\cref{ch:duality}) for the derivative of an eigenvalue. All spaces are
+finite-dimensional.}
 \end{chapterintro}
 
 \section{The inverse function theorem}\label{inverse-implicit:sec:inverse}
 
 Let $\Aff$ and $\Bff$ be normed affine spaces with directions $V$ and $W$
-of the same dimension.
+of the same dimension $n\geq1$.
 
 \begin{definition}[Diffeomorphism]\label{inverse-implicit:def:diffeo}
 Let $U_0\subset\Aff$ and $V_0\subset\Bff$ be open. A map
@@ -123,8 +131,8 @@ By Step~2, $f$ maps $U_0$ bijectively onto $V_0$, with inverse $\varphi$.
 Indeed $f(U_0)\subset V_0$ by the definition of $U_0$. For $y\in V_0$ the
 point $\varphi(y)$ lies in $B(a, r)$ and $f(\varphi(y)) = y\in V_0$, so
 $\varphi(y)\in U_0$: the map $f:U_0\to V_0$ is surjective. If
-$x, x'\in U_0$ have the same image $y$, both are solutions of
-$f(\cdot) = y$ in $\bar B(a, r)$, so $x = x' = \varphi(y)$: it is
+$x_1, x_2\in U_0$ have the same image $y$, both are solutions of
+$f(x) = y$ in $\bar B(a, r)$, so $x_1 = x_2 = \varphi(y)$: the map is
 injective.
 \end{minipage}\hfill
 \begin{minipage}[c]{0.47\linewidth}
@@ -192,10 +200,13 @@ $Df(x_0)^{-1}\varrho(h)$ (\cref{differential:lem:little-o}): therefore
 $\varphi$ is differentiable at $y_0$, with
 $D\varphi(y_0) = Df(x_0)^{-1}$.
 
-\emph{Step 6: $\varphi$ is of class $C^1$.} The map
-$y\mapsto Df(\varphi(y))^{-1}$ is the composition of the continuous maps
-$\varphi$, $Df$ and the inversion of operators
-(\cref{differential:prop:inverse}).
+\emph{Step 6: $\varphi$ is of class $C^1$.} For $y\in V_0$ write
+$D\varphi(y) = Df(\varphi(y))^{-1}
+= \bigl(A^{-1}Df(\varphi(y))\bigr)^{-1}A^{-1}$. The map
+$y\mapsto A^{-1}Df(\varphi(y))$, with values in the invertible operators of
+$V$, is continuous because $\varphi$ and $Df$ are, and the inversion of
+operators of $V$ is continuous because it is differentiable
+(\cref{differential:prop:inverse}). Therefore $D\varphi$ is continuous.
 \end{proof}
 
 \begin{intuition}
@@ -203,12 +214,36 @@ Near $a$ the map $f$ is its tangent affine map plus a small error, and
 the tangent affine map is invertible. The proof solves $f(x) = y$ by
 repeatedly correcting $x$ with the \emph{inverse of the tangent map at
 $a$} applied to the current residual $y - f(x)$. This is Newton's method
-with the differential frozen at $a$; it converges at a fixed linear rate
-instead of quadratically, but it needs nothing more than the continuity of
-$Df$ (\cref{inverse-implicit:fig:chord}).
+with the differential frozen at $a$; in general it converges at a linear
+rate instead of quadratically, but it needs nothing more than the continuity of
+$Df$.
 \end{intuition}
 
-\begin{figure}[ht]
+\begin{remark}\label{inverse-implicit:rem:remarks}
+\begin{enumerate}
+  \item \emph{The theorem is local.} The map
+        $f(x, y) = (e^x\cos y, e^x\sin y)$ has an invertible differential
+        at every point of $\R^2$ and is not injective:
+        $f(x, y + 2\pi) = f(x, y)$ (\cref{inverse-implicit:exr:1}).
+  \item \emph{Continuity of the differential is needed.} There are
+        differentiable functions of one variable with $f'(0)\neq0$ that
+        are not injective on any neighbourhood of $0$
+        (\cref{inverse-implicit:exr:2}).
+  \item \emph{Smoothness is inherited}
+        (\cref{inverse-implicit:prop:ck} below).
+  \item \emph{Invertibility of $Df(a)$ is needed.} On $\R$, $f(x) = x^2$
+        has $f'(0) = 0$; it is not injective on any neighbourhood of $0$,
+        since $f(-x) = f(x)$, and its image $[0, \infty)$ contains no
+        neighbourhood of $f(0) = 0$. And $f(x) = x^3$, with $f'(0) = 0$,
+        is injective, but its inverse is not differentiable at $0$.
+\end{enumerate}
+\end{remark}
+
+\Needspace{20\baselineskip}
+\Cref{inverse-implicit:fig:chord} shows the iteration of the proof for
+$f(x) = x^2$ near $a = 1$.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, xscale=9.0, yscale=2.0]
   \draw[->, gray] (0.85,0.75) -- (1.85,0.75);
@@ -237,33 +272,17 @@ $Df$ (\cref{inverse-implicit:fig:chord}).
 $y = 2.2$: from each point of the graph, a line with the \emph{fixed}
 slope $f'(a) = 2$ is followed to the level $y$. The green segments are
 parallel. The iterates $1$, $1.6$, $1.42$, $1.512,\dots$ converge to
-$\sqrt{2.2}\approx1.483$.}
+$\sqrt{2.2}\approx1.483$. Here $g_y(x) = x + (y - x^2)/2$ has the derivative
+$1 - x$, so the proof uses the ball $\abs{x - 1}\leq r = \frac12$ and
+guarantees convergence for $\abs{y - 1} < \rho = r/(2\cdot\frac12)
+= \frac12$: the iteration can converge for other values $y$ too.}
 \label{inverse-implicit:fig:chord}
 \end{figure}
 
-\begin{remark}\label{inverse-implicit:rem:remarks}
-\begin{enumerate}
-  \item \emph{The theorem is local.} The map
-        $f(x, y) = (e^x\cos y, e^x\sin y)$ has an invertible differential
-        at every point of $\R^2$ and is not injective:
-        $f(x, y + 2\pi) = f(x, y)$ (\cref{inverse-implicit:exr:1}).
-  \item \emph{Continuity of the differential is needed.} There are
-        differentiable functions of one variable with $f'(0)\neq0$ that
-        are not injective on any neighbourhood of $0$
-        (\cref{inverse-implicit:exr:2}).
-  \item \emph{Smoothness is inherited}
-        (\cref{inverse-implicit:prop:ck} below).
-  \item \emph{Invertibility of $Df(a)$ is needed.} On $\R$, $f(x) = x^2$
-        has $f'(0) = 0$; it is not injective on any neighbourhood of $0$,
-        since $f(-x) = f(x)$, and its image $[0, \infty)$ contains no
-        neighbourhood of $f(0) = 0$. And $f(x) = x^3$, with $f'(0) = 0$,
-        is injective, but its inverse is not differentiable at $0$.
-\end{enumerate}
-\end{remark}
-
-\begin{proposition}\label{inverse-implicit:prop:ck}
-If $f$ is of class $C^k$, $k\geq1$, its local inverse $g$ is of class
-$C^k$; if $f$ is smooth, so is $g$.
+\begin{proposition}[Regularity of the inverse]\label{inverse-implicit:prop:ck}
+In the setting of \cref{inverse-implicit:thm:inverse}, let
+$g:V_0\to U_0$ be the inverse of $f:U_0\to V_0$. If $f$ is of class $C^k$,
+$k\geq1$, then $g$ is of class $C^k$; if $f$ is smooth, so is $g$.
 \end{proposition}
 
 \begin{proof}
@@ -285,29 +304,38 @@ diffeomorphism from $U$ onto $f(U)$.
 
 \begin{proof}
 Every point $f(a)$ of $f(U)$ has a neighbourhood $V_0\subset f(U)$ by the
-theorem, so $f(U)$ is open. If $f$ is injective, its inverse coincides
-near each point with a local inverse, which is of class $C^1$.
+theorem, so $f(U)$ is open.
+
+Let $f$ be injective, and let $g:V_0\to U_0$ be the local inverse given by
+the theorem at $a$. For $y\in V_0$ the point $g(y)$ satisfies
+$f(g(y)) = y$, and $f^{-1}(y)$ is the only point of $U$ with this property:
+$f^{-1} = g$ on $V_0$. So $f^{-1}$ is of class $C^1$ near every point
+$f(a)$ of $f(U)$.
 \end{proof}
 
 A diffeomorphism from an open set of $\Aff$ onto an open set of $\R^n$ is
 a system of \emph{curvilinear coordinates}: it labels points by $n$
-numbers, as an affine frame does, without being affine. Polar coordinates
-are the standard example (\cref{differential:ex:polar}): the Jacobian
-determinant is $\rho$, so the map is a local diffeomorphism where
-$\rho > 0$, and a diffeomorphism once $\theta$ is restricted to an
-interval of length less than $2\pi$.
+numbers, as an affine frame does, but it need not be affine. Polar
+coordinates are the standard example (\cref{differential:ex:polar}). The
+Jacobian determinant of $(\rho, \theta)\mapsto(\rho\cos\theta,
+\rho\sin\theta)$ is $\rho$, so this map is a local diffeomorphism where
+$\rho > 0$. It is a diffeomorphism onto its image once $\theta$ is
+restricted to an open interval of length at most $2\pi$, where the map is
+injective (\cref{inverse-implicit:cor:open}), and its inverse gives the
+curvilinear coordinates $(\rho, \theta)$.
 
 \section{The implicit function theorem}\label{inverse-implicit:sec:implicit}
 
 Consider a system of $m$ equations in $n + m$ unknowns, written
 $G(x, y) = 0$ with $x\in\Aff$ of dimension $n$ and $y\in\Bff$ of dimension
 $m$. One expects to be able to choose $x$ freely and solve for $y$. In
-the affine case $G(x, y) = Ax + By - c$ this works exactly when the
+the affine case $G(x, y) = Ax + By - c$ on $\R^n\times\R^m$, there is
+exactly one solution $y$ for each $x$ if and only if the
 $m\times m$ block $B$ is invertible, and then
 $y = -B^{-1}(Ax - c)$.
 
 Let $\Omega\subset\Aff\times\Bff$ be open and $G:\Omega\to X$ of class
-$C^1$, where $X$ is a vector space with $\dim X = \dim W = m$. The
+$C^1$, where $X$ is a normed space with $\dim X = \dim W = m$. The
 differential of $G$ splits into two \emph{partial differentials},
 \[
   DG(a, b)(h, k) = D_1G(a, b)\,h + D_2G(a, b)\,k ,
@@ -338,26 +366,27 @@ vanishes then $h = 0$, hence $D_2G(a, b)k = 0$ and $k = 0$: the linear map
 $D\Phi(a, b)$ is injective between spaces of the same dimension, so it is
 invertible. By \cref{inverse-implicit:thm:inverse}, $\Phi$ is a
 diffeomorphism from an open set $O\ni(a, b)$ onto an open set
-$O'\ni(a, 0)$.
+$P\ni(a, 0)$.
 
 \emph{Step 2: its inverse keeps the first component.} The open set $O$
 contains a product $U_1\times W_0$ of open sets with $a\in U_1$ and
 $b\in W_0$ (balls for the norm $\max(\norm h, \norm k)$, for instance).
 The restriction of $\Phi$ to $U_1\times W_0$ is still a diffeomorphism
 onto its image, which is open (\cref{inverse-implicit:cor:open}). So,
-replacing $O$ by $U_1\times W_0$ and $O'$ by its image, we
-may assume $O = U_1\times W_0$. Let $\Psi = \Phi^{-1}:O'\to O$. Since
+replacing $O$ by $U_1\times W_0$ and $P$ by its image, we
+may assume $O = U_1\times W_0$. Let $\Psi = \Phi^{-1}:P\to O$. Since
 $\Phi$ does
 not change the first component, neither does $\Psi$: if
-$\Psi(x, z) = (x', y)$, then $(x, z) = \Phi(x', y) = (x', G(x', y))$, so
-$x' = x$. Thus
+$\Psi(x, z) = (\tilde x, y)$, then
+$(x, z) = \Phi(\tilde x, y) = (\tilde x, G(\tilde x, y))$, so
+$\tilde x = x$. Thus
 $\Psi(x, z) = (x, \psi(x, z))$, where $\psi$, the second component of
 the $C^1$ map $\Psi$, is of class $C^1$
 (\cref{differential:prop:first}(4)).
 
-\emph{Step 3: the implicit function.} The set $O'$ is open and contains
+\emph{Step 3: the implicit function.} The set $P$ is open and contains
 $(a, 0)$, so there is an open $U_0\ni a$, $U_0\subset U_1$, with
-$U_0\times\{0\}\subset O'$. Put
+$U_0\times\{0\}\subset P$. Put
 $\varphi(x) = \psi(x, 0)$ for $x\in U_0$: it is of class $C^1$ with values
 in $W_0$, and $\Phi(x, \varphi(x)) = (x, 0)$, that is,
 $G(x, \varphi(x)) = 0$. Conversely, if $(x, y)\in U_0\times W_0$ and
@@ -401,10 +430,12 @@ Let $G(x, y) = x^2 + y^2 - 1$ on $\R^2$. Then $D_2G = 2y$. At
 $(a, b) = (0.6, 0.8)$ it is non-zero: near this point the circle is the
 graph of a function $y = \varphi(x)$, here $\sqrt{1 - x^2}$, and
 \eqref{inverse-implicit:eq:implicit} gives
-$\varphi'(x) = -D_1G/D_2G = -2x/2y = -x/y$, which is $-0.6/0.8 = -0.75$
-at $a$, with no need of the formula
+$\varphi'(x) = -D_1G/D_2G = -2x/(2y) = -x/y$, which is
+$-0.6/0.8 = -0.75$ at $a$, with no need of the formula
 for $\varphi$. (The formula confirms it:
-$\varphi'(x) = -x/\sqrt{1 - x^2} = -0.6/0.8$.) At $(1, 0)$, $D_2G = 0$: the theorem does not apply, and
+$\varphi'(x) = -x/\sqrt{1 - x^2} = -0.6/0.8$ at $x = 0.6$.)
+
+At $(1, 0)$, $D_2G = 0$: the theorem does not apply, and
 indeed no neighbourhood of $(1, 0)$ meets the circle in the graph of a
 function of $x$. But $D_1G = 2\neq0$ there, so the circle is locally the
 graph of a function $x = \chi(y)$
@@ -429,22 +460,24 @@ graph of a function $x = \chi(y)$
     arc[start angle=-17.5, end angle=17.5, radius=1];
   \fill (1,0) circle (1pt);
   \node[bookpitfall, font=\small, anchor=north west, align=left]
-    at (1.05,-0.32) {two values of $y$\\for each $x < 1$};
+    at (1.05,-0.32) {two values of $y$ for\\each $x < 1$ close to $1$};
 \end{tikzpicture}\par}
 \captionof{figure}{The circle $x^2 + y^2 = 1$. In the green box around
 $(0.6, 0.8)$, where $\partial G/\partial y\neq0$, it is the graph of a
 function of $x$. In any box around $(1, 0)$, where
-$\partial G/\partial y = 0$, it is not: the tangent is vertical.}
+$\partial G/\partial y = 0$, it is not: to each $x < 1$ close to $1$
+correspond two values of $y$.}
 \label{inverse-implicit:fig:circle}
 \end{minipage}
 \par\medskip
 
 In coordinates, the hypothesis is that the $m\times m$ block of the
 Jacobian matrix of $G$ formed by the columns of the unknowns $y$ is
-invertible. If the whole $m\times(n + m)$ Jacobian matrix has rank $m$,
-some $m$ of its columns are independent, and the corresponding $m$
-unknowns can be expressed in terms of the others. Which ones is a matter
-of choice; that it can be done is the content of the next section.
+invertible. If the whole $m\times(n + m)$ Jacobian matrix at a solution has
+rank $m$, some $m$ of its columns form an invertible matrix, and near this
+solution the corresponding $m$ unknowns can be expressed as functions of the
+others. Several choices of the $m$ unknowns may be possible. The next section
+describes the solutions without choosing any.
 
 \section{Submersions and immersions}\label{inverse-implicit:sec:rank}
 
@@ -453,10 +486,13 @@ $\dim V = n$ and $\dim W = m$, no longer assumed equal.
 
 \begin{definition}\label{inverse-implicit:def:sub-imm}
 The map $f$ is a \emph{submersion at} $a$ if $Df(a)$ is surjective, and
-an \emph{immersion at} $a$ if $Df(a)$ is injective.
+an \emph{immersion at} $a$ if $Df(a)$ is injective. It is a
+\emph{submersion}, or an \emph{immersion}, if it is one at every point of
+$U$.
 \end{definition}
 
-A linear surjection is, in suitable bases, the projection
+A submersion at a point requires $n\geq m$, an immersion $n\leq m$. A linear
+surjection is, in suitable bases, the projection
 $(x_1,\dots,x_n)\mapsto(x_1,\dots,x_m)$, and a linear injection is the
 inclusion $(x_1,\dots,x_n)\mapsto(x_1,\dots,x_n, 0,\dots,0)$. The next two
 theorems say that submersions and immersions have these forms locally,
@@ -486,11 +522,13 @@ $n = m + (n - m)$, hence invertible. Apply
 \begin{example}[The squared norm]\label{inverse-implicit:ex:submersion}
 Let $f(x, y, z) = x^2 + y^2 + z^2$ on $\R^3$, a submersion at every
 point $a\neq0$. At $a = (0, 0, 1)$, $K = \ker Df(a)$ is the horizontal
-plane, and with the projection $\pi(x, y, z) = (x, y)$ the map
-$\Theta(x, y, z) = (x^2 + y^2 + z^2, x, y)$ is a local diffeomorphism
-near $a$ (for $z > 0$, $z = \sqrt{s - x^2 - y^2}$). In these
-coordinates $f$ is the first coordinate, and its level sets, spheres,
-become planes.
+plane, whose vectors $(x, y, 0)$ we write $(x, y)$. With the projection
+$\pi(x, y, z) = (x, y)$ the map
+$\Theta(x, y, z) = (x^2 + y^2 + z^2, x, y)$ is a diffeomorphism from an
+open set around $a$ onto its image: where $z > 0$, the point is recovered
+from $(s, x, y) = \Theta(x, y, z)$ by $z = \sqrt{s - x^2 - y^2}$. In these
+coordinates $f$ is the first coordinate, and the pieces of its level sets
+near $a$, which are pieces of spheres, become pieces of planes.
 \end{example}
 
 % the text and its figure are kept on one page
@@ -606,32 +644,42 @@ $(a, 0)$.}
 \begin{corollary}[What these theorems say about sets]
 \label{inverse-implicit:cor:sets}
 \begin{enumerate}
-  \item If $f$ is a submersion at $a$, the level set
-        $f^{-1}(f(a))$ is, near $a$, the image by the diffeomorphism
-        $\Theta^{-1}$ of an open piece of the vector space
-        $K = \ker Df(a)$, of dimension $n - m$
-        (\cref{inverse-implicit:fig:submersion}).
-  \item If $f$ is an immersion at $a$, the image by $f$ of a small
-        neighbourhood of $a$ is, after the diffeomorphism $\Xi$, an open
-        piece of the affine space $\Aff\times\{0\}$, of dimension $n$.
+  \item If $f$ is a submersion at $a$, the diffeomorphism $\Theta$ of
+        \cref{inverse-implicit:thm:submersion} sends the part in $U_0$ of
+        the level set $\{x\in U : f(x) = f(a)\}$ onto an open subset of
+        $\{f(a)\}\times K$, a copy of the vector space $K = \ker Df(a)$, of
+        dimension $n - m$ (\cref{inverse-implicit:fig:submersion}).
+  \item If $f$ is an immersion at $a$, the diffeomorphism $\Xi$ of
+        \cref{inverse-implicit:thm:immersion} sends the image by $f$ of a
+        small open set around $a$ onto an open subset of the affine space
+        $\Aff\times\{0\}$, of dimension $n$.
 \end{enumerate}
 \end{corollary}
 
 \begin{proof}
-(1) $f(x) = f(a)$ if and only if $\Theta(x)\in\{f(a)\}\times K$. (2) is
-\cref{inverse-implicit:thm:immersion}.
+(1) For $x\in U_0$, $f(x) = \mathrm{pr}_1(\Theta(x))$, so $f(x) = f(a)$ if
+and only if $\Theta(x)\in\{f(a)\}\times K$. The image of the level set is
+therefore $\Theta(U_0)\cap(\{f(a)\}\times K)$, and $\Theta(U_0)$ is open in
+$\Bff\times K$.
+
+(2) By \cref{inverse-implicit:thm:immersion} there is an open set $U_1\ni a$
+such that $\Xi(f(x)) = (x, 0)$ for $x\in U_1$. So $\Xi$ sends $f(U_1)$ onto
+$U_1\times\{0\}$, which is open in $\Aff\times\{0\}$.
 \end{proof}
 
-Sets that locally look like an open piece of a vector space, up to a
-diffeomorphism, are \emph{submanifolds}: the subject of
-\cref{ch:submanifolds}. The corollary gives the two standard ways of
-producing them, by equations and by parametrizations, and identifies the
-tangent space in the first case as $\ker Df(a)$.
+In (2) the open set around $a$ must be small: the image of the whole of $U$
+can cross itself.
+
+Sets that near each of their points become an open piece of a vector space,
+after a diffeomorphism of the surrounding space, are \emph{submanifolds}:
+the subject of \cref{ch:submanifolds}. The corollary gives the two standard
+ways of producing them, by equations and by parametrizations. In the first
+case the space $K = \ker Df(a)$ will be the tangent space at $a$.
 
 \begin{remark}[Constant rank]
-Submersions and immersions are the two extreme cases of the \emph{rank
-theorem}: if the rank of $Df(x)$ is equal to the same number $r$ at all
-points near $a$, then in suitable curvilinear coordinates on both sides
+Submersions and immersions are the two cases $r = m$ and $r = n$ of the
+\emph{rank theorem}: if the rank of $Df(x)$ is equal to the same number $r$
+at all points near $a$, then in suitable curvilinear coordinates on both sides
 $f$ reads $(x_1,\dots,x_n)\mapsto(x_1,\dots,x_r, 0,\dots,0)$ (Lee,
 \emph{Introduction to Smooth Manifolds}, 2nd ed., Theorem~4.12). We
 shall only use the two cases proved above.
@@ -645,8 +693,9 @@ function vanishes they say nothing, and the second differential takes
 over. \Cref{gradient-hessian:thm:second-order} reads its signature to
 decide whether such a point is a minimum, a maximum or a saddle. Morse's
 lemma says that when that form is non-degenerate the signature decides
-everything: in suitable curvilinear coordinates the function \emph{is}
-the quadratic form.
+everything: in suitable curvilinear coordinates the function \emph{is},
+up to the constant $f(a)$, a sum of squares with the signs of the
+signature.
 
 \begin{definition}[Non-degenerate critical point]
 \label{inverse-implicit:def:nondegenerate}
@@ -698,16 +747,16 @@ derivatives
 $\partial_{h_k}\psi(t, h)
 = t(1 - t)\,\partial_k\partial_i\partial_jf(a + th)$
 exist and are continuous on $[0, 1]\times B$ because $f$ is of class
-$C^3$. Fix a closed ball $\bar B'\subset B$ and let $\omega$ be a
+$C^3$. Fix a closed ball $\bar B_0\subset B$ and let $\omega$ be a
 modulus of uniform continuity of $\partial_{h_k}\psi$ on the compact set
-$[0, 1]\times\bar B'$. For $h$ and $h + se_k$ in $\bar B'$ the mean
+$[0, 1]\times\bar B_0$. For $h$ and $h + se_k$ in $\bar B_0$ the mean
 value theorem gives, at each $t$,
 \[
   \abs{\frac{\psi(t, h + se_k) - \psi(t, h)}s
   - \partial_{h_k}\psi(t, h)}\leq\omega(\abs s) ,
 \]
 so the difference quotients of $g_{ij}$ in the direction $e_k$ converge,
-uniformly on $\bar B'$, to $\int_0^1\partial_{h_k}\psi(t, h)\,\dd t$,
+uniformly on $\bar B_0$, to $\int_0^1\partial_{h_k}\psi(t, h)\,\dd t$,
 which is continuous in $h$ for the same reason. By
 \cref{differential:cor:c1}, $g_{ij}$ is of class $C^1$.
 \end{proof}
@@ -730,6 +779,9 @@ $f(a + h) - f(a) = h^\top G(h)h$ with $G = [g_{ij}]$ symmetric and of
 class $C^1$ (\cref{inverse-implicit:lem:morse}); the matrix
 $G(0) = \frac12H$ is invertible.
 
+The path is the one that diagonalizes a quadratic form: one square is
+completed at a time, with coefficients that now depend on the point.
+
 We show by induction on $s$, from $s = 1$ to $s = n + 1$, that there are
 signs $\epsilon_1,\dots,\epsilon_{s-1}$, an open set $U_s\ni a$ and a
 diffeomorphism $\Psi_s$ from $U_s$ onto an open subset of $\R^n$
@@ -743,30 +795,6 @@ where $g^{(s)} = [g^{(s)}_{ij}]$ is symmetric, of class $C^1$, and the
 block $[g^{(s)}_{ij}(0)]_{i,j\geq s}$ is invertible. For $s = 1$ take
 $\Psi_1(x) = x - a$ and $g^{(1)} = G$; for $s = n + 1$ the second sum is
 empty and the statement is the theorem, up to the order of the signs.
-
-\emph{What the induction preserves.} Put
-\[
-  A_s = \diag(\epsilon_1,\dots,\epsilon_{s-1})
-  \oplus\bigl[g^{(s)}_{ij}(0)\bigr]_{i,j\geq s} .
-\]
-Every step replaces $A_s$ by a congruent matrix, so no appeal to the
-second differential of a change of variable is needed. The linear
-change of the last coordinates replaces the block by $L^\top(\cdot)L$.
-Completing the square is a congruence as well: for a symmetric
-$M = \begin{bsmallmatrix}a & b^\top\\ b & C\end{bsmallmatrix}$ with
-$a\neq0$ and
-$T = \begin{bsmallmatrix}1 & -b^\top/a\\ 0 & I\end{bsmallmatrix}$,
-\[
-  T^\top MT = \diag(a)\oplus\Bigl(C - \frac{bb^\top}a\Bigr) ,
-\]
-and dividing the first coordinate by $\sqrt{\abs a}$ turns $a$ into its
-sign. With $a = g^{(s)}_{ss}(0)$ and
-$C - bb^\top/a = [g^{(s+1)}_{ij}(0)]_{i,j>s}$ this is the passage from
-$A_s$ to $A_{s+1}$. Hence every $A_s$ is congruent to
-$A_1 = G(0) = \frac12H$, which is invertible, so the block
-$[g^{(s)}_{ij}(0)]_{i,j\geq s}$ is invertible and the induction can go
-on: the induction hypothesis is a consequence of non-degeneracy, not an
-extra assumption.
 
 \emph{The step.} Let $s\leq n$ and abbreviate $g = g^{(s)}$. The
 symmetric matrix $[g_{ij}(0)]_{i,j\geq s}$ is invertible, hence
@@ -812,6 +840,31 @@ $g^{(s+1)}_{ij} = (g_{ij} - g_{is}g_{js}/g_{ss})\circ\Phi^{-1}$, which
 is symmetric and of class $C^1$, gives
 \eqref{inverse-implicit:eq:step} for $s + 1$.
 
+\emph{The next block is invertible.} Put
+\[
+  A_s = \diag(\epsilon_1,\dots,\epsilon_{s-1})
+  \oplus\bigl[g^{(s)}_{ij}(0)\bigr]_{i,j\geq s} .
+\]
+We show that $A_{s+1}$ is congruent to $A_s$. The linear change of the
+last coordinates replaces the block $M$ of $A_s$ by $L^\top ML$, which is a
+congruence. After this change write
+$M = \begin{bsmallmatrix}\alpha & b^\top\\ b & C\end{bsmallmatrix}$, with
+$\alpha = g_{ss}(0)\neq0$. For
+$T = \begin{bsmallmatrix}1 & -b^\top/\alpha\\ 0 & I\end{bsmallmatrix}$,
+\[
+  T^\top MT = \diag(\alpha)\oplus\Bigl(C - \frac{bb^\top}\alpha\Bigr) ,
+\]
+and dividing the first basis vector by $\sqrt{\abs\alpha}$ turns $\alpha$
+into its sign $\epsilon_s$. Since
+$C - bb^\top/\alpha = [g^{(s+1)}_{ij}(0)]_{i,j>s}$ by the definition of
+$g^{(s+1)}$, the result is $A_{s+1}$.
+
+Hence $A_{s+1}$ is congruent to $A_s$, and by induction to
+$A_1 = G(0) = \frac12H$, which is invertible. A matrix congruent to an
+invertible one is invertible; therefore the block
+$[g^{(s+1)}_{ij}(0)]_{i,j\geq s+1}$ is invertible, and the statement holds
+for $s + 1$.
+
 \emph{The signs.} At $s = n + 1$ the matrix $A_{n+1} = \diag(\epsilon)$
 is congruent to $\frac12H$, so by Sylvester's law of inertia
 (\cref{spectral-svd:thm:sylvester}) it has the signature of $H$:
@@ -821,16 +874,20 @@ coordinates puts the positive ones first.
 
 \begin{corollary}[Non-degenerate critical points are isolated]
 \label{inverse-implicit:cor:isolated}
-A non-degenerate critical point $a$ of a function $f$ of class $C^3$ is
+A non-degenerate critical point $a$ of a function $f$ of class $C^2$ is
 the only critical point of $f$ in some neighbourhood of $a$.
 \end{corollary}
 
 \begin{proof}
-In the coordinates of \cref{inverse-implicit:thm:morse}, $f - f(a)$ is
-$q(u) = \sum_i\epsilon_iu_i^2$, whose differential at $u$ sends $w$ to
-$2\sum_i\epsilon_iu_iw_i$ and vanishes only at $u = 0$. Since
-$\dd f(x) = \dd q(\Psi(x))\circ D\Psi(x)$ with $D\Psi(x)$ invertible,
-$\dd f$ vanishes on $U_0$ only at $x = a$.
+This follows directly from the inverse function theorem, without Morse's
+lemma and with one derivative less. The differential $\dd f:U\to V^*$ is a
+map of class $C^1$ between spaces of the same dimension, and its
+differential at $a$ is the map $h\mapsto D^2f(a)(h, \cdot)$, invertible
+because $D^2f(a)$ is non-degenerate
+(\cref{spectral-svd:prop:nondegenerate}). By
+\cref{inverse-implicit:thm:inverse}, $\dd f$ is injective on an open set
+$U_0\ni a$. Since $\dd f(a) = 0$, the differential $\dd f(x)$ is not $0$
+for any other $x\in U_0$.
 \end{proof}
 
 \begin{example}[A saddle in normal form]
@@ -854,21 +911,24 @@ A non-degenerate critical point has no shape of its own. Up to a
 curvilinear change of coordinates there are exactly $n + 1$ of them, one
 for each index, and the index is read off the Hessian matrix in any
 frame. Everything that is not determined by the signature --- how steep,
-how curved, how skewed --- can be absorbed into the coordinates. This is
-why the second-order conditions of
-\cref{gradient-hessian:thm:second-order} leave nothing out in the
-non-degenerate case, and why they decide nothing in the degenerate one:
-there the normal forms are many, and they involve derivatives of higher
-order.
+how curved, how skewed --- can be absorbed into the coordinates.
+
+At a degenerate critical point the second differential no longer determines
+the function up to coordinates. The functions $x^2 + y^4$ and $x^2 + y^3$
+have the same second differential at $0$, but the first has a strict minimum
+there and the second has neither a minimum nor a maximum: derivatives of
+higher order decide.
 \end{intuition}
 
 \begin{mlthread}[Machine learning: how many ways down]
-A critical point of a loss is non-degenerate when its Hessian matrix is
-invertible, and then \cref{inverse-implicit:thm:morse} says the loss is
-a sum of $p$ positive and $m$ negative squares in suitable coordinates.
+Let the loss be of class $C^3$. A critical point is non-degenerate when its
+Hessian matrix is invertible, and then \cref{inverse-implicit:thm:morse}
+says that the loss is, up to a constant, a sum of $p$ positive and $m$
+negative squares in suitable coordinates.
 \begin{itemize}
-  \item The index $m$ is the number of independent directions in which
-        the loss goes down. Index $0$ is a local minimum, index $n$ a
+  \item The index $m$ is the largest dimension of a space of directions
+        along which the second differential is negative definite: the loss
+        goes down along each of them. Index $0$ is a local minimum, index $n$ a
         local maximum, and anything between is a saddle; the normal form
         says there is no fourth possibility. A point of index $m\geq1$
         has a direction of descent, so it is not a trap for a method
@@ -876,29 +936,32 @@ a sum of $p$ positive and $m$ negative squares in suitable coordinates.
         descent itself.
   \item How fast a method leaves is a separate question, and the normal
         form does not answer it: the coordinates hide the size of the
-        negative curvature, which is what sets the rate. Along an
-        eigendirection of the Hessian operator with $\lambda < 0$ one
-        gradient step multiplies the displacement by
+        negative curvature, which is what sets the rate. To first order,
+        along an eigendirection of the Hessian operator with
+        $\lambda < 0$, one gradient step multiplies the displacement by
         $1 - \eta\lambda > 1$, so a small $\abs\lambda$ means a long
-        stay near the saddle (the computation that follows
-        \cref{contractions-newton:thm:gd}).
-  \item Non-degeneracy is the hypothesis that fails most often in
-        practice, and \cref{inverse-implicit:cor:isolated} says why: a
-        non-degenerate critical point is isolated. A parametrization
-        with a continuous symmetry --- the rescaling
-        $(W_1, W_2)\mapsto(cW_1, c^{-1}W_2)$ across a homogeneous
-        layer, say --- carries a critical point it does not fix to a
+        stay near the saddle (``Machine learning: what the learning rate
+        allows'', p.~\pageref{contractions-newton:box:learning-rate}).
+  \item Non-degeneracy fails for many losses, and
+        \cref{inverse-implicit:cor:isolated} gives one reason: a
+        non-degenerate critical point is isolated. Suppose that the loss
+        does not change under a continuous symmetry of the parameters,
+        for instance the rescaling
+        $(W_1, W_2)\mapsto(cW_1, c^{-1}W_2)$, $c > 0$, of the two weight
+        matrices around a layer that is homogeneous of degree $1$. The
+        symmetry carries a critical point that it does not fix to a
         whole curve of critical points, so that point is not isolated
-        and is therefore degenerate. The points it fixes escape the
-        argument: for $L = (w_1w_2 - Y)^2$ with $Y\neq0$ the origin is
-        a non-degenerate critical point of index $1$. The flat
-        directions of a trained network are of the first kind, and the
-        normal form of such a point needs more than the second
-        differential.
+        and is therefore degenerate.
+
+        The points that the symmetry fixes escape the
+        argument: for $L(w_1, w_2) = (w_1w_2 - Y)^2$ with $Y\neq0$ the
+        origin is a non-degenerate critical point of index $1$, since the
+        Hessian matrix there is
+        $\begin{bsmallmatrix}0 & -2Y\\ -2Y & 0\end{bsmallmatrix}$.
   \item Newton's method (\cref{gradient-hessian:sec:newton}) solves
         $\dd f = 0$ and is indifferent to the index: the step lands on
-        the critical point of the quadratic model, which at a saddle is
-        the saddle. Second-order methods therefore need indefiniteness
+        the critical point of the quadratic model, and near a saddle this
+        point is close to the saddle. Second-order methods therefore need indefiniteness
         handled on purpose, by trust regions or by a modified
         factorization, not by inverting the Hessian matrix as it comes.
 \end{itemize}
@@ -908,10 +971,10 @@ a sum of $p$ positive and $m$ negative squares in suitable coordinates.
 \label{inverse-implicit:sec:ml}
 
 \begin{mlthread}[Machine learning: implicit differentiation]
-Suppose that a quantity $z^*(\theta)$ is defined as the solution of an
+Suppose that a quantity $z^*(\theta)$ is defined as a solution of an
 equation $G(\theta, z) = 0$, computed by some iterative solver, and that a
-loss $\ell(z^*(\theta))$ depends on it. By
-\cref{inverse-implicit:thm:implicit},
+loss $\ell(z^*(\theta))$ depends on it. If $G$ is of class $C^1$ and $D_zG$
+is invertible at the solution, then by \cref{inverse-implicit:thm:implicit}
 \[
   Dz^*(\theta) = -D_zG^{-1}D_\theta G ,
   \qquad
@@ -930,7 +993,9 @@ One linear system is solved, whatever the number of parameters, and
 neither the iterations of the solver nor their intermediate values are
 needed: the memory cost does not grow with the number of iterations. The
 alternative, backpropagating through the solver's iterations, stores all
-of them and differentiates an approximation.
+of them and differentiates the approximation that they compute. The implicit
+formula is exact at the exact solution; in practice it is evaluated at the
+approximate solution that the solver returns.
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: three uses]
@@ -945,16 +1010,19 @@ of them and differentiates an approximation.
   \item \emph{Hyperparameters.} Let $w^*(\lambda)$ minimize a training
         loss $f(\lambda, w)$ in $w$, where $\lambda$ is a hyperparameter
         such as a regularization strength. It solves
-        $\dd_wf(\lambda, w) = 0$, an equation whose partial differential
-        in $w$ is the second differential of $f$ in $w$. At a
-        non-degenerate minimum the theorem applies, and the derivative
+        $\dd_wf(\lambda, w) = 0$, where $\dd_wf$ is the partial
+        differential of $f$ in $w$; the partial differential in $w$ of
+        this equation is given by the second differential of $f$ in $w$.
+        If $f$ is of class $C^2$, the theorem applies at a
+        non-degenerate minimum, and the derivative
         of a validation loss with respect to $\lambda$ costs one linear
         system with the Hessian matrix, solved with Hessian--vector
         products (\cref{ch:gradient-hessian}). This is the basis of
         gradient-based hyperparameter tuning and of bilevel
         optimization.
   \item \emph{Sensitivity analysis.} The same formula says how the
-        solution of any problem moves when its data move: the
+        solution of an equation $G(\theta, z) = 0$ moves when its data
+        $\theta$ move, as long as $D_zG$ is invertible: the
         conditioning factor is $\norm{D_zG^{-1}}$, the quantity
         $\beta$ of \cref{ch:contractions-newton}.
 \end{itemize}
@@ -963,14 +1031,14 @@ of them and differentiates an approximation.
 \begin{mlthread}[Machine learning: invertible networks]
 Normalizing flows need maps that are invertible on the whole space, with
 a Jacobian determinant that is cheap to compute. The inverse function
-theorem does not help: it is local, and
+theorem is not enough: it is local, and
 \cref{inverse-implicit:rem:remarks} shows that an invertible differential
 everywhere does not make a map injective. Global invertibility is built
 into the architecture instead.
 \begin{itemize}
   \item A \emph{coupling layer} splits $x = (x_1, x_2)$ and sets
         $y_1 = x_1$, $y_2 = x_2\odot e^{s(x_1)} + t(x_1)$, with arbitrary
-        networks $s$ and $t$. It is inverted in closed form, and its
+        differentiable networks $s$ and $t$. It is inverted in closed form, and its
         Jacobian matrix is triangular, with determinant
         $\exp\sum_is_i(x_1)$ (Dinh, Sohl-Dickstein and Bengio, 2017).
   \item A \emph{residual layer} $f(x) = x + F(x)$ with $F$ Lipschitz of
@@ -999,6 +1067,46 @@ if $\ker(A_0 - \lambda_0I)$ is a line that meets
 $\im(A_0 - \lambda_0I)$ only at $0$.
 \end{definition}
 
+Many texts define a simple eigenvalue by the characteristic polynomial. The
+two definitions agree.
+
+\begin{proposition}[Simple eigenvalues and simple roots]
+\label{inverse-implicit:prop:simple}
+A number $\lambda_0\in\R$ is a simple eigenvalue of $A_0$ if and only if it
+is a root of multiplicity one of the characteristic polynomial
+$p(x) = \det(xI - A_0)$.
+\end{proposition}
+
+\begin{proof}
+Let $N = A_0 - \lambda_0I$.
+
+\emph{A simple eigenvalue is a simple root.} The line $\ker N$ and the space
+$\im N$, of dimension $n - 1$, meet only at $0$, so
+$V = \ker N\oplus\im N$. Both are mapped into themselves by $A_0$, since
+$A_0$ commutes with $N$. In a basis made of a vector of $\ker N$ and a basis
+of $\im N$, the matrix of $A_0$ is
+$\begin{bsmallmatrix}\lambda_0 & 0\\ 0 & M\end{bsmallmatrix}$, so
+$p(x) = (x - \lambda_0)\det(xI - M)$. The operator $N$ is injective on
+$\im N$, because $\im N\cap\ker N = \{0\}$; hence $M - \lambda_0I$ is
+invertible, and the second factor is not $0$ at $x = \lambda_0$.
+
+\emph{An eigenvalue that is not simple is a multiple root.} There are two
+cases. If $\ker N$ contains two independent vectors, complete them to a
+basis. Otherwise $\ker N$ is a line, which meets $\im N$ in a non-zero
+vector $v_0 = Nw$. Then $v_0$ and $w$ are independent, because $Nv_0 = 0$
+and $Nw\neq0$, and $A_0w = \lambda_0w + v_0$; complete $(v_0, w)$ to a
+basis. In both cases the matrix of $A_0$ is
+\[
+  \begin{bmatrix}K & \ast\\ 0 & M\end{bmatrix}
+  \qquad\text{with } K = \begin{bmatrix}\lambda_0 & 0\\ 0 & \lambda_0
+  \end{bmatrix}\text{ or }K = \begin{bmatrix}\lambda_0 & 1\\ 0 &
+  \lambda_0\end{bmatrix} ,
+\]
+so $p(x) = (x - \lambda_0)^2\det(xI - M)$, and $\lambda_0$ is a root of
+multiplicity at least two. Since every root of $p$ in $\R$ is an eigenvalue,
+a root of multiplicity one is a simple eigenvalue.
+\end{proof}
+
 \begin{theorem}[Derivative of a simple eigenvalue]
 \label{inverse-implicit:thm:eigen}
 Let $\lambda_0$ be a simple eigenvalue of $A_0$, with eigenvector
@@ -1020,9 +1128,10 @@ $v_0$.
           D\lambda(A_0)H = \frac{\phi_0(Hv_0)}{\phi_0(v_0)} .
         \]
 \end{enumerate}
-If $V$ has an inner product and $A_0$ is self-adjoint, then
-$\phi_0 = \inner{v_0}\cdot$ and
-$D\lambda(A_0)H = \inner{v_0}{Hv_0}/\norm{v_0}^2$.
+If $V$ has an inner product and $A_0$ is self-adjoint, one can take
+$\phi_0 = \inner{v_0}\cdot$, and then
+$D\lambda(A_0)H = \inner{v_0}{Hv_0}/\norm{v_0}^2$ for every operator $H$,
+self-adjoint or not.
 \end{theorem}
 
 \begin{proof}
@@ -1052,7 +1161,9 @@ an operator of $V\times\R$. It is injective: if $Nw = \mu v_0$ and
 $\phi_0(w) = 0$, applying $\phi_0$ gives $0 = \mu\,\phi_0(v_0)$, so
 $\mu = 0$; then $w\in\ker N$, $w = cv_0$, and
 $c\,\phi_0(v_0) = 0$ gives $w = 0$. So it is invertible, and the theorem
-gives $\lambda$ and $v$.
+gives $\lambda$ and $v$. The vector $v(A)$ is not $0$, because
+$\phi_0(v(A)) = \phi_0(v_0)\neq0$: it is an eigenvector of $A$ for the
+eigenvalue $\lambda(A)$.
 
 \emph{(3).} Differentiate $A\,v(A) = \lambda(A)\,v(A)$ at $A_0$ in the
 direction $H$, with $w = Dv(A_0)H$ and $\mu = D\lambda(A_0)H$:
@@ -1083,25 +1194,80 @@ eigenvalue whose eigenspace is a line is always simple, since the
 kernel and the image of $N$ are then orthogonal
 (\cref{inner-products:thm:four}).
 
+The theorem follows one eigenvalue when the operator varies. For self-adjoint
+operators, whose eigenvalues are real and can be ordered, a simple
+eigenvalue keeps its place in the order, for instance ``the largest''.
+
+\begin{proposition}[Ordered eigenvalues]\label{inverse-implicit:prop:ordered}
+Let $V$ have an inner product, and for a self-adjoint operator $S$ let
+$\lambda_1(S)\geq\dots\geq\lambda_n(S)$ be its eigenvalues, counted with
+multiplicity (\cref{spectral-svd:prop:multiplicity}).
+\begin{enumerate}
+  \item For self-adjoint operators $S$ and $S_0$ and every $k$,
+        $\abs{\lambda_k(S) - \lambda_k(S_0)}\leq\norm{S - S_0}$.
+  \item If $\lambda_k(S_0)$ is simple, then for self-adjoint $S$ close
+        enough to $S_0$, $\lambda_k(S)$ is the value $\lambda(S)$ of the
+        function $\lambda$ of \cref{inverse-implicit:thm:eigen} for
+        $A_0 = S_0$ and $\lambda_0 = \lambda_k(S_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For $\norm v = 1$, the Cauchy--Schwarz inequality gives
+$\abs{\inner v{(S - S_0)v}}\leq\norm{S - S_0}$, so
+\[
+  \inner v{Sv}\leq\inner v{S_0v} + \norm{S - S_0} .
+\]
+This inequality is kept by the minimum over the unit vectors $v$ of a
+subspace of dimension $k$, and then by the maximum over these subspaces. By
+\cref{spectral-svd:thm:minmax},
+$\lambda_k(S)\leq\lambda_k(S_0) + \norm{S - S_0}$. Exchange $S$ and $S_0$
+for the other inequality.
+
+(2) Since $\lambda_k(S_0)$ is simple, its eigenspace is a line, so it
+differs from the other $\lambda_j(S_0)$. Let $\delta > 0$ be such that
+\[
+  \abs{\lambda_j(S_0) - \lambda_k(S_0)}\geq2\delta
+  \qquad\text{for all } j\neq k .
+\]
+For
+$S$ close enough to $S_0$, $\norm{S - S_0} < \delta$ and
+$\abs{\lambda(S) - \lambda_k(S_0)} < \delta$, because $\lambda$ is
+continuous. The number $\lambda(S)$ is an eigenvalue of $S$, so
+$\lambda(S) = \lambda_j(S)$ for some $j$, and by (1)
+\[
+  \abs{\lambda_j(S_0) - \lambda_k(S_0)}
+  \leq\abs{\lambda_j(S_0) - \lambda_j(S)}
+  + \abs{\lambda(S) - \lambda_k(S_0)} < 2\delta .
+\]
+Therefore $j = k$.
+\end{proof}
+
 \begin{corollary}[Derivative of a singular value]
 \label{inverse-implicit:cor:singular}
-Let $W_0:V\to W$ be a linear map between inner product spaces, and
-$\sigma_0 > 0$ a singular value of $W_0$ such that $\sigma_0^2$ is a
+For a linear map $W:V\to W_1$ between inner product spaces, let
+$\sigma_k(W)$ be the square root of the $k$th eigenvalue
+$\lambda_k(\adj WW)$, in non-increasing order. Let $W_0:V\to W_1$ be such
+that $\sigma_0 = \sigma_k(W_0) > 0$ and that $\sigma_0^2$ is a
 simple eigenvalue of $\adj{W_0}W_0$, with unit singular vectors
-$v_0$ and $w_0 = W_0v_0/\sigma_0$. Then this singular value is a
-function $\sigma$ of class $C^1$ of the map near $W_0$, and
+$v_0$ and $w_0 = W_0v_0/\sigma_0$. Then $\sigma_k$ is of class $C^1$ near
+$W_0$, and for every linear map $H:V\to W_1$
 \[
-  D\sigma(W_0)H = \inner{w_0}{Hv_0} .
+  D\sigma_k(W_0)H = \inner{w_0}{Hv_0} .
 \]
 \end{corollary}
 
 \begin{proof}
-$\sigma(W)^2 = \lambda(\adj WW)$ with $\lambda$ from the theorem, and
+For $W$ near $W_0$, $\sigma_k(W)^2 = \lambda(\adj WW)$ with $\lambda$ from
+\cref{inverse-implicit:thm:eigen} for $A_0 = \adj{W_0}W_0$
+(\cref{inverse-implicit:prop:ordered}~(2)). This is a function of class
+$C^1$, positive at $W_0$, hence near $W_0$, so its square root $\sigma_k$ is
+of class $C^1$ there. The map
 $W\mapsto\adj WW$ has the differential
 $H\mapsto\adj HW_0 + \adj{W_0}H$ at $W_0$
 (\cref{differential:prop:bilinear}). By the chain rule,
 \[
-  2\sigma_0\,D\sigma(W_0)H
+  2\sigma_0\,D\sigma_k(W_0)H
   = \inner{v_0}{(\adj HW_0 + \adj{W_0}H)v_0}
   = 2\inner{W_0v_0}{Hv_0} = 2\sigma_0\inner{w_0}{Hv_0} .
 \]
@@ -1109,7 +1275,7 @@ $H\mapsto\adj HW_0 + \adj{W_0}H$ at $W_0$
 
 \begin{pitfall}[Multiple eigenvalues]
 Where eigenvalues meet, the theorem says nothing, and the conclusion
-fails. The matrix
+can fail. The matrix
 $\begin{bsmallmatrix}0 & 1\\ t & 0\end{bsmallmatrix}$ has the
 eigenvalues $\pm\sqrt t$ for $t > 0$ and none for $t < 0$; at $t = 0$
 the eigenvalue $0$ is not simple, although its eigenspace is a line.
@@ -1121,24 +1287,27 @@ $\abs t$: continuous, and not differentiable at the crossing.
 \begin{itemize}
   \item \emph{Spectral norm.} By
         \cref{inverse-implicit:cor:singular} the differential of the
-        largest singular value of a weight matrix is
-        $H\mapsto\inner{w_1}{Hv_1}$: its array of partial derivatives
-        is $w_1v_1^\top$, of rank one. Penalties on the spectral norm,
+        largest singular value $\sigma_1$ of a weight matrix, when
+        $\sigma_1 > 0$ and $\sigma_1^2$ is a simple eigenvalue, is
+        $H\mapsto\inner{w_1}{Hv_1}$, with the unit singular vectors
+        $v_1$ and $w_1$: its array of partial derivatives
+        is $[w_1][v_1]^\top$, of rank one. Penalties on the spectral norm,
         and the normalization of a layer by its spectral norm, use
         this with $v_1$ and $w_1$ estimated by a few steps of power
         iteration.
   \item \emph{Sharpness.} The largest eigenvalue of the Hessian of a
-        loss is differentiable in the parameters where it is simple,
+        loss $L$ of class $C^3$ is differentiable in the parameters where
+        it is simple,
         with differential $D^3L(\theta)(v, v, \cdot)$ for a unit
-        eigenvector $v$. Where the two largest eigenvalues cross it has
-        a kink, like $\abs t$.
+        eigenvector $v$. Where the two largest eigenvalues cross it can
+        have a kink, like $\abs t$.
   \item \emph{Automatic differentiation of decompositions.} The
         differential $w = Dv(A_0)H$ of the eigenvector solves
-        $Nw = \mu v_0 - Hv_0$, and inverting $N$ on the other
-        eigenvectors produces factors
+        $Nw = \mu v_0 - Hv_0$, and when $A_0$ is diagonalizable, inverting
+        $N$ on the other eigenvectors produces factors
         $1/(\lambda_i - \lambda_0)$. Gradients through an
-        eigendecomposition or an SVD are therefore unstable when
-        eigenvalues are close, however accurate the decomposition
+        eigendecomposition or an SVD can therefore be very large and
+        inaccurate when eigenvalues are close, however accurate the decomposition
         itself (\cref{ch:spectral-svd}).
 \end{itemize}
 \end{mlthread}
@@ -1147,8 +1316,8 @@ $\abs t$: continuous, and not differentiable at the crossing.
 
 \Cref{ch:constrained-optimization} uses the implicit function theorem to
 derive the conditions of optimality under constraints, the Lagrange
-multipliers being covectors. \Cref{ch:submanifolds} takes
-\cref{inverse-implicit:cor:sets} as the definition of a submanifold and
+multipliers being covectors. \Cref{ch:submanifolds} turns the property in
+\cref{inverse-implicit:cor:sets} into the definition of a submanifold and
 develops the tangent space; the curvilinear coordinates introduced here
 become the charts of \cref{ch:tangent-bundles}.
 
@@ -1160,8 +1329,8 @@ Theorem~11.1), and deduce the inverse mapping theorem from it
 with Kantorovich's theorem, which gives explicit sizes for the
 neighbourhoods (Theorem~2.10.7), and deduce the implicit function
 theorem (Theorem~2.10.14). The order followed here, and the proof by the
-contraction principle with the differential frozen at one point, are the
-most common in textbooks.
+contraction principle with the differential frozen at one point, are found
+in many textbooks.
 J.~J.~Callahan, \emph{Advanced Calculus: A Geometric View}, Springer,
 2010, reads every hypothesis geometrically in two and three dimensions:
 the linear normal forms that
@@ -1212,20 +1381,27 @@ with PyTorch in \notebook{10-inverse-implicit.ipynb}.
         $a$ and $f(a)$, and $D(f^{-1})(y) = Df(f^{-1}(y))^{-1}$. The proof
         solves $f(x) = y$ by a contraction built from $Df(a)^{-1}$. The
         statement is local.
-  \item Implicit function theorem: if $G(a, b) = 0$ and $D_2G(a, b)$ is
-        invertible, then near $(a, b)$ the equation $G(x, y) = 0$ defines
+  \item Implicit function theorem: if $G$ is of class $C^1$,
+        $G(a, b) = 0$ and $D_2G(a, b)$ is invertible, then near $(a, b)$ the equation $G(x, y) = 0$ defines
         $y = \varphi(x)$, with
         $D\varphi = -D_2G^{-1}D_1G$.
   \item A submersion is locally a projection and an immersion is locally
         an inclusion, after a diffeomorphism. Level sets of submersions
         and images of immersions are locally pieces of vector spaces bent
         by a diffeomorphism.
+  \item Morse's lemma: near a non-degenerate critical point a function of
+        class $C^3$ is, in suitable coordinates, a constant plus $p$ squares
+        minus $m$ squares, where $(p, m)$ is the signature of its second
+        differential.
   \item Implicit differentiation: the sensitivity of a solution to its
         parameters costs one linear system, in reverse mode with the dual
         operator of $D_zG$, and does not require differentiating the
         solver.
   \item Invertible networks obtain global invertibility by construction,
         not from the theorem.
+  \item A simple eigenvalue is a $C^1$ function of the operator, with
+        $D\lambda(A_0)H = \phi_0(Hv_0)/\phi_0(v_0)$, where $v_0$ is an
+        eigenvector of $A_0$ and $\phi_0$ one of the dual operator.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1321,7 +1497,7 @@ denominators do not vanish.
         and its Jacobian determinant.
   \item Let $F:\R^n\to\R^n$ be Lipschitz with a constant $\kappa < 1$ and
         $f(x) = x + F(x)$. Show that $f$ is a bijection of $\R^n$, that
-        $\norm{f(x) - f(x')}\geq(1 - \kappa)\norm{x - x'}$, and that the
+        $\norm{f(x) - f(z)}\geq(1 - \kappa)\norm{x - z}$, and that the
         iteration $x_{k+1} = y - F(x_k)$ converges to $f^{-1}(y)$.
 \end{enumerate}
 \solutionlink{inverse-implicit:exr:9}
