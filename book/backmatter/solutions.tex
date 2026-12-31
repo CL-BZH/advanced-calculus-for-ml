@@ -2505,20 +2505,44 @@ $\operatorname{grad}f = 2r\theta\,\partial_r + \partial_\theta$. Its
 squared norm is $[\dd f]G^{-1}[\dd f]^\top = 4r^2\theta^2 + r^2$.
 
 \solution{riemannian-optimization:exr:2}
-Let $s = \abs t^2 + 1$, so that $\psi = (2t/s,\ 1 - 2/s)$. Then
-$\partial_i(2t_j/s) = 2\delta_{ij}/s - 4t_it_j/s^2$ and
-$\partial_i(1 - 2/s) = 4t_i/s^2$, and
-\[
-  g_{ij} = \frac{4\delta_{ij}}{s^2} - \frac{16t_it_j}{s^3}
-  + \frac{16t_it_j\abs t^2}{s^4} + \frac{16t_it_j}{s^4}
-  = \frac{4\delta_{ij}}{s^2} ,
-\]
-since $\abs t^2 + 1 = s$. In the chart, $f = 1 - 2/s$, so
-$[\dd f] = 4t^\top/s^2$ and
-$[\operatorname{grad}f] = G^{-1}[\dd f]^\top = t$: in this chart the
-components of the gradient of the height are the coordinates themselves.
-As a check, its squared norm $t^\top Gt = 4\abs t^2/s^2$ equals
-$1 - x_n^2$, the squared norm of $e_n - x_nx$.
+Let $s = 1 + \abs t^2$, so that $\psi(t) = (2t/s,\ 1 - 2/s)$ and
+$G(t) = (4/s^2)I$.
+\begin{enumerate}
+  \item In the chart, $f = 1 - 2/s$. Since $\partial_is = 2t_i$, the
+        partial derivatives are $2\cdot2t_i/s^2 = 4t_i/s^2$, that is,
+        $[\dd f] = \frac4{s^2}[\,t_1\ \cdots\ t_{n-1}\,]$. So
+        \[
+          [\operatorname{grad}f] = G^{-1}[\dd f]^\top
+          = \frac{s^2}4\,[\dd f]^\top
+        \]
+        is the column of $t$: in this chart the
+        components of the gradient of the height are the coordinates
+        themselves.
+
+        The squared norm is
+        $\frac4{s^2}\abs t^2$. The projection of $e_n$ is $e_n - x_nx$, of
+        squared norm $1 - 2x_n^2 + x_n^2 = 1 - x_n^2$, and with
+        $x_n = 1 - 2/s$
+        \[
+          1 - x_n^2 = \frac4s - \frac4{s^2} = \frac{4(s - 1)}{s^2}
+          = \frac{4\abs t^2}{s^2} :
+        \]
+        the two numbers are equal.
+  \item The curve $\tau\mapsto\tau t$, $0\leq\tau\leq1$, has the Euclidean
+        speed $\abs t$ in the chart, and at the point $\tau t$ the metric
+        multiplies lengths by $2/(1 + \tau^2\abs t^2)$. The length is
+        \[
+          \int_0^1\frac{2\abs t}{1 + \tau^2\abs t^2}\,\dd\tau
+          = 2\arctan\abs t .
+        \]
+        The point $\psi(0) = (0, -1)$ is the south pole. The angle $\alpha$
+        between the south pole and $x = \psi(t)$ has
+        $\cos\alpha = -x_n = (1 - \abs t^2)/(1 + \abs t^2)$, and this is
+        $\cos(2\arctan\abs t)$, by the formula
+        $\cos2\beta = (1 - \tan^2\beta)/(1 + \tan^2\beta)$. Both angles are
+        in $[0, \pi]$; hence $\alpha = 2\arctan\abs t$ is the length. The
+        segment is the arc of a great circle, seen in the chart.
+\end{enumerate}
 
 \solution{riemannian-optimization:exr:3}
 Let $s = \norm v$. From $(1 + s^2)^{-1/2} = 1 - \frac12s^2 + O(s^4)$,
@@ -2557,10 +2581,14 @@ second order.
 \solution{riemannian-optimization:exr:5}
 $f(x_0) = \frac12(3 + 1) = 2$ and
 $\operatorname{grad}f(x_0) = 2(Ax_0 - 2x_0)
-= \frac2{\sqrt2}\bigl((3, 1) - (2, 2)\bigr) = \sqrt2\,(1, -1)$. The step
-gives $x_0 + \frac14\sqrt2\,(1, -1) = \frac1{\sqrt2}(1.5, 0.5)$, and the
-retraction normalizes it: $x_1 = (3, 1)/\sqrt{10}$, with
-$f(x_1) = (27 + 1)/10 = 2.8$. Here $2\eta\inner{x_0}{Ax_0} = 1$, so the
+= \frac2{\sqrt2}\bigl((3, 1) - (2, 2)\bigr) = \sqrt2\,(1, -1)$.
+
+Since $\frac14\sqrt2 = \frac1{\sqrt2}\cdot\frac12$, the step
+gives $x_0 + \frac14\sqrt2\,(1, -1) = \frac1{\sqrt2}(1.5, 0.5)$. The
+retraction normalizes this vector: $x_1 = (3, 1)/\sqrt{10}$, with
+$f(x_1) = (27 + 1)/10 = 2.8$.
+
+Here $2\eta\inner{x_0}{Ax_0} = 1$, so the
 shift of \cref{riemannian-optimization:ex:power} is zero and $x_1$ is
 $Ax_0 = (3, 1)/\sqrt2$ normalized.
 
@@ -2574,7 +2602,9 @@ $\begin{bsmallmatrix}1 & 2.5\\ 2.5 & 4\end{bsmallmatrix}$, so
 \]
 and $X^\top\Pi_X(Z)
 = \begin{bsmallmatrix}0 & -0.5\\ 0.5 & 0\end{bsmallmatrix}$ is
-antisymmetric. For $W$, $X^\top W = 0$, so $W$ is tangent;
+antisymmetric.
+
+For $W$, $X^\top W = 0$, so $W$ is tangent;
 $W^\top W = \diag(1, 0)$ and
 $(I + W^\top W)^{-1/2} = \diag(1/\sqrt2, 1)$, hence
 \[
@@ -2598,7 +2628,10 @@ whose columns are those of orthonormal vectors ($R_X(W)^\top R_X(W) = I$).
 \solution{riemannian-optimization:exr:8}
 $c''(t) = -a^2(\cos at, \sin at, 0)$. At the point $(x, y, z)$ of the
 cylinder, the normal space is spanned by the gradient $(2x, 2y, 0)$ of
-$x^2 + y^2 - 1$, so $c''$ is normal and $\Pi_cc'' = 0$. In the chart
+$x^2 + y^2 - 1$, so $c''$ is normal and $\Pi_cc'' = 0$: the curve $c$ is a
+geodesic.
+
+In the chart
 $(\theta, z)$ the curve is $t\mapsto(at, bt)$, a straight line run at
 constant speed, as it must be in a chart where $G = I$. These geodesics
 are helices, circles ($a\neq0$, $b = 0$), vertical lines
@@ -2607,9 +2640,13 @@ are helices, circles ($a\neq0$, $b = 0$), vertical lines
 \solution{riemannian-optimization:exr:9}
 The critical points are $\pm e_1$, $\pm e_2$, $\pm e_3$. By
 \cref{riemannian-optimization:thm:saddles} the eigenvalues at $\pm e_i$
-are $2(\lambda_j - \lambda_i)$, $j\neq i$: at $\pm e_1$, $-2$ and $-4$
-(maxima, $f = 3$); at $\pm e_2$, $2$ and $-2$ (saddles, $f = 2$); at
-$\pm e_3$, $4$ and $2$ (minima, $f = 1$).
+are $2(\lambda_j - \lambda_i)$, $j\neq i$, with $\lambda_1 = 3$,
+$\lambda_2 = 2$, $\lambda_3 = 1$:
+\begin{itemize}
+  \item at $\pm e_1$: $2(2 - 3) = -2$ and $2(1 - 3) = -4$; maxima, $f = 3$;
+  \item at $\pm e_2$: $2(3 - 2) = 2$ and $2(1 - 2) = -2$; saddles, $f = 2$;
+  \item at $\pm e_3$: $2(3 - 1) = 4$ and $2(2 - 1) = 2$; minima, $f = 1$.
+\end{itemize}
 
 \section{\nameref*{ch:natural-gradient}}
 

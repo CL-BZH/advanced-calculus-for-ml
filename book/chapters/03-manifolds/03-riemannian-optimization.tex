@@ -9,12 +9,16 @@ Gradient descent, $a_{k+1} = a_k - \eta\nabla f(a_k)$, uses two things
 that a manifold does not have. The gradient needs an inner product, to
 turn the covector $\dd f(a)$ into a vector; the update needs an affine
 structure, to add that vector to a point. This chapter supplies a
-replacement for each. An inner product on every tangent space, a
+replacement for each.
+
+An inner product on every tangent space, a
 \emph{Riemannian metric}, gives gradients, lengths and distances. A
 \emph{retraction} moves a point along a tangent vector and stays on the
 manifold. With the two, gradient descent can be written on a manifold, and
 the proof that it finds points with a small gradient goes
-through almost word for word. You will learn
+through almost word for word.
+
+You will learn
 \begin{itemize}
   \item Riemannian metrics, their Gram matrices in a chart, and the
         metrics induced on submanifolds;
@@ -57,17 +61,52 @@ metric in the chart. A manifold with a Riemannian metric is a
 As for any inner product in a basis (\cref{ch:inner-products}, after
 \cref{inner-products:def:inner}), $G$ is symmetric positive definite and
 $\inner vw_p = [v]^\top G\,[w]$, with $[v]$ the column of $v$ in the
-coordinate basis. Under a change of chart with Jacobian matrix $J$, the
-columns become $J[v]$ (\cref{tangent-bundles:thm:change}), so
+coordinate basis.
+
+Under a change of chart with Jacobian matrix $J$, the
+columns become $[v]_{\tilde x} = J[v]$
+(\cref{tangent-bundles:thm:change}), that is,
+$[v] = J^{-1}[v]_{\tilde x}$. So
 $\inner vw_p = [v]_{\tilde x}^\top J^{-\top}GJ^{-1}[w]_{\tilde x}$ and the Gram
 matrix becomes
 \[
   \tilde G = J^{-\top}GJ^{-1} ,
 \]
-the last line of \cref{tangent-bundles:tab:change}. It is enough to check
+the last line of \cref{tangent-bundles:tab:change}.
+
+It is enough to check
 smoothness in the charts of one atlas: for any other compatible chart,
 $J^{-1}$ is the Jacobian matrix of the inverse transition map, whose
 entries are smooth, so the entries of $\tilde G$ are smooth too.
+
+\begin{example}[One metric on the circle, two Gram matrices]
+\label{riemannian-optimization:ex:circle}
+Give each tangent space of the unit circle the dot product of $\R^2$. On
+the part $x > 0$ take the chart $s = y$ of \cref{tangent-bundles:ex:arcs}.
+The coordinate vector at the point $(\sqrt{1 - s^2}, s)$ is
+$\partial_s = \bigl(-s/\sqrt{1 - s^2},\ 1\bigr)$, and the Gram matrix is one
+number:
+\[
+  G(s) = \norm{\partial_s}^2 = \frac{s^2}{1 - s^2} + 1
+  = \frac1{1 - s^2} .
+\]
+In the chart $\tilde s = x$ on the part $y > 0$, the same computation gives
+$\tilde G(\tilde s) = 1/(1 - \tilde s^2)$.
+
+At $p = (\frac35, \frac45)$, $s = \frac45$ and $\tilde s = \frac35$, so
+$G = \frac{25}9$ and $\tilde G = \frac{25}{16}$: two numbers for one inner
+product. They are related by the rule above with
+$J = -\frac43$ (\cref{tangent-bundles:ex:one-number}):
+\[
+  J^{-1}GJ^{-1} = \Bigl(-\frac34\Bigr)^2\cdot\frac{25}9
+  = \frac{25}{16} = \tilde G .
+\]
+
+The unit velocity $v = (-\frac45, \frac35)$ has the components $\frac35$ and
+$-\frac45$ in the two charts, and both give its length $1$:
+$\frac{25}9\cdot\frac9{25} = 1$ and
+$\frac{25}{16}\cdot\frac{16}{25} = 1$.
+\end{example}
 
 \begin{example}[Five metrics]\label{riemannian-optimization:ex:metrics}
 \begin{enumerate}
@@ -76,8 +115,9 @@ entries are smooth, so the entries of $\tilde G$ are smooth too.
         with $J = \begin{bsmallmatrix}\cos\theta & -r\sin\theta\\
         \sin\theta & r\cos\theta\end{bsmallmatrix}$ the Jacobian matrix
         of $(r, \theta)\mapsto(x, y)$, a vector with the polar column
-        $[v]$ has the Cartesian column $J[v]$, so
-        $\inner vw = (J[v])^\top(J[w]) = [v]^\top J^\top J[w]$ and
+        $[v]$ has the Cartesian column $J[v]$. So
+        $\inner vw = (J[v])^\top(J[w]) = [v]^\top J^\top J[w]$, and the
+        Gram matrix in the polar chart is
         \[
           G = J^\top J = \begin{bmatrix}
             \cos^2\theta + \sin^2\theta & 0\\
@@ -91,10 +131,13 @@ entries are smooth, so the entries of $\tilde G$ are smooth too.
         affine space, each $T_pM$ is a subspace of $V$ and inherits its
         inner product: the \emph{induced metric}. In the chart
         $\varphi = \psi^{-1}$ of a parametrization,
-        $g_{ij} = \inner{\partial_i\psi}{\partial_j\psi}$. For the unit
-        sphere and the stereographic parametrization
-        $\psi(t) = (2t, \abs t^2 - 1)/(\abs t^2 + 1)$, put
-        $s = 1 + \abs t^2$. Then
+        $g_{ij} = \inner{\partial_i\psi}{\partial_j\psi}$.
+
+        For the unit
+        sphere, take the stereographic parametrization
+        $\psi(t) = (2t, \abs t^2 - 1)/(\abs t^2 + 1)$. Put
+        $s = 1 + \abs t^2$, so that $\psi(t) = (2t/s,\ 1 - 2/s)$ and
+        $\partial_is = 2t_i$. Then
         $\partial_i\psi = (2e_i/s - 4t_it/s^2,\ 4t_i/s^2)$, and
         \[
           \inner{\partial_i\psi}{\partial_j\psi}
@@ -103,28 +146,36 @@ entries are smooth, so the entries of $\tilde G$ are smooth too.
           = \frac{4\delta_{ij}}{s^2}
           + \frac{16t_it_j}{s^4}\bigl(\abs t^2 + 1 - s\bigr) ,
         \]
-        so
+        and the last bracket is zero. So
         \[
-          G(t) = \frac4{(1 + \abs t^2)^2}\,I
+          G(t) = \frac4{(1 + \abs t^2)^2}\,I :
         \]
-        (\cref{riemannian-optimization:exr:2} asks for the same check).
+        the chart multiplies all lengths at one point by the same factor
+        (\cref{riemannian-optimization:exr:2} uses this matrix).
   \item \emph{The metric of a chart.} On the domain of a chart, declare
         the coordinate basis orthonormal: $G = I$ in that chart. Seen
         from another chart $\tilde x = \tau(x)$ this metric has the Gram matrix
         $J^{-\top}J^{-1}$, which is not the identity unless $J$ is
-        orthogonal. Every chart carries such a metric, and two charts
+        orthogonal.
+
+        Every chart carries such a metric, and two charts
         carry the same one on their overlap only if $J$ is orthogonal at
         every point.
   \item \emph{Pull-back.} If $F:M\to N$ is an immersion, that is, a
         smooth map with $DF(p)$ injective at every $p$, and $N$ is
-        Riemannian, $\inner vw_p = \inner{DF(p)v}{DF(p)w}_{F(p)}$ is a
-        Riemannian metric on $M$: it is positive definite because
-        $\inner vv_p = \norm{DF(p)v}^2 > 0$ for $v\neq0$, and in charts its
-        Gram matrix is $J^\top G_N(F)J$, with $J$ the Jacobian matrix of the
-        local representative of $F$, a smooth function of the point. Cases
+        Riemannian, then
+        \[
+          \inner vw_p = \inner{DF(p)v}{DF(p)w}_{F(p)}
+        \]
+        is a Riemannian metric on $M$. It is positive definite because
+        $\inner vv_p = \norm{DF(p)v}^2 > 0$ for $v\neq0$. In charts its
+        Gram matrix is $J^\top G_NJ$, with $J$ the Jacobian matrix of the
+        local representative of $F$ and $G_N$ the Gram matrix of $N$ at
+        $F(p)$: a smooth function of the point.
+
+        Cases
         (2) and (3) are of this kind, with $F$ the inclusion
         $M\subset\Aff$ and with $F = \varphi$, a map into $\R^d$.
-  \needspace{25\baselineskip}
   \item \emph{The hyperbolic ball.} On the open unit ball of $\R^d$, with
         its single chart,
         \[
@@ -132,9 +183,11 @@ entries are smooth, so the entries of $\tilde G$ are smooth too.
           \lambda(x) = \frac2{1 - \abs x^2} .
         \]
         A vector of Euclidean length $\epsilon$ at $x$ has the length
-        $\lambda(x)\epsilon$, which grows without bound near the boundary
-        (\cref{riemannian-optimization:fig:ball}).
+        $\lambda(x)\epsilon$, which grows without bound near the boundary.
 \par\smallskip\noindent\begin{minipage}{\linewidth}
+In \cref{riemannian-optimization:fig:ball} equal balls for the metric have
+different sizes on the page.
+\par\smallskip
 \centering
 \begin{tikzpicture}[>=Stealth, scale=2.4]
   \draw[thick] (0,0) circle [radius=1];
@@ -183,19 +236,36 @@ continuous and $[a, b]$ is the union of finitely many intervals
 $[t_{i-1}, t_i]$ on each of which $c$ is the restriction of a smooth curve
 defined on an open interval. Its \emph{length} is
 $\ell(c) = \int_a^b\norm{c'(t)}_{c(t)}\,\dd t$, the sum of the integrals
-over the pieces. The \emph{distance}
+over the pieces.
+
+The \emph{distance}
 $d(p, q)$ is the infimum of the lengths of the piecewise smooth curves
 from $p$ to $q$ ($+\infty$ if there is no such curve).
 \end{definition}
 
+A length can be computed in any chart. The arc of the unit circle from
+$(1, 0)$ to $(\frac35, \frac45)$ is, in the chart $s = y$, the curve
+$t\mapsto t$ for $0\leq t\leq\frac45$, whose velocity $\partial_s$ has the
+norm $\sqrt{G(t)} = 1/\sqrt{1 - t^2}$
+(\cref{riemannian-optimization:ex:circle}). Its length is
+\[
+  \int_0^{4/5}\frac{\dd t}{\sqrt{1 - t^2}} = \arcsin\tfrac45\approx0.927 ,
+\]
+the angle of the point $(\frac35, \frac45)$ in radians, as it must be.
+
 The length does not change when the curve is run at another speed, that
 is, when $c$ is replaced by $c\circ\alpha$ with $\alpha$ a smooth bijection
 between intervals such that $\alpha' > 0$, by the
-change of variable in the integral. In a Euclidean affine space the
-distance is $\norm{q - p}$: for a curve from $p$ to $q$, smooth on each of
+change of variable in the integral.
+
+In a Euclidean affine space the
+distance is $\norm{q - p}$. Indeed, for a curve from $p$ to $q$, smooth on
+each of
 finitely many pieces, \cref{contractions-newton:thm:mvi-curve} applied on
 each piece with $g(t) = \int_a^t\norm{c'}$ gives
-$\norm{q - p}\leq\ell(c)$, with equality for the segment. That $d$ is a
+$\norm{q - p}\leq\ell(c)$, with equality for the segment.
+
+That $d$ is a
 distance on a connected Riemannian manifold, in particular that
 $d(p, q) > 0$ for $p\neq q$, is true in general (Lee,
 \emph{Introduction to Riemannian Manifolds}, 2nd ed., Theorem~2.55); we
@@ -203,26 +273,48 @@ only use it in the examples, where it is checked.
 
 \begin{example}[Distance to the centre of the hyperbolic ball]
 \label{riemannian-optimization:ex:radial}
-Let $c$, defined on $[a, b]$, be a curve in the hyperbolic ball from $0$
-to $x\neq0$, and
-$\rho(t) = \abs{c(t)}$. Let $t_0$ be the last time with $c(t_0) = 0$ (the
-zero set of $\rho$ is closed and contains $a$). On $(t_0, b]$, $\rho > 0$
-and $\abs{\rho'} = \abs{\inner{c}{c'}}/\abs c\leq\abs{c'}$ (the Euclidean
-norm of the velocity), so with $\phi = 2\operatorname{artanh}$, whose
-derivative is $2/(1 - s^2)$, for every small $\epsilon > 0$
+We show that
+\[
+  d(0, x) = 2\operatorname{artanh}\abs x
+  = \log\frac{1 + \abs x}{1 - \abs x} .
+\]
+For $\abs x = 0.5$, $0.9$ and $0.99$ this is about $1.10$, $2.94$ and
+$5.29$, and the distance tends to infinity as $\abs x\to1$: the last
+hundredth of the way to the boundary is infinitely long.
+Put $\phi(s) = 2\operatorname{artanh}s$, a function with $\phi(0) = 0$ and
+the derivative $2/(1 - s^2)$.
+
+\emph{The segment.} The curve $t\mapsto tx$, $0\leq t\leq1$, has the
+Euclidean speed $\abs x$. Its length is
+\[
+  \int_0^1\frac{2\abs x}{1 - t^2\abs x^2}\,\dd t
+  = \phi(\abs x) - \phi(0) = 2\operatorname{artanh}\abs x .
+\]
+
+\emph{No curve is shorter.} Let $c$, defined on $[a, b]$, be a curve in the
+hyperbolic ball from $0$ to $x\neq0$, and
+$\rho(t) = \abs{c(t)}$ its Euclidean distance to the centre. Only the
+growth of $\rho$ is counted: where $\rho > 0$ and $c$ is smooth,
+\[
+  \abs{\rho'} = \frac{\abs{\inner{c}{c'}}}{\abs c}\leq\abs{c'} ,
+\]
+the Euclidean norm of the velocity.
+
+Let $t_0$ be the last time with $c(t_0) = 0$; it exists, because the
+zero set of $\rho$ is closed and contains $a$. For every small
+$\epsilon > 0$ we have $\rho > 0$ on $[t_0 + \epsilon, b]$, and
 \[
   \ell(c)\geq\int_{t_0 + \epsilon}^b\lambda(c(t))\,\abs{c'(t)}\,\dd t
   \geq\int_{t_0 + \epsilon}^b\frac{2\abs{\rho'(t)}}{1 - \rho(t)^2}\,\dd t
-  \geq\phi(\rho(b)) - \phi(\rho(t_0 + \epsilon)) ,
+  \geq\phi(\rho(b)) - \phi(\rho(t_0 + \epsilon)) .
 \]
-the last step by the fundamental theorem of calculus applied to
-$\phi\circ\rho$ on each of the finitely many pieces of
-$[t_0 + \epsilon, b]$ where $c$ is smooth (there $\rho$ is of class $C^1$
-since $\rho > 0$). As $\epsilon\to0$, $\rho(t_0 + \epsilon)\to\rho(t_0) = 0$
-by continuity, so $\ell(c)\geq\phi(\abs x) = 2\operatorname{artanh}\abs x$,
-with equality for the straight segment. Hence
-$d(0, x) = 2\operatorname{artanh}\abs x$, which tends to infinity as
-$\abs x\to1$.
+The last step is the fundamental theorem of calculus applied to
+$\phi\circ\rho$, whose derivative is $2\rho'/(1 - \rho^2)$, on each of the
+finitely many pieces of $[t_0 + \epsilon, b]$ where $c$ is smooth.
+
+As $\epsilon\to0$, $\rho(t_0 + \epsilon)\to\rho(t_0) = 0$
+by continuity, and $\rho(b) = \abs x$. Therefore
+$\ell(c)\geq\phi(\abs x) = 2\operatorname{artanh}\abs x$.
 \end{example}
 
 \section{The Riemannian gradient}\label{riemannian-optimization:sec:gradient}
@@ -243,7 +335,8 @@ represents the covector $\dd f(p)$ for the inner product of $T_pM$
 \]
 \end{definition}
 
-\begin{proposition}\label{riemannian-optimization:prop:gradient}
+\begin{proposition}[Computing the gradient]
+\label{riemannian-optimization:prop:gradient}
 \begin{enumerate}
   \item In a chart,
         $[\operatorname{grad}f] = G^{-1}[\dd f]^\top$, and this column
@@ -263,19 +356,29 @@ represents the covector $\dd f(p)$ for the inner product of $T_pM$
 \end{proposition}
 
 \begin{proof}
-(1) $[v]^\top G[\operatorname{grad}f] = [\dd f][v]$ for all $[v]$ gives
-$G[\operatorname{grad}f] = [\dd f]^\top$. With $\tilde G = J^{-\top}GJ^{-1}$
-and $[\dd f]_{\tilde x} = [\dd f]J^{-1}$,
-$\tilde G^{-1}[\dd f]_{\tilde x}^\top = JG^{-1}J^\top J^{-\top}[\dd f]^\top =
-JG^{-1}[\dd f]^\top$, which is $J[\operatorname{grad}f]$: the rule for
+(1) In the chart, the definition reads
+$[v]^\top G[\operatorname{grad}f] = [\dd f][v] = [v]^\top[\dd f]^\top$ for
+all $[v]$, so
+$G[\operatorname{grad}f] = [\dd f]^\top$.
+
+In another chart, $\tilde G^{-1} = JG^{-1}J^\top$ is the inverse of
+$\tilde G = J^{-\top}GJ^{-1}$, and
+$[\dd f]_{\tilde x}^\top = J^{-\top}[\dd f]^\top$ since
+$[\dd f]_{\tilde x} = [\dd f]J^{-1}$. Hence
+\[
+  \tilde G^{-1}[\dd f]_{\tilde x}^\top
+  = JG^{-1}J^\top J^{-\top}[\dd f]^\top
+  = J\,G^{-1}[\dd f]^\top ,
+\]
+which is $J[\operatorname{grad}f]$: the rule for
 the components of a tangent vector (\cref{tangent-bundles:thm:change}).
 
 (2) In a chart, the entries of $G$ and of $[\dd f]$ are smooth, and
 $G$ is invertible at every point; by Cramer's rule the entries of $G^{-1}$ are
 quotients of polynomials in those of $G$ by $\det G\neq0$, hence
 smooth. So $[\operatorname{grad}f] = G^{-1}[\dd f]^\top$ has smooth
-components. Since $G$ is invertible, it is $0$ exactly when $[\dd f] =
-0$.
+components. Since $G$ is invertible, this column is $0$ exactly when
+$[\dd f] = 0$.
 
 (3) By the
 Cauchy--Schwarz inequality, for $\norm v_p = 1$,
@@ -284,6 +387,43 @@ $\dd f(p)v = \inner{\operatorname{grad}f(p)}v_p
 
 (4) is \cref{submanifolds:prop:gradient}.
 \end{proof}
+
+\begin{example}[The gradient of the height, three times]
+\label{riemannian-optimization:ex:height}
+Let $f(x, y) = y$ on the unit circle with the induced metric, and
+$p = (\frac35, \frac45)$. We use the numbers of
+\cref{riemannian-optimization:ex:circle,tangent-bundles:ex:one-number}.
+
+In the chart $s = y$, $[\dd f] = 1$ and $G = \frac{25}9$, so the gradient
+has the component $\frac9{25}$:
+\[
+  \operatorname{grad}f(p) = \tfrac9{25}\,\partial_s
+  = \tfrac9{25}\bigl(-\tfrac43,\ 1\bigr)
+  = \bigl(-\tfrac{12}{25},\ \tfrac9{25}\bigr) .
+\]
+
+In the chart $\tilde s = x$, $[\dd f] = -\frac34$ and
+$\tilde G = \frac{25}{16}$, so the component is
+$\frac{16}{25}\cdot(-\frac34) = -\frac{12}{25}$:
+\[
+  \operatorname{grad}f(p) = -\tfrac{12}{25}\,\partial_{\tilde s}
+  = -\tfrac{12}{25}\bigl(1,\ -\tfrac34\bigr)
+  = \bigl(-\tfrac{12}{25},\ \tfrac9{25}\bigr) .
+\]
+
+Without a chart, by (4) with $F(x, y) = y$ on $\R^2$ and
+$\nabla F = (0, 1)$,
+\[
+  \operatorname{grad}f(p) = (0, 1) - \inner{(0, 1)}pp
+  = (0, 1) - \tfrac45\bigl(\tfrac35, \tfrac45\bigr)
+  = \bigl(-\tfrac{12}{25},\ \tfrac9{25}\bigr) .
+\]
+
+The three computations give one vector. The rows $1$ and $-\frac34$, read
+as components of vectors, would give $\partial_s = (-\frac43, 1)$ and
+$-\frac34\,\partial_{\tilde s} = (-\frac34, \frac9{16})$: two different
+vectors.
+\end{example}
 
 \Needspace{9\baselineskip}
 \begin{keyidea}
@@ -297,6 +437,7 @@ gradients, for three metrics that nobody chose.
 \end{keyidea}
 
 \begin{example}[Polar coordinates again]
+\label{riemannian-optimization:ex:polar}
 In the polar chart, $f = x$ has $[\dd f] = [\cos\theta\ \ {-r\sin\theta}]$
 and $G = \diag(1, r^2)$, so $\operatorname{grad}f$ has the components
 $(\cos\theta, -\frac1r\sin\theta)$: the polar
@@ -314,10 +455,12 @@ $T_xS = x^\perp$ is $v\mapsto v - \inner xvx$, so
   \operatorname{grad}f(x) = 2\bigl(Ax - \inner x{Ax}x\bigr) .
 \]
 It vanishes exactly when $Ax$ is proportional to $x$ (if $Ax = cx$ then
-$\inner x{Ax} = c$, since $\norm x = 1$): the critical points
+$\inner x{Ax} = c$, since $\norm x = 1$). So the critical points
 of $f$ on the sphere are the unit eigenvectors of $A$, and the critical
-values are the eigenvalues; the largest and the smallest eigenvalue are the
-largest and the smallest value of $f$ (\cref{spectral-svd:thm:minmax}). For
+values are the eigenvalues. The largest and the smallest eigenvalue are the
+largest and the smallest value of $f$ (\cref{spectral-svd:thm:minmax}).
+
+For
 $A = \diag(2, 1)$ on the unit circle and $x = (0.6, 0.8)$:
 $Ax = (1.2, 0.8)$, $\inner x{Ax} = 0.72 + 0.64 = 1.36$, the ambient
 gradient is $\nabla F(x) = (2.4, 1.6)$ and
@@ -383,26 +526,15 @@ defined for small $\abs t$, passes through $p$ at $t = 0$ with velocity
 $v$.
 \end{definition}
 
+\Needspace{24\baselineskip}
 A retraction is what remains of $p + v$: a way of leaving $p$ in the
-direction $v$, correct to first order
-(\cref{riemannian-optimization:fig:retraction} shows two of them on the
-circle). In the form in which it is used,
-the condition says two things about the map $R_p$ from (an open subset
-of) the vector space $T_pM$ into $M$:
-\[
-  R_p(0) = p , \qquad DR_p(0) = \id_{T_pM} ,
-\]
-since the velocity at $t = 0$ of $t\mapsto R_p(tv)$ is $DR_p(0)v$. For
-any retraction and any smooth
-$f$, $f(R_p(tv)) = f(p) + t\,\dd f(p)v + o(t)$, by the definition of the
-differential: to first order, $f$ changes along a retraction as it would
-along $p + tv$. The condition on the velocity is what makes
-$-\operatorname{grad}f(p)$ a direction of descent through $R$. A map
-with $R_p(0) = p$ only is not enough: on an affine space,
-$R_p(v) = p + 2v$ doubles every step, and $R_p(v) = p - v$ turns a
-descent step into an ascent step.
+direction $v$, correct to first order. On the unit circle, for instance,
+one can go to $p + v$ and come back to the circle by dividing by the norm:
+$R_p(v) = (p + v)/\norm{p + v}$.
+\Cref{riemannian-optimization:fig:retraction} shows this retraction and
+another one.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=3.0]
   \draw[thick] (-20:1) arc (-20:140:1);
@@ -439,6 +571,31 @@ $\norm v$ (\cref{riemannian-optimization:exr:3}).}
 \label{riemannian-optimization:fig:retraction}
 \end{figure}
 
+In the form in which it is used,
+the condition says two things about the map $R_p$ from (an open subset
+of) the vector space $T_pM$ into $M$:
+\[
+  R_p(0) = p , \qquad DR_p(0) = \id_{T_pM} .
+\]
+Here the tangent space at $0$ of the vector space $T_pM$ is $T_pM$ itself
+(\cref{tangent-bundles:prop:consistent}), and the velocity at $t = 0$ of
+$t\mapsto R_p(tv)$ is $DR_p(0)v$.
+
+For any retraction and any smooth $f$,
+\[
+  f\bigl(R_p(tv)\bigr) = f(p) + t\,\dd f(p)v + o(t) ,
+\]
+by the definition of the
+differential: to first order, $f$ changes along a retraction as it would
+along $p + tv$. For $v = -\operatorname{grad}f(p)$ the term of first order
+is $-t\norm{\operatorname{grad}f(p)}_p^2$, so $f$ decreases for small
+$t > 0$ if $\operatorname{grad}f(p)\neq0$.
+
+The condition on the velocity is needed for this. A map
+with $R_p(0) = p$ only is not enough: on an affine space,
+$R_p(v) = p + 2v$ doubles every step, and $R_p(v) = p - v$ turns a
+descent step into an ascent step.
+
 \begin{proposition}[Three sources of retractions]
 \label{riemannian-optimization:prop:retractions}
 \begin{enumerate}
@@ -464,76 +621,157 @@ $\lim_{t\to0}\bigl((p + tv) - p\bigr)/t = v$.
 
 (2) The curve
 $t\mapsto\varphi^{-1}(\varphi(p) + t\,\theta_\varphi(v))$ has
-the velocity $\theta_\varphi(v)$ in the chart, so its class is $v$; in the
-charts
-$T\varphi$ and $\varphi$ the map $R$ is $(x, a)\mapsto x + a$, defined on
-an open set.
+the velocity $\theta_\varphi(v)$ in the chart, so its class is $v$.
 
-(3) The set of pairs $(p, v)\in TM$ with $p + v\in W$ is open and contains
-the pairs $(p, 0)$, because $W$ is open and contains $M$. The
-velocity of $t\mapsto\rho(p + tv)$ at $0$ is $D\rho(p)v$. If $v = c'(0)$
-for a curve $c$ in $M$, then $\rho\circ c = c$ gives $D\rho(p)v = v$. In
-charts $R$ is $(x, a)\mapsto\varphi\bigl(\rho(\psi(x) + D\psi(x)a)\bigr)$,
+In the
+charts
+$T\varphi$ of $TM$ and $\varphi$ of $M$ the map $R$ is
+$(x, a)\mapsto x + a$, which is smooth, on the set of the pairs with
+$x\in\varphi(U)$ and $x + a\in\varphi(U)$, which is open.
+
+(3) \emph{Domain.} The set of pairs $(p, v)\in TM$ with $p + v\in W$ is
+open and contains
+the pairs $(p, 0)$, because $W$ is open and contains $M$.
+
+\emph{Velocity.} The
+velocity of $t\mapsto\rho(p + tv)$ at $0$ is $D\rho(p)v$. Let $v = c'(0)$
+for a curve $c$ in $M$. Since $\rho$ fixes the points of $M$,
+$\rho\circ c = c$; the velocities at $0$ of the two sides are $D\rho(p)v$
+and $v$, hence $D\rho(p)v = v$.
+
+\emph{Smoothness.} In
+charts, with $\psi = \varphi^{-1}$, $R$ is $(x, a)\mapsto\varphi\bigl(\rho(\psi(x) + D\psi(x)a)\bigr)$,
 which is smooth.
+\end{proof}
+
+On the Stiefel manifold, dividing by the norm is replaced by multiplying by
+the inverse of a square root of a matrix. We first define this square root.
+
+\begin{lemma}[Square root of a positive definite matrix]
+\label{riemannian-optimization:lem:sqrt}
+Let $S$ be a symmetric positive definite matrix of size $k$. There is
+exactly one symmetric positive definite matrix $P$ with $P^2 = S$; it is
+written $S^{1/2}$, and its inverse $S^{-1/2}$. The matrix $S^{-1/2}$ is
+symmetric and commutes with $S$. The symmetric positive definite matrices
+form an open subset $\mathcal P$ of the vector space of symmetric matrices,
+and the map $S\mapsto S^{-1/2}$ is smooth on it.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: existence.} By \cref{spectral-svd:thm:spectral} there are
+orthonormal eigenvectors $e_1,\dots,e_k$ of $S$ with eigenvalues
+$\lambda_1,\dots,\lambda_k > 0$, and
+$S = \sum_i\lambda_ie_ie_i^\top$, a sum of products of a column and a row.
+Put
+\[
+  P = \sum_i\sqrt{\lambda_i}\,e_ie_i^\top .
+\]
+It is symmetric, with the positive eigenvalues $\sqrt{\lambda_i}$, and
+$P^2 = S$ because $e_i^\top e_j = \delta_{ij}$. Its inverse is
+$\sum_i\lambda_i^{-1/2}e_ie_i^\top$, which is symmetric and commutes with
+$S$: the products in both orders are $\sum_i\lambda_i^{1/2}e_ie_i^\top$.
+
+\emph{Step 2: uniqueness.} Let $P$ be symmetric positive definite with
+$P^2 = S$. If $Pe = \mu e$, then $\mu > 0$ and $Se = \mu^2e$. So a basis of
+eigenvectors of $P$ consists of eigenvectors of $S$, and on the eigenspace
+of $S$ for an eigenvalue $\lambda$ the matrix $P$ is the multiplication by
+$\sqrt\lambda$. Hence $P$ is determined by $S$.
+
+\emph{Step 3: $\mathcal P$ is open.} Let $m > 0$ be the smallest eigenvalue
+of $S\in\mathcal P$, so that $x^\top Sx\geq m\norm x^2$. If $H$ is symmetric
+with operator norm less than $m$, then
+$x^\top(S + H)x\geq(m - \norm H)\norm x^2 > 0$ for $x\neq0$, and
+$S + H\in\mathcal P$.
+
+\emph{Step 4: smoothness.} The map $q(P) = P^2$ is smooth from
+$\mathcal P$ into itself, and bijective by Steps 1 and 2. Its differential
+at $P$ is $H\mapsto PH + HP$ on the symmetric matrices. In an orthonormal
+basis of eigenvectors of $P$, with eigenvalues $\mu_i > 0$, this map
+multiplies the entry $H_{ij}$ by $\mu_i + \mu_j > 0$; so it is injective,
+hence invertible. Therefore, by
+\cref{inverse-implicit:cor:open,inverse-implicit:prop:ck}, the
+inverse $S\mapsto S^{1/2}$ of $q$ is smooth, and so is
+$S\mapsto(S^{1/2})^{-1}$.
 \end{proof}
 
 \begin{example}[Sphere, Stiefel manifold, orthogonal group]
 \label{riemannian-optimization:ex:retractions}
 \begin{enumerate}
-  \item On the unit sphere, $\rho(y) = y/\norm y$ gives
-        $R_x(v) = (x + v)/\norm{x + v} = (x + v)/\sqrt{1 + \norm v^2}$,
-        defined on all of $TS$; here
-        $\norm{x + v}^2 = \norm x^2 + 2\inner xv + \norm v^2
-        = 1 + \norm v^2$ because $v\perp x$. For $x = (1, 0)$ and
+  \item \emph{The sphere.} On the unit sphere, $\rho(y) = y/\norm y$ for
+        $y\neq0$ gives
+        \[
+          R_x(v) = \frac{x + v}{\norm{x + v}}
+          = \frac{x + v}{\sqrt{1 + \norm v^2}} ,
+        \]
+        since $\norm{x + v}^2 = \norm x^2 + 2\inner xv + \norm v^2
+        = 1 + \norm v^2$ when $v\perp x$. The vector $x + v$ is never zero,
+        so $R$ is defined on all of $TS$.
+
+        For $x = (1, 0)$ and
         $v = (0, 1.2)$ on the circle,
-        $R_x(v) = (1, 1.2)/\sqrt{2.44}\approx(0.640, 0.768)$, the point
+        $R_x(v) = (1, 1.2)/\sqrt{2.44}\approx(0.640, 0.768)$, the blue
+        point
         of \cref{riemannian-optimization:fig:retraction}.
-  \item On $\mathrm{St}(n, k)$, the map
-        $\rho(Y) = Y(Y^\top Y)^{-1/2}$ is smooth on the matrices of rank
-        $k$ and fixes the matrices whose columns are those of orthonormal
-        vectors. Here
-        $S^{-1/2}$, for $S = Y^\top Y$ symmetric positive definite, is
-        $\sum_i\lambda_i^{-1/2}e_ie_i^\top$ in an orthonormal eigenbasis
-        (\cref{spectral-svd:thm:spectral}); it is symmetric and commutes
-        with $S$, so $\rho(Y)^\top\rho(Y) = S^{-1/2}SS^{-1/2} = I$. It is
-        smooth in $S$: on the open set of symmetric positive definite
-        matrices, $P\mapsto P^2$ is smooth with the differential
-        $H\mapsto PH + HP$, invertible (in an eigenbasis of $P$ it
-        multiplies $H_{ij}$ by $\lambda_i + \lambda_j > 0$), and injective
-        (if $P^2 = S$, then $P$ commutes with $S$, preserves its
-        eigenspaces, and equals $\sqrt\lambda$ on the eigenspace of
-        $\lambda$); so by \cref{inverse-implicit:cor:open} its inverse
-        $S\mapsto S^{1/2}$ is smooth, and so is $S^{-1/2} = (S^{1/2})^{-1}$. For
-        $Z\in T_X\mathrm{St}(n, k)$, $X^\top Z$ is antisymmetric, so
-        $(X + Z)^\top(X + Z) = I + Z^\top Z$ and
+  \item \emph{The Stiefel manifold.} Let $Y$ be an $n\times k$ matrix of
+        rank $k$. Then $S = Y^\top Y$ is symmetric positive definite, since
+        $x^\top Sx = \norm{Yx}^2 > 0$ for $x\neq0$. On the open set of these
+        matrices put
+        \[
+          \rho(Y) = Y(Y^\top Y)^{-1/2} ,
+        \]
+        a smooth map by \cref{riemannian-optimization:lem:sqrt}. Its values
+        are in $\mathrm{St}(n, k)$, because $S^{-1/2}$ is symmetric and
+        commutes with $S$:
+        \[
+          \rho(Y)^\top\rho(Y) = S^{-1/2}SS^{-1/2} = I .
+        \]
+        And $\rho(X) = X$ if $X\in\mathrm{St}(n, k)$, since then
+        $X^\top X = I$.
+
+        For $Z\in T_X\mathrm{St}(n, k)$ the matrix $X^\top Z$ is
+        antisymmetric, so
+        $(X + Z)^\top(X + Z) = I + X^\top Z + Z^\top X + Z^\top Z
+        = I + Z^\top Z$ and
         \[
           R_X(Z) = (X + Z)(I + Z^\top Z)^{-1/2} ,
         \]
-        the \emph{polar retraction}, defined on the whole tangent bundle.
+        the \emph{polar retraction}. It is defined on the whole tangent
+        bundle, since $I + Z^\top Z$ is positive definite. For $k = 1$ it is
+        the retraction (1) of the sphere.
+
         The first factor of the decomposition $Y = QR$, with $R$ upper
         triangular with positive diagonal, is another choice of $\rho$,
         cheaper to compute: $Q$ is obtained from the columns of $Y$ by the
         Gram--Schmidt formulas (\cref{inner-products:thm:gs}), which are
-        smooth on the matrices of rank $k$, since they only divide by the
-        positive norms $\norm{u_k}$.
-  \item On $\mathrm O(n)$, with $\Omega$ antisymmetric,
-        $R_Q(Q\Omega) = Q(I - \frac12\Omega)^{-1}(I + \frac12\Omega)$ is a
-        retraction. The matrix $I - \frac12\Omega$ is invertible, since
-        $x^\top(I - \frac12\Omega)x = \norm x^2$. The factors commute, so
-        $C(\Omega) = (I - \frac12\Omega)^{-1}(I + \frac12\Omega)$ is the
+        smooth on the matrices of rank $k$, since they only divide by
+        positive norms.
+  \item \emph{The orthogonal group.} On $\mathrm O(n)$, with $\Omega$
+        antisymmetric, put
+        \[
+          R_Q(Q\Omega) = Q\,C(\Omega) , \qquad
+          C(\Omega) = \bigl(I - \tfrac12\Omega\bigr)^{-1}
+          \bigl(I + \tfrac12\Omega\bigr) .
+        \]
+        The matrix $I - \frac12\Omega$ is invertible, since
+        $x^\top(I - \frac12\Omega)x = \norm x^2$. The two factors commute,
+        so $C(\Omega)$ is the
         Cayley transform of $-\frac12\Omega$ of
         \cref{submanifolds:sec:ml}, hence orthogonal, and so is
         $QC(\Omega)$. The map $(Q, Q\Omega)\mapsto QC(\Omega)$, with
         $\Omega = Q^\top(Q\Omega)$, is given by rational expressions in
-        the entries, hence smooth. Finally, since
-        $\frac{\dd}{\dd t}(I - \frac t2\Omega)^{-1}\big|_{t=0} = \frac12\Omega$
-        (differentiate $(I - \frac t2\Omega)^{-1}(I - \frac t2\Omega) = I$),
-        the product rule gives
-        $\frac{\dd}{\dd t}QC(t\Omega)\big|_{t=0}
-        = Q(\frac12\Omega + \frac12\Omega) = Q\Omega$.
+        the entries, hence smooth.
+
+        It has the right velocity. Differentiating
+        $(I - \frac t2\Omega)^{-1}(I - \frac t2\Omega) = I$ at $t = 0$ gives
+        $\frac{\dd}{\dd t}(I - \frac t2\Omega)^{-1}\big|_{t=0}
+        = \frac12\Omega$, and by the product rule
+        \[
+          \frac{\dd}{\dd t}QC(t\Omega)\Big|_{t=0}
+          = Q\bigl(\tfrac12\Omega + \tfrac12\Omega\bigr) = Q\Omega .
+        \]
+        So $R$ is a retraction.
 \end{enumerate}
 \end{example}
-
 
 \section{Riemannian gradient descent}\label{riemannian-optimization:sec:rgd}
 
@@ -542,15 +780,22 @@ descent} with step $\eta > 0$ is the iteration
 \begin{equation}\label{riemannian-optimization:eq:rgd}
   p_{k+1} = R_{p_k}\bigl(-\eta\operatorname{grad}f(p_k)\bigr) .
 \end{equation}
+Each iterate gives a covector $\dd f(p_k)$; the metric turns this covector
+into a tangent vector, and the retraction turns the tangent vector into the
+next point. To maximize $f$, one takes $+\eta$ (Riemannian gradient ascent).
+
 The dictionary between the two settings is
 \cref{riemannian-optimization:tab:dictionary}
 (p.~\pageref{riemannian-optimization:tab:dictionary}), placed at the end
 of the chapter's theory because its last rows use geodesics.
 On a Euclidean affine space with $R_p(v) = p + v$ it is
-\eqref{gradient-hessian:eq:gd}. The proof of
+\eqref{gradient-hessian:eq:gd}.
+
+How small do the gradients become? The proof of
 \cref{gradient-hessian:thm:rates}~(1) used one inequality, the descent
 lemma.
-Here it becomes a hypothesis on the function seen through the retraction.
+Here this inequality becomes a hypothesis on the function seen through the
+retraction. It is needed only for the steps that the method makes.
 
 \begin{theorem}[Convergence of Riemannian gradient descent]
 \label{riemannian-optimization:thm:rgd}
@@ -581,13 +826,15 @@ $\frac L2\norm s^2 = \frac1{2L}\norm{g_k}^2$. So
   f(p_{k+1})\leq f(p_k) - \frac1L\norm{g_k}^2 + \frac1{2L}\norm{g_k}^2
   = f(p_k) - \frac1{2L}\norm{g_k}^2 ,
 \]
-the first inequality. Written as
-$\frac1{2L}\norm{g_k}^2\leq f(p_k) - f(p_{k+1})$ and summed for
-$k = 0,\dots,K - 1$, where the right-hand sides telescope, it gives
+the first inequality.
+
+It also reads $\frac1{2L}\norm{g_k}^2\leq f(p_k) - f(p_{k+1})$. In the sum
+for $k = 0,\dots,K - 1$ the right-hand sides telescope:
 \[
   \frac1{2L}\sum_{k<K}\norm{g_k}^2
   \leq f(p_0) - f(p_K)\leq f(p_0) - f_* .
 \]
+
 The smallest of the $K$ terms $\norm{g_k}^2$ is at most their average,
 which is at most $2L(f(p_0) - f_*)/K$.
 \end{proof}
@@ -616,23 +863,34 @@ $s = -\frac1L\operatorname{grad}f(p)$.
 \end{proposition}
 
 \begin{proof}
+Along each curve $t\mapsto R_p(tu)$ with $\norm u = 1$, Taylor's formula
+gives the inequality, with a bound of the second derivative of
+$t\mapsto f(R_p(tu))$ as the constant. Compactness gives one bound for all
+$p$ and $u$.
+
 \emph{Step 1: a compact set of directions.} For $r > 0$ let $K_r$ be the set
 of triples $(p, u, t)$ with $p\in M$,
 $u\in T_pM$, $\norm u = 1$ and $0\leq t\leq r$. It is bounded, because
-$M$ is, and
-closed: if $(p_n, u_n, t_n)\to(p, u, t)$ with $(p_n, u_n, t_n)\in K_r$,
-then $p\in M$ because $M$ is closed, $\norm u = 1$ and $0\leq t\leq r$;
-and near $p$ the tangent
-spaces are the kernels of $Dg(p_n)$ for a submersion $g$
+$M$ is.
+
+It is closed. Let $(p_n, u_n, t_n)\in K_r$ converge to $(p, u, t)$.
+Then $p\in M$ because $M$ is closed, and $\norm u = 1$ and
+$0\leq t\leq r$. Near $p$ the tangent
+spaces are the kernels of the differentials of a submersion $g$
 (\cref{submanifolds:thm:tangent}), so
-$Dg(p)u = \lim Dg(p_n)u_n = 0$ and $u\in T_pM$. So $K_r$ is compact
-(\cref{norms-banach:cor:finite}).
+$Dg(p)u = \lim Dg(p_n)u_n = 0$, that is, $u\in T_pM$.
+
+Therefore $K_r$ is compact (\cref{norms-banach:cor:finite}).
 
 \emph{Step 2: a bound along each direction.} The
 function $h(p, u, t) = f(\rho(p + tu))$ is smooth on an open set
-containing $K_r$; let $L_r$ be the maximum of $1$ and of
+containing $K_r$: the points $p + tu$ are in the open set $W$, on which
+$f\circ\rho$ is smooth. Let
+$L_r$ be the maximum of $1$ and of
 $\abs{\partial^2h/\partial t^2}$ on the compact set $K_r$, so that
-$L_r\geq1 > 0$. Fix $p\in M$ and a unit vector $u\in T_pM$. The function
+$L_r\geq1 > 0$.
+
+Fix $p\in M$ and a unit vector $u\in T_pM$. The function
 $t\mapsto h(p, u, t) = f(R_p(tu))$ has the value $f(p)$ at $t = 0$, and
 its derivative at $0$ is $\dd f(p)u$, because $t\mapsto R_p(tu)$ has the
 velocity $u$ at $0$. By Taylor's
@@ -640,9 +898,11 @@ formula in the
 variable $t$
 (\cref{gradient-hessian:thm:taylor}), for $0\leq t\leq r$ there is
 $\theta\in(0, 1)$ with
-$h(p, u, t) = f(p) + t\,\dd f(p)u
-+ \frac{t^2}2\,\frac{\partial^2h}{\partial t^2}(p, u, \theta t)$, and
-$(p, u, \theta t)\in K_r$. Hence, for $s = tu$ with $0\leq t\leq r$,
+\[
+  h(p, u, t) = f(p) + t\,\dd f(p)u
+  + \frac{t^2}2\,\frac{\partial^2h}{\partial t^2}(p, u, \theta t) ,
+\]
+and $(p, u, \theta t)\in K_r$. Hence, for $s = tu$ with $0\leq t\leq r$,
 \[
   f\bigl(R_p(s)\bigr)\leq f(p) + t\,\dd f(p)u + \frac{L_r}2t^2
   = f(p) + \dd f(p)s + \frac{L_r}2\norm s^2 .
@@ -650,29 +910,79 @@ $(p, u, \theta t)\in K_r$. Hence, for $s = tu$ with $0\leq t\leq r$,
 Every tangent vector $s$ with $\norm s\leq r$ is of this form
 ($t = \norm s$, and $u = s/\norm s$ if $s\neq0$).
 
-\emph{Step 3: the constant $L$.} Let $g_{\max}$ be the maximum of
+\emph{Step 3: the constant $L$.} The step $s$ depends on $L$, and the bound
+$L_r$ on the length $r$ allowed for the step; we choose $r$ first. Let
+$g_{\max}$ be the maximum of
 $\norm{\operatorname{grad}f}$ on the compact set $M$,
 $r = \max(1, g_{\max}/L_1)$ and $L = L_r$. Since $r\geq1$, the set $K_r$
 contains $K_1$, so $L = L_r\geq L_1$. Therefore the vector
 $s = -\frac1L\operatorname{grad}f(p)$ has norm at most
-$g_{\max}/L\leq g_{\max}/L_1\leq r$, and step~2 applies to it with the
+\[
+  \frac{g_{\max}}L\leq\frac{g_{\max}}{L_1}\leq r ,
+\]
+and Step~2 applies to it with the
 constant $L_r = L$: this is
 \eqref{riemannian-optimization:eq:descent}.
 \end{proof}
 
 \begin{example}[The sphere: a power iteration with a shift]
 \label{riemannian-optimization:ex:power}
-To maximize the Rayleigh quotient on the sphere, step along the gradient
-and retract by normalization:
+The \emph{power iteration} for an operator $A$ replaces a unit vector $x$ by
+$Ax/\norm{Ax}$. Let us compare it with the maximization of the Rayleigh
+quotient $f(x) = \inner x{Ax}$ on the sphere: step along the gradient
+$2(Ax - \inner x{Ax}x)$ (\cref{riemannian-optimization:ex:rayleigh})
+and retract by normalization. Before the normalization the point is
 \[
   x + 2\eta\bigl(Ax - \inner x{Ax}x\bigr)
-  = 2\eta\,\Bigl(A + \frac{1 - 2\eta\inner x{Ax}}{2\eta}\,I\Bigr)x ,
+  = 2\eta\,\bigl(A + cI\bigr)x , \qquad
+  c = \frac{1 - 2\eta\inner x{Ax}}{2\eta} ,
 \]
-followed by a division by the norm. One step of Riemannian gradient
-ascent is one step of the power iteration for a shifted operator
-$A + cI$, with a shift that depends on the current point; for
-$2\eta\inner x{Ax} = 1$ it is the power iteration itself.
+and the factor $2\eta > 0$ disappears in the normalization. So one step of
+Riemannian gradient
+ascent is one step of the power iteration for the shifted operator
+$A + cI$, with a shift $c$ that depends on the current point. For
+$2\eta\inner x{Ax} = 1$ the shift is $0$: it is the power iteration itself.
+
+\begin{keeptogether}
+For $A = \diag(2, 1)$, $x_0 = (0.6, 0.8)$ and $\eta = \frac14$,
+\cref{riemannian-optimization:ex:rayleigh} gives
+$\operatorname{grad}f(x_0) = (0.768, -0.576)$. The step leads to
+\[
+  x_0 + \tfrac14\operatorname{grad}f(x_0) = (0.792, 0.656) ,
+\]
+of norm $1.0284$, and the retraction to $x_1\approx(0.770, 0.638)$. Here
+$c = (1 - 0.68)/0.5 = 0.64$, and
+$(A + cI)x_0 = (2.64\cdot0.6,\ 1.64\cdot0.8) = (1.584, 1.312)$ is twice the
+point above. The value of $f$ goes from $1.36$ to
+$1.593$, then to $1.810$, $1.935$ and $1.982$
+(\cref{riemannian-optimization:fig:power}).
+
+\centering
+\begin{tikzpicture}[>=Stealth, scale=4.6]
+  \draw[thick] (-8:1) arc (-8:68:1);
+  \foreach \a/\b/\c/\d in {0.6/0.8/0.792/0.656,
+      0.77013/0.63789/0.92681/0.44872, 0.90006/0.43577/0.98552/0.25926}
+    {\draw[gray, thin, densely dashed] (0.45*\c,0.45*\d) -- (\c,\d);
+     \draw[->, thick, bookdef] (\a,\b) -- (\c,\d);}
+  \foreach \a/\b/\k/\w in {0.6/0.8/0/53, 0.77013/0.63789/1/40,
+      0.90006/0.43577/2/26, 0.96710/0.25441/3/15, 0.99092/0.13443/4/8}
+    {\fill[bookaccent] (\a,\b) circle (0.45pt);
+     \node[bookaccent, font=\small, anchor={\w + 180}] at (\w:1.035)
+       {$x_\k$};}
+  \fill[bookpitfall] (1,0) circle (0.5pt);
+  \node[bookpitfall, font=\small, anchor=west] at (1.02,0) {$(1, 0)$};
+\end{tikzpicture}
+\captionof{figure}{Riemannian gradient ascent for the Rayleigh quotient of
+$A = \diag(2, 1)$ on the unit circle, with $\eta = \frac14$. Each step
+follows the tangent vector $\eta\operatorname{grad}f(x_k)$ (green arrow),
+then comes back to the circle along the ray (dashed). The iterates
+$x_0,\dots,x_4$ (blue) approach the maximum $(1, 0)$ (red).}
+\label{riemannian-optimization:fig:power}
+\end{keeptogether}
 \end{example}
+
+On the Stiefel manifold the gradient is a projection too, and we need the
+formula of this projection.
 
 \begin{proposition}[Projection on the Stiefel manifold]
 \label{riemannian-optimization:prop:stiefel}
@@ -685,16 +995,29 @@ $T_X\mathrm{St}(n, k)$ is
 \end{proposition}
 
 \begin{proof}
-Since $X^\top X = I$,
-$X^\top\Pi_X(Z) = X^\top Z - \operatorname{sym}(X^\top Z)
-= \frac12\bigl(X^\top Z - Z^\top X\bigr)$ is the
-antisymmetric part of $X^\top Z$, so $\Pi_X(Z)$ is tangent
-(\cref{submanifolds:thm:stiefel}). The difference $Z - \Pi_X(Z) = XS$,
-with $S = \operatorname{sym}(X^\top Z)$ symmetric, is orthogonal to
-every tangent $W$: $\Omega = X^\top W$ is antisymmetric, and
-$\inner{XS}W = \tr(S^\top X^\top W) = \tr(S\Omega)$; now
-$\tr(S\Omega) = \tr\bigl((S\Omega)^\top\bigr) = \tr(\Omega^\top S^\top)
-= -\tr(\Omega S) = -\tr(S\Omega)$, so $\tr(S\Omega) = 0$. Thus
+We write $Z$ as the sum of $\Pi_X(Z)$ and of $XS$ with
+$S = \operatorname{sym}(X^\top Z)$, and show that the first is tangent and
+the second orthogonal to all tangent matrices.
+
+\emph{$\Pi_X(Z)$ is tangent.} Since $X^\top X = I$,
+\[
+  X^\top\Pi_X(Z) = X^\top Z - \operatorname{sym}(X^\top Z)
+  = \tfrac12\bigl(X^\top Z - Z^\top X\bigr) ,
+\]
+the antisymmetric part of $X^\top Z$. By \cref{submanifolds:thm:stiefel},
+the tangent matrices are those $W$ for which $X^\top W$ is antisymmetric.
+
+\emph{$XS$ is orthogonal to every tangent $W$.} The matrix
+$\Omega = X^\top W$ is antisymmetric, and
+$\inner{XS}W = \tr(S^\top X^\top W) = \tr(S\Omega)$. A matrix and its
+transpose have the same trace, so
+\[
+  \tr(S\Omega) = \tr(\Omega^\top S^\top)
+  = -\tr(\Omega S) = -\tr(S\Omega) ,
+\]
+and $\tr(S\Omega) = 0$.
+
+Thus
 $Z = \Pi_X(Z) + XS$ is the decomposition of $Z$ into a tangent matrix
 and a matrix orthogonal to the tangent space; by the uniqueness of that
 decomposition (\cref{inner-products:thm:projection}), $\Pi_X$ is the
@@ -703,9 +1026,13 @@ orthogonal projection.
 
 \begin{example}[Principal components]\label{riemannian-optimization:ex:pca}
 Let $A$ be symmetric of size $n$ and $f(X) = \tr(X^\top AX)$ on
-$\mathrm{St}(n, k)$: for a covariance matrix $A$, the variance captured
-by the $k$ orthonormal directions whose columns form $X$, which is $\tr A$
-minus the mean squared distance of \cref{spectral-svd:prop:pca}. The ambient gradient is $2AX$ and
+$\mathrm{St}(n, k)$. If the columns of $X$ are those of the orthonormal
+vectors $x_1,\dots,x_k$, then $f(X) = \sum_i\inner{x_i}{Ax_i}$. For a
+covariance matrix $A$ this is the variance captured
+by these $k$ directions, which is $\tr A$
+minus the mean squared distance of \cref{spectral-svd:prop:pca}.
+
+The ambient gradient is $2AX$ and
 \[
   \operatorname{grad}f(X) = \Pi_X(2AX)
   = 2AX - X\operatorname{sym}(2X^\top AX)
@@ -718,10 +1045,13 @@ stable by $A$.
 The classical subspace iteration replaces $X$ by the first factor
 of the QR decomposition of $AX$, when $AX$ has rank $k$. The subspace
 spanned stays the same exactly when it is stable by $A$: the two methods
-have the same subspaces at rest. The
+have the same subspaces at rest.
+
+The
 function depends on $X$ only
-through the subspace spanned by its columns, $f(XQ) = f(X)$ for
-$Q\in\mathrm O(k)$: a symmetry in the sense of \cref{ch:tangent-bundles}.
+through the subspace spanned by its columns:
+$f(XQ) = \tr(Q^\top X^\top AXQ) = \tr(X^\top AXQQ^\top) = f(X)$ for
+$Q\in\mathrm O(k)$. This is a symmetry in the sense of \cref{ch:tangent-bundles}.
 \end{example}
 
 \section{The Hessian at a critical point}
@@ -732,11 +1062,17 @@ At a critical point the Hessian is defined without any metric
 way to compute it, and the metric turns it into an operator with
 eigenvalues.
 
-\begin{proposition}\label{riemannian-optimization:prop:hessian}
+\begin{proposition}[The Hessian through a retraction]
+\label{riemannian-optimization:prop:hessian}
 Let $p$ be a critical point of $f$ and $R$ a retraction. Then
-$H_pf(v, v) = \frac{\dd^2}{\dd t^2}f\bigl(R_p(tv)\bigr)\big|_{t=0}$: the
+\[
+  H_pf(v, v) = \frac{\dd^2}{\dd t^2}f\bigl(R_p(tv)\bigr)\Big|_{t=0} :
+\]
+the
 Hessian of $f$ at $p$ is the second differential at $0$ of the function
-$f\circ R_p$ on the vector space $T_pM$. On a Riemannian manifold, the
+$f\circ R_p$ on the vector space $T_pM$.
+
+On a Riemannian manifold, the
 self-adjoint operator $\operatorname{Hess}f(p)$ with
 $\inner{\operatorname{Hess}f(p)v}w_p = H_pf(v, w)$ has the matrix
 $G^{-1}H$ in a chart, and its eigenvalues do not depend on the chart. They
@@ -747,11 +1083,19 @@ depend on the metric.
 The curve $t\mapsto R_p(tv)$ passes through $p$ at $t = 0$ with the
 velocity $v$, so the first claim is
 \cref{tangent-bundles:prop:hessian}, and $t\mapsto f(R_p(tv))$ has the
-second derivative $D^2(f\circ R_p)(0)(v, v)$ at $0$. The operator is the
+second derivative $D^2(f\circ R_p)(0)(v, v)$ at $0$.
+
+The operator is the
 one of
-\cref{spectral-svd:prop:form-operator}, with matrix $G^{-1}H$; under a
-change of chart it becomes
-$JG^{-1}J^\top J^{-\top}HJ^{-1} = J(G^{-1}H)J^{-1}$, a similar matrix.
+\cref{spectral-svd:prop:form-operator}, with matrix $G^{-1}H$. In another
+chart the two matrices are $\tilde G = J^{-\top}GJ^{-1}$ and
+$\tilde H = J^{-\top}HJ^{-1}$, so
+\[
+  \tilde G^{-1}\tilde H = JG^{-1}J^\top J^{-\top}HJ^{-1}
+  = J\,(G^{-1}H)\,J^{-1} ,
+\]
+a similar matrix, with the same eigenvalues.
+
 If the metric is multiplied by $4$, $G$ becomes $4G$ and the eigenvalues
 are divided by $4$.
 \end{proof}
@@ -760,21 +1104,28 @@ are divided by $4$.
 \label{riemannian-optimization:ex:hessian}
 Let $f(x) = x^\top Ax$ on the unit sphere of $\R^n$, with $A =
 \diag(\lambda_1, \dots, \lambda_n)$, $\lambda_1 > \dots > \lambda_n$, and
-$R_x(v) = (x + v)/\norm{x + v}$. At the critical point $e_1$ and for $v
-\perp e_1$, the numerator of $f(R_{e_1}(tv))$ is
-$(e_1 + tv)^\top A(e_1 + tv) = \lambda_1 + 2t\,e_1^\top Av
-+ t^2v^\top Av = \lambda_1 + t^2v^\top Av$, because
-$e_1^\top Av = \lambda_1e_1^\top v = 0$. So
+$R_x(v) = (x + v)/\norm{x + v}$.
+
+At the critical point $e_1$ and for $v
+\perp e_1$,
+$e_1^\top Av = \lambda_1e_1^\top v = 0$, so
+\[
+  (e_1 + tv)^\top A(e_1 + tv) = \lambda_1 + 2t\,e_1^\top Av
+  + t^2v^\top Av = \lambda_1 + t^2v^\top Av .
+\]
+Dividing by $\norm{e_1 + tv}^2 = 1 + t^2\norm v^2$,
 \[
   f(R_{e_1}(tv)) = \frac{\lambda_1 + t^2v^\top Av}{1 + t^2\norm v^2}
   = \lambda_1 + t^2\bigl(v^\top Av - \lambda_1\norm v^2\bigr) + O(t^4) ,
 \]
 whose second derivative at $0$ is $2(v^\top Av - \lambda_1\norm
-v^2)\leq0$. So $H_{e_1}f(v, v) = 2(v^\top Av - \lambda_1\norm v^2)$; for
-$v = e_j$, $j\geq2$, this is $2(\lambda_j - \lambda_1) < 0$. The point
-$e_1$ is a maximum, with Hessian eigenvalues
-$2(\lambda_j - \lambda_1) < 0$, $j\geq2$
-(\cref{riemannian-optimization:thm:saddles} below gives the eigenvectors).
+v^2)\leq0$. So $H_{e_1}f(v, v) = 2(v^\top Av - \lambda_1\norm v^2)$. For
+$v = e_j$, $j\geq2$, this is $2(\lambda_j - \lambda_1) < 0$: the point
+$e_1$ is a maximum.
+
+For $A = \diag(2, 1)$ on the circle, $v = e_2$ and
+$f(R_{e_1}(te_2)) = (2 + t^2)/(1 + t^2) = 2 - t^2 + O(t^4)$: the only
+eigenvalue of the Hessian at $e_1$ is $-2 = 2(1 - 2)$.
 \end{example}
 
 \begin{theorem}[The Rayleigh quotient has no spurious minima]
@@ -801,23 +1152,37 @@ $u_1,\dots,u_n$, and let $f(x) = \inner x{Ax}$ on the unit sphere.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{The Hessian at $u_i$.} For a unit $v\perp u_i$, the curve
-        $c(t) = \cos t\,u_i + \sin t\,v$ lies on the sphere with
-        $c'(0) = v$, and since $\inner{u_i}{Av} = 0$,
-\[
-  f(c(t)) = \lambda_i\cos^2t + \inner v{Av}\sin^2t , \qquad
-  (f\circ c)''(0) = 2\bigl(\inner v{Av} - \lambda_i\bigr) .
-\]
-By \cref{tangent-bundles:prop:hessian}, $H_{u_i}f(v, v)$ is this second
-derivative. Both sides scale by $s^2$ when $v$ is replaced by $sv$, so
-$H_{u_i}f(v, v) = 2\inner v{(A - \lambda_i)v}$ for every
-$v\in T_{u_i}S = u_i^\perp$, and by polarization,
-$B(v, w) = \frac14\bigl(B(v + w, v + w) - B(v - w, v - w)\bigr)$ for
-any symmetric bilinear form $B$, so
-$H_{u_i}f(v, w) = 2\inner v{(A - \lambda_i)w}$. The $u_j$, $j\neq i$,
-form an orthonormal basis of $u_i^\perp$, and $(A - \lambda_i)u_j =
-(\lambda_j - \lambda_i)u_j$: the Hessian operator has the eigenvectors
-$u_j$ with the eigenvalues $2(\lambda_j - \lambda_i)$.
+  \item \emph{The Hessian at $u_i$.} Let $v\perp u_i$ be a unit vector. The
+        curve $c(t) = \cos t\,u_i + \sin t\,v$ lies on the sphere, with
+        $c(0) = u_i$ and $c'(0) = v$. Since
+        $\inner{u_i}{Av} = \inner{Au_i}v = \lambda_i\inner{u_i}v = 0$,
+        \[
+          f(c(t)) = \lambda_i\cos^2t + \inner v{Av}\sin^2t
+          = \lambda_i + \bigl(\inner v{Av} - \lambda_i\bigr)\sin^2t .
+        \]
+        The second derivative of $\sin^2$ at $0$ is $2$, so by
+        \cref{tangent-bundles:prop:hessian}
+        \[
+          H_{u_i}f(v, v) = (f\circ c)''(0)
+          = 2\bigl(\inner v{Av} - \lambda_i\bigr)
+          = 2\inner v{(A - \lambda_i)v} .
+        \]
+
+        The first and the last member are multiplied by $r^2$ when $v$ is
+        replaced by $rv$; so they are equal for every
+        $v\in T_{u_i}S = u_i^\perp$. Two symmetric bilinear forms with the
+        same quadratic form are equal
+        (\cref{spectral-svd:eq:polar}); therefore
+        \[
+          H_{u_i}f(v, w) = 2\inner v{(A - \lambda_i)w}
+          \qquad(v, w\in u_i^\perp) .
+        \]
+
+        The $u_j$, $j\neq i$,
+        form an orthonormal basis of $u_i^\perp$, and $(A - \lambda_i)u_j =
+        (\lambda_j - \lambda_i)u_j$. Hence the Hessian operator has the
+        eigenvectors
+        $u_j$ with the eigenvalues $2(\lambda_j - \lambda_i)$.
   \item \emph{Which critical points are extrema.} By
         \cref{riemannian-optimization:ex:rayleigh}, a critical point is a
         unit eigenvector $u$, with $Au = \lambda u$ and $\lambda = f(u)$.
@@ -856,6 +1221,88 @@ $u_j$ with the eigenvalues $2(\lambda_j - \lambda_i)$.
 \end{enumerate}
 \end{proof}
 
+\Needspace{24\baselineskip}
+\Cref{riemannian-optimization:fig:saddles} shows the three kinds of critical
+points for $A = \diag(3, 2, 1)$, where
+$f(x) = 3x_1^2 + 2x_2^2 + x_3^2$. On the sphere $x_2^2 = 1 - x_1^2 - x_3^2$,
+so $f(x) = 2 + x_1^2 - x_3^2$. The level curve of the value $2$ consists of
+the two great circles $x_3 = x_1$ and $x_3 = -x_1$, which cross at the
+saddles $\pm e_2$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=2.0]
+  % orthographic view of the unit sphere from the direction
+  % (0.62, 0.62, 0.48); visible parts of the level curves
+  % x_1^2 - x_3^2 = 0, +-0.45, +-0.8, computed points
+  \draw[bookaccent, thin] plot[smooth] coordinates
+    {(-0.996,0.091) (-0.982,0.163) (-0.955,0.214) (-0.913,0.243)
+    (-0.853,0.251) (-0.775,0.238) (-0.681,0.206) (-0.574,0.157) (-0.459,0.094)
+    (-0.340,0.018) (-0.225,-0.068) (-0.121,-0.160) (-0.036,-0.257)
+    (0.023,-0.357) (0.049,-0.455) (0.040,-0.550) (-0.003,-0.636)
+    (-0.076,-0.709) (-0.171,-0.764) (-0.282,-0.795) (-0.399,-0.802)
+    (-0.517,-0.781) (-0.629,-0.735) (-0.730,-0.665) (-0.816,-0.573)
+    (-0.885,-0.466)};
+  \draw[bookaccent, thin] plot[smooth] coordinates
+    {(0.892,0.451) (0.941,0.332) (0.974,0.211) (0.992,0.094) (0.999,-0.012)
+    (0.997,-0.081)};
+  \draw[bookaccent, thin] plot[smooth] coordinates
+    {(-0.928,-0.281) (-0.943,-0.214) (-0.949,-0.152) (-0.943,-0.098)
+    (-0.928,-0.055) (-0.902,-0.024) (-0.866,-0.006) (-0.820,-0.001)
+    (-0.765,-0.010) (-0.703,-0.030) (-0.637,-0.062) (-0.570,-0.104)
+    (-0.503,-0.153) (-0.442,-0.209) (-0.390,-0.270) (-0.350,-0.333)
+    (-0.325,-0.395) (-0.316,-0.456) (-0.325,-0.511) (-0.350,-0.558)
+    (-0.390,-0.596) (-0.442,-0.622) (-0.503,-0.634) (-0.570,-0.631)
+    (-0.637,-0.614) (-0.703,-0.582) (-0.765,-0.537) (-0.820,-0.482)
+    (-0.866,-0.419) (-0.902,-0.350) (-0.928,-0.281)};
+  \draw[bookdef, thin] plot[smooth] coordinates
+    {(-0.618,0.786) (-0.641,0.757) (-0.636,0.728) (-0.603,0.696)
+    (-0.543,0.658) (-0.460,0.613) (-0.357,0.562) (-0.238,0.507) (-0.109,0.451)
+    (0.025,0.398) (0.158,0.353) (0.284,0.322) (0.397,0.311) (0.494,0.325)
+    (0.568,0.365) (0.618,0.430) (0.641,0.514) (0.636,0.608) (0.603,0.704)
+    (0.543,0.794) (0.460,0.871) (0.357,0.931) (0.269,0.963)};
+  \draw[bookdef, thin] plot[smooth] coordinates
+    {(-0.254,-0.967) (-0.125,-0.988) (0.008,-0.988) (0.142,-0.970)
+    (0.269,-0.939) (0.384,-0.900) (0.483,-0.859) (0.560,-0.822)
+    (0.613,-0.790)};
+  \draw[bookdef, thin] plot[smooth] coordinates
+    {(-0.153,0.983) (-0.223,0.969) (-0.284,0.950) (-0.333,0.928)
+    (-0.367,0.904) (-0.385,0.878) (-0.386,0.851) (-0.370,0.822) (-0.338,0.792)
+    (-0.291,0.761) (-0.232,0.729) (-0.162,0.697) (-0.086,0.668) (-0.005,0.643)
+    (0.075,0.623) (0.153,0.612) (0.223,0.611) (0.284,0.621) (0.333,0.642)
+    (0.367,0.673) (0.385,0.713) (0.386,0.759) (0.370,0.808) (0.338,0.855)
+    (0.291,0.899) (0.232,0.935) (0.162,0.964) (0.086,0.983) (0.005,0.992)
+    (-0.075,0.992) (-0.153,0.983)};
+  \draw[bookpitfall, thick] plot[smooth] coordinates
+    {(-0.864,0.503) (-0.834,0.509) (-0.767,0.493) (-0.666,0.455)
+    (-0.536,0.397) (-0.383,0.322) (-0.213,0.233) (-0.034,0.134) (0.146,0.029)
+    (0.321,-0.078) (0.481,-0.181) (0.620,-0.276) (0.732,-0.359) (0.812,-0.426)
+    (0.857,-0.475) (0.865,-0.501)};
+  \draw[bookpitfall, thick] plot[smooth] coordinates
+    {(-0.604,-0.797) (-0.462,-0.877) (-0.300,-0.919) (-0.124,-0.921)
+    (0.056,-0.882) (0.235,-0.805) (0.403,-0.693) (0.554,-0.551) (0.680,-0.384)
+    (0.777,-0.201) (0.839,-0.009) (0.865,0.184) (0.854,0.368) (0.804,0.537)
+    (0.720,0.682) (0.620,0.784)};
+  \draw[thick] (0,0) circle [radius=1];
+  \fill (-0.707,-0.340) circle (1.1pt);
+  \fill (0.707,-0.340) circle (1.1pt);
+  \fill (0,0.877) circle (1.1pt);
+  \draw[thin] (-0.707,-0.340) -- (-1.15,-0.5);
+  \draw[thin] (0.707,-0.340) -- (1.15,-0.5);
+  \draw[thin] (0,0.877) -- (0.5,1.15);
+  \node[font=\small, anchor=east] at (-1.15,-0.5) {$e_1$, maximum, $f = 3$};
+  \node[font=\small, anchor=west] at (1.15,-0.5) {$e_2$, saddle, $f = 2$};
+  \node[font=\small, anchor=west] at (0.5,1.17) {$e_3$, minimum, $f = 1$};
+\end{tikzpicture}
+\caption{Level curves of $f(x) = 3x_1^2 + 2x_2^2 + x_3^2$ on the visible half
+of the unit sphere: the values $2.45$ and $2.8$ (blue) around the maximum
+$e_1$, $1.55$ and $1.2$ (green) around the minimum $e_3$, and $2$ (red). The
+short green arc at the lower edge surrounds the other minimum, $-e_3$. The
+two red curves cross at the saddle $e_2$: from there $f$ increases towards
+$e_1$ and decreases towards $e_3$.}
+\label{riemannian-optimization:fig:saddles}
+\end{figure}
+
 \begin{intuition}
 The sphere is not convex, and convexity says nothing about the Rayleigh
 quotient on it. Yet every critical point that is not a global minimum has
@@ -865,6 +1312,7 @@ $x_0\perp u_n$, all the iterates of
 stay orthogonal to $u_n$.
 \end{intuition}
 
+\Needspace{9\baselineskip}
 The same holds, for maxima, for the principal subspaces of
 \cref{riemannian-optimization:ex:pca}.
 
@@ -878,6 +1326,10 @@ one.
 \end{proposition}
 
 \begin{proof}
+Step 1 computes the largest value. Steps 2 and 3 show that a local maximum
+has this value: if one of its directions could be replaced by a better one,
+a small rotation towards the better direction would already increase $f$.
+
 \emph{Step 1: the largest value.} Let $u_1,\dots,u_n$ be orthonormal
 eigenvectors, $Au_j = \lambda_ju_j$, and let the columns of $X$ be those of
 the orthonormal vectors $x_1,\dots,x_k$. Then
@@ -887,9 +1339,12 @@ the orthonormal vectors $x_1,\dots,x_k$. Then
   = \sum_{j=1}^n\lambda_jp_j , \qquad
   p_j = \sum_{i=1}^k\inner{x_i}{u_j}^2 .
 \]
-The number $p_j$ is the squared norm of the orthogonal projection of $u_j$
+So $f(X)$ is a sum of the eigenvalues with weights $p_j$. The number $p_j$
+is the squared norm of the orthogonal projection of $u_j$
 onto the span of the $x_i$, so $0\leq p_j\leq1$; and
-$\sum_jp_j = \sum_i\norm{x_i}^2 = k$. Since $\lambda_j\geq\lambda_k$ for
+$\sum_jp_j = \sum_i\norm{x_i}^2 = k$.
+
+Since $\lambda_j\geq\lambda_k$ for
 $j\leq k$ and $\lambda_j\leq\lambda_k$ for $j > k$,
 \[
   \sum_{j\leq k}\lambda_j - f(X)
@@ -902,7 +1357,9 @@ Equality holds for $x_i = u_i$.
 \emph{Step 2: a basis of eigenvectors.} Let $X$ be a local maximum. It is a
 critical point (\cref{submanifolds:thm:critical}), so the span $U$ of the
 $x_i$ is stable by $A$
-(\cref{riemannian-optimization:ex:pca}). The restriction of $A$ to $U$ is
+(\cref{riemannian-optimization:ex:pca}).
+
+The restriction of $A$ to $U$ is
 self-adjoint; let $v_1,\dots,v_k$ be an orthonormal basis of $U$ with
 $Av_i = \mu_iv_i$ (\cref{spectral-svd:thm:spectral}). The matrix $Y$ whose
 columns are those of the $v_i$ is
@@ -914,12 +1371,15 @@ $f(X) = f(Y) = \mu_1 + \dots + \mu_k$.
 $A$, because $\inner{Aw}u = \inner w{Au} = 0$ for $w\in U^\perp$ and
 $u\in U$. Let $w\in U^\perp$ be a unit eigenvector, $Aw = \nu w$. For a
 fixed $i$, replace $v_i$ by $\cos t\,v_i + \sin t\,w$ in $Y$. The new
-vectors are still orthonormal, and $f$ becomes
+vectors are still orthonormal. Since $\inner{v_i}{Aw} = \nu\inner{v_i}w = 0$,
+the value of $f$ becomes
 \[
   f(Y) - \mu_i + \mu_i\cos^2t + \nu\sin^2t
   = f(Y) + (\nu - \mu_i)\sin^2t .
 \]
-Since $Y$ is a local maximum, $\nu\leq\mu_i$. So every eigenvalue of $A$ on
+Since $Y$ is a local maximum, $\nu\leq\mu_i$.
+
+So every eigenvalue of $A$ on
 $U^\perp$ is at most every $\mu_i$: the $\mu_i$ are the $k$ largest
 eigenvalues of $A$, counted with their multiplicity. Therefore
 $f(X) = \lambda_1 + \dots + \lambda_k$, the largest value of $f$.
@@ -931,7 +1391,8 @@ P.~Baldi and K.~Hornik (\emph{Neural Networks} 2, 1989).
 Away from critical points, a second-order object on a manifold needs a
 way of differentiating vector fields, a \emph{connection}, which we do
 not develop. For a submanifold with the induced metric the result is
-simple to state: $\operatorname{Hess}f(p)v = \Pi_p\,D\bar G(p)v$, where
+simple to state, and we quote it without proof (Boumal, Corollary~5.16):
+$\operatorname{Hess}f(p)v = \Pi_p\,D\bar G(p)v$, where
 $\bar G$ is a smooth map with values in $V$, defined on a neighbourhood of
 $p$ in $\Aff$, which extends the vector field $\operatorname{grad}f$.
 
@@ -952,11 +1413,16 @@ no tangential part:
 \end{definition}
 
 A geodesic does not turn inside $M$; it bends only as much as $M$ forces
-it to. Its speed is constant: the velocity $c'$ is tangent, so
-$\inner{c''}{c'} = \inner{\Pi_cc''}{c'}$ (the normal part of $c''$ is
-orthogonal to $c'$), and
-$\frac{\dd}{\dd t}\inner{c'}{c'} = 2\inner{c''}{c'}
-= 2\inner{\Pi_cc''}{c'} = 0$. In an affine subspace the geodesics are the
+it to.
+
+Its speed is constant. The velocity $c'$ is tangent and the normal part of
+$c''$ is orthogonal to $c'$, so
+\[
+  \frac{\dd}{\dd t}\inner{c'}{c'} = 2\inner{c''}{c'}
+  = 2\inner{\Pi_cc''}{c'} = 0 .
+\]
+
+In an affine subspace the geodesics are the
 straight lines run at constant speed (and the constant curves), since there
 $\Pi_cc'' = c''$.
 
@@ -971,12 +1437,17 @@ line $\R c$. There are no other geodesics with a non-zero velocity, because
 a geodesic is determined by its initial point and velocity, the first of
 the three facts quoted below.
 
+To follow a curve on $M$ at constant speed is not enough to be a geodesic, as
+the circles of latitude show.
+
 \begin{pitfall}[Constant speed on a circle is not enough]
 On the unit sphere of $\R^3$, run the circle of latitude
 $c(t) = (s\cos t, s\sin t, k)$ at constant speed, with $s = \sin\phi_0$
 and $k = \cos\phi_0$ for a fixed angle $0 < \phi_0 < \pi/2$ from the
 north pole. Its acceleration $c''(t) = -(s\cos t, s\sin t, 0)$ points
-to the axis, not to the centre of the sphere. With
+to the axis, not to the centre of the sphere.
+
+With
 $\Pi_cw = w - \inner cw c$ and $\inner c{c''} = -s^2$, at $t = 0$,
 \[
   \Pi_cc'' = (-s, 0, 0) + s^2(s, 0, k) = (-sk^2, 0, s^2k)
@@ -985,7 +1456,7 @@ $\Pi_cw = w - \inner cw c$ and $\inner c{c''} = -s^2$, at $t = 0$,
 % the end of the sentence and the picture it cites stay on one page
 \par\noindent\begin{minipage}{\linewidth}
 a tangent vector of length $sk\neq0$ which points to the north pole:
-this circle is not a geodesic. It turns inside the sphere, towards the
+this circle is not a geodesic. The circle turns inside the sphere, towards the
 pole, like a car that keeps its steering wheel turned. For
 $\phi_0 = \pi/2$ the circle is the equator, $k = 0$ and
 $\Pi_cc'' = 0$: a great circle
@@ -1040,42 +1511,75 @@ arrows of the left panel are shortened.}
 \end{minipage}
 \end{pitfall}
 
-
-Three facts complete the picture; we state them without proof (quoted).
-For every point and every tangent vector there is a geodesic with this
-initial point and velocity, defined on some open interval around $0$, and
-two such geodesics agree where both are defined. Geodesics
-depend only on the metric, not on the way $M$ sits in the ambient space:
-in a chart they are the solutions of a second-order differential
-equation whose coefficients are computed from $G$ and its partial
-derivatives. And short pieces of geodesics are the shortest curves
-between their endpoints. On a Riemannian manifold that is not given as
-a submanifold, that differential equation is taken as the
+Three facts complete the picture. We quote them without proof from Lee,
+\emph{Introduction to Riemannian Manifolds}, 2nd ed.
+\begin{enumerate}
+  \item \emph{Existence and uniqueness.} For every point and every tangent
+        vector there is a geodesic with this
+        initial point and velocity, defined on some open interval around
+        $0$, and two such geodesics agree where both are defined
+        (Theorem~4.27).
+  \item \emph{Only the metric counts.} Geodesics do not depend on the way
+        $M$ sits in the ambient space:
+        in a chart they are the solutions of a second-order differential
+        equation whose coefficients are computed from $G$ and its partial
+        derivatives (proof of the same theorem).
+  \item \emph{Shortest curves.} Short pieces of geodesics are the shortest
+        curves between their endpoints (Theorem~6.15: every Riemannian
+        geodesic is locally minimizing).
+\end{enumerate}
+On a Riemannian manifold that is not given as
+a submanifold, the differential equation of (2) is taken as the
 \emph{definition} of a geodesic, and the three facts hold in the same
-form. (Lee, \emph{Introduction to Riemannian Manifolds}, 2nd ed.:
-Theorem~4.27 for the existence and uniqueness, with the equation in a
-chart in its proof; Proposition~5.19 for the exponential map below;
-Theorem~6.15, every Riemannian geodesic is locally minimizing.)
+form.
+
+A long geodesic need not be a shortest curve: on the unit sphere, three
+quarters of a great circle join two points that the remaining quarter also
+joins.
 
 \begin{definition}[Exponential map]\label{riemannian-optimization:def:exp}
 $\operatorname{Exp}_p(v) = c(1)$, where $c$ is the geodesic with
 $c(0) = p$ and $c'(0) = v$, when it is defined up to $t = 1$.
 \end{definition}
 
-If $c$ is the geodesic with initial velocity $v$, then $s\mapsto c(ts)$ is
-a geodesic with initial velocity $tv$, hence, by the first fact, the
-geodesic; so $t\mapsto\operatorname{Exp}_p(tv)$ is the geodesic with
-initial velocity $v$. With the further fact, quoted from the same
-reference (Proposition~5.19), that $\operatorname{Exp}$ is smooth on an
-open subset of $TM$ containing the zero vectors, the exponential map is a
-retraction. On the
-sphere this can be checked directly:
-$\operatorname{Exp}_x(v) = \cos\norm v\,x + \sin\norm v\,v/\norm v$ (and
-$x$ for $v = 0$), a
-smooth function of $(x, v)$ since $\cos\sqrt s$ and $\sin\sqrt s/\sqrt s$
-are power series in $s = \norm v^2$. The exponential map is the retraction
-given by the metric alone; it is often not the cheapest one, and
+Let $c$ be the geodesic with initial velocity $v$, and $t$ a number. The
+curve $s\mapsto c(ts)$ is a geodesic, since its acceleration at $s$ is
+$t^2c''(ts)$, and its initial velocity is $tv$. By the uniqueness (1), it is
+the geodesic of the definition of $\operatorname{Exp}_p(tv)$, so its point at
+$s = 1$ is
+\[
+  \operatorname{Exp}_p(tv) = c(t) :
+\]
+the curve $t\mapsto\operatorname{Exp}_p(tv)$ is the geodesic with
+initial velocity $v$.
+
+One more fact is quoted from the same
+reference (Proposition~5.19): $\operatorname{Exp}$ is smooth on an
+open subset of $TM$ containing the zero vectors. Therefore the exponential
+map is a retraction.
+
+On the unit
+sphere this can be checked directly. The great circle above gives
+\[
+  \operatorname{Exp}_x(v)
+  = \cos\norm v\,x + \sin\norm v\,\frac v{\norm v} \quad(v\neq0) ,
+  \qquad \operatorname{Exp}_x(0) = x ,
+\]
+a smooth function of $(x, v)$ since $\cos\sqrt s$ and
+$\sin\sqrt s/\sqrt s$
+are power series in $s = \norm v^2$. For $x = (1, 0)$ and $v = (0, 1.2)$,
+$\operatorname{Exp}_x(v) = (\cos1.2, \sin1.2)\approx(0.362, 0.932)$, the
+point at the angle $1.2$: the red point of
+\cref{riemannian-optimization:fig:retraction}
+(p.~\pageref{riemannian-optimization:fig:retraction}).
+
+The exponential map is the retraction
+given by the metric alone. It is often not the cheapest one, and
 \cref{riemannian-optimization:thm:rgd} does not prefer it.
+
+The cylinder is curved in space, and yet a sheet of paper rolls onto it
+without stretching; no sheet of paper covers a piece of a sphere in this
+way. The next definition expresses the difference by the metric alone.
 
 \begin{definition}[Flat]\label{riemannian-optimization:def:flat}
 A Riemannian manifold is \emph{flat} if every point has a chart around it
@@ -1083,7 +1587,8 @@ in which the Gram matrix is the identity at every point of the chart.
 \end{definition}
 
 In such a chart, lengths, angles and gradients are those of $\R^d$, the
-geodesics are straight lines (by the second fact above), and Riemannian
+geodesics are straight lines (by the second of the three quoted facts), and
+Riemannian
 gradient descent with the
 retraction of the chart is ordinary gradient descent, as long as the
 points stay in the chart.
@@ -1096,31 +1601,44 @@ points stay in the chart.
         derivatives $\partial_\theta\psi = (-\sin\theta, \cos\theta, 0)$
         and $\partial_z\psi = (0, 0, 1)$ are orthonormal, so the Gram
         matrix is
-        $I$. It is curved in space and flat as a Riemannian manifold; a
-        sheet of paper rolls onto it without stretching.
+        $I$. It is curved in space and flat as a Riemannian manifold.
   \item The torus $\R^2/\Z^2$, with the metric that is $I$ in the charts
         of \cref{tangent-bundles:ex:circle}, is flat. This is consistent
         because the transition maps are translations, with $J = I$.
-  \item The torus of \cref{submanifolds:exr:7}, a submanifold of $\R^3$
-        with the induced metric, has
-        $\partial_\theta\psi = (2 + \cos\varphi)(-\sin\theta, \cos\theta,
-        0)$ and
-        $\partial_\varphi\psi = (-\sin\varphi\cos\theta,
-        -\sin\varphi\sin\theta, \cos\varphi)$, which are orthogonal, of
-        squared norms $(2 + \cos\varphi)^2$ and $1$, so
-        $G = \diag\bigl((2 + \cos\varphi)^2, 1\bigr)$. It is not flat:
+  \item The torus of \cref{submanifolds:exr:7}, with the parametrization
+        \[
+          \psi(\theta, \varphi)
+          = \bigl((2 + \cos\varphi)\cos\theta,\
+          (2 + \cos\varphi)\sin\theta,\ \sin\varphi\bigr) ,
+        \]
+        is a submanifold of $\R^3$. Its partial derivatives are
+        \begin{align*}
+          \partial_\theta\psi
+          &= (2 + \cos\varphi)(-\sin\theta, \cos\theta, 0) , \\
+          \partial_\varphi\psi
+          &= (-\sin\varphi\cos\theta, -\sin\varphi\sin\theta,
+          \cos\varphi) .
+        \end{align*}
+        They are orthogonal, of
+        squared norms $(2 + \cos\varphi)^2$ and $1$, so the induced metric
+        has $G = \diag\bigl((2 + \cos\varphi)^2, 1\bigr)$.
+
+        This metric is not flat:
         its Gaussian curvature $\cos\varphi/(2 + \cos\varphi)$ is not
         zero, while a chart with $G = I$ would make it zero (do Carmo,
         \emph{Differential Geometry of Curves and Surfaces}, \S3-3 and
-        \S4-3; we omit the computation). It is the same manifold as the
-        previous one with another metric: the map
+        \S4-3; we omit the computation).
+
+        Yet this torus is the same manifold as $\R^2/\Z^2$. The map
         $[(a, b)]\mapsto\psi(2\pi a, 2\pi b)$ is well defined on
-        $\R^2/\Z^2$, since $\psi$ is $2\pi$-periodic in each variable; it
-        is a bijection onto the torus, and in the charts of $\R^2/\Z^2$
+        $\R^2/\Z^2$, since $\psi$ is $2\pi$-periodic in each variable, and
+        it is a bijection onto the torus. In the charts of $\R^2/\Z^2$
         and the charts $\psi^{-1}$ (restricted to open squares of side
-        $2\pi$) of the torus its local representatives are
+        $2\pi$) of the torus, its local representatives are
         $(a, b)\mapsto(2\pi a, 2\pi b)$ up to translations by multiples of
-        $2\pi$, so it identifies the two manifolds. Transported by it, the
+        $2\pi$; so it is a diffeomorphism.
+
+        Transported by this diffeomorphism, the
         induced metric has the Gram matrix
         $4\pi^2\diag\bigl((2 + \cos2\pi b)^2, 1\bigr)$ in the charts of
         (3). So one manifold has a flat metric and a metric that is not
@@ -1133,24 +1651,33 @@ points stay in the chart.
 \end{enumerate}
 \end{example}
 
+How can one prove that \emph{no} chart makes $G = I$? By a quantity that
+does not mention charts: the length of the circle of radius $r$ around a
+point. In a flat manifold it must be $2\pi r$.
+
 \begin{proposition}[Circles measure curvature]
 \label{riemannian-optimization:prop:sphere}
-In a flat manifold of dimension $2$, the points at a small distance
-$r > 0$
-from $p$ form a curve of length $2\pi r$. On the unit sphere of a
-Euclidean space of dimension at least $2$,
-$d(x, y) = \arccos\inner xy$; on the unit sphere of
-dimension $2$ the points at distance $r$ from $p$, $0 < r < \pi$, form a
-curve of
-length $2\pi\sin r$, and in the hyperbolic disc the points at distance
-$r > 0$
-from the centre form a curve of length $2\pi\sinh r$. Hence neither the
+\begin{enumerate}
+  \item In a flat manifold of dimension $2$, the points at a small distance
+        $r > 0$ from $p$ form a curve of length $2\pi r$.
+  \item On the unit sphere of a Euclidean space of dimension at least $2$,
+        $d(x, y) = \arccos\inner xy$.
+  \item On the unit sphere of dimension $2$ the points at distance $r$ from
+        $p$, $0 < r < \pi$, form a curve of length $2\pi\sin r$.
+  \item In the hyperbolic disc the points at distance $r > 0$ from the
+        centre form a curve of length $2\pi\sinh r$.
+\end{enumerate}
+Hence neither the
 sphere of dimension $2$ nor the hyperbolic disc is flat.
 \end{proposition}
 
+\Needspace{26\baselineskip}
 The three circles are drawn in \cref{riemannian-optimization:fig:circles}.
+For $r = 1$ their lengths are $2\pi\sin1\approx5.29$ on the sphere,
+$2\pi\approx6.28$ in the plane and $2\pi\sinh1\approx7.38$ in the hyperbolic
+disc.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 % hyperbolic disc of page radius 1.5, circle of page radius 0.95:
 % Euclidean radius rho = 0.95/1.5, r = 2 artanh(rho), C(r) = 2 pi sinh r
@@ -1209,86 +1736,117 @@ although it does not look it.}
 \label{riemannian-optimization:fig:circles}
 \end{figure}
 
-\begin{proof}
-\emph{Flat.} In a chart with $G = I$ containing a Euclidean ball of
-radius $2r$ around $\varphi(p)$, lengths of curves are Euclidean lengths.
+\begin{proof}[Proof of \cref{riemannian-optimization:prop:sphere}]
+\emph{(1) Flat.} Take a chart with $G = I$ whose image contains the
+Euclidean ball of
+radius $2r$ around $\varphi(p)$; there is one if $r$ is small. In this chart
+the lengths of curves are Euclidean lengths.
+
 A curve from $p$ that stays in the ball has length at least the Euclidean
 distance between its endpoints, with equality for the segment, and a curve
 that leaves the ball has
-length at least $2r$. So the points at distance $r$ from $p$ are those of
-the Euclidean circle of radius $r$, whose length is $2\pi r$.
+length at least $2r$. So the points at distance $r$ from $p$ form the
+Euclidean circle of radius $r$, of length $2\pi r$.
 
-\emph{Sphere.} Let $c:[a, b]\to S$ be a curve from $x$ to $y$ and
+\emph{(2) Distances on the sphere.} As in the hyperbolic ball, only the
+change of the angle with $x$ is counted. Let $c:[a, b]\to S$ be a curve from
+$x$ to $y$ and
 $\theta(t) = \arccos\inner x{c(t)}\in[0, \pi]$, a continuous function.
-On the open set of times where $0 < \theta < \pi$, $\theta$ is
-differentiable and $u = (c - \cos\theta\,x)/\sin\theta$ is a unit vector
-orthogonal to $x$, with $c = \cos\theta\,x + \sin\theta\,u$. Then
-$c' = \theta'(-\sin\theta\,x + \cos\theta\,u) + \sin\theta\,u'$, where
-$u'\perp u$ (differentiate $\norm u^2 = 1$) and $u'\perp x$ (differentiate
-$\inner ux = 0$); the first vector is a
-unit vector orthogonal to $u'$, so
-$\norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2$.
 
-If $y = x$, the distance is $0 = \arccos1$. If $y\neq x$, then
+\emph{The speed is at least $\abs{\theta'}$.}
+Where $0 < \theta < \pi$ and $c$ is smooth, $\theta$ is
+differentiable, and $u = (c - \cos\theta\,x)/\sin\theta$ is a unit vector
+orthogonal to $x$, with $c = \cos\theta\,x + \sin\theta\,u$. Hence
+\[
+  c' = \theta'(-\sin\theta\,x + \cos\theta\,u) + \sin\theta\,u' .
+\]
+Here
+$u'\perp u$ (differentiate $\norm u^2 = 1$) and $u'\perp x$ (differentiate
+$\inner ux = 0$), and the vector in the brackets is a
+unit vector in the plane of $x$ and $u$, hence orthogonal to $u'$. So
+\[
+  \norm{c'}^2 = \theta'^2 + \sin^2\theta\,\norm{u'}^2\geq\theta'^2 .
+\]
+
+\emph{Lower bound.} If $y = x$, the distance is $0 = \arccos1$. If
+$y\neq x$, then
 $\theta(b) > 0$. Let
-$0 < \beta < \pi$ with $\beta\leq\theta(b)$, $t_1$ the last time with
+$0 < \beta < \pi$ with $\beta\leq\theta(b)$, let $t_1$ be the last time with
 $\theta = 0$, and $t_2$ the first time after $t_1$ with
-$\theta = \beta$. On $(t_1, t_2]$, $0 < \theta\leq\beta$, so for small
-$\epsilon > 0$, by the fundamental theorem of calculus on each piece of
-$[t_1 + \epsilon, t_2]$ where $c$ is smooth,
-$\ell(c)\geq\int_{t_1 + \epsilon}^{t_2}\abs{\theta'}
-\geq\theta(t_2) - \theta(t_1 + \epsilon)$, which tends to
-$\theta(t_2) - \theta(t_1) = \beta$ as $\epsilon\to0$, by continuity.
-Letting $\beta$ increase to $\theta(b)$, $\ell(c)\geq
-\arccos\inner xy$. Equality holds for the arc
-$\cos t\,x + \sin t\,u$, $0\leq t\leq\theta(b)$, of a great circle, where
-$u\perp x$ is a unit vector with
-$y = \cos\theta(b)\,x + \sin\theta(b)\,u$, because its speed is $1$; hence
+$\theta = \beta$. On $(t_1, t_2]$, $0 < \theta\leq\beta < \pi$. For small
+$\epsilon > 0$, the fundamental theorem of calculus on each piece of
+$[t_1 + \epsilon, t_2]$ where $c$ is smooth gives
+\[
+  \ell(c)\geq\int_{t_1 + \epsilon}^{t_2}\abs{\theta'(t)}\,\dd t
+  \geq\theta(t_2) - \theta(t_1 + \epsilon) .
+\]
+As $\epsilon\to0$ the right-hand side tends to
+$\theta(t_2) - \theta(t_1) = \beta$, by continuity. So $\ell(c)\geq\beta$
+for all these $\beta$, and letting $\beta$ increase to $\theta(b)$,
+$\ell(c)\geq\theta(b) = \arccos\inner xy$.
+
+\emph{Equality.} Let $u\perp x$ be a unit vector with
+$y = \cos\theta(b)\,x + \sin\theta(b)\,u$. The arc
+$t\mapsto\cos t\,x + \sin t\,u$, $0\leq t\leq\theta(b)$, of a great circle
+goes from $x$ to $y$ with the speed $1$, so its length is $\theta(b)$. Hence
 $d(x, y) = \arccos\inner xy$.
 
-On the sphere of dimension $2$, the points at distance
+\emph{(3) Circles on the sphere.} On the sphere of dimension $2$, the points
+at distance
 $r < \pi$ form the circle $\cos r\,x + \sin r\,u$, $\norm u = 1$,
 $u\perp x$, of Euclidean radius $\sin r$ and length $2\pi\sin r$. For
 $r > 0$, $\sin r < r$; therefore the sphere is not flat.
 
-\emph{Hyperbolic disc.} By \cref{riemannian-optimization:ex:radial}, the
+\emph{(4) Hyperbolic disc.} By \cref{riemannian-optimization:ex:radial},
+the
 points at distance $r$ from $0$ form the Euclidean circle of radius
 $\rho = \tanh(r/2)$ (solve $2\operatorname{artanh}\rho = r$). Along this
 circle $\lambda = 2/(1 - \rho^2)$ is constant, so its length for the
 metric is $\lambda$ times its Euclidean length:
-$\lambda\cdot2\pi\rho = 4\pi\rho/(1 - \rho^2) = 2\pi\sinh r$, by the
-identity
-$\sinh r = 2\sinh\frac r2\cosh\frac r2
-= 2\tanh\frac r2\big/\bigl(1 - \tanh^2\frac r2\bigr)$. For $r > 0$,
+\[
+  \lambda\cdot2\pi\rho = 2\pi\,\frac{2\rho}{1 - \rho^2}
+  = 2\pi\,\frac{2\tanh\frac r2}{1 - \tanh^2\frac r2}
+  = 2\pi\cdot2\sinh\frac r2\cosh\frac r2 = 2\pi\sinh r ,
+\]
+since $1 - \tanh^2 = 1/\cosh^2$. For $r > 0$,
 $\sinh r > r$; therefore the hyperbolic disc is not flat.
 \end{proof}
 
-For a Riemannian manifold of dimension $2$, the number
+The difference between $C(r)$, the length of the circle of radius $r$ around
+$p$, and $2\pi r$ also measures \emph{how much} the metric is curved. For a
+Riemannian manifold of dimension $2$, the number
 \[
   K(p) = \lim_{r\to0}\frac{3\bigl(2\pi r - C(r)\bigr)}{\pi r^3} ,
 \]
-where $C(r)$ is the length of the circle of radius $r$ around $p$, is the
+is the
 \emph{curvature} at $p$. That the limit exists, and equals the Gaussian
 curvature of surface theory, is the theorem of Bertrand, Diguet and
 Puiseux (quoted; J.~Bertrand, C.~F.~Diguet, V.~Puiseux,
 \emph{Journal de math\'ematiques pures et appliqu\'ees} 13, 1848,
-80--90); we only use the three cases below, where $C(r)$ is known. From $\sin r
-= r - r^3/6 + \dots$ and
-$\sinh r = r + r^3/6 + \dots$, it is $1$ on the unit sphere, $-1$ in the
-hyperbolic disc at its centre (and in fact at every point, which we do not
-prove) and $0$ in a flat manifold
-(\cref{riemannian-optimization:fig:circles}). In higher dimension
+80--90); we only use the three cases below, where $C(r)$ is known.
+
+On the unit sphere, $\sin r = r - r^3/6 + O(r^5)$ gives
+$2\pi r - C(r) = \pi r^3/3 + O(r^5)$, so $K = 1$. In the
+hyperbolic disc at its centre, $\sinh r = r + r^3/6 + O(r^5)$ gives
+$K = -1$ (and $K = -1$ at every point, which we do not
+prove). In a flat manifold $K = 0$.
+
+In higher dimension
 curvature is a more complicated object, again built from $G$ and its
 derivatives.
 
-
 \begin{keyidea}
-Three different things have been called flat. A manifold with an atlas
-whose transition maps are translations, such as $\R/\Z$: a property of
-the atlas (\cref{tangent-bundles:ex:flat}). A Riemannian manifold with
-charts in which $G = I$: a property of the metric. A minimum at which the
-Hessian has small eigenvalues: a property of a function and of a metric,
-or of a chart when no metric was chosen.
+Three different things have been called flat.
+\begin{itemize}
+  \item A manifold with an atlas
+        whose transition maps are translations, such as $\R/\Z$: a property
+        of the atlas (\cref{tangent-bundles:ex:flat}).
+  \item A Riemannian manifold with
+        charts in which $G = I$: a property of the metric.
+  \item A minimum at which the
+        Hessian has small eigenvalues: a property of a function and of a
+        metric, or of a chart when no metric was chosen.
+\end{itemize}
 
 An affine space with an inner
 product, with the charts of the frames that have a given orthonormal
@@ -1332,34 +1890,47 @@ Hessian & everywhere & at critical points; elsewhere a connection \\
 \begin{mlthread}[Machine learning: normalized and orthogonal weights]
 \begin{itemize}
   \item \emph{Weight normalization is Riemannian descent on the sphere.}
-        With $w = v/\norm v$, a step of plain gradient descent on $v$ leads
-        to
-        $v - \frac\eta{\norm v}\Pi_w g = \norm v\bigl(w
-        - \frac\eta{\norm v^2}\Pi_wg\bigr)$, where $g$ is the gradient
-        with respect to $w$
-        (\cref{submanifolds:ex:normalization}). After normalization, the
+        The loss is a function of $w = v/\norm v$, and the training moves
+        $v$. Let $g$ be the gradient of the loss
+        with respect to $w$. By the formula for the differential of the
+        normalization
+        (\cref{submanifolds:ex:normalization,submanifolds:exr:8}), the
+        gradient with respect to $v$ is $\frac1{\norm v}\Pi_wg$, so a step
+        of plain gradient descent on $v$ leads to
+        \[
+          v - \frac\eta{\norm v}\Pi_w g = \norm v\Bigl(w
+          - \frac\eta{\norm v^2}\Pi_wg\Bigr) .
+        \]
+        The vector $\Pi_wg$ is the Riemannian gradient
+        $\operatorname{grad}f(w)$ of the loss on the sphere. After
+        normalization, the
         new direction is
         \[
           w^+ = R_w\Bigl(-\frac\eta{\norm v^2}\operatorname{grad}f(w)\Bigr)
         \]
         for the projection retraction of the sphere: Riemannian gradient
-        descent with the effective step $\eta/\norm v^2$. For a constant
+        descent with the effective step $\eta/\norm v^2$.
+
+        For a constant
         $\eta$ this step never increases along the iterations, and it
-        decreases as long as $\Pi_wg\neq0$, because the update of $v$ is
-        orthogonal to $v$: the new norm is
+        decreases as long as $\Pi_wg\neq0$. Indeed the update of $v$ is
+        orthogonal to $v$, so the new norm is
         $\bigl(\norm v^2
         + \frac{\eta^2}{\norm v^2}\norm{\Pi_wg}^2\bigr)^{1/2}
         \geq\norm v$.
   \item \emph{Oja's rule.} For a centred data point $x$ and
         $y = \inner wx$, with $\norm w = 1$, the
-        update $w + \eta(yx - y^2w)$ is a step along the Riemannian
+        rule replaces $w$ by $w + \eta(yx - y^2w)$. This is a step along the
+        Riemannian
         gradient of $\frac12\inner w{Aw}$ on the sphere, for the
-        one-sample estimate $A = xx^\top$ of the covariance (by
+        one-sample estimate $A = xx^\top$ of the covariance. By
         \cref{riemannian-optimization:ex:rayleigh} that gradient is
         $Aw - \inner w{Aw}w$, and here $Aw = \inner xwx = yx$ and
-        $\inner w{Aw} = y^2$); the
+        $\inner w{Aw} = y^2$. The
         retraction is replaced by its first-order approximation, which
-        is how Oja obtained the rule. By
+        is how Oja obtained the rule.
+
+        By
         \cref{riemannian-optimization:thm:saddles}, for the true
         covariance, if its eigenvalues are distinct, the only local maxima
         are $\pm$ the first principal
@@ -1372,10 +1943,15 @@ Hessian & everywhere & at critical points; elsewhere a connection \\
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: hyperbolic embeddings]
+An embedding places the nodes of a graph at points of a space, so that the
+distances between points resemble the distances in the graph.
+
 To embed a tree with small distortion one needs room: the number of nodes
 at distance $r$ from the root grows like $b^r$ if every node has $b$
 children, while a ball of radius
-$r$ in $\R^d$ has a volume of order $r^d$. In the hyperbolic disc the
+$r$ in $\R^d$ has a volume of order $r^d$.
+
+In the hyperbolic disc the
 circle of radius $r$ around the centre has
 length $2\pi\sinh r$ (\cref{riemannian-optimization:prop:sphere}), which
 grows like $e^r$.
@@ -1397,12 +1973,15 @@ grows like $e^r$.
 
 The metric was given: induced by an ambient space, chosen by a chart, or
 declared, as on the hyperbolic ball.
+
 A family of probability distributions comes with a metric of its own, the
 Fisher information, which no chart has to choose and which every
 reparametrization respects. The Riemannian gradient for that metric,
 $G^{-1}[\dd L]^\top$ with $G$ the Fisher matrix, when this matrix is
 invertible, is the natural gradient
-of \cref{ch:natural-gradient}. The Gram matrix returns in
+of \cref{ch:natural-gradient}.
+
+The Gram matrix returns in
 \cref{ch:change-of-variables} through $\sqrt{\det G}$, which measures
 volumes.
 
@@ -1417,14 +1996,20 @@ $f\circ R$ (A4.3) and the resulting rate (Proposition~4.8,
 Corollary~4.9), the Hessian through retractions at critical points
 (Propositions~5.44 and 5.45) and as a projected derivative
 (Corollary~5.16), geodesics (Definition~5.38), and the projection on the
-Stiefel manifold (\S7.3, equation (7.26)). See also P.-A.~Absil,
+Stiefel manifold (\S7.3, equation (7.26)).
+
+See also P.-A.~Absil,
 R.~Mahony and R.~Sepulchre, \emph{Optimization Algorithms on Matrix
-Manifolds}, Princeton University Press, 2008. Oja's rule: E.~Oja, A
+Manifolds}, Princeton University Press, 2008.
+
+Oja's rule: E.~Oja, A
 simplified neuron model as a principal component analyzer,
 \emph{Journal of Mathematical Biology}
 15, 267--273, 1982, where the rule (equation (6)) is derived by
 expanding the normalized update (equation (5)) to first order in the
-step. Hyperbolic embeddings: M.~Nickel and D.~Kiela, Poincar\'e
+step.
+
+Hyperbolic embeddings: M.~Nickel and D.~Kiela, Poincar\'e
 embeddings for learning hierarchical representations, NIPS, 2017;
 their update (equation (5)) is the rescaled Euclidean gradient
 with the retraction $x + v$, followed by a projection into the ball.
@@ -1469,15 +2054,26 @@ claims of this chapter with PyTorch.
 In the polar chart of the Euclidean plane, let $f(r, \theta) = r^2\theta$.
 Compute the components of $\dd f$ and of $\operatorname{grad}f$, and
 $\norm{\operatorname{grad}f}^2$.
+\hint{The Gram matrix is $G = \diag(1, r^2)$.}
 \solutionlink{riemannian-optimization:exr:1}
 \end{exercise}
 
 \begin{exercise}\label{riemannian-optimization:exr:2}
-For the stereographic parametrization of the unit sphere of
-\cref{riemannian-optimization:ex:metrics}, check that
-$G(t) = 4(1 + \abs t^2)^{-2}I$. Let $f$ be the height, $f(x) = x_n$.
-Compute its expression in the chart, the row $[\dd f]$ and the components
-of $\operatorname{grad}f$.
+Take the stereographic parametrization $\psi$ of the unit sphere of $\R^n$ of
+\cref{riemannian-optimization:ex:metrics}, with the Gram matrix
+$G(t) = 4(1 + \abs t^2)^{-2}I$.
+\begin{enumerate}
+  \item Let $f$ be the height, $f(x) = x_n$.
+        Compute its expression in the chart, the row $[\dd f]$ and the
+        components of $\operatorname{grad}f$. Check
+        $\norm{\operatorname{grad}f}$ with the projection of $e_n$ on the
+        tangent space.
+  \item Compute the length, for this metric, of the segment from $0$ to $t$
+        in the chart. Compare it with the angle between the points
+        $\psi(0)$ and $\psi(t)$ of the sphere.
+\end{enumerate}
+\hint{For (2), the speed of $\tau\mapsto\tau t$ at the time $\tau$ is
+$2\abs t/(1 + \tau^2\abs t^2)$.}
 \solutionlink{riemannian-optimization:exr:2}
 \end{exercise}
 
@@ -1485,6 +2081,8 @@ of $\operatorname{grad}f$.
 On the unit sphere, expand $R_x(v) = (x + v)/\sqrt{1 + \norm v^2}$ and
 $\operatorname{Exp}_x(v)$ to third order in $v$, and show that
 $R_x(v) - \operatorname{Exp}_x(v) = -\frac13\norm v^2v + O(\norm v^4)$.
+\hint{Expand $(1 + s^2)^{-1/2}$, $\cos s$ and $\sin s/s$ for
+$s = \norm v$.}
 \solutionlink{riemannian-optimization:exr:3}
 \end{exercise}
 
@@ -1499,6 +2097,8 @@ that chart.
         $(\mu, \sigma)$ and one step of Riemannian gradient descent with
         $\eta = 1.2$. Compare with \cref{tangent-bundles:fig:steps}.
 \end{enumerate}
+\hint{The Gram matrix is $I$ in the chart $(\mu, s)$; use the rule for a
+change of chart.}
 \solutionlink{riemannian-optimization:exr:4}
 \end{exercise}
 
@@ -1508,6 +2108,7 @@ Compute $\operatorname{grad}f(x_0)$ for $f(x) = \inner x{Ax}$, one step
 of Riemannian gradient ascent with $\eta = \frac14$ and the projection
 retraction, and the value of $f$ before and after. Check that this step
 is a step of the power iteration.
+\hint{See \cref{riemannian-optimization:ex:power}.}
 \solutionlink{riemannian-optimization:exr:5}
 \end{exercise}
 
@@ -1518,6 +2119,7 @@ $Z = \begin{bsmallmatrix}1 & 2\\ 3 & 4\\ 5 & 6\end{bsmallmatrix}$.
 Compute $\Pi_X(Z)$, check that it is tangent, and compute the polar
 retraction $R_X(W)$ for
 $W = \begin{bsmallmatrix}0 & 0\\ 0 & 0\\ 1 & 0\end{bsmallmatrix}$.
+\hint{$X^\top Z$ consists of the first two rows of $Z$.}
 \solutionlink{riemannian-optimization:exr:6}
 \end{exercise}
 
@@ -1530,6 +2132,7 @@ In the hyperbolic disc, let $L(x) = x_1$.
         distance $3$ for the metric? What is the length of the circle of
         radius $3$ around the centre, compared with $2\pi\cdot3$?
 \end{enumerate}
+\hint{For (1), the norm of $v$ for the metric is $\lambda(x)\abs v$.}
 \solutionlink{riemannian-optimization:exr:7}
 \end{exercise}
 
@@ -1537,6 +2140,7 @@ In the hyperbolic disc, let $L(x) = x_1$.
 On the cylinder of \cref{riemannian-optimization:ex:flat}, show that the
 curves $c(t) = (\cos at, \sin at, bt)$ are geodesics, and describe them
 in the flat chart $(\theta, z)$.
+\hint{Find a normal vector at each point, and compute $c''$.}
 \solutionlink{riemannian-optimization:exr:8}
 \end{exercise}
 
@@ -1544,6 +2148,8 @@ in the flat chart $(\theta, z)$.
 Let $A = \diag(3, 2, 1)$ and $f(x) = \inner x{Ax}$ on the unit sphere of
 $\R^3$. List the critical points, the eigenvalues of the Hessian
 operator at each, and their nature.
+\hint{Use \cref{riemannian-optimization:thm:saddles}, and compare with
+\cref{riemannian-optimization:fig:saddles}.}
 \solutionlink{riemannian-optimization:exr:9}
 \end{exercise}
 \end{notechapter}
