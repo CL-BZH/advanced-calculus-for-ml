@@ -650,12 +650,12 @@ $Sv\in U^\perp$.
 \solution{spectral-svd:exr:4}
 The best step is $\eta = 2/(8 + 2) = 0.2$, with rate
 $(4 - 1)/(4 + 1) = 0.6$. The bound $0.6^k\leq10^{-6}$ holds for
-$k\geq6\ln10/\ln(1/0.6)\approx27.05$: $28$ steps. With $\eta = 0.25$ the
+$k\geq6\log10/\log(1/0.6)\approx27.05$: $28$ steps. With $\eta = 0.25$ the
 factors are $1 - 0.5 = 0.5$ on $x_1$ and $1 - 2 = -1$ on $x_2$: the first
 coordinate tends to $0$ and the second changes sign for ever, so there is
 no convergence unless $x_2 = 0$ at the start. With $\eta = 0.3$ the
-factors are $0.4$ and $-1.4$: the second coordinate grows by $40\%$ at
-each step and the iterates diverge. Both agree with the threshold
+factors are $0.4$ and $-1.4$: the second coordinate grows in absolute value by
+$40\%$ at each step, and the iterates diverge unless $x_2 = 0$ at the start. Both agree with the threshold
 $2/\lambda_1 = 0.25$ of \cref{spectral-svd:thm:gd}.
 
 \solution{spectral-svd:exr:5}
@@ -687,7 +687,8 @@ $\norm{A - A_1}_{\mathrm{HS}}^2 = 2.25 + 2.25 + 0.25 + 0.25 = 5$.
 $A$ is surjective, so $A\adj A$ is an invertible operator on $\R$ and
 $A^+ = \adj A(A\adj A)^{-1}$: this map sends $b$ into $\im\adj A$ and
 satisfies $AA^+b = b$, so it gives the solution of smallest norm
-(\cref{spectral-svd:prop:pinv}). For the dot product,
+(\cref{inner-products:thm:min-norm} with $x_0 = 0$), which is the value of the
+pseudo-inverse (\cref{spectral-svd:prop:pinv}). For the dot product,
 $\adj Ab = b\,(1, 1)$, $A\adj A = 2$ and $A^+b = b\,(\frac12, \frac12)$.
 For $M = \diag(1, 4)$, $[\adj A] = M^{-1}[A]^\top$, that is,
 $\adj Ab = b\,(1, \frac14)$, $A\adj A = \frac54$ and $A^+b = b\,(0.8, 0.2)$. In
@@ -696,7 +697,7 @@ $x_0 + A^+(y - Ax_0)$; with $y = 2$ and $Ax_0 = 0$ this gives
 $(0.5, -0.5) + (1, 1) = (1.5, 0.5)$ and
 $(0.5, -0.5) + (1.6, 0.4) = (2.1, -0.1)$, as found there. The condition
 $0 < \eta < 1$ of that exercise is $\eta < 2/\sigma_1^2$ with
-$\sigma_1^2 = A\adj A = 2$.
+$\sigma_1^2 = 2$: for the dot product, $A\adj A$ is the multiplication by $2$.
 
 \solution{spectral-svd:exr:7}
 \begin{enumerate}
@@ -737,8 +738,10 @@ $\norm{A - B}\geq3$ and
 $\norm{A - B}_{\mathrm{HS}}\geq\sqrt{9 + 1} = \sqrt{10}\approx3.162$; for
 rank at most $2$, both are at least $1$. All four bounds are attained by
 the truncated decompositions. By
-\cref{spectral-svd:prop:minmax-sv}(1), the singular values of $A + E$ lie
-in $[4.9, 5.1]$, $[2.9, 3.1]$ and $[0.9, 1.1]$.
+\cref{spectral-svd:prop:minmax-sv}(1), the three largest singular values of
+$A + E$ lie in $[4.9, 5.1]$, $[2.9, 3.1]$ and $[0.9, 1.1]$. If both spaces
+have dimension at least $4$, $A + E$ may have more of them; since
+$\sigma_k(A) = 0$ for $k\geq4$, they are at most $0.1$.
 
 \solution{spectral-svd:exr:10}
 \begin{enumerate}
@@ -750,8 +753,9 @@ in $[4.9, 5.1]$, $[2.9, 3.1]$ and $[0.9, 1.1]$.
         -23 & -50 & 73\end{bsmallmatrix}$, which is $-\frac12JDJ$. Then
         $B_{11} + B_{22} - 2B_{12} = \frac{25 + 52 + 4}9 = 9$.
   \item As in the proof of \cref{spectral-svd:prop:distances},
-        $x^\top Bx' = -\frac12x^\top Dx'$ when the entries of $x$ and
-        of $x'$ sum to $0$. So $a^\top Ba = D_{12} = 1$,
+        $B = -\frac12JDJ$ satisfies
+        $x^\top By = -\frac12x^\top Dy$ when the entries of $x$ and
+        of $y$ sum to $0$, because then $Jx = x$ and $Jy = y$. So $a^\top Ba = D_{12} = 1$,
         $b^\top Bb = D_{13} = 1$ and
         $a^\top Bb = \frac12(D_{12} + D_{13} - D_{23}) = -\frac72$. A
         positive semidefinite $B$ would satisfy the Cauchy--Schwarz
@@ -759,7 +763,9 @@ in $[4.9, 5.1]$, $[2.9, 3.1]$ and $[0.9, 1.1]$.
         polynomial $t\mapsto(a + tb)^\top B(a + tb) = a^\top Ba +
         2ta^\top Bb + t^2b^\top Bb$ is $\geq0$, and $b^\top Bb = 1 > 0$, so
         its discriminant is $\leq0$), and
-        $\frac{49}4 > 1$. The distances $1, 1, 3$ violate the triangle
+        $\frac{49}4 > 1$. So $B$ is not positive semidefinite, and by
+        \cref{spectral-svd:prop:distances}~(3) $D$ is not a matrix of squared
+        distances. The distances $1, 1, 3$ violate the triangle
         inequality.
   \item Put $z_i = Qx_i - y_i$, with mean $\bar z = Q\bar x - \bar y$.
         Since $\sum_i(z_i - \bar z) = 0$, the cross term vanishes in
@@ -768,7 +774,10 @@ in $[4.9, 5.1]$, $[2.9, 3.1]$ and $[0.9, 1.1]$.
           + N\norm{\bar z + t}^2 ,
         \]
         which is smallest exactly for $t = -\bar z = \bar y - Q\bar x$.
-        Then $Qx_i + t - y_i = Q(x_i - \bar x) - (y_i - \bar y)$.
+        Then $Qx_i + t - y_i = Q(x_i - \bar x) - (y_i - \bar y)$, so it
+        remains to minimize $\sum_i\norm{Q(x_i - \bar x) - (y_i - \bar y)}^2$
+        over the orthogonal $Q$: this is the problem of
+        \cref{spectral-svd:prop:procrustes} for the centred configurations.
 \end{enumerate}
 
 \section{\nameref*{ch:differential}}
