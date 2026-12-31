@@ -8,13 +8,15 @@
 A network is a composition of many simple maps, and training it requires
 the differential of the loss with respect to millions of parameters. The
 chain rule says that the differential of a composition is the composition
-of the differentials. Read in one direction, it transports velocities
+of the differentials.
+
+Read in one direction, the chain rule transports velocities
 from the input to the output. Read in the other, it transports covectors
 from the output back to the input. These two readings are the two modes of
 automatic differentiation, and the second one, applied to a network, is
-backpropagation. The transposed matrices that appear in it are matrices of
-dual operators: no inner product is involved, and what backpropagation
-computes is a covector. You will learn
+backpropagation. The transposed matrices that appear in backpropagation are
+matrices of dual operators: no inner product is involved, and what
+backpropagation computes is a covector. You will learn
 \begin{itemize}
   \item the chain rule for maps between affine spaces, with its proof, and
         the product rule that follows from it;
@@ -27,7 +29,9 @@ computes is a covector. You will learn
         where a value is used several times.
 \end{itemize}
 \prerequisites{\cref{ch:differential}, and the dual operator of
-\cref{ch:duality}. All spaces are finite-dimensional.}
+\cref{ch:duality}. The norm of a linear map (\cref{ch:norms-banach}) is used
+in two proofs; some examples and exercises use the inner products and the
+adjoint of \cref{ch:inner-products}. All spaces are finite-dimensional.}
 \end{chapterintro}
 
 \section{The chain rule}\label{chain-rule-autodiff:sec:chain}
@@ -36,6 +40,14 @@ Throughout, $\Aff$, $\Bff$ and $\mathcal C$ are normed affine spaces with
 directions $V$, $W$ and $X$; $U\subset\Aff$ and $\tilde U\subset\Bff$ are
 open, and $f:U\to\Bff$ and $g:\tilde U\to\mathcal C$ are maps with
 $f(U)\subset\tilde U$, so that $g\circ f$ is defined on $U$.
+
+What does $g\circ f$ do to a small displacement $h$ of the point $a$? Near
+$a$, up to an error that is small compared with $\norm h$, the map $f$ turns
+$h$ into the displacement $Df(a)h$ of the point $b = f(a)$. Near $b$, the map
+$g$ turns a small displacement $k$ into $Dg(b)k$, up to an error of the same
+kind. Doing one after the other should give $Dg(b)\bigl(Df(a)h\bigr)$. The
+chain rule says that this is right: the two errors together are still small
+compared with $\norm h$.
 
 \begin{theorem}[Chain rule]\label{chain-rule-autodiff:thm:chain}
 If $f$ is differentiable at $a$ and $g$ is differentiable at $b = f(a)$,
@@ -46,6 +58,10 @@ then $g\circ f$ is differentiable at $a$, and
 \end{theorem}
 
 \begin{proof}
+We insert the expansion of $f$ at $a$ into the expansion of $g$ at $b$
+(Step~1), and show that the two terms left over are $o(h)$ (Steps 2 and~3).
+
+\emph{Step 1: one expansion inside the other.}
 Write the two expansions
 \[
   f(a + h) = b + Df(a)h + r(h), \qquad
@@ -59,16 +75,32 @@ and using the linearity of $Dg(b)$,
   &= g(b) + Dg(b)\bigl(Df(a)h + r(h)\bigr) + s\bigl(k(h)\bigr)\\
   &= g(b) + Dg(b)Df(a)h + Dg(b)r(h) + s\bigl(k(h)\bigr) .
 \end{align*}
-The third term is $o(h)$ by \cref{differential:lem:little-o}. For the
-fourth, \cref{differential:prop:first} gives a constant
-$C = \norm{Df(a)} + 1$ and $\delta_1 > 0$ with $\norm{k(h)}\leq C\norm h$
-for $\norm h < \delta_1$. Let $\varepsilon > 0$, and choose $\delta_2$
+\emph{Step 2: the third term.} The map $Dg(b)$ is linear and $r(h) = o(h)$;
+therefore, by \cref{differential:lem:little-o}(2), $Dg(b)r(h) = o(h)$.
+
+\emph{Step 3: the fourth term.} The vector $k(h) = f(a + h) - f(a)$ is not
+larger than a constant times $h$: by \cref{differential:prop:first}(1), with
+$C = \norm{Df(a)} + 1$, there is $\delta_1 > 0$ such that
+$\norm{k(h)}\leq C\norm h$ for $\norm h < \delta_1$.
+
+Let $\varepsilon > 0$. Since $s(k) = o(k)$, there is $\delta_2 > 0$
 such that $\norm{s(k)}\leq\varepsilon\norm k$ for $\norm k < \delta_2$.
 For $\norm h < \min(\delta_1, \delta_2/C)$ we get
 $\norm{k(h)}\leq C\norm h < \delta_2$, hence
-$\norm{s(k(h))}\leq\varepsilon\norm{k(h)}\leq\varepsilon C\norm h$. So
-the fourth term is $o(h)$ as well, and the linear map $Dg(b)\circ Df(a)$
-satisfies the definition of the differential of $g\circ f$ at $a$.
+\[
+  \norm{s\bigl(k(h)\bigr)}\leq\varepsilon\norm{k(h)}
+  \leq\varepsilon C\norm h .
+\]
+The constant $C$ does not depend on $\varepsilon$, and $\varepsilon$ is
+arbitrary; thus $s\bigl(k(h)\bigr) = o(h)$.
+
+\emph{Conclusion.} We have obtained
+\[
+  (g\circ f)(a + h) = (g\circ f)(a) + Dg(b)Df(a)h + o(h) ,
+\]
+where $h\mapsto Dg(b)Df(a)h$ is linear. Therefore, by
+\cref{differential:def:differential}, $g\circ f$ is differentiable at $a$
+with differential $Dg(b)\circ Df(a)$.
 \end{proof}
 
 Note where each differential is taken: $Df$ at the point $a$, and $Dg$
@@ -76,7 +108,88 @@ at the point $b = f(a)$ where $f$ has sent $a$, not at $a$ (in general the
 map $g$ is not even defined on $\Aff$). In one variable this is the familiar
 $(g\circ f)'(a) = g'\bigl(f(a)\bigr)\,f'(a)$: for $f(x) = x^2$ and
 $g(y) = \sin y$, $\frac{\dd}{\dd x}\sin(x^2) = \cos(x^2)\cdot2x$, with
-the cosine evaluated at $x^2$.
+the cosine evaluated at $x^2$. The next example shows the two points and the
+two differentials in the plane.
+
+\Needspace{24\baselineskip}
+\begin{example}[A velocity through two maps]
+\label{chain-rule-autodiff:ex:two-maps}
+On $\R^2$ let $f(x_1, x_2) = (x_1, x_1^2 + x_2)$ and
+$g(y_1, y_2) = (y_1y_2, y_2 - y_1)$, with
+\[
+  J_f = \begin{bmatrix}1 & 0\\2x_1 & 1\end{bmatrix},
+  \qquad
+  J_g = \begin{bmatrix}y_2 & y_1\\-1 & 1\end{bmatrix} .
+\]
+Start at $a = (1, 0)$ with the velocity $v_0 = (1, 0)$. Then $b = f(a) =
+(1, 1)$, and the velocity goes through the two maps as follows
+(\cref{chain-rule-autodiff:fig:two-maps}):
+\[
+  \begin{bmatrix}1 & 0\\2 & 1\end{bmatrix}
+  \begin{bmatrix}1\\0\end{bmatrix}
+  = \begin{bmatrix}1\\2\end{bmatrix},
+  \qquad
+  \begin{bmatrix}1 & 1\\-1 & 1\end{bmatrix}
+  \begin{bmatrix}1\\2\end{bmatrix}
+  = \begin{bmatrix}3\\1\end{bmatrix} :
+\]
+$Df(a)v_0 = (1, 2)$ and $Dg(b)(1, 2) = (3, 1)$.
+
+\emph{Check.} The curve $c(t) = (1 + t, 0)$ passes through $a$ at $t = 0$
+with velocity $v_0$. Its image by $g\circ f$ is
+$t\mapsto\bigl((1 + t)^3, (1 + t)^2 - (1 + t)\bigr)$, whose velocity
+$\bigl(3(1 + t)^2, 2(1 + t) - 1\bigr)$ is $(3, 1)$ at $t = 0$.
+
+Taking $Dg$ at $a$ instead of $b$ gives a wrong answer: $J_g$ at $(1, 0)$ is
+$\begin{bsmallmatrix}0 & 1\\-1 & 1\end{bsmallmatrix}$, which sends $(1, 2)$
+to $(2, 1)$.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.92]
+  % left: c(t) = (1 + t, 0), s = 1 + t in [0, 1.5]
+  \begin{scope}
+    \draw[->, gray] (-0.3,0) -- (2.6,0);
+    \draw[->, gray] (0,-0.5) -- (0,3.3);
+    \draw[bookaccent, very thick] (0,0) -- (1.5,0);
+    \draw[->, very thick, bookdef] (1,0.06) -- (2,0.06);
+    \fill (1,0) circle (2pt);
+    \node[below=2pt] at (1,0) {$a$};
+    \node[bookdef, above=1pt] at (1.5,0.06) {$v_0$};
+  \end{scope}
+  \draw[->, thick] (2.9,1.6) -- (3.7,1.6) node[midway, above] {$f$};
+  % middle: f(c(t)) = (s, s^2), velocity (1, 2) at (1, 1)
+  \begin{scope}[xshift=4.5cm]
+    \draw[->, gray] (-0.3,0) -- (2.6,0);
+    \draw[->, gray] (0,-0.5) -- (0,3.3);
+    \draw[bookaccent, very thick, domain=0:1.5, samples=40]
+      plot (\x, {\x*\x});
+    \draw[->, very thick, bookdef] (1,1) -- (2,3);
+    \fill (1,1) circle (2pt);
+    \node[anchor=north west, inner sep=2pt] at (1.05,1) {$b$};
+    \node[bookdef, anchor=west] at (1.95,2.55) {$Df(a)v_0$};
+  \end{scope}
+  \draw[->, thick] (8.5,1.6) -- (9.3,1.6) node[midway, above] {$g$};
+  % right: g(f(c(t))) = (s^3, s^2 - s), velocity (3, 1) at (1, 0)
+  \begin{scope}[xshift=10cm]
+    \draw[->, gray] (-0.3,0) -- (4.5,0);
+    \draw[->, gray] (0,-0.5) -- (0,3.3);
+    \draw[bookaccent, very thick, domain=0:1.5, samples=60]
+      plot ({\x*\x*\x}, {\x*\x - \x});
+    \draw[->, very thick, bookdef] (1,0) -- (4,1);
+    \fill (1,0) circle (2pt);
+    \node[below=2pt] at (1,0) {$g(b)$};
+    \node[bookdef, anchor=south] at (2.9,1.1) {$Dg(b)\,Df(a)v_0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{\Cref{chain-rule-autodiff:ex:two-maps}. The curve
+$c(t) = (1 + t, 0)$, $-1\leq t\leq\frac12$, and its images by $f$ and by
+$g\circ f$ (blue), with their velocities at $t = 0$ (green). The first
+velocity is transported by $Df(a)$, the second by $Dg(b)$; each differential
+is taken at the black point from which the velocity is drawn.}
+\label{chain-rule-autodiff:fig:two-maps}
+\end{figure}
 
 Neither hypothesis can be dropped. For $f(x) = x$ and $g(y) = \abs y$ at
 $a = 0$, the map $f$ is differentiable at $0$ and $g$ is not differentiable
@@ -96,6 +209,7 @@ $\lin g\circ\lin f$. The chain rule says that the statement survives when
 ``is affine'' is replaced by ``is affine up to $o(h)$''.
 \end{keyidea}
 
+\Needspace{9\baselineskip}
 \begin{corollary}[In coordinates]\label{chain-rule-autodiff:cor:jacobian}
 In frames of the three spaces, the Jacobian matrix of $g\circ f$ at $a$ is
 the product $J_g(b)\,J_f(a)$ of the Jacobian matrices: with coordinates
@@ -120,7 +234,8 @@ and the matrices of the differentials are the Jacobian matrices
 \label{chain-rule-autodiff:ex:jacobian}
 Let $f(r, \theta) = (r\cos\theta, r\sin\theta)$ and $g(x, y) = x^2 + 3y$.
 Then $J_g = [2x\ \ 3]$ and $J_f = \begin{bsmallmatrix}\cos\theta &
--r\sin\theta\\ \sin\theta & r\cos\theta\end{bsmallmatrix}$, so
+-r\sin\theta\\ \sin\theta & r\cos\theta\end{bsmallmatrix}$. At the point
+$f(r, \theta)$ the first coordinate is $x = r\cos\theta$, so
 \[
   J_{g\circ f} = [2r\cos\theta\ \ 3]\,J_f
   = \bigl[2r\cos^2\theta + 3\sin\theta\ \ \ -2r^2\cos\theta\sin\theta
@@ -149,11 +264,16 @@ directly gives the same row.
 
 \begin{proof}
 (1) By the chain rule $g\circ f$ is differentiable at every point, with
-$D(g\circ f)(a) = Dg(f(a))\circ Df(a)$. The map $a\mapsto Df(a)$ is
+$D(g\circ f)(a) = Dg(f(a))\circ Df(a)$. We show that this linear map depends
+continuously on $a$.
+
+The map $a\mapsto Df(a)$ is
 continuous by hypothesis, and so is $a\mapsto Dg(f(a))$, as the
 composition of the continuous maps $f$
-(\cref{differential:prop:first}) and $Dg$. The composition of linear
-maps is continuous as well: for $A, \tilde A\in L(V, W)$ and
+(\cref{differential:prop:first}) and $Dg$.
+
+It remains to see that $BA$ depends continuously on the pair of linear maps
+$(A, B)$. For $A, \tilde A\in L(V, W)$ and
 $B, \tilde B\in L(W, X)$, writing
 $\tilde B\tilde A - BA = \tilde B(\tilde A - A) + (\tilde B - B)A$,
 \[
@@ -162,9 +282,10 @@ $\tilde B\tilde A - BA = \tilde B(\tilde A - A) + (\tilde B - B)A$,
 \]
 which tends to $0$ when $\tilde A\to A$ and $\tilde B\to B$, since
 $\norm{\tilde B}$ then tends to $\norm B$. Therefore
-$a\mapsto D(g\circ f)(a)$ is continuous.
+$a\mapsto D(g\circ f)(a)$ is continuous, that is, $g\circ f$ is of class
+$C^1$.
 
-(2) $p = B\circ(f_1, f_2)$. The pair $(f_1, f_2)$ is differentiable at
+(2) We write $p$ as the composition $B\circ(f_1, f_2)$. The pair $(f_1, f_2)$ is differentiable at
 $a$, and its differential sends $h$ to the pair
 $\bigl(Df_1(a)h, Df_2(a)h\bigr)$ (\cref{differential:prop:first}(4));
 moreover $DB(u, v)(h_1, h_2) = B(h_1, v) + B(u, h_2)$
@@ -179,24 +300,43 @@ $(u, v) = (f_1(a), f_2(a))$ and $(h_1, h_2) = (Df_1(a)h, Df_2(a)h)$,
 $f^{-1}\circ f = \id_U$ at $a$ and $f\circ f^{-1} = \id_{\tilde U}$ at $b$ by
 the chain rule gives
 $D(f^{-1})(b)\circ Df(a) = \id_V$ and
-$Df(a)\circ D(f^{-1})(b) = \id_W$: the linear map $Df(a)$ has the
-two-sided inverse $D(f^{-1})(b)$. A linear isomorphism between $V$ and
+$Df(a)\circ D(f^{-1})(b) = \id_W$. Therefore the linear map $Df(a)$ is
+invertible, with inverse $D(f^{-1})(b)$. A linear isomorphism between $V$ and
 $W$ exists only if $\dim V = \dim W$.
 \end{proof}
 
+For two real functions, $B(u, v) = uv$ is the product of numbers, and
+(2) reads
+\[
+  \dd(f_1f_2)(a) = f_2(a)\,\dd f_1(a) + f_1(a)\,\dd f_2(a) .
+\]
+For instance, let $f_1(x, y) = x^2$ and $f_2(x, y) = y$ at $a = (1, 2)$. On
+rows, the formula gives $2\,[2\ \ 0] + 1\,[0\ \ 1] = [4\ \ 1]$, and the row
+$[2xy\ \ x^2]$ of the partial derivatives of $x^2y$ is indeed $[4\ \ 1]$ at
+$(1, 2)$.
+
+For (3), take $f(x) = x^2$ on $(0, \infty)$, with $f'(3) = 6$. Its inverse
+$y\mapsto\sqrt y$ has at $f(3) = 9$ the derivative
+$1/(2\sqrt9) = \frac16 = f'(3)^{-1}$.
+
 \begin{pitfall}[The inverse must be assumed differentiable]
 In \cref{chain-rule-autodiff:cor:consequences}(3) the differentiability
-of $f^{-1}$ is a hypothesis, not a conclusion. The function $f(x) = x^3$
+of $f^{-1}$ is a hypothesis, not a conclusion.
+
+The function $f(x) = x^3$
 is a bijection of $\R$ onto itself, differentiable everywhere, with
 $f'(0) = 0$. Its inverse $f^{-1}(y) = y^{1/3}$ is not differentiable at
 $0 = f(0)$: the quotient $\bigl(f^{-1}(y) - f^{-1}(0)\bigr)/y = y^{-2/3}$
 has no finite limit as $y\to0$. This agrees with item~(3): if $f^{-1}$
-were differentiable at $0$, $f'(0)$ would be invertible. That for a map of
-class $C^1$ an invertible differential is also \emph{sufficient}, near the
-point, is the inverse function theorem (\cref{ch:inverse-implicit}).
+were differentiable at $0$, the number $f'(0)$ would be invertible, that is,
+not $0$.
+
+So an invertible differential is necessary for a differentiable
+inverse. For a map of class $C^1$ it is also \emph{sufficient}, near the
+point: this is the inverse function theorem (\cref{ch:inverse-implicit}).
 \end{pitfall}
 
-\begin{example}\label{chain-rule-autodiff:ex:first}
+\begin{example}[Three uses of the chain rule]\label{chain-rule-autodiff:ex:first}
 \begin{enumerate}
   \item \emph{The norm of an inner product space.} Away from $0$,
         $\norm x = \sqrt{q(x)}$ with $q(x) = \inner xx$ and
@@ -209,14 +349,20 @@ point, is the inverse function theorem (\cref{ch:inverse-implicit}).
           = \frac{2\inner xh}{2\norm x}
           = \frac{\inner xh}{\norm x} .
         \]
+        For the dot product of $\R^2$ and $x = (3, 4)$, of norm $5$, the
+        row of $\dd(\norm\cdot)(x)$ is $[\frac35\ \ \frac45]$: moving $x$ by
+        $(0.01, 0)$ should lengthen it by about $0.006$, and
+        $\norm{(3.01, 4)}\approx5.00601$.
+
         At $x = 0$ the norm of a space $V\neq\{0\}$ is not differentiable
         (\cref{differential:exr:2}), and the formula has no meaning.
   \item \emph{Along a curve.} If $c$ is a differentiable curve in $U$ and
         $L:U\to\R$ is differentiable, then
         $(L\circ c)'(t) = \dd L(c(t))\bigl(c'(t)\bigr)$: the rate of
         change of the loss along a trajectory is the covector of the loss
-        applied to the velocity (\cref{differential:thm:velocity}). For a
-        differentiable curve $t\mapsto A(t)$ of invertible matrices, this
+        applied to the velocity (\cref{differential:thm:velocity}).
+
+        Another example: for a differentiable curve $t\mapsto A(t)$ of invertible matrices, this
         and \cref{differential:prop:det} give \emph{Jacobi's formula}
         $\frac{\dd}{\dd t}\det A(t)
         = \det A(t)\,\tr\bigl(A(t)^{-1}A'(t)\bigr)$.
@@ -231,9 +377,11 @@ point, is the inverse function theorem (\cref{ch:inverse-implicit}).
           \dd f(x)(h) = \dd q(Ax - b)(Ah) = \inner{Ax - b}{Ah}
           = \inner{\adj A(Ax - b)}h .
         \]
-        The covector $\dd f(x)$ is $R_V\bigl(\adj A(Ax - b)\bigr)$. This
-        is the origin of the vector $\adj A(Ax - b)$ in the gradient
-        iteration of \cref{ch:inner-products,ch:spectral-svd}.
+        In terms of the Riesz map $R_V$ of $V$, which sends $u$ to
+        $\inner u\cdot$ (\cref{inner-products:thm:riesz}), the covector
+        $\dd f(x)$ is $R_V\bigl(\adj A(Ax - b)\bigr)$. This
+        is where the vector $\adj A(Ax - b)$ of the gradient
+        iteration of \cref{ch:inner-products,ch:spectral-svd} comes from.
 \end{enumerate}
 \end{example}
 
@@ -260,8 +408,35 @@ By definition of the dual operator the two are linked by
 \begin{equation}\label{chain-rule-autodiff:eq:pairing}
   \bigl(\dual{Df(a)}\psi\bigr)(v) = \psi\bigl(Df(a)v\bigr) :
 \end{equation}
-pulling $\psi$ back and applying it to $v$ gives the same number as
-pushing $v$ forward and applying $\psi$ to it.
+pulling $\psi$ back and applying the result to $v$ gives the same number as
+pushing $v$ forward and applying $\psi$ to the result.
+\Cref{duality:fig:pullback} (p.~\pageref{duality:fig:pullback}) shows this
+equality with level sets: $v$ crosses as many levels of the pulled-back
+covector as its image crosses levels of $\psi$.
+
+\begin{example}[Both operations at one point]
+\label{chain-rule-autodiff:ex:push-pull}
+Let $f(r, \theta) = (r\cos\theta, r\sin\theta)$ and $a = (2, 0)$. By
+\cref{chain-rule-autodiff:ex:jacobian}, $f(a) = (2, 0)$ and
+$J_f(a) = \begin{bsmallmatrix}1 & 0\\0 & 2\end{bsmallmatrix}$.
+\begin{itemize}
+  \item The push-forward of the velocity $v = (1, 1)$ is
+        $Df(a)v = (1, 2)$.
+  \item The pull-back of the covector $\psi$ with row $[4\ \ 3]$ has the row
+        \[
+          [4\ \ 3]\begin{bmatrix}1 & 0\\0 & 2\end{bmatrix} = [4\ \ 6] .
+        \]
+\end{itemize}
+The two numbers of \eqref{chain-rule-autodiff:eq:pairing} agree: the
+pulled-back covector gives $4\cdot1 + 6\cdot1 = 10$ on $v$, and $\psi$ gives
+$4\cdot1 + 3\cdot2 = 10$ on $(1, 2)$.
+
+The covector $\psi$ is not chosen at random. It is the differential at
+$(2, 0)$ of the function $g(x, y) = x^2 + 3y$ of
+\cref{chain-rule-autodiff:ex:jacobian}, with row $[2x\ \ 3]$, and $[4\ \ 6]$
+is the row found there for $g\circ f$, evaluated at $r = 2$, $\theta = 0$.
+This is a general fact, (3) of the next proposition.
+\end{example}
 
 \begin{proposition}[The two readings of the chain rule]
 \label{chain-rule-autodiff:prop:two-readings}
@@ -280,17 +455,22 @@ With the hypotheses of \cref{chain-rule-autodiff:thm:chain}:
 \end{proposition}
 
 \begin{proof}
-(1) is the chain rule applied to $v$. (2) is its dual: the dual of a
+(1) is the chain rule applied to $v$.
+
+(2) By the chain rule $D(g\circ f)(a) = Dg(b)\circ Df(a)$, and the dual of a
 composition is the composition of the duals in reverse order
-(\cref{duality:prop:rules}). (3)
-$\dd(g\circ f)(a) = \dd g(b)\circ Df(a)$ is the definition of
-$\dual{Df(a)}\,\dd g(b)$, and a dual operator acts on rows by
-multiplication on the right (\cref{duality:thm:transpose}).
+(\cref{duality:prop:rules}); hence
+$\dual{D(g\circ f)(a)} = \dual{Df(a)}\,\dual{Dg(b)}$.
+
+(3) By the chain rule $\dd(g\circ f)(a) = \dd g(b)\circ Df(a)$, and this
+composition is $\dual{Df(a)}\,\dd g(b)$ by the definition of the pull-back.
+A dual operator acts on rows by multiplication on the right by the matrix of
+the operator (\cref{duality:thm:transpose}), which gives the formula on rows.
 \end{proof}
 
 \begin{figure}[ht]
 \centering
-\begin{tikzcd}[row sep=large, column sep=huge]
+\begin{tikzcd}[row sep=normal, column sep=huge]
   U \arrow[r, "f"] & \tilde U \arrow[r, "g"] & \mathcal C
     & \text{points} \\
   V \arrow[r, "Df(a)"] & W \arrow[r, "Dg(b)"] & X
@@ -308,11 +488,14 @@ of the middle row, which is why its arrows are reversed.}
 A velocity answers the question ``if the input moves like this, how does
 the output move?'', and the answer is found by following the computation
 (\cref{chain-rule-autodiff:fig:three-rows}).
+
 A covector on the output is a measurement of the output, for instance the
 sensitivity of a loss to each output coordinate; pulled back, it becomes
 the corresponding measurement of the input: ``how sensitive is the loss to
 each input coordinate?''. This answer is found by going against the
-computation. Vectors cannot be pulled back and covectors cannot be pushed
+computation.
+
+Vectors cannot be pulled back and covectors cannot be pushed
 forward, because $Df(a)$ is not invertible in general.
 \end{intuition}
 
@@ -345,15 +528,24 @@ The literature on automatic differentiation calls reverse mode the
 $x$''. In the vocabulary of this book (\cref{duality:tab:notation}),
 $\bar x$ is the row of components of a pulled-back covector, and the
 operator at work is the dual operator $\dual{Df(a)}$, whose matrix is the
-transpose $J^\top$ (\cref{duality:thm:transpose}). It is not the adjoint
-$\adj{Df(a)}$ of \cref{ch:inner-products}: no inner product has been
-chosen. Likewise the ``vector'' of a vector--Jacobian product is a
+transpose $J^\top$ (\cref{duality:thm:transpose}). This operator is not the
+adjoint $\adj{Df(a)}$ of \cref{ch:inner-products}: no inner product has been
+chosen.
+
+Likewise the ``vector'' of a vector--Jacobian product is a
 covector. The transpose in backpropagation comes from storing rows as
 columns, not from a metric.
 \end{pitfall}
 
 \section{Forward mode and reverse mode}
 \label{chain-rule-autodiff:sec:modes}
+
+By the chain rule, the Jacobian matrix of a long composition is a product of
+matrices. In which order should the product be computed, and is the whole
+matrix needed at all? The two answers below are the two modes of automatic
+differentiation. Forward mode computes the product of the Jacobian matrix by a
+column, and reverse mode the product of a row by the Jacobian matrix; neither
+needs to form the Jacobian matrix.
 
 Let $f = f_N\circ\dots\circ f_1$ be a composition of differentiable maps
 between open subsets of affine spaces $\Aff_0,\dots,\Aff_N$ with directions
@@ -383,13 +575,48 @@ $a_{k-1}$.
 
 \begin{proof}
 (1) By the recursion, $v_N = J_Nv_{N-1} = J_NJ_{N-1}v_{N-2} = \dots
-= J_N\cdots J_1v = Df(a_0)v$. (2) By the recursion,
+= J_N\cdots J_1v = Df(a_0)v$.
+
+(2) By the recursion,
 $\psi_0 = \dual{J_1}\psi_1 = \dual{J_1}\dual{J_2}\psi_2 = \dots
 = \dual{J_1}\cdots\dual{J_N}\psi$, and the dual of a composition is the
 composition of the duals in the reverse order
 (\cref{duality:prop:rules}):
 $\dual{J_1}\cdots\dual{J_N} = \dual{(J_N\cdots J_1)} = \dual{Df(a_0)}$.
 \end{proof}
+
+\begin{example}[Both modes by hand]\label{chain-rule-autodiff:ex:hand}
+Let $f = f_2\circ f_1$ with
+$f_1(x_1, x_2) = (x_1x_2,\ x_1 - x_2)$ and
+$f_2(u_1, u_2) = u_1^2 + 3u_2$, at $a_0 = (2, 1)$. The evaluation gives
+$a_1 = (2, 1)$ and $a_2 = 7$, and
+\[
+  J_1 = \begin{bmatrix}x_2 & x_1\\1 & -1\end{bmatrix}_{(2, 1)}
+      = \begin{bmatrix}1 & 2\\1 & -1\end{bmatrix},
+  \qquad
+  J_2 = \begin{bmatrix}2u_1 & 3\end{bmatrix}_{(2, 1)}
+      = \begin{bmatrix}4 & 3\end{bmatrix} .
+\]
+\emph{Forward mode} with $v_0 = (1, 0)$: $v_1 = J_1v_0 = (1, 1)$ and
+$v_2 = J_2v_1 = 4\cdot1 + 3\cdot1 = 7$. A second pass with $v_0 = (0, 1)$
+gives $v_1 = (2, -1)$ and $v_2 = 4\cdot2 + 3\cdot(-1) = 5$. Two passes, one
+partial derivative each.
+
+\emph{Reverse mode} with the covector $\psi_2$ of row $[\psi_2] = [1]$:
+$[\psi_1] = [1]J_2 = [4\ \ 3]$ and
+\[
+  [\psi_0] = [\psi_1]J_1
+  = \begin{bmatrix}4 & 3\end{bmatrix}
+    \begin{bmatrix}1 & 2\\1 & -1\end{bmatrix}
+  = \begin{bmatrix}4 + 3 & 8 - 3\end{bmatrix}
+  = \begin{bmatrix}7 & 5\end{bmatrix} .
+\]
+One pass gives the whole row $[\dd f(a_0)] = [7\ \ 5]$.
+
+\emph{Check.} Expanding, $f(x) = (x_1x_2)^2 + 3(x_1 - x_2)
+= x_1^2x_2^2 + 3x_1 - 3x_2$, with the partial derivatives
+$2x_1x_2^2 + 3 = 7$ and $2x_1^2x_2 - 3 = 5$ at $(2, 1)$.
+\end{example}
 
 % the text and its figure are kept on one page
 \par\medskip\noindent
@@ -450,32 +677,6 @@ produced and stored the intermediate points on which the $J_k$ depend.}
 \end{minipage}
 \par\medskip
 
-\begin{example}[Both modes by hand]\label{chain-rule-autodiff:ex:hand}
-Let $f = f_2\circ f_1$ with
-$f_1(x_1, x_2) = (x_1x_2,\ x_1 - x_2)$ and
-$f_2(u_1, u_2) = u_1^2 + 3u_2$, at $a_0 = (2, 1)$. The evaluation gives
-$a_1 = (2, 1)$ and $a_2 = 7$, and
-\[
-  J_1 = \begin{bmatrix}x_2 & x_1\\1 & -1\end{bmatrix}_{(2, 1)}
-      = \begin{bmatrix}1 & 2\\1 & -1\end{bmatrix},
-  \qquad
-  J_2 = \begin{bmatrix}2u_1 & 3\end{bmatrix}_{(2, 1)}
-      = \begin{bmatrix}4 & 3\end{bmatrix} .
-\]
-\emph{Forward mode} with $v_0 = (1, 0)$: $v_1 = J_1v_0 = (1, 1)$ and
-$v_2 = J_2v_1 = 7$. A second pass with $v_0 = (0, 1)$ gives
-$v_1 = (2, -1)$ and $v_2 = 5$. Two passes, one partial derivative each.
-
-\emph{Reverse mode} with the covector $\psi_2$ of row $[\psi_2] = [1]$:
-$[\psi_1] = [1]J_2 = [4\ \ 3]$ and
-$[\psi_0] = [4\ \ 3]J_1 = [7\ \ 5]$. One pass gives the whole row
-$[\dd f(a_0)] = [7\ \ 5]$.
-
-Indeed
-$f(x) = x_1^2x_2^2 + 3x_1 - 3x_2$ has the partial derivatives
-$2x_1x_2^2 + 3 = 7$ and $2x_1^2x_2 - 3 = 5$ at $(2, 1)$.
-\end{example}
-
 \begin{proposition}[What one pass gives]\label{chain-rule-autodiff:prop:cost}
 Let $J$ be the $m\times n$ Jacobian matrix of $f$ at $a_0$.
 \begin{enumerate}
@@ -489,13 +690,17 @@ Let $J$ be the $m\times n$ Jacobian matrix of $f$ at $a_0$.
 \end{proposition}
 
 \begin{proof}
-By \cref{chain-rule-autodiff:prop:modes}, a forward pass with $v = e_j$
+(1) By \cref{chain-rule-autodiff:prop:modes}, a forward pass with $v = e_j$
 returns $Df(a_0)e_j$, whose column is $J[e_j]$: the product of $J$ by the
 column with a $1$ in position $j$ and zeros elsewhere, that is, the $j$th
-column of $J$. A reverse pass with $\psi = e_i^*$ returns
+column of $J$.
+
+(2) A reverse pass with $\psi = e_i^*$ returns
 $\dual{Df(a_0)}e_i^*$, whose row is $[e_i^*]J$: the product of the row
-with a $1$ in position $i$ by $J$, that is, the $i$th row of $J$. For
-$m = 1$ the matrix $J$ is the single row $[\dd f(a_0)]$ of the $n$
+with a $1$ in position $i$ and zeros elsewhere by $J$, that is, the $i$th
+row of $J$.
+
+(3) For $m = 1$ the matrix $J$ is the single row $[\dd f(a_0)]$ of the $n$
 partial derivatives (\cref{differential:sec:covector}).
 \end{proof}
 
@@ -515,11 +720,14 @@ reverse mode is memory: the intermediate points must be kept, or computed
 again when the covector reaches them, which costs time instead.
 
 \begin{mlthread}[Machine learning: why training uses reverse mode]
-A loss is a function of $n$ parameters with $m = 1$. With $n = 10^8$,
+A loss is a function of $n$ parameters with values in $\R$: $m = 1$. With
+$n = 10^8$,
 forward mode would need $10^8$ passes to produce what reverse mode
 produces in one: a pass with $v$ returns the single number $\dd L(a)(v)$,
 and a covector on a space of dimension $n$ is determined by its values on
-$n$ linearly independent vectors, not by fewer. At the scale of present
+$n$ linearly independent vectors, not by fewer.
+
+At the scale of present
 networks, training with exact partial derivatives relies on reverse mode.
 
 Forward mode remains the right tool when the roles are exchanged:
@@ -547,11 +755,26 @@ $\sigma_k$ applies a function $s_k:\R\to\R$ of class $C^1$ to each
 coordinate (for the last layer it may be the identity). We write
 $s_k'(z_k)$ for the tuple of the numbers $s_k'\bigl((z_k)_i\bigr)$,
 $i = 1,\dots,d_k$. The loss is
-$L = \ell(a_N)$ for a differentiable $\ell:\R^{d_N}\to\R$. The parameters
-are $\theta = (W_1, b_1,\dots,W_N, b_N)$, and for fixed $x$ the loss is a
-differentiable function $L(\theta)$: it is a composition of
+$\ell(a_N)$ for a differentiable $\ell:\R^{d_N}\to\R$.
+
+The parameters are $\theta = (W_1, b_1,\dots,W_N, b_N)$. For a fixed input
+$x$ the loss is a function $L$ of the parameters, $L(\theta) = \ell(a_N)$.
+The function $L$ is differentiable: it is a composition of
 differentiable maps (\cref{chain-rule-autodiff:thm:chain}), the products
-$W_ka_{k-1}$ being bilinear (\cref{differential:prop:bilinear}).
+$W_ka_{k-1}$ being bilinear in $(W_k, a_{k-1})$
+(\cref{differential:prop:bilinear}).
+
+We look for the covector $\dd L(\theta)$. In \cref{chain-rule-autodiff:prop:modes}
+the variable enters at the beginning of the chain only; here a part
+$(W_k, b_k)$ of the parameters enters at every layer. But $W_k$ and $b_k$ act
+on the loss only through $z_k$. So it is enough to know, for every layer, the
+covector that says how the loss reacts to a change of $z_k$. One reverse pass
+gives all these covectors, and the partial derivatives with respect to $W_k$
+and $b_k$ are read off from them.
+
+In the theorem, $\delta_k$ is the row of
+the covector at $z_k$, and $(H_1, \beta_1,\dots,H_N, \beta_N)$ is an increment
+of $\theta$: $H_k$ is a $d_k\times d_{k-1}$ matrix and $\beta_k\in\R^{d_k}$.
 
 \begin{theorem}[Backpropagation]\label{chain-rule-autodiff:thm:backprop}
 After the evaluation of the network, define for $k = N,\dots,1$ the rows
@@ -576,6 +799,10 @@ In components,
 \end{theorem}
 
 \begin{proof}
+Step~1 shows that $\delta_k$ is the row of the differential of the loss as a
+function of $z_k$; Step~2 pulls this covector back to the parameters
+$(W_k, b_k)$; Step~3 reads the components.
+
 \emph{Step 1: the rows $\delta_k$.} For each $k$, let
 $\Lambda_k:\R^{d_k}\to\R$ be the loss as a function of the value $z$ given
 to $z_k$, the later parameters being fixed:
@@ -600,17 +827,34 @@ $z_{k-1}$ is
 \]
 
 \emph{Step 2: the parameters.} The differential $\dd L(\theta)$ is linear in
-the increment, so it is the sum of its values on the increments that change
-one layer only. As a function of $(W_k, b_k)$ alone,
-$L = \Lambda_k(W_ka_{k-1} + b_k)$, where $a_{k-1}$ does not depend on
-$(W_k, b_k)$. The map $(W_k, b_k)\mapsto W_ka_{k-1} + b_k$ is linear, so
-its differential is $(H_k, \beta_k)\mapsto H_ka_{k-1} + \beta_k$, and by
-the chain rule the corresponding term is
-$\delta_k(H_ka_{k-1} + \beta_k)$. This is indeed the value of $\dd
-L(\theta)$ on the increment $(0,\dots,H_k,\beta_k,\dots,0)$: both are the
-derivative at $t = 0$ of $t\mapsto L(\theta + t(0,\dots,H_k,\beta_k,\dots,
-0))$ (\cref{differential:cor:directional}). Its coefficient on $(\beta_k)_i$ is
-$(\delta_k)_i$ and on $(H_k)_{ij}$ it is $(\delta_k)_i(a_{k-1})_j$.
+the increment, so it is the sum of its values on the increments
+$\Theta_k = (0,\dots,H_k, \beta_k,\dots,0)$ that change one layer only.
+
+Fix $k$ and let only $(W_k, b_k)$ vary. The value $a_{k-1}$ does not depend
+on $(W_k, b_k)$, and the loss is $\Lambda_k(W_ka_{k-1} + b_k)$. The map
+$(W_k, b_k)\mapsto W_ka_{k-1} + b_k$ is linear, so its differential is
+$(H_k, \beta_k)\mapsto H_ka_{k-1} + \beta_k$. By the chain rule and Step~1,
+the differential of the loss as a function of $(W_k, b_k)$ alone is therefore
+\[
+  (H_k, \beta_k)\mapsto\delta_k\bigl(H_ka_{k-1} + \beta_k\bigr) .
+\]
+This number is the value $\dd L(\theta)(\Theta_k)$, because both are the
+derivative at $t = 0$ of $t\mapsto L(\theta + t\,\Theta_k)$
+(\cref{differential:cor:directional}). Summing over $k$ gives the formula
+for $\dd L(\theta)$.
+
+\emph{Step 3: the components.} The product of the row $\delta_k$ by a column
+is a sum over $i$, and
+$(H_ka_{k-1})_i = \sum_j(H_k)_{ij}(a_{k-1})_j$, so
+\[
+  \delta_k\bigl(H_ka_{k-1} + \beta_k\bigr)
+  = \sum_{i,j}(\delta_k)_i(a_{k-1})_j\,(H_k)_{ij}
+  + \sum_i(\delta_k)_i\,(\beta_k)_i .
+\]
+The partial derivative of $L$ with respect to $(W_k)_{ij}$ is the coefficient
+of $(H_k)_{ij}$, that is, $(\delta_k)_i(a_{k-1})_j$, and the partial
+derivative with respect to $(b_k)_i$ is the coefficient $(\delta_k)_i$ of
+$(\beta_k)_i$.
 \end{proof}
 
 \begin{example*}[A small network by hand]\pagelabel{chain-rule-autodiff:exs:network}
@@ -626,6 +870,7 @@ $\ell(a) = \frac12(a - y)^2$ for the target $y = 1$. Let
 \emph{Forward pass.} $z_1 = W_1a_0 + b_1 = (1, 1)$,
 $a_1 = (1^2, 1^2) = (1, 1)$, $z_2 = a_2 = W_2a_1 + b_2 = 1 + 3 = 4$ and
 $L = \frac12(4 - 1)^2 = 4.5$.
+
 \emph{Backward pass.} $[\dd\ell(a_2)] = [a_2 - y] = [3]$ and $s_2' = 1$,
 so $\delta_2 = [3]$. Then, with
 $s_1'(z_1) = \bigl(2(z_1)_1, 2(z_1)_2\bigr) = (2, 2)$,
@@ -643,14 +888,15 @@ the array $(6, 18)$; and
 $\partial L/\partial(W_1)_{ij} = (\delta_1)_i(a_0)_j$: the array
 $\begin{bsmallmatrix}6\cdot1 & 6\cdot2\\18\cdot1 & 18\cdot2
 \end{bsmallmatrix} = \begin{bsmallmatrix}6 & 12\\18 & 36
-\end{bsmallmatrix}$. \emph{Check of one entry.} Replace $(W_1)_{11} = 1$
+\end{bsmallmatrix}$.
+
+\emph{Check of one entry.} Replace $(W_1)_{11} = 1$
 by $w$ and keep everything else: $z_1 = (w, 1)$, $a_1 = (w^2, 1)$,
 $a_2 = w^2 + 3$ and $L = \frac12(w^2 + 2)^2$, whose derivative
 $(w^2 + 2)\cdot2w$ equals $6$ at $w = 1$, the entry found above.
 \end{example*}
 
-\medskip
-Several remarks are in order.
+Several remarks on the theorem follow.
 \begin{itemize}
   \item \emph{It is reverse mode.} The recursion for $\delta_k$ is that
         of \cref{chain-rule-autodiff:prop:modes}(2): a row multiplied on
@@ -664,13 +910,24 @@ Several remarks are in order.
         and $W_k^\top$ is the matrix of $\dual{W_k}$.
   \item \emph{The array for $W_k$ is an outer product.} The partial
         derivatives with respect to $W_k$ form the $d_k\times d_{k-1}$
-        array $\delta_k^\top a_{k-1}^\top$, of rank at most one for a
-        single example (it is zero if $\delta_k$ or $a_{k-1}$ is zero), and
-        of rank at most the batch size for a batch. As a
-        linear form on matrices it is
-        $H\mapsto\delta_kHa_{k-1} = \tr(a_{k-1}\delta_k\,H)$: the
-        transpose between $a_{k-1}\delta_k$ and the stored array is the
-        one of \cref{differential:rem:frobenius}.
+        array $\delta_k^\top a_{k-1}^\top$, a column times a row. In the
+        example above,
+        \[
+          \delta_1^\top a_0^\top
+          = \begin{bmatrix}6\\18\end{bmatrix}
+            \begin{bmatrix}1 & 2\end{bmatrix}
+          = \begin{bmatrix}6 & 12\\18 & 36\end{bmatrix} .
+        \]
+        For a single example this array has rank at most one (it is zero if
+        $\delta_k$ or $a_{k-1}$ is zero). For a batch, the arrays of the
+        examples are added, and the rank is at most the batch size.
+
+        The array represents the linear form on matrices
+        $H\mapsto\delta_kHa_{k-1}$. This number is the trace of the
+        $1\times1$ matrix $\delta_kHa_{k-1}$, equal to
+        $\tr(a_{k-1}\delta_k\,H)$ since $\tr(AB) = \tr(BA)$: the
+        stored array is the transpose of the matrix $a_{k-1}\delta_k$, as in
+        \cref{differential:rem:frobenius}.
   \item \emph{The cost} is one forward pass and one backward pass of the
         same order, whatever the number of parameters.
   \item \emph{ReLU.} The proof uses only that each $s_k$ is differentiable
@@ -686,11 +943,13 @@ Several remarks are in order.
 After \texttt{loss.backward()}, each parameter tensor holds in
 \texttt{.grad} an array of the same shape: the components of the covector
 $\dd L(\theta)$ in the dual of the basis in which the parameters are
-stored. Nothing metric has happened so far. The optimizer step
+stored. Nothing metric has happened so far.
+
+The optimizer step
 \texttt{p -= lr * p.grad} then subtracts these components from the
 coordinates of the parameters. This treats a covector as a displacement:
 it applies the Riesz map of the dot product of the stored coordinates,
-without saying so. It is the update \eqref{duality:eq:gd}, which in general
+without saying so. The step is the update \eqref{duality:eq:gd}, which in general
 changes when the parameters are stored in another basis
 (\cref{duality:prop:gd}). Choosing that inner product on purpose is the
 subject of \cref{ch:gradient-hessian,ch:natural-gradient}.
@@ -705,7 +964,9 @@ norms,
   \max_i\abs{s_{k-1}'\bigl((z_{k-1})_i\bigr)} ,
 \]
 where $\norm{W_k}$ is the largest singular value of $W_k$
-(\cref{spectral-svd:cor:svd}). Through many layers the norm of the
+(\cref{spectral-svd:cor:svd}).
+
+Through many layers the norm of the
 covector is bounded by a product of such factors: it shrinks geometrically
 if they all stay below a constant $c < 1$ (saturated activations, small
 weights), and it may grow geometrically if they are above $1$.
@@ -742,14 +1003,25 @@ $\phi(\Sigma(v_1, v_2)) = \phi(v_1) + \phi(v_2)
 \end{proof}
 
 \begin{example}[A variable used twice]\label{chain-rule-autodiff:ex:copy}
-In $g(x) = x\cdot\sin x$, the value $x$ is copied to the two factors:
-$g(x) = G(x, x)$ with $G(x_1, x_2) = x_1\sin x_2$. Start from the
-covector $1$ on the output. The product $x_1\cdot u$, with $u = \sin x_2$,
-sends back $u = \sin x$ to its first argument $x_1$ and $x_1 = x$ to its
-second argument $u$; the sine then pulls $x$ back to $x\cos x_2 = x\cos x$
-on $x_2$. So one covector comes back along each copy, $\sin x$ along the
-first and $x\cos x$ along the second, and reverse mode adds them at the
-fork: $g'(x) = \sin x + x\cos x$.
+In $g(x) = x\sin x$, the value $x$ is copied to the two factors:
+$g(x) = G(x, x)$ with $G(x_1, x_2) = x_1\sin x_2$. The computation has three
+operations: the copy $x\mapsto(x_1, x_2) = (x, x)$, the sine
+$u = \sin x_2$ and the product $y = x_1u$. Reverse mode goes through them
+in the opposite order, starting from the covector $1$ on the output $y$. A
+covector on $\R$ has one component, and we write only this number.
+\begin{itemize}
+  \item \emph{The product.} The differential of $(x_1, u)\mapsto x_1u$ is
+        $(h, k)\mapsto u\,h + x_1\,k$. So the covector $1$ is pulled back to
+        $u = \sin x$ on $x_1$ and to $x_1 = x$ on $u$.
+  \item \emph{The sine.} The differential of $x_2\mapsto\sin x_2$ is
+        $h\mapsto(\cos x_2)\,h$. So the covector $x$ on $u$ is pulled back to
+        $x\cos x_2 = x\cos x$ on $x_2$.
+  \item \emph{The copy.} One covector has come back along each copy:
+        $\sin x$ along the first and $x\cos x$ along the second. By
+        \cref{chain-rule-autodiff:lem:copy}(1) they are added.
+\end{itemize}
+The result is $g'(x) = \sin x + x\cos x$, as the product rule of one variable
+says.
 \end{example}
 
 \begin{proposition}[A value used twice]\label{chain-rule-autodiff:prop:fanout}
@@ -773,8 +1045,20 @@ $\dd G(a, a)$. Explicitly, for $h\in V$, by linearity of $\dd G(a, a)$,
   \dd g(a)(h) = \dd G(a, a)(h, h)
   = \dd G(a, a)(h, 0) + \dd G(a, a)(0, h)
   = \partial_1G(a, a)(h) + \partial_2G(a, a)(h) .
+  \qedhere
 \]
 \end{proof}
+
+A value used $T$ times is treated in the same way. If
+$G:U\times\dots\times U\to\R$ ($T$ factors) is differentiable at
+$(a,\dots,a)$ and $g(x) = G(x,\dots,x)$, then
+\[
+  \dd g(a)(h) = \dd G(a,\dots,a)(h,\dots,h)
+  = \sum_{i=1}^T\partial_iG(a,\dots,a)(h) ,
+\]
+where $\partial_iG(a,\dots,a)(h)$ is the value of $\dd G(a,\dots,a)$ on
+$(0,\dots,h,\dots,0)$, with $h$ in position $i$: the increment
+$(h,\dots,h)$ is the sum of these $T$ increments.
 
 \begin{keyidea}
 In reverse mode, where the computation forks, the covectors add; where the
@@ -791,8 +1075,7 @@ This is the rule applied by a reverse-mode library on the graph of the
 operations it has recorded. Each elementary operation comes with its
 pull-back (\cref{chain-rule-autodiff:tab:local}), the nodes are visited in
 the reverse of the order of evaluation, and contributions are accumulated
-by addition. \Cref{chain-rule-autodiff:fig:graph} shows it on
-\cref{chain-rule-autodiff:ex:hand}, where each input is used twice.
+by addition.
 \par\medskip
 {\centering\small
 \begin{tabular}{@{}lll@{}}
@@ -813,6 +1096,14 @@ $\sigma$ on each coordinate & $h\mapsto\diag(s'(x))h$
 \captionof{table}{Elementary operations with their differentials and pull-backs.}
 \label{chain-rule-autodiff:tab:local}
 \end{minipage}
+
+\Needspace{20\baselineskip}
+\Cref{chain-rule-autodiff:fig:graph} shows the rule on the function of
+\cref{chain-rule-autodiff:ex:hand}, cut into elementary operations. The bar on
+a variable denotes the component of the covector that has come back to it:
+$\bar p$ is the partial derivative of the output $y$ with respect to the
+intermediate value $p$. Each input is used twice, so two contributions are
+added in $\bar x_1$ and in $\bar x_2$.
 
 \begin{figure}[H]
 \centering
@@ -864,10 +1155,11 @@ of two contributions.}
         (\cref{chain-rule-autodiff:prop:fanout}). For a recurrent network
         this is \emph{backpropagation through time}.
   \item \emph{Accumulation.} In PyTorch, \texttt{backward()} adds to
-        \texttt{.grad} instead of overwriting it. Calling it for two
-        losses yields the covector of their sum, which is correct since
-        $\dd(L_1 + L_2) = \dd L_1 + \dd L_2$, and it is the reason why
-        \texttt{zero\_grad()} must be called between steps.
+        \texttt{.grad} instead of overwriting it. Calling
+        \texttt{backward()} for two losses yields the covector of their sum,
+        which is correct since $\dd(L_1 + L_2) = \dd L_1 + \dd L_2$. It is
+        also the reason why \texttt{zero\_grad()} must be called between
+        steps.
   \item \emph{Detaching.} \texttt{detach()} cuts an edge of the graph:
         the value is used, and no covector is pulled back through it. The
         result is the differential of a different function, in which that
@@ -891,17 +1183,23 @@ class $C^1$: a local converse of
 \paragraph{Sources.} The chain rule is Theorem~6.2 of Chapter~3 of
 Loomis and Sternberg, \emph{Advanced Calculus}, proved with the calculus
 of $o$ and $O$ as here; their Theorem~8.4 is the product rule for a
-bounded bilinear map. Hubbard and Hubbard give the rules of
+bounded bilinear map.
+
+Hubbard and Hubbard give the rules of
 differentiation in Theorem~1.8.1 and the chain rule in Theorem~1.8.3 of
 \emph{Vector Calculus, Linear Algebra, and Differential Forms}. The dual
 statement does not appear next to these theorems; both books meet it later,
-as the pull-back of differential forms. Neither treats automatic
-differentiation, for which the reference is A.~Griewank and A.~Walther, \emph{Evaluating
+as the pull-back of differential forms.
+
+Neither book treats automatic differentiation, for which the reference is
+A.~Griewank and A.~Walther, \emph{Evaluating
 Derivatives}, 2nd ed., SIAM, 2008, whose \S3.3 is entitled ``Cheap
-Gradient Principle with Examples''; a survey for machine learning is
+Gradient Principle with Examples''. A survey for machine learning is
 A.~G.~Baydin, B.~A.~Pearlmutter, A.~A.~Radul and J.~M.~Siskind, Automatic
 differentiation in machine learning: a survey, \emph{J.\ Mach.\ Learn.\
-Res.}\ 18(153), 2018. Backpropagation was made popular by
+Res.}\ 18(153), 2018.
+
+Backpropagation was made popular by
 D.~E.~Rumelhart, G.~E.~Hinton and R.~J.~Williams, Learning
 representations by back-propagating errors, \emph{Nature}, 1986. Residual
 connections: K.~He, X.~Zhang, S.~Ren and J.~Sun, Deep residual learning
@@ -953,6 +1251,8 @@ $g(\rho, \theta) = f(\rho\cos\theta, \rho\sin\theta)$ for $\rho > 0$.
 Express the row $[\dd g]$ in terms of $[\dd f]$, then invert the relation
 to express $\partial f/\partial x$ and $\partial f/\partial y$ in terms of
 $\partial g/\partial\rho$ and $\partial g/\partial\theta$.
+\hint{$g = f\circ P$, where $P$ is the map of \cref{differential:ex:polar}.
+Multiply $[\dd g] = [\dd f]J_P$ on the right by $J_P^{-1}$.}
 \solutionlink{chain-rule-autodiff:exr:2}
 \end{exercise}
 
@@ -964,13 +1264,16 @@ In an inner product space, let $n(x) = x/\norm x$ for $x\neq0$.
   \item Describe the kernel and the image of $Dn(x)$, and explain the
         result geometrically.
 \end{enumerate}
+\hint{Write $n(x)$ as the product of the number $1/\norm x$ and the vector
+$x$. For (2), which vectors $h$ satisfy $h = \inner uh\,u$?}
 \solutionlink{chain-rule-autodiff:exr:3}
 \end{exercise}
 
 \begin{exercise}\label{chain-rule-autodiff:exr:4}
-Let $A_0 = \begin{bsmallmatrix}2 & 1\\1 & 1\end{bsmallmatrix}$ and
+Let $I$ be the $2\times2$ identity matrix, $A_0 = \begin{bsmallmatrix}2 & 1\\1 & 1\end{bsmallmatrix}$ and
 $A(t) = A_0 + tI$. Compute the derivative of $\det A(t)$ at $t = 0$ by
-Jacobi's formula, and check it directly.
+Jacobi's formula (\cref{chain-rule-autodiff:ex:first}(2)), and check the
+result directly.
 \solutionlink{chain-rule-autodiff:exr:4}
 \end{exercise}
 
@@ -984,6 +1287,7 @@ Jacobi's formula, and check it directly.
         that $L(cw) = L(w)$ for all $c > 0$ (as for the weights feeding a
         normalization layer). Show that $\dd L(w)(w) = 0$.
 \end{enumerate}
+\hint{For (2), differentiate $c\mapsto L(cw)$ at $c = 1$.}
 \solutionlink{chain-rule-autodiff:exr:5}
 \end{exercise}
 
@@ -1021,7 +1325,8 @@ $(x_1, x_2) = (3, 2)$. Which input is used twice?
         it by differentiating $w\tanh(wx)$ directly.
   \item For a residual layer $f(x) = x + F(x)$, write the pull-back of a
         covector $\psi$, and deduce the pull-back through $N$ residual
-        layers when all the $DF_k$ vanish.
+        layers $f_k(x) = x + F_k(x)$ when all the differentials $DF_k$
+        vanish.
 \end{enumerate}
 \solutionlink{chain-rule-autodiff:exr:9}
 \end{exercise}

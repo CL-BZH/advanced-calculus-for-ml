@@ -979,9 +979,14 @@ $[\dd\ell(z)] = [p - e_3]^\top = [\frac14\ \ \frac14\ \ {-\frac12}]$.
 \end{enumerate}
 
 \solution{chain-rule-autodiff:exr:2}
-$g = f\circ P$ with $P(\rho, \theta) = (\rho\cos\theta, \rho\sin\theta)$,
-so $[\dd g] = [\dd f]J_P$ with the matrix $J_P$ of
-\cref{differential:ex:polar}:
+$g = f\circ P$ with $P(\rho, \theta) = (\rho\cos\theta, \rho\sin\theta)$. By
+\cref{chain-rule-autodiff:prop:two-readings}(3), $[\dd g] = [\dd f]J_P$, where
+$[\dd f]$ is taken at $P(\rho, \theta)$ and
+\[
+  J_P = \begin{bmatrix}\cos\theta & -\rho\sin\theta\\
+  \sin\theta & \rho\cos\theta\end{bmatrix}
+\]
+(\cref{differential:ex:polar}). In components,
 \[
   \frac{\partial g}{\partial\rho}
   = \cos\theta\,\frac{\partial f}{\partial x}
@@ -991,7 +996,8 @@ so $[\dd g] = [\dd f]J_P$ with the matrix $J_P$ of
   = -\rho\sin\theta\,\frac{\partial f}{\partial x}
   + \rho\cos\theta\,\frac{\partial f}{\partial y} .
 \]
-$J_P$ has determinant $\rho\neq0$ and
+The matrix $J_P$ has determinant
+$\rho\cos^2\theta + \rho\sin^2\theta = \rho\neq0$ and
 $J_P^{-1} = \begin{bsmallmatrix}\cos\theta & \sin\theta\\
 -\sin\theta/\rho & \cos\theta/\rho\end{bsmallmatrix}$, so
 $[\dd f] = [\dd g]J_P^{-1}$:
@@ -1004,7 +1010,8 @@ $[\dd f] = [\dd g]J_P^{-1}$:
   = \sin\theta\,\frac{\partial g}{\partial\rho}
   + \frac{\cos\theta}\rho\,\frac{\partial g}{\partial\theta} .
 \]
-Check with $f = x^2 + y^2$: $g = \rho^2$, and the first formula gives
+Check with $f(x, y) = x^2 + y^2$: $g(\rho, \theta) = \rho^2$, and the first
+formula gives
 $2\rho\cos\theta = 2x$.
 
 \solution{chain-rule-autodiff:exr:3}
@@ -1023,11 +1030,15 @@ $2\rho\cos\theta = 2x$.
           = \frac1{\norm x}\bigl(h - \inner uh\,u\bigr) ,
         \]
         since $\inner xh\,x/\norm x^2 = \inner uh\,u$.
-  \item $h\mapsto h - \inner uh\,u$ is the orthogonal projection on
-        $\{u\}^\perp$ (\cref{inner-products:thm:projection}). So the
-        kernel of $Dn(x)$ is the line $\R x$ and its image is the
-        hyperplane $\{x\}^\perp$. The kernel reflects that $n$ is constant
-        on the ray through $x$: moving along $x$ does not change $n$. The
+  \item The map $h\mapsto h - \inner uh\,u$ is the orthogonal projection on
+        $\{u\}^\perp$ (\cref{inner-products:thm:projection}). Its kernel is
+        the line spanned by $u$ and its image is $\{u\}^\perp$. Dividing by
+        $\norm x$ changes neither; hence the
+        kernel of $Dn(x)$ is the line $\R x$ and its image is
+        $\{x\}^\perp$.
+
+        The kernel reflects that $n$ is constant
+        on the ray through $x$: moving along $x$ does not change $n(x)$. The
         image reflects that $n$ takes its values on the unit sphere:
         velocities of curves of constant norm are orthogonal to the
         position (\cref{chain-rule-autodiff:exr:5}).
@@ -1036,7 +1047,9 @@ $2\rho\cos\theta = 2x$.
 \solution{chain-rule-autodiff:exr:4}
 $A'(t) = I$, $\det A_0 = 1$ and
 $A_0^{-1} = \begin{bsmallmatrix}1 & -1\\-1 & 2\end{bsmallmatrix}$, so the
-derivative is $\det(A_0)\tr(A_0^{-1}) = 3$. Directly,
+derivative at $t = 0$ is, by Jacobi's formula
+(\cref{chain-rule-autodiff:ex:first}(2)),
+$\det(A_0)\tr\bigl(A_0^{-1}A'(0)\bigr) = \tr(A_0^{-1}) = 1 + 2 = 3$. Directly,
 $\det A(t) = (2 + t)(1 + t) - 1 = 1 + 3t + t^2$, with derivative $3$ at
 $t = 0$.
 
@@ -1054,7 +1067,9 @@ $t = 0$.
         derivative at $c = 1$ is $0$. It is the composition of $L$ with
         the curve $c\mapsto cw$, whose velocity is $w$; by
         \cref{chain-rule-autodiff:ex:first}(2) the derivative is
-        $\dd L(w)(w)$. The covector of a scale-invariant loss vanishes on
+        $\dd L(w)(w)$. Therefore $\dd L(w)(w) = 0$.
+
+        The covector of a scale-invariant loss vanishes on
         the weight itself: such a loss does not change at all when only the
         norm of $w$ changes, and this is what that fact says to first
         order.
@@ -1064,28 +1079,62 @@ $t = 0$.
 $J_3(J_2J_1)$: the product $J_2J_1$ costs
 $100\cdot100\cdot1000 = 10^7$, then $J_3(J_2J_1)$ costs
 $1\cdot100\cdot1000 = 10^5$; total $1.01\times10^7$.
-$(J_3J_2)J_1$: $1\cdot100\cdot100 = 10^4$, then
-$1\cdot100\cdot1000 = 10^5$; total $1.1\times10^5$, about $92$ times
-less. The first order is forward mode applied to the $1000$ basis vectors
+
+$(J_3J_2)J_1$: the product $J_3J_2$ costs $1\cdot100\cdot100 = 10^4$, then
+$(J_3J_2)J_1$ costs $1\cdot100\cdot1000 = 10^5$; total $1.1\times10^5$, about
+$92$ times less.
+
+The first order is forward mode applied to the $1000$ basis vectors
 at once (all the columns are carried through the layers); the second is
 reverse mode, which carries a single row.
 
 \solution{chain-rule-autodiff:exr:7}
 Forward pass: $z_1 = w_1x + b_1 = 2$, $a_1 = z_1^2 = 4$,
-$\hat y = w_2a_1 = 2$, $L = \frac12$. Backward pass:
+$\hat y = w_2a_1 = 2$, $L = \frac12(2 - 1)^2 = \frac12$.
+
+Backward pass:
 $\partial L/\partial\hat y = \hat y - y = 1$. Then
 $\partial L/\partial w_2 = 1\cdot a_1 = 4$ and
-$\partial L/\partial a_1 = 1\cdot w_2 = \frac12$. Through the square,
-$\delta_1 = \partial L/\partial z_1 = \frac12\cdot2z_1 = 2$. Finally
+$\partial L/\partial a_1 = 1\cdot w_2 = \frac12$. Through the square, whose
+derivative at $z_1$ is $2z_1 = 4$,
+$\delta_1 = \partial L/\partial z_1 = \frac12\cdot4 = 2$. Finally
 $\partial L/\partial w_1 = \delta_1x = 2$ and
 $\partial L/\partial b_1 = \delta_1 = 2$.
 
 \solution{chain-rule-autodiff:exr:8}
-The graph has the edges $x_1\to u$, $x_2\to u$, $u\to y$ and $x_1\to y$:
-$x_1$ is used twice. Forward: $u = 5$, $y = ux_1 = 15$. Backward:
-$\bar y = 1$; the product gives $\bar u = x_1\bar y = 3$ and a first
-contribution $u\,\bar y = 5$ to $\bar x_1$; the sum copies $\bar u$ to
-both its arguments. Hence $\bar x_1 = 5 + 3 = 8$ and $\bar x_2 = 3$.
+The graph has the edges $x_1\to u$, $x_2\to u$, $u\to y$ and $x_1\to y$; the
+input $x_1$ is used twice. Values are in black, components of covectors in
+red.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,
+  var/.style={draw, bookaccent, thick, circle, minimum size=0.95cm,
+              inner sep=1pt},
+  lab/.style={font=\small, align=center}]
+  \node[var] (x1) at (0,1.3) {$x_1$};
+  \node[var] (x2) at (0,-1.3) {$x_2$};
+  \node[var] (u) at (4,-0.65) {$u$};
+  \node[var] (y) at (8,0.65) {$y$};
+  \draw[->, thick] (x1) -- (u);
+  \draw[->, thick] (x2) -- (u);
+  \draw[->, thick] (x1) -- (y);
+  \draw[->, thick] (u) -- (y);
+  \node[lab, left=3pt of x1]
+    {$x_1 = 3$\\\textcolor{bookpitfall}{$\bar x_1 = u\,\bar y + \bar u = 8$}};
+  \node[lab, left=3pt of x2]
+    {$x_2 = 2$\\\textcolor{bookpitfall}{$\bar x_2 = \bar u = 3$}};
+  \node[lab, below=2pt of u]
+    {$u = x_1 + x_2 = 5$\\\textcolor{bookpitfall}{$\bar u = x_1\bar y = 3$}};
+  \node[lab, right=3pt of y]
+    {$y = ux_1 = 15$\\\textcolor{bookpitfall}{$\bar y = 1$}};
+\end{tikzpicture}
+\end{center}
+Forward: $u = 3 + 2 = 5$, then $y = ux_1 = 15$.
+
+Backward: $\bar y = 1$. The product $ux_1$ gives $\bar u = x_1\bar y = 3$ and
+a first contribution $u\,\bar y = 5$ to $\bar x_1$. The sum $x_1 + x_2$ copies
+$\bar u = 3$ to both its arguments. Hence $\bar x_1 = 5 + 3 = 8$ and
+$\bar x_2 = 3$.
+
 Check: $y = x_1^2 + x_1x_2$ has the partial derivatives
 $2x_1 + x_2 = 8$ and $x_1 = 3$.
 
@@ -1096,7 +1145,8 @@ $2x_1 + x_2 = 8$ and $x_1 = 3$.
         $\dd L(w) = wx\bigl(1 - \tanh^2(wx)\bigr) + \tanh(wx)$, which is
         the derivative of $w\tanh(wx)$ by the product rule.
   \item $Df(x) = \id + DF(x)$, so the pull-back is
-        $\psi\mapsto\psi + \dual{DF(x)}\psi$. If all the $DF_k$ vanish,
+        $\psi\mapsto\dual{(\id + DF(x))}\psi = \psi + \dual{DF(x)}\psi$
+        (\cref{duality:prop:rules}). If all the $DF_k$ vanish,
         each layer pulls $\psi$ back to itself and $\psi_0 = \psi_N$: the
         covector reaches the first layer unchanged, however deep the
         network is.
