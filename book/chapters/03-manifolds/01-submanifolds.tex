@@ -5,13 +5,15 @@
   Graphs, level sets and parametrizations}
 
 \begin{chapterintro}
-Weights normalized to unit length, matrices with orthonormal columns,
-matrices of rank $r$, probability vectors, images that all show a face:
+Weights normalized to unit length, orthogonal matrices,
+matrices of rank $r$, probability vectors with positive entries:
 many sets met in machine learning are not affine subspaces. Adding a
-displacement to one of their points leaves the set, so the update
+displacement to one of their points leaves the set in general, so the update
 $\theta + v$ makes no sense on them as it stands. Yet each of these sets
 looks, near any of its points, like a piece of a vector space bent by a
-change of curvilinear coordinates, and this is enough to do calculus. The
+change of curvilinear coordinates, and this is enough to do calculus.
+(For natural data, such as the images that show a face, the same
+description is a hypothesis, discussed at the end of the chapter.) The
 velocities of the curves that stay in the set form a vector space, the
 tangent space, which now changes from point to point. Everything is still
 seen from an ambient affine space; \cref{ch:tangent-bundles} will remove
@@ -26,11 +28,14 @@ it. You will learn
         manifolds, matrices of fixed rank, the open simplex;
   \item differentiable maps between submanifolds, and why a function
         defined on a submanifold has a differential but no gradient until
-        an inner product and a projection are brought in;
+        an inner product is chosen, and how to compute this gradient by a
+        projection;
   \item how this bears on normalized weights, low-rank adapters and the
         manifold hypothesis.
 \end{itemize}
-\prerequisites{\cref{ch:duality} (annihilators), \cref{ch:differential},
+\prerequisites{\cref{ch:duality} (annihilators), \cref{ch:inner-products}
+(adjoint, orthogonal projection), \cref{ch:spectral-svd} (singular value
+decomposition), \cref{ch:differential,ch:chain-rule-autodiff},
 \cref{ch:inverse-implicit} and the first section of
 \cref{ch:constrained-optimization}. All spaces are finite-dimensional.
 Maps are of class $C^1$; every statement holds with ``$k$ times
@@ -69,20 +74,31 @@ the chain rule $D(\Phi^{-1})(\Phi(p))\circ D\Phi(p) = \id_V$ and
 $D\Phi(p)\circ D(\Phi^{-1})(\Phi(p)) = \id_Z$: the linear map
 $D\Phi(p):V\to Z$ is invertible.
 
-Three cases are immediate. An open subset $M$ of $\Aff$ is a submanifold
+Three cases are immediate.
+
+An open subset $M$ of $\Aff$ is a submanifold
 of dimension $n$, with $U = M$, $\Phi(x) = x - p$ and $E = Z = V$.
 Conversely a submanifold of dimension $n$ is open: a subspace $E$ of
 dimension $n$ of $Z$ is $Z$ itself, so
 $\Phi(M\cap U) = \Phi(U)\cap Z = \Phi(U)$; since $\Phi$ is injective,
 $M\cap U = U$, that is, $U\subset M$: every point of $M$ has an open
-neighbourhood contained in $M$. An affine
+neighbourhood contained in $M$.
+
+An affine
 subspace $b + W$ is a submanifold of dimension $\dim W$, with
-$U = \Aff$, $\Phi(x) = x - b$ and $E = W$. A submanifold of dimension
+$U = \Aff$, $\Phi(x) = x - b$ and $E = W$.
+
+A submanifold of dimension
 $0$ is a set of isolated points: $E = \{0\}$ gives
 $\Phi(M\cap U) = \Phi(U)\cap\{0\}$, which has at most one point, so
-$M\cap U = \{p\}$.
+$M\cap U = \{p\}$. Conversely, if every $p\in M$ has an open neighbourhood
+$U$ with $M\cap U = \{p\}$, then $\Phi(x) = x - p$ on $U$ and $E = \{0\}$
+show that $M$ is a submanifold of dimension $0$.
 
-The dimension belongs to $M$; the codimension depends on the ambient
+The empty set satisfies the definition for every $d$. The dimension of a
+non-empty submanifold $M$ is determined by the set $M$
+(\cref{submanifolds:thm:tangent} below: it is the dimension of the space of
+velocities of curves in $M$); the codimension depends on the ambient
 space as well. A line of the plane $\R^2$ has dimension $1$ and
 codimension $1$; the same line, seen in $\R^3$, has dimension $1$ and
 codimension $2$. In the descriptions that follow, the first is cut out
@@ -248,15 +264,15 @@ each point of $\psi(\Omega_1)$ lies in $M$, in $U$ and in its own ball;
 and a point $x\in M\cap U\cap B$ has $\psi^{-1}(x)\in\Omega_1$, so
 $x\in\psi(\Omega_1)$. Now let
 \[
-  U' = \bigl\{x\in O\cap U_1 : \mathrm{pr}_1\,\Xi(x)\in\Omega_1\bigr\} ,
+  O_1 = \bigl\{x\in O\cap U_1 : \mathrm{pr}_1\,\Xi(x)\in\Omega_1\bigr\} ,
 \]
 an open set containing $p$, and let $\Phi$ be the restriction of $\Xi$ to
-$U'$, with $Z = \R^d\times C$ and $E = \R^d\times\{0\}$. If
-$x\in M\cap U'$, then $x\in M\cap U_1$, so $x = \psi(t)$ with
-$t\in\Omega_1$ and $\Phi(x) = (t, 0)\in E$. Conversely, if $x\in U'$ and
+$O_1$, with $Z = \R^d\times C$ and $E = \R^d\times\{0\}$. If
+$x\in M\cap O_1$, then $x\in M\cap U_1$, so $x = \psi(t)$ with
+$t\in\Omega_1$ and $\Phi(x) = (t, 0)\in E$. Conversely, if $x\in O_1$ and
 $\Phi(x) = (t, 0)$, then $t\in\Omega_1$ and
 $\Xi(\psi(t)) = (t, 0) = \Xi(x)$, so $x = \psi(t)\in M$ because $\Xi$ is
-injective. Hence $\Phi(M\cap U') = \Phi(U')\cap E$.
+injective. Hence $\Phi(M\cap O_1) = \Phi(O_1)\cap E$.
 \end{proof}
 
 \begin{intuition}
@@ -264,7 +280,7 @@ injective. Hence $\Phi(M\cap U') = \Phi(U')\cap E$.
 $n - d$ coordinates are functions of the $d$ others; (d), that $M$ is
 swept by $d$ free parameters. Going from equations to a graph is the
 implicit function theorem. Going from a parametrization back to equations
-is the local form of an immersion
+uses the local form of an immersion and the continuity of $\psi^{-1}$
 (\cref{submanifolds:fig:four}).
 \end{intuition}
 
@@ -308,7 +324,7 @@ its zero set; the zero set may or may not be a submanifold there.
   \item $g(x, y) = x^2$ on $\R^2$ has $[\dd g] = [2x\ \ 0]$, which
         vanishes at every point of the zero set. Yet the zero set is the
         vertical axis, an affine subspace: a submanifold of dimension
-        $1$, with the equation $x = 0$, which is a submersion.
+        $1$, the zero set of the submersion $(x, y)\mapsto x$.
   \item $g(x, y) = xy$ has $[\dd g] = [y\ \ x]$, which vanishes at the
         origin only. The zero set is the union of the two axes, and it
         is not a submanifold near the origin
@@ -317,7 +333,7 @@ its zero set; the zero set may or may not be a submanifold there.
 The same warning applies to \cref{submanifolds:thm:tangent} below: the
 formula $T_pM = \ker Dg(p)$ needs $g$ to be a submersion at $p$. For the
 axis written as $x^2 = 0$, $\ker Dg(p)$ is all of $\R^2$, while the
-tangent space of the axis is the axis.
+tangent space of the axis is the line of the vectors $(0, v_2)$.
 \end{pitfall}
 
 \begin{example}[The circle, four times]\label{submanifolds:ex:circle}
@@ -328,9 +344,12 @@ Let $M$ be the unit circle of $\R^2$ and $p = (0.6, 0.8)$.
         $(0, \pi)\times(-1, \infty)$, and $\Phi(M\cap U)$ is the part of
         the line $\R\times\{0\}$ lying in $\Phi(U)$.
   \item $g(x, y) = x^2 + y^2 - 1$ has $[\dd g(p)] = [1.2\ \ 1.6]\neq0$.
-  \item With $E$ and $F$ the two axes, $h(u) = \sqrt{1 - (0.6 + u)^2} - 0.8$
-        for $\abs u < 0.4$, with $h'(0) = -0.75$
-        (\cref{inverse-implicit:ex:circle}).
+  \item With $E$ and $F$ the directions of the two axes, both identified
+        with $\R$, $h(u) = \sqrt{1 - (0.6 + u)^2} - 0.8$
+        for $u\in U_E = (-0.4, 0.4)$, with $h'(0) = -0.75$
+        (\cref{inverse-implicit:ex:circle}). With $U_F = (-0.8, 0.8)$, the
+        points of $p + U_E + U_F$ have $0 < y < 1.6$: the lower half of the
+        circle does not meet this set.
   \item $\psi(\theta) = (\cos\theta, \sin\theta)$ on $\Omega = (0, \pi)$,
         with the continuous inverse $(x, y)\mapsto\arccos x$ and the
         velocity $\psi'(\theta) = (-\sin\theta, \cos\theta)\neq0$.
@@ -359,13 +378,19 @@ In (d) the inverse of $\psi$ must be continuous. Let
 \[
   \psi(t) = (\sin2t, \sin t), \qquad t\in(0, 2\pi) .
 \]
-The velocity $(2\cos2t, \cos t)$ never vanishes ($\cos t = 0$ gives
-$\cos2t = -1$) and $\psi$ is injective (if $\psi(t) = \psi(t')$ with
-$t\neq t'$, then $\sin t = \sin t'$ gives $t' = \pi - t$ or
-$t' = 3\pi - t$, so $\cos t' = -\cos t$, and
-$\sin2t = 2\sin t\cos t = \sin2t'$ then forces $\sin t\cos t = 0$, which
-leaves only $t = t'$ in $(0, 2\pi)$),
-yet its image, a figure eight, is not a submanifold
+The velocity $(2\cos2t, \cos t)$ never vanishes: $\cos t = 0$ gives
+$\cos2t = -1$.
+
+The map $\psi$ is injective. Suppose that $\psi(t) = \psi(s)$ with
+$t\neq s$. Then $\sin t = \sin s$ gives $s = \pi - t$ or
+$s = 3\pi - t$, so $\cos s = -\cos t$ and
+$\sin2s = 2\sin s\cos s = -\sin2t$. Since $\sin2s = \sin2t$, this forces
+$\sin t\cos t = 0$, that is, $t\in\{\frac\pi2, \pi, \frac{3\pi}2\}$. For
+$t = \pi$ the two values of $s$ are $0$ and $2\pi$, outside $(0, 2\pi)$; for
+$t = \frac\pi2$ and $t = \frac{3\pi}2$, the only one in $(0, 2\pi)$ is $t$
+itself. In each case this contradicts $s\in(0, 2\pi)$, $s\neq t$.
+
+Yet the image of $\psi$, a figure eight, is not a submanifold
 (\cref{submanifolds:fig:eight}). The origin is $\psi(\pi)$, and the points
 $\psi(t)$ also tend to the origin when $t\to0$ and when $t\to2\pi$: points
 of the image arbitrarily close to $\psi(\pi)$ have parameters far from
@@ -421,7 +446,8 @@ to step.
 \begin{definition}[Tangent space]\label{submanifolds:def:tangent}
 Let $M$ be a submanifold of $\Aff$ and $p\in M$. A vector $v\in V$ is
 \emph{tangent to $M$ at $p$} if it is the velocity $c'(0)$ of a $C^1$
-curve $c$ with $c(0) = p$ whose points all lie in $M$. The set of these
+curve $c:(-\varepsilon, \varepsilon)\to\Aff$, $\varepsilon > 0$, with
+$c(0) = p$, whose points all lie in $M$. The set of these
 vectors is the \emph{tangent space} $T_pM$, and the set of points
 $p + T_pM$ is the \emph{tangent flat} of $M$ at $p$.
 \end{definition}
@@ -516,9 +542,9 @@ two different subspaces of the same vector space $V$.}
 \label{submanifolds:fig:tangent}
 \end{figure}
 
-The tangent flat is the affine subspace that best approximates $M$ near
-$p$, in the sense that the differential gives the best affine
-approximation of a map.
+Among the affine subspaces of dimension $d$ through $p$, the tangent flat is
+the one that approximates $M$ near $p$ to first order, as the differential
+gives the affine approximation of a map to first order.
 
 \begin{proposition}[First-order contact]\label{submanifolds:prop:contact}
 Fix a norm on $V$. For $x\in M$ tending to $p$, the distance from $x$ to
@@ -549,12 +575,17 @@ $\pi_E$ is the projection onto $E$ with kernel $F$. Hence
 Let $L$ be a subspace of dimension $d$ with the same property and
 $v = c'(0)\in T_pM$. Then $c(t) - p = tv + o(t)$, and the distance from
 $c(t) - p$ to $L$ is $o(t)$. Dividing by $t$ (the distance to a linear
-subspace is homogeneous), $d\bigl((c(t) - p)/t, L\bigr)\to0$, and
+subspace is homogeneous),
+$\operatorname{dist}\bigl((c(t) - p)/t, L\bigr)\to0$ as $t\to0^+$, and
 $(c(t) - p)/t\to v$. Since the distance to $L$ is $1$-Lipschitz,
-$d(v, L)\leq d\bigl((c(t) - p)/t, L\bigr) + \norm{v - (c(t) - p)/t}\to0$:
-the constant $d(v, L)$ is $0$, and $v\in L$ because $L$ is closed
-(\cref{norms-banach:cor:subspace-closed}). Hence
-$T_pM\subset L$, with equality since the dimensions agree.
+\[
+  \operatorname{dist}(v, L)
+  \leq\operatorname{dist}\bigl((c(t) - p)/t, L\bigr)
+  + \norm{v - (c(t) - p)/t}\to0 :
+\]
+the constant $\operatorname{dist}(v, L)$ is $0$, and $v\in L$ because $L$ is
+closed (\cref{norms-banach:cor:subspace-closed}). Hence $T_pM\subset L$,
+with equality since the dimensions agree.
 \end{proof}
 
 \begin{example}[A parabola and its tangent line]
@@ -673,8 +704,8 @@ normal space, which changes with the inner product.
 For the unit circle and $p = (0.6, 0.8)$
 (\cref{submanifolds:ex:circle}), $J = [1.2\ \ 1.6]$ and the tangent
 space is the line spanned by $(-0.8, 0.6)$, the kernel of $J$. With the
-dot product, the normal space is spanned by $J^\top = (1.2, 1.6)$, that
-is, by $p$ itself, $JJ^\top = 1.44 + 2.56 = 4$, and
+dot product, the normal space is spanned by the vector $(1.2, 1.6)$, whose
+column is $J^\top$ and which is $2(p - 0)$; $JJ^\top = 1.44 + 2.56 = 4$, and
 \[
   [\Pi_p] = I - \tfrac14\begin{bmatrix}1.2\\1.6\end{bmatrix}
   \begin{bmatrix}1.2 & 1.6\end{bmatrix}
@@ -682,8 +713,8 @@ is, by $p$ itself, $JJ^\top = 1.44 + 2.56 = 4$, and
 \]
 With the inner product of Gram matrix $G = \diag(1, 4)$, the conormal
 space is the same line of covectors, spanned by $[1.2\ \ 1.6]$, but the
-normal space is spanned by $G^{-1}J^\top = (1.2, 0.4)$,
-$JG^{-1}J^\top = 1.44 + 0.64 = 2.08$, and
+normal space is spanned by the vector $(1.2, 0.4)$, whose column is
+$G^{-1}J^\top$; $JG^{-1}J^\top = 1.44 + 0.64 = 2.08$, and
 \[
   [\Pi_p] = I - \tfrac1{2.08}\begin{bmatrix}1.2\\0.4\end{bmatrix}
   \begin{bmatrix}1.2 & 1.6\end{bmatrix}
@@ -770,18 +801,25 @@ drawn in \cref{submanifolds:fig:not}.
         \cref{submanifolds:fig:eight} contains, through the origin, the
         curves $s\mapsto(\pm2s\sqrt{1 - s^2}, s)$, with velocities
         $(\pm2, 1)$. A submanifold with these two tangent vectors would
-        have dimension $2$ and be open in $\R^2$, which the figure eight
-        is not. For the cross $\{xy = 0\}$, the two axes are curves
+        have dimension $2$ and be open in $\R^2$. The figure eight
+        is not open: its only point with $y = 0$ is the origin, so it
+        contains no point $(\varepsilon, 0)$, $\varepsilon\neq0$. For the
+        cross $\{xy = 0\}$, the two axes are curves
         through the origin with velocities $(1, 0)$ and $(0, 1)$, which
-        span $\R^2$, and the cross is not open in $\R^2$ either.
+        span $\R^2$, and the cross is not open in $\R^2$ either: it
+        contains no point $(\varepsilon, \varepsilon)$ with
+        $\varepsilon\neq0$.
   \item \emph{The cone.} $\{x^2 + y^2 = z^2\}$ in $\R^3$ contains the
         lines through the origin directed by $(1, 0, 1)$, $(0, 1, 1)$ and
-        $(-1, 0, 1)$, which span $\R^3$, and it is not open. Away from
+        $(-1, 0, 1)$, which span $\R^3$, and it is not open: it contains no
+        point $(0, 0, \varepsilon)$ with $\varepsilon\neq0$. Away from
         the origin it is a submanifold of dimension $2$, because
         $[2x\ \ 2y\ \ {-2z}]\neq0$ there.
   \item \emph{The corner.} Let $c = (x, y)$ be a $C^1$ curve in
-        $\{y = \abs x\}$ with $c(0) = 0$. Then $y\geq0$ has a minimum at
-        $0$, so $y'(0) = 0$, and $\abs{x'(0)} = \lim\abs{y(t)/t} = 0$:
+        $\{y = \abs x\}$, defined on an open interval around $0$, with
+        $c(0) = (0, 0)$. Then $y\geq0$ has a minimum at
+        $0$, so $y'(0) = 0$, and $\abs{x'(0)}
+        = \lim_{t\to0}\abs{x(t)/t} = \lim_{t\to0}\abs{y(t)/t} = 0$:
         the only tangent vector at the corner is $0$. A submanifold with
         $T_pM = \{0\}$ has dimension $0$ and $p$ is isolated, which the
         corner is not. Note that $t\mapsto(t^3, \abs t^3)$ is of class
@@ -801,9 +839,10 @@ matrices, of dimension $\frac12k(k + 1)$.
 
 \begin{theorem}[Spheres, orthogonal groups, Stiefel manifolds]
 \label{submanifolds:thm:stiefel}
-For $1\leq k\leq n$, the set of matrices with orthonormal columns
+For $1\leq k\leq n$, the set of the matrices whose columns are those of $k$
+orthonormal vectors of $\R^n$,
 \[
-  \mathrm{St}(n, k) = \{X\in\R^{n\times k} : X^\top X = I_k\}
+  \mathrm{St}(n, k) = \{X\in\R^{n\times k} : X^\top X = I_k\} ,
 \]
 is a compact submanifold of $\R^{n\times k}$ of dimension
 $nk - \frac12k(k + 1)$, and
@@ -845,6 +884,7 @@ $\theta = 0$ is the antisymmetric matrix
 $\begin{bsmallmatrix}0 & -1\\ 1 & 0\end{bsmallmatrix}$.
 
 \begin{pitfall}[Count the equations in the right space]
+Let $k\geq2$. The equation
 $X^\top X = I_k$ looks like $k^2$ scalar equations, but the equations
 $(i, j)$ and $(j, i)$ are the same. As a map into $\R^{k\times k}$, $g$ is
 not a submersion: the image of $Dg(X)$ consists of symmetric matrices.
@@ -868,8 +908,9 @@ $\{p_i > 0\}$, and $\dd g = \sum_i\dd p_i$ is non-zero, so
 \cref{submanifolds:cor:produce}(1) makes $\Delta^\circ$ a submanifold
 of dimension $n - 1$, with the same tangent
 space at every point: $T_p\Delta^\circ = H_0$, the vectors
-whose components sum to zero. It is flat, but it is not an affine space:
-$p + v$ leaves it when $v$ is too large. The softmax map
+whose components sum to zero. It is flat, but for $n\geq2$ it is not an
+affine space: for $v\neq0$ in $H_0$, the point $p + sv$ leaves it when $s$ is
+too large, because $v$ has a negative component. The softmax map
 $\R^n\to\Delta^\circ$ is not a parametrization, since it is not injective;
 its restriction to $\{z_n = 0\}$ is one (\cref{submanifolds:exr:9}).
 \end{example}
@@ -946,25 +987,67 @@ that the equation can be taken to be $\det A = 0$.
 A tangent vector to the maps of rank $r$ may do anything on a complement
 of $\ker A$, but it must not send $\ker A$ outside $\im A$: that would
 create rank. The forbidden block has $(m - r)(n - r)$ entries, which is
-the codimension. In terms of a singular value decomposition
+the codimension. When $V$ and $W$ have inner products, and in terms of a
+singular value decomposition
 $A = \sum_{i\leq r}\sigma_iu_i\inner{v_i}\cdot$
 (\cref{spectral-svd:thm:svd}), with the $u_i$ and the $v_i$ completed
-into orthonormal bases, the tangent vectors are the $H$ with
+into orthonormal bases of $W$ and $V$, the tangent vectors are the $H$ with
 $\inner{u_j}{Hv_k} = 0$ for all $j, k > r$.
 \end{intuition}
 
-The maps of full rank, $r = \min(m, n)$, form an open set. For smaller
-$r$ the set $\mathcal M_r$ is not closed: its closure is the set of maps
-of rank at most $r$. That set is closed, as the common zero set of the
-minors of size $r + 1$, which are continuous; and a map
-$A = \sum_{i\leq s}\sigma_iu_i\inner{v_i}\cdot$ of rank $s < r$ is the limit
-as $\varepsilon\to0$ of
-$A + \varepsilon\sum_{s<i\leq r}u_i\inner{v_i}\cdot$, of rank $r$. The
-closure is not a submanifold near the maps of smaller rank; we do not
-prove this in general, but the closely related case of the symmetric
-$2\times2$ matrices shows how it happens.
+The maps of full rank, $r = \min(m, n)$, form an open set: in Step~1 of the
+proof, one of the blocks $A_{12}$, $A_{21}$ is absent, $A_{22}$ too, and every
+map of $U$ has rank $r$. For smaller $r$ the set $\mathcal M_r$ is not
+closed, and what must be added to close it is singular.
 
-\Needspace{27\baselineskip}
+\begin{proposition}[Closure of the maps of rank $r$]
+\label{submanifolds:prop:closure}
+Let $V$ and $W$ be vector spaces of dimensions $n$ and $m$, and
+$1\leq r\leq\min(m, n)$.
+\begin{enumerate}
+  \item The closure of $\mathcal M_r$ in $L(V, W)$ is the set
+        $\mathcal M_{\leq r}$ of the maps of rank at most $r$.
+  \item If $r < \min(m, n)$ and $A$ is a map of rank $s < r$, then
+        $\mathcal M_{\leq r}\cap U$ is not a submanifold, for any open set
+        $U$ containing $A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Choose inner products on $V$ and $W$. A map $A$ of rank $s$ has a singular
+value decomposition $A = \sum_{i\leq s}\sigma_iu_i\inner{v_i}\cdot$
+(\cref{spectral-svd:thm:svd}); complete $u_1,\dots,u_s$ and $v_1,\dots,v_s$
+into orthonormal bases of $W$ and of $V$.
+
+(1) The set $\mathcal M_{\leq r}$ is closed: it is the common zero set of
+the minors of size $r + 1$ of the matrix of a map, which are continuous (for
+$r = \min(m, n)$ there are none, and $\mathcal M_{\leq r} = L(V, W)$). Since
+$\mathcal M_{\leq r}$ contains $\mathcal M_r$, it contains the closure of
+$\mathcal M_r$. Conversely, a map $A$ of rank $s < r$ is the limit, as
+$\varepsilon\to0^+$, of
+\[
+  A + \varepsilon\sum_{s<i\leq r}u_i\inner{v_i}\cdot ,
+\]
+which has rank $r$. Therefore every element of $\mathcal M_{\leq r}$ is in
+the closure of $\mathcal M_r$.
+
+(2) Suppose that $\mathcal M_{\leq r}\cap U$ is a submanifold. For every
+$H\in L(V, W)$ of rank one, the map $A + tH$ has rank at most $s + 1\leq r$,
+so $t\mapsto A + tH$, for $\abs t$ small, is a curve in
+$\mathcal M_{\leq r}\cap U$: its velocity $H$ is tangent at $A$. The maps of
+rank one span $L(V, W)$ (in bases, take the matrices with one entry equal to
+$1$ and the others $0$), so the tangent space at $A$ is $L(V, W)$. The
+submanifold has therefore the dimension $mn$ of the space $L(V, W)$, and it is
+open. But for every $\varepsilon > 0$ the map
+$A + \varepsilon\sum_{s<i\leq r+1}u_i\inner{v_i}\cdot$ has rank $r + 1$, and
+these maps tend to $A$ as $\varepsilon\to0^+$: no neighbourhood of $A$ is
+contained in $\mathcal M_{\leq r}$, a contradiction.
+\end{proof}
+
+\Needspace{19\baselineskip}
+The symmetric $2\times2$ matrices show this in a space of dimension three,
+where it can be drawn (\cref{submanifolds:fig:cone}).
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
@@ -999,7 +1082,7 @@ definite matrices; outside the cone, the indefinite ones.}
 \label{submanifolds:ex:cone}
 A symmetric matrix
 $\begin{bsmallmatrix}a & b\\ b & c\end{bsmallmatrix}$ has rank at most
-one when $ac - b^2 = 0$. With $a = u + v$ and $c = u - v$ this is
+one if and only if $ac - b^2 = 0$. With $a = u + v$ and $c = u - v$ this is
 $u^2 = v^2 + b^2$, a cone in the three-dimensional space
 $\mathrm{Sym}(2)$ (\cref{submanifolds:fig:cone}). The differential of the
 determinant, $[c\ \ {-2b}\ \ a]$ in the coordinates $(a, b, c)$, vanishes
@@ -1007,12 +1090,15 @@ only at the zero matrix. So the symmetric matrices of rank exactly one
 form a submanifold of dimension $2$, with two pieces: positive
 semidefinite ($u > 0$) and negative semidefinite ($u < 0$). The matrices
 of rank at most one include the apex, where the set is not a submanifold
-(\cref{submanifolds:ex:not}). At $A = xx^\top$ the tangent vectors are
+(\cref{submanifolds:ex:not}).
+
+At $A = xx^\top$, $x\neq0$, the tangent vectors are
 the matrices $xy^\top + yx^\top$, the velocities of
 $t\mapsto(x + ty)(x + ty)^\top$. These are all of them: for $x\neq0$ the
 map $y\mapsto xy^\top + yx^\top$ is injective (if $xy^\top = -yx^\top$,
 applying both sides to $x$ gives $(y^\top x)x = -\norm x^2y$, so
-$y = cx$, and then $2c\,xx^\top = 0$ forces $c = 0$), so its image has
+$y = sx$ for a number $s$, and then $2s\,xx^\top = 0$ forces $s = 0$), so its
+image has
 dimension $2$, the dimension of the tangent space.
 \end{example}
 
@@ -1031,7 +1117,7 @@ $\mathrm O(n)$ & $Q^\top Q = I$ & $\frac12n(n - 1)$
   & $Q\Omega$, $\Omega$ antisymmetric \\
 $\mathrm{St}(n, k)$ & $X^\top X = I_k$ & $nk - \frac12k(k + 1)$
   & $X^\top Z + Z^\top X = 0$ \\
-rank $r$ in $\R^{m\times n}$ & a Schur complement vanishes
+rank $r$ in $\R^{m\times n}$ & a Schur complement is $0$, locally
   & $r(m + n - r)$ & $H(\ker A)\subset\im A$ \\
 open simplex & $\sum_ip_i = 1$, $p_i > 0$ & $n - 1$
   & $\sum_iv_i = 0$ \\
@@ -1046,7 +1132,8 @@ the kernel of the differential of the defining equations.}
 \section{Differentiable maps on submanifolds}\label{submanifolds:sec:maps}
 
 A function defined only on $M$ has no differential in the sense of
-\cref{ch:differential}: the points $p + h$ are not in $M$. Two equivalent
+\cref{ch:differential}: in general the points $p + h$ are not in $M$. Two
+equivalent
 ways around this are to extend the function to a neighbourhood, or to
 compose it with a parametrization.
 
@@ -1070,16 +1157,19 @@ parametrization around each point.
 If $F$ is a local extension, $f\circ\psi = F\circ\psi$ near each point,
 a composition of $C^1$ maps. Conversely let $\psi$ be a parametrization
 around $p$ with $f\circ\psi$ of class $C^1$. The proof of
-\cref{submanifolds:thm:four} gives an open $U'\ni p$ and a diffeomorphism
-$\Xi$ on $U'$ such that $t = \mathrm{pr}_1\,\Xi(x)$ is in the domain of
-$\psi$ for all $x\in U'$, and $x = \psi(t)$ when $x\in M\cap U'$. Then
-$F = (f\circ\psi)\circ\mathrm{pr}_1\circ\Xi$ is of class $C^1$ on $U'$
-and equals $f$ on $M\cap U'$.
+\cref{submanifolds:thm:four}, (d) implies (a), gives an open $O_1\ni p$ and a
+diffeomorphism
+$\Xi$ on $O_1$ such that $t = \mathrm{pr}_1\,\Xi(x)$ is in the domain of
+$\psi$ for all $x\in O_1$, and $x = \psi(t)$ when $x\in M\cap O_1$. Then
+$F = (f\circ\psi)\circ\mathrm{pr}_1\circ\Xi$ is of class $C^1$ on $O_1$
+and equals $f$ on $M\cap O_1$.
 \end{proof}
 
 \begin{example}[A function on the circle]\label{submanifolds:ex:charts}
-Let $f(x, y) = x$ on the unit circle. With the parametrization
-$\psi(\theta) = (\cos\theta, \sin\theta)$, $f\circ\psi = \cos$ is of
+Let $f(x, y) = x$ on the unit circle. For the formula
+$\psi(\theta) = (\cos\theta, \sin\theta)$ on $(0, 2\pi)$ and on
+$(-\pi, \pi)$, two parametrizations that cover the circle
+(\cref{submanifolds:ex:circle}), $f\circ\psi = \cos$ is of
 class $C^1$, so $f$ is. The function $F(x, y) = x$ on all of $\R^2$ is
 one local extension; $F(x, y) = x + (x^2 + y^2 - 1)$ is another, equal
 to $f$ on the circle.
@@ -1135,9 +1225,9 @@ of $g\circ f$, and the chain rule follows from
 \end{proof}
 
 For a parametrization, the chain rule reads
-$D(f\circ\psi)(t) = Df(\psi(t))\circ D\psi(t)$: the columns of the
-Jacobian matrix of $f\circ\psi$ are the images by $Df(p)$ of the basis
-$\partial_1\psi(t),\dots,\partial_d\psi(t)$ of $T_pM$.
+$D(f\circ\psi)(t) = Df(\psi(t))\circ D\psi(t)$: with $p = \psi(t)$, the
+columns of the Jacobian matrix of $f\circ\psi$ are those of the images by
+$Df(p)$ of the basis $\partial_1\psi(t),\dots,\partial_d\psi(t)$ of $T_pM$.
 
 \begin{keyidea}
 For a function $f:M\to\R$, the differential $\dd f(p)$ is a covector on
@@ -1180,8 +1270,10 @@ $T_pM$, spanned by $(1, -1)$, and $\dd F(p) + \lambda\,\dd g(p) = [1\ 1]
 This is the theorem of Lagrange (\cref{constrained-optimization:thm:lagrange})
 read as the theorem of Fermat (\cref{differential:thm:fermat}) on $M$: a
 point where $\dd f(p)$ vanishes on $T_pM$ is a \emph{critical point} of
-$f$ on $M$, and the multiplier records the conormal part of $\dd F(p)$,
-which depends on the extension and on the equations.
+$f$ on $M$. At such a point $\dd F(p)$ is a conormal covector, and
+$-\lambda$ gives its components in the basis $\dd g_1(p),\dots,\dd g_m(p)$ of
+the conormal space; so $\lambda$ depends on the extension $F$ and on the
+equations.
 
 \begin{proposition}[The gradient on a submanifold]
 \label{submanifolds:prop:gradient}
@@ -1208,6 +1300,29 @@ covector on $T_pM$ is represented by one vector of $T_pM$ only
 (\cref{inner-products:thm:riesz}), so this vector does not depend on the
 extension $F$.
 \end{proof}
+
+\begin{example}[Normalization]\label{submanifolds:ex:normalization}
+Let $V$ have an inner product, $S$ its unit sphere, and
+$\pi(v) = v/\norm v$ on $V\setminus\{0\}$. The norm
+$N(v) = \inner vv^{1/2}$ has the differential
+$\dd N(v)h = \inner vh/\norm v$ there (\cref{differential:ex:quadratic}~(2)
+and the chain rule), and $\pi = v/N$, so by the product rule, with
+$w = \pi(v)$,
+\[
+  D\pi(v)h = \frac h{\norm v} - \frac{\inner vh}{\norm v^3}\,v
+  = \frac1{\norm v}\bigl(h - \inner whw\bigr)
+  = \frac1{\norm v}\,\Pi_wh ,
+\]
+where $\Pi_wh = h - \inner whw$. Here $S = g^{-1}(0)$ with
+$g(v) = \inner vv - 1$, $Dg(w)h = 2\inner wh$, so
+$T_wS = \ker Dg(w) = w^\perp$ (\cref{submanifolds:thm:tangent}). Since
+$\norm w = 1$, $\inner w{\Pi_wh} = \inner wh - \inner wh = 0$ and
+$h - \Pi_wh\in\R w$, so $\Pi_w$ is the orthogonal projection onto
+$w^\perp = T_wS$. Hence the kernel of $D\pi(v)$ is the line $\R w = \R v$
+and its image is $T_wS$: as a map into the sphere, $\pi$ has a surjective
+differential at every point (\cref{submanifolds:exr:8} works through the
+same computation).
+\end{example}
 
 \Needspace{38\baselineskip}
 \begin{pitfall}[The ambient gradient depends on the extension]
@@ -1258,29 +1373,6 @@ $\operatorname{grad}f(x) = (-0.48, 0, 0.36)$ (thick green).}
 \end{minipage}
 \end{pitfall}
 
-\begin{example}[Normalization]\label{submanifolds:ex:normalization}
-Let $V$ have an inner product, $S$ its unit sphere, and
-$\pi(v) = v/\norm v$ on $V\setminus\{0\}$. The norm
-$N(v) = \inner vv^{1/2}$ has the differential
-$\dd N(v)h = \inner vh/\norm v$ there (\cref{differential:ex:quadratic}~(2)
-and the chain rule), and $\pi = v/N$, so by the product rule, with
-$w = \pi(v)$,
-\[
-  D\pi(v)h = \frac h{\norm v} - \frac{\inner vh}{\norm v^3}\,v
-  = \frac1{\norm v}\bigl(h - \inner whw\bigr)
-  = \frac1{\norm v}\,\Pi_wh ,
-\]
-where $\Pi_wh = h - \inner whw$. Here $S = g^{-1}(0)$ with
-$g(v) = \inner vv - 1$, $Dg(w)h = 2\inner wh$, so
-$T_wS = \ker Dg(w) = w^\perp$ (\cref{submanifolds:thm:tangent}). Since
-$\norm w = 1$, $\inner w{\Pi_wh} = \inner wh - \inner wh = 0$ and
-$h - \Pi_wh\in\R w$, so $\Pi_w$ is the orthogonal projection onto
-$w^\perp = T_wS$. Hence the kernel of $D\pi(v)$ is the line $\R w = \R v$
-and its image is $T_wS$: as a map into the sphere, $\pi$ has a surjective
-differential at every point (\cref{submanifolds:exr:8} works through the
-same computation).
-\end{example}
-
 \section{Constraints in machine learning}\label{submanifolds:sec:ml}
 
 \begin{mlthread}[Machine learning: normalized and orthogonal weights]
@@ -1294,11 +1386,18 @@ same computation).
         with respect to $v$ is tangent to the sphere through $v$. The
         same holds for any loss that depends on $v$ only through
         $v/\norm v$, as happens for the weights feeding a normalization
-        layer. A gradient step then increases the norm: since
+        layer (when the small constant that such a layer adds to the
+        variance is neglected).
+
+        A step of gradient descent then increases the norm: since
         $\nabla_vL$ is orthogonal to $v$,
-        $\norm{v - \eta\nabla_vL}^2 = \norm v^2 + \eta^2\norm{\nabla_vL}^2$,
-        which shrinks the next effective step, because the factor
-        $\frac\gamma{\norm v}$ in $\nabla_vL$ decreases.
+        \[
+          \norm{v - \eta\nabla_vL}^2
+          = \norm v^2 + \eta^2\norm{\nabla_vL}^2 .
+        \]
+        As $\norm v$ grows, the factor $\frac\gamma{\norm v}$ in
+        $\nabla_vL$ decreases: for the same $\gamma$ and the same
+        $\Pi_u\nabla_wL$, the next step is shorter.
   \item \emph{Orthogonal weights.} A matrix of $\mathrm O(n)$ preserves
         norms, so repeated multiplication by it neither shrinks nor
         inflates a signal. The constraint leaves $\frac12n(n - 1)$
@@ -1331,16 +1430,27 @@ same computation).
                 $I - Q^\top = Q^{-1}(Q - I)$, so
                 $\Omega^\top = (I + Q)^{-1}QQ^{-1}(Q - I) = -\Omega$.
         \end{itemize}
-        Both maps are given by rational expressions in the entries,
-        hence smooth, so $\Omega\mapsto Q$ is a parametrization in the
-        sense of \cref{submanifolds:thm:four}(d). Such a $Q$ has
+        Both formulas are rational in the entries, hence smooth, and the
+        second one defines a $C^1$ map on the open set of all matrices $Q$
+        with $I + Q$ invertible. The composition of the two is the
+        identity, so by the chain rule the differential of
+        $\Omega\mapsto Q$ is injective. Therefore, with the space of
+        antisymmetric matrices identified with $\R^d$,
+        $d = \frac12n(n - 1)$, the map
+        $\Omega\mapsto Q$ is a parametrization in the
+        sense of \cref{submanifolds:thm:four}~(d). Such a $Q$ has
         determinant $1$: for orthogonal $Q$,
         $\det(I + Q) = \det\bigl(Q(Q^\top + I)\bigr)
         = \det Q\,\det(I + Q)$, so $\det Q = -1$ forces
         $\det(I + Q) = 0$, that is, the eigenvalue $-1$.
   \item \emph{Leaving the set.} After a step $W - \eta\nabla L$ the
-        constraint no longer holds, whatever the direction of the step:
-        $\theta + v$ leaves a curved set. The two remedies are to move
+        constraint no longer holds in general, and a tangent step does not
+        help: for $W^\top W = I_k$ and a tangent $Z\neq0$, that is,
+        $W^\top Z + Z^\top W = 0$,
+        \[
+          (W + Z)^\top(W + Z) = I_k + Z^\top Z\neq I_k .
+        \]
+        The two remedies are to move
         the parameters of a parametrization, or to step in a tangent
         direction and come back to the set, which is the subject of
         \cref{ch:riemannian-optimization}.
@@ -1353,7 +1463,8 @@ product $BA$ with $B\in\R^{m\times r}$ and $A\in\R^{r\times n}$. The map
 $\mu(B, A) = BA$ takes its values in the matrices of rank at most $r$,
 and $D\mu(B, A)(\dot B, \dot A) = \dot BA + B\dot A$.
 \begin{itemize}
-  \item \emph{Counting.} Where $B$ and $A$ have rank $r$, the kernel of
+  \item \emph{Counting.} Let $r\leq\min(m, n)$. Where $B$ and $A$ have rank
+        $r$, the kernel of
         $D\mu(B, A)$ consists of the pairs $(BG, -GA)$ with
         $G\in\R^{r\times r}$: if $\dot BA = -B\dot A$, then with a right
         inverse $A^+$ of the surjective $A$, $\dot B = BG$ for
@@ -1368,12 +1479,14 @@ and $D\mu(B, A)(\dot B, \dot A) = \dot BA + B\dot A$.
         the adapter has $16\,000$ parameters, the set it describes has
         dimension $15\,936$, and the full matrix has $10^6$ entries.
   \item \emph{The starting point is singular.} With the usual
-        initialization $B = 0$, the product is the zero matrix, where the
-        set of matrices of rank at most $r$ is singular like the apex of
-        \cref{submanifolds:fig:cone}, and
+        initialization $B = 0$, the product is the zero matrix, where, for
+        $r < \min(m, n)$, the
+        set of matrices of rank at most $r$ is not a submanifold
+        (\cref{submanifolds:prop:closure}), like the cone of
+        \cref{submanifolds:fig:cone} at its apex. For $A$ of rank $r$ the map
         $D\mu(0, A)(\dot B, \dot A) = \dot BA$ has rank $mr$ only. The
         differential of the loss with respect to $A$ is zero there: at
-        the first step only $B$ moves.
+        the first step of gradient descent only $B$ moves.
   \item \emph{The basis test.} The pair $(B, A)$ is a redundant
         coordinate system on $\mathcal M_r$, and plain gradient descent on
         $(B, A)$ depends on which of the equivalent pairs is used.
@@ -1383,12 +1496,13 @@ and $D\mu(B, A)(\dot B, \dot A) = \dot BA + B\dot A$.
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: the manifold hypothesis]
-Natural data in $\R^n$, with $n$ the number of pixels or of samples, are
+Natural data in $\R^n$, with $n$ the number of pixels of an image or of
+samples of a sound, are
 far from filling the space: the \emph{manifold hypothesis} models them as
 lying near a submanifold of much smaller dimension $d$.
 \begin{itemize}
-  \item A decoder or a generator $\psi:\R^d\to\R^n$ is a candidate
-        parametrization. Where $D\psi(z)$ is injective, the image of a
+  \item A decoder or a generator $\psi:\R^d\to\R^n$ of class $C^1$ is a
+        candidate parametrization. Where $D\psi(z)$ is injective, the image of a
         small neighbourhood of $z$ is a submanifold
         (\cref{inverse-implicit:thm:immersion} and
         \cref{submanifolds:cor:produce}~(3)) whose tangent space
@@ -1400,10 +1514,13 @@ lying near a submanifold of much smaller dimension $d$.
   \item From samples alone, the tangent space at $p$ is estimated from
         the singular value decomposition of the displacements $x_j - p$
         to the neighbours within a distance $\rho$: the computation of
-        \cref{spectral-svd:prop:pca}, without centring. By
-        \cref{submanifolds:prop:contact} these displacements are within
+        \cref{spectral-svd:prop:pca}, without centring. Suppose that the
+        samples are on $M$ and that the number of neighbours used stays
+        bounded. By
+        \cref{submanifolds:prop:contact} the displacements are within
         $o(\rho)$ of $T_pM$, so projecting them on $T_pM$ changes the
-        matrix by $o(\rho)$ and leaves a matrix of rank at most $d$:
+        matrix by $o(\rho)$ and leaves a matrix of rank at most $d$: by
+        \cref{spectral-svd:thm:eckart-young},
         the singular values after the $d$th are $o(\rho)$. If in
         addition the samples spread in all tangent directions, in the
         sense that the $d$th singular value stays of order $\rho$, the
@@ -1411,7 +1528,9 @@ lying near a submanifold of much smaller dimension $d$.
         directions tend to $T_pM$; turning that separation into a
         bound on the angle needs a subspace perturbation theorem,
         which this book does not prove. The number of large singular
-        values is an estimate of the dimension.
+        values is then an estimate of the dimension. Samples that are only
+        near $M$, at a distance $\delta$, blur this picture when $\rho$ is
+        not large compared with $\delta$.
 \end{itemize}
 \end{mlthread}
 
@@ -1466,19 +1585,21 @@ with PyTorch in \notebook{12-submanifolds.ipynb}.
         homeomorphism onto its image.
   \item The tangent space $T_pM$ is the set of velocities of curves in
         $M$ through $p$: a subspace of $V$ of dimension $d$, equal to
-        $\ker Dg(p)$ and to $\im D\psi(t)$. The tangent flat $p + T_pM$
-        touches $M$ to first order.
+        $\ker Dg(p)$ for a submersion $g$ and to $\im D\psi(t)$ for a
+        parametrization with $\psi(t) = p$. The tangent flat $p + T_pM$
+        approximates $M$ to first order.
   \item The conormal space $(T_pM)^\circ$ is spanned by the differentials
-        of the equations. An inner product turns it into the normal
-        space and gives the projection
-        $\id - \adj A(A\adj A)^{-1}A$ onto $T_pM$.
+        at $p$ of the components of $g$. With $A = Dg(p)$, an inner product
+        turns it into the normal space and gives the projection $\id - \adj
+        A(A\adj A)^{-1}A$ onto $T_pM$.
   \item $\mathrm{St}(n, k)$ has dimension $nk - \frac12k(k + 1)$; the
         matrices of rank $r$ have dimension $r(m + n - r)$ and tangent
         space $\{H : H(\ker A)\subset\im A\}$.
   \item A $C^1$ map on $M$ has a differential on $T_pM$, the restriction
         of the differential of any extension. Critical points on $M$ are
         the points of the Lagrange condition, and the gradient on $M$ is
-        the projection of the ambient gradient.
+        the orthogonal projection on $T_pM$ of the gradient of any
+        extension.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1575,13 +1696,14 @@ $V\setminus\{0\}$.
   \item Let $\ell:V\to\R$ be of class $C^1$ and $L = \ell\circ\pi$. Show
         that $\nabla L(v) = \frac1{\norm v}\Pi_w\nabla\ell(w)$ with
         $w = \pi(v)$, and that it is orthogonal to $v$.
-  \item Deduce that a gradient step on $L$ increases $\norm v$.
+  \item Deduce that a step of gradient descent on $L$ increases $\norm v$
+        when $\nabla L(v)\neq0$.
 \end{enumerate}
 \solutionlink{submanifolds:exr:8}
 \end{exercise}
 
 \begin{exercise}\label{submanifolds:exr:9}
-Let $\sigma:\R^n\to\R^n$ be the softmax map,
+Let $n\geq2$ and let $\sigma:\R^n\to\R^n$ be the softmax map,
 $\sigma(z)_i = e^{z_i}/\sum_je^{z_j}$, and $p = \sigma(z)$. Recall that
 $[D\sigma(z)] = \diag(p) - pp^\top$.
 \begin{enumerate}
