@@ -5,211 +5,546 @@ which is a vector, but no sum. Weighted sums of points make sense when the
 weights add up to $1$ (a point) or to $0$ (a vector). Affine subspaces are
 translates of linear subspaces, and affine maps are linear maps plus a
 translation. A formula written in coordinates describes something geometric
-only if it passes the origin test: points must move with the origin and
-vectors must not.}
+only if it passes the origin test: when the origin moves by $w$, the
+coordinates of a point change by $-w$ and those of a vector do not change.}
 
 \esssection{Points and vectors}
 
 \begin{essdef}[3]{Affine space}{affine-spaces:def:affine}
-An affine space is a non-empty set $\Aff$ of points with a real vector space
-$V$ of displacements and an operation $(a,v)\mapsto a+v$ from $\Aff\times V$
-to $\Aff$ such that $a+0=a$, $(a+u)+v=a+(u+v)$, and for all $a,b\in\Aff$
-there is exactly one $w\in V$ with $a+w=b$, written $b-a$. $V$ is the
-direction of $\Aff$, and $\dim\Aff=\dim V$.
+An \emph{affine space} is a non-empty set $\Aff$, whose elements are called
+points, with a real vector space $V$, whose elements are called displacements
+or vectors, and an operation $\Aff\times V\to\Aff$, written
+$(a,v)\mapsto a+v$, such that for all $a,b\in\Aff$ and $u,v\in V$:
+\begin{enumerate}
+  \item $a+0=a$;
+  \item $(a+u)+v=a+(u+v)$;
+  \item there is exactly one $w\in V$ with $a+w=b$; it is written $b-a$.
+\end{enumerate}
+The space $V$ is the \emph{direction} of $\Aff$, and $\dim\Aff=\dim V$.
+
+\inwords{point $+$ vector $=$ point and point $-$ point $=$ vector. The sum of
+two points, a multiple of a point and a zero point are not defined.}
 \end{essdef}
 
 \begin{essthm}[2]{Rules of calculation}{affine-spaces:prop:rules}
-In an affine space $\Aff$ with direction $V$: $a+u=a+v$ implies $u=v$;
-$(b-a)+(c-b)=c-a$ (Chasles); $a-b=-(b-a)$; $(a+u)-(b+v)=(a-b)+u-v$; and
-$a+u=b+u$ implies $a=b$.
+Let $a,b,c$ be points of an affine space and $u,v$ vectors of its direction.
+\begin{enumerate}
+  \item If $a+u=a+v$, then $u=v$. In particular $a-a=0$, and $a+v=a$ only for
+        $v=0$.
+  \item $(b-a)+(c-b)=c-a$ (Chasles' relation).
+  \item $a-b=-(b-a)$.
+  \item $(a+u)-(b+v)=(a-b)+u-v$.
+  \item If $a+u=b+u$, then $a=b$.
+\end{enumerate}
 \end{essthm}
 
-\begin{essex}[3]{Affine spaces without an origin}{affine-spaces:ex:system}
-The solutions of $Ax=b$, when there are some and $b\ne0$, form an affine
-space with direction $\ker A$: the difference of two solutions is in
-$\ker A$, their sum is not a solution. The probability vectors lie in the
-affine space $p_1+\dots+p_n=1$, whose direction is $\{v:\sum_iv_i=0\}$, and
-the difference $p-y$ of the predicted probabilities and the one-hot label
-$y$, which appears when the cross-entropy is differentiated in the logits, is
-such a vector
-(\bk{affine-spaces:ex:simplex}).
+\begin{essex}[1]{A vector space is an affine space}{affine-spaces:ex:vector-space}
+Every vector space $V$ is an affine space with direction $V$: the points are
+the elements of $V$, and $a+v$ is the addition of $V$.
+
+In the plane $\R^2$, the displacement $v=(2,1)$ moves the point $a=(1,2)$ to
+$a+v=(3,3)$. The displacement from $a=(1,2)$ to $b=(4,1)$ is $b-a=(3,-1)$.
+
+A set with a single point is an affine space of dimension $0$.
 \end{essex}
 
-\begin{essdef}[3]{Origin, frame, coordinates}{affine-spaces:def:frame}
-Let $\Aff$ be a finite-dimensional affine space with direction $V$. A point
-$o$ chosen as origin gives the vectorialization $a\mapsto a-o$. An affine
-frame $(o;e_1,\dots,e_n)$ is a point and a basis of $V$; the coordinates of
-$a$ are the components of $a-o$. If the origin moves to $\tilde o=o+w$, with $w$
-of components $\omega$ (same basis), the coordinates of points change from $x$
-to $x-\omega$, and those of vectors do not change
-(\bk{affine-spaces:prop:origin-change}).
+\Needspace{10\baselineskip}
+\begin{essex}[2]{The solutions of a linear system}{affine-spaces:ex:system}
+Let $A$ be an $m\times n$ matrix and $b\in\R^m$. If the set
+$S=\{x\in\R^n:Ax=b\}$ is not empty, it is an affine space with direction
+$\ker A$: the difference of two solutions is in $\ker A$, and a solution plus a
+vector of $\ker A$ is a solution.
+
+If $b\ne0$, the set $S$ is not a vector space: the sum $x+y$ of two solutions
+satisfies $A(x+y)=2b\ne b$.
+
+For the equation $x_1+2x_2=3$ in $\R^2$, the points $(1,1)$ and $(3,0)$ are
+solutions. Their difference $(2,-1)$ satisfies $x_1+2x_2=0$; their sum $(4,1)$
+gives $4+2=6\ne3$.
+\end{essex}
+
+\begin{essex}[1]{Probability vectors}{affine-spaces:ex:simplex}
+The set $H=\{p\in\R^n:p_1+\dots+p_n=1\}$ is an affine space with direction
+$H_0=\{v\in\R^n:v_1+\dots+v_n=0\}$. The probability vectors are the points of
+$H$ with non-negative coordinates.
+
+The difference of two probability vectors is in $H_0$. An example is $p-y$,
+where $p$ holds the predicted probabilities and $y$ is the one-hot label; this
+vector appears when the cross-entropy is differentiated with respect to the
+logits. For $p=(0.7,0.2,0.1)$ and $y=(1,0,0)$, it is $p-y=(-0.3,0.2,0.1)$, and
+the sum of its components is $0$.
+\end{essex}
+
+\begin{essdef}[2]{Origin, frame, coordinates}{affine-spaces:def:frame}
+Let $\Aff$ be an affine space of finite dimension $n$ with direction $V$.
+
+A point $o$ chosen as \emph{origin} gives a bijection from $\Aff$ onto $V$, the
+\emph{vectorialization} at $o$: $a\mapsto a-o$.
+
+An \emph{affine frame} $(o;e_1,\dots,e_n)$ is a point $o$ with a basis
+$(e_1,\dots,e_n)$ of $V$. The \emph{coordinates} of a point $a$ in this frame
+are the numbers $x_1,\dots,x_n$ with
+\[
+  a=o+\sum_jx_je_j .
+\]
+The coordinates of a vector are its components in the basis; the origin plays
+no role in them.
+
+\emph{Example.} In $\R^2$ take $o=(1,1)$, $e_1=(1,1)$, $e_2=(-1,1)$. For the
+point $a=(3,1)$, $a-o=(2,0)=e_1-e_2$: its coordinates are $(1,-1)$. The vector
+$(0,2)=e_1+e_2$ has the coordinates $(1,1)$.
 \end{essdef}
 
-\begin{essthm}[3]{Affine combinations}{affine-spaces:prop:affine-comb}
-Let $a_1,\dots,a_k$ be points of an affine space with direction $V$,
-$\lambda_i\in\R$ and $o$ a point. If $\sum_i\lambda_i=1$, the point
-$o+\sum_i\lambda_i(a_i-o)$ does not
-depend on $o$; it is the barycentre $\sum_i\lambda_ia_i$. If
-$\sum_i\lambda_i=0$, the vector $\sum_i\lambda_i(a_i-o)$ does not depend on
-$o$. Otherwise, if $V\ne\{0\}$, the expression depends on $o$ and is not
-defined. Barycentres can be computed in stages: a barycentre of barycentres of
-the $a_i$ is the barycentre of the $a_i$ with the combined weights, which add
-up to $1$ (\bk{affine-spaces:prop:associativity}).
+\begin{essthm}[3]{Moving the origin}{affine-spaces:prop:origin-change}
+In an affine space of finite dimension, replace the origin $o$ of a frame by
+$\tilde o=o+w$ and keep the basis. Let $\omega$ hold the components of $w$. A
+point of coordinates $x$ in the first frame has in the second frame the
+coordinates
+\[
+  \tilde x=x-\omega ,
+\]
+and the coordinates of a vector are the same in both frames.
+
+\emph{Example.} The Kelvin origin lies $273.15$ degrees below the Celsius
+origin: $\omega=-273.15$. So the level $20^\circ$C has the Kelvin coordinate
+$20+273.15=293.15$, and a difference of $5$ degrees has the coordinate $5$ on
+both scales.
 \end{essthm}
 
-\begin{essproof}[3]{origin shift}{affine-spaces:prop:affine-comb}
-The setting is that of \bk{affine-spaces:prop:affine-comb}.
-\emph{Step 1.} Replace $o$ by $\tilde o=o+w$: then $a_i-\tilde o=(a_i-o)-w$, so
-$\sum_i\lambda_i(a_i-\tilde o)=\sum_i\lambda_i(a_i-o)-(\sum_i\lambda_i)w$.
-\emph{Step 2.} Adding $\tilde o=o+w$, the point
-$\tilde o+\sum_i\lambda_i(a_i-\tilde o)$ equals $o+\sum_i\lambda_i(a_i-o)$
-shifted by $(1-\sum_i\lambda_i)w$.
-\emph{Step 3.} So the vector does not move if and only if $\sum_i\lambda_i=0$,
-and the point does not move if and only if $\sum_i\lambda_i=1$; for the converse
-take $w\ne0$, which exists when $V\ne\{0\}$.
+\Needspace{17\baselineskip}
+\esssection{Affine combinations and convexity}
+
+\begin{essthm}[3]{Affine combinations}{affine-spaces:prop:affine-comb}
+Let $a_1,\dots,a_k$ be points of an affine space with direction $V$, let
+$\lambda_1,\dots,\lambda_k\in\R$, and let $o$ be a point.
+\begin{enumerate}
+  \item If $\sum_i\lambda_i=1$, the \emph{point} $o+\sum_i\lambda_i(a_i-o)$
+        does not depend on $o$. It is written $\sum_i\lambda_ia_i$ and called
+        an affine combination, or barycentre, of the $a_i$.
+  \item If $\sum_i\lambda_i=0$, the \emph{vector} $\sum_i\lambda_i(a_i-o)$ does
+        not depend on $o$. It is also written $\sum_i\lambda_ia_i$.
+  \item In all other cases, and if $V\ne\{0\}$, both expressions depend on $o$:
+        $\sum_i\lambda_ia_i$ is not defined.
+\end{enumerate}
+\inwords{the sum of the weights is the number of points in the expression. One
+point in total is a point, zero points in total are a displacement, and any
+other total means nothing without an origin.}
+\end{essthm}
+
+\begin{essproof}[2]{the effect of a change of origin on a weighted sum}{affine-spaces:prop:affine-comb}
+Let $a_1,\dots,a_k$ be points of an affine space with direction $V$ and
+$\lambda_1,\dots,\lambda_k$ real numbers. We compare the expressions computed
+from an origin $o$ and from $\tilde o=o+w$.
+
+\emph{Step 1: the vectors.} Since $a_i-\tilde o=(a_i-o)-w$,
+\[
+  \sum_i\lambda_i(a_i-\tilde o)
+  =\sum_i\lambda_i(a_i-o)-\Bigl(\sum_i\lambda_i\Bigr)w .
+\]
+
+\emph{Step 2: the points.} Adding this vector to $\tilde o=o+w$ gives
+\[
+  \tilde o+\sum_i\lambda_i(a_i-\tilde o)
+  =\Bigl(o+\sum_i\lambda_i(a_i-o)\Bigr)
+  +\Bigl(1-\sum_i\lambda_i\Bigr)w .
+\]
+
+\emph{Step 3: conclusion.} If $\sum_i\lambda_i=0$, the vector is the same for
+every $w$. If $\sum_i\lambda_i=1$, the point is the same for every $w$. If the
+sum is neither $0$ nor $1$ and $V\ne\{0\}$, take $w\ne0$: both the vector and
+the point change.
 \end{essproof}
 
 \begin{essex}[2]{Meaningful and meaningless expressions}{affine-spaces:ex:midpoint}
-The midpoint $\frac12a+\frac12b$ and the
-mean $\frac1k\sum a_i$ are points; $b-a$ and $a-2b+c$ are vectors; $2a-b$ is a
-point, the reflection of $b$ through $a$; $a+b$ and $2a$ have total weight $2$
-and are not defined.
+Let $a,b,c,a_1,\dots,a_k$ be points of an affine space of dimension at least
+$1$. Add the weights of the points in each expression.
+\begin{itemize}
+  \item Total $1$, a point: the midpoint $\frac12a+\frac12b$, the mean
+        $\frac1k\sum_ia_i$, and $2a-b=a-(b-a)$, the reflection of $b$ through
+        $a$.
+  \item Total $0$, a vector: the difference $b-a$ and the second difference
+        $a-2b+c$.
+  \item Total $2$, not defined: $a+b$ and $2a$.
+\end{itemize}
 \end{essex}
+
+\Needspace{11\baselineskip}
+\begin{essex}[1]{The ``sum'' of two points, computed from two origins}{affine-spaces:ex:two-origins}
+In a frame of the plane with origin $o$, let $a$ and $b$ have the coordinates
+$(1,2)$ and $(3,1)$, and let $\tilde o$ be the point of coordinates $(1,1)$.
+
+Computed from $o$, the ``sum'' of $a$ and $b$ is the point of coordinates
+$(4,3)$. In the frame with origin $\tilde o$, the coordinates of $a$ and $b$
+are $(0,1)$ and $(2,0)$, and their sum is $(2,1)$: this is the point of
+coordinates $(2,1)+(1,1)=(3,2)$ in the first frame. The two results are
+different points.
+
+The midpoint of $a$ and $b$ is the same point for both origins, of coordinates
+$(2,1.5)$ in the first frame.
+\end{essex}
+
+\begin{essthm}[1]{Associativity of barycentres}{affine-spaces:prop:associativity}
+Let $b_j=\sum_i\lambda_{ji}a_i$, $j=1,\dots,m$, be affine combinations of the
+points $a_1,\dots,a_k$ of an affine space, and let $\sum_j\mu_j=1$. Then
+\[
+  \sum_j\mu_jb_j=\sum_i\Bigl(\sum_j\mu_j\lambda_{ji}\Bigr)a_i ,
+\]
+and the weights on the right-hand side add up to $1$.
+
+\emph{Example} (\bk{affine-spaces:ex:batches}). The mean of the batch $0,3,6$
+is $3$, and the mean of the batch $11$ is $11$. The mean of the four points is
+$\frac34\cdot3+\frac14\cdot11=5$; the plain average of the two means, $7$,
+gives the weight $\frac12$ to the point $11$.
+\end{essthm}
 
 \begin{essdef}[3]{Convex sets and convex functions}{affine-spaces:def:convex}
-A convex combination is an affine combination with non-negative weights. The
-segment $[a,b]$ is the set of $(1-t)a+tb$, $t\in[0,1]$. A subset $C$ of an
-affine space is convex if it contains the segment between any two of its
-points, and a function $f\colon C\to\R$ on a convex set $C$ is convex if
-$f((1-t)a+tb)\le(1-t)f(a)+tf(b)$ for all $a,b\in C$ and $t\in[0,1]$.
+A \emph{convex combination} is an affine combination with non-negative
+weights. The \emph{segment} $[a,b]$ is the set of the points $(1-t)a+tb$ with
+$t\in[0,1]$.
+
+A subset $C$ of an affine space is \emph{convex} if it contains the segment
+joining any two of its points.
+
+A function $f\colon C\to\R$ on a convex set $C$ is \emph{convex} if, for all
+$a,b\in C$ and $t\in[0,1]$,
+\[
+  f\bigl((1-t)a+tb\bigr)\le(1-t)f(a)+tf(b) .
+\]
+
+\emph{Examples} (\bk{affine-spaces:ex:convex}). The function $x\mapsto x^2$ is
+convex on $\R$: the right-hand side minus the left-hand side is
+$t(1-t)(a-b)^2\ge0$. The function $x\mapsto x^3$ is not: for $a=-2$, $b=0$ and
+$t=\frac12$ the inequality would say $-1\le-4$.
 \end{essdef}
 
-\esssection{Affine subspaces and affine maps}
+\begin{essthm}[2]{Convex sets and convex combinations}{affine-spaces:prop:convex-comb}
+A subset $C$ of an affine space is convex if and only if it contains every
+convex combination $\sum_{i=1}^k\lambda_ia_i$ of its points, for every number
+$k$ of points.
+
+\inwords{the condition on two points gives the condition on $k$ points, by
+induction on $k$: replace the first $k-1$ points by their barycentre.}
+\end{essthm}
+
+\Needspace{11\baselineskip}
+\esssection{Affine subspaces}
 
 \begin{essdef}[3]{Affine subspace}{affine-spaces:def:subspace}
-A non-empty subset $\Bff$ of an affine space is an affine subspace if
-$\Bff=b+W=\{b+w:w\in W\}$ for a point $b\in\Bff$ and a linear subspace $W$
-of its direction;
-then $\Bff=p+W$ for every $p\in\Bff$, and $W$, the direction of $\Bff$, is
-determined by $\Bff$ (\bk{affine-spaces:prop:subspace}). A non-empty subset is
-an affine subspace if and only if it contains the affine combinations of its
-points (\bk{affine-spaces:prop:subspace-comb}).
+Let $\Aff$ be an affine space with direction $V$. A non-empty subset $\Bff$ of
+$\Aff$ is an \emph{affine subspace} if there are a point $b\in\Bff$ and a
+linear subspace $W$ of $V$ such that
+\[
+  \Bff=b+W=\{b+w:w\in W\} .
+\]
+
+\emph{Example.} The line $x_1+2x_2=3$ of $\R^2$ is $(3,0)+W$, where $W$ is
+spanned by $(2,-1)$ (\bk{affine-spaces:ex:fibre}).
 \end{essdef}
 
-\begin{essthm}[2]{Affine hull and convex hull}{affine-spaces:prop:hulls}
+\begin{essthm}[2]{Direction of an affine subspace}{affine-spaces:prop:subspace}
+Let $\Bff=b+W$ be an affine subspace of an affine space, where $b$ is a point
+of $\Bff$ and $W$ a linear subspace of the direction.
+\begin{enumerate}
+  \item Every point $p\in\Bff$ can play the role of $b$: $\Bff=p+W$, and
+        $W=\{c-p:c\in\Bff\}$. So $W$ is determined by $\Bff$; it is the
+        \emph{direction} of $\Bff$.
+  \item $\Bff$ is itself an affine space with direction $W$.
+\end{enumerate}
+Two affine subspaces with the same direction are called parallel.
+\end{essthm}
+
+\begin{essthm}[2]{Affine subspaces and affine combinations}{affine-spaces:prop:subspace-comb}
+A non-empty subset $\Bff$ of an affine space is an affine subspace if and only
+if every affine combination of points of $\Bff$ belongs to $\Bff$.
+
+\emph{Example} (\bk{affine-spaces:ex:subspace-comb}). The half-plane
+$x+y\le1$ of $\R^2$ is convex, but it is not an affine subspace: it contains
+$(0,0)$ and $(1,0)$, and not their affine combination $3(1,0)-2(0,0)=(3,0)$.
+\end{essthm}
+
+\begin{essdef}[2]{Affine hull and convex hull}{affine-spaces:def:hulls}
 Let $S$ be a non-empty subset of an affine space.
 
-The affine hull $\aff(S)$ is the set of the affine combinations of points of
-$S$. It is the smallest affine subspace that contains $S$.
+The \emph{affine hull} $\aff(S)$ is the set of all affine combinations of
+finitely many points of $S$.
 
-The convex hull $\conv(S)$ is the set of the convex combinations of points of
-$S$. It is the smallest convex set that contains $S$, because a convex set
-contains every convex combination of its points
-(\bk{affine-spaces:prop:convex-comb}).
-\end{essthm}
+The \emph{convex hull} $\conv(S)$ is the set of all convex combinations of
+finitely many points of $S$.
 
-\begin{essdef}[3]{Affine map}{affine-spaces:def:map}
-A map $f\colon\Aff\to\Bff$ between affine spaces with directions $V$, $W$ is
-affine if there is a linear map $\lin f\colon V\to W$, its linear part, with
-$f(a+v)=f(a)+\lin f(v)$ for all $a$ and $v$. It is enough to check this at
-one point $o$ (\bk{affine-spaces:prop:one-point}). In coordinates, an affine
-map is $y=Ax+\beta$ (\bk{affine-spaces:prop:coordinates}).
+For two points $a\ne b$, $\aff\{a,b\}$ is the line through $a$ and $b$, and
+$\conv\{a,b\}$ is the segment $[a,b]$.
 \end{essdef}
 
-\begin{essthm}[3]{Affine maps and affine combinations}{affine-spaces:prop:map-comb}
-A map between affine spaces is affine if and only if it preserves affine
-combinations: $f(\sum_i\lambda_ia_i)=\sum_i\lambda_if(a_i)$ whenever
-$\sum_i\lambda_i=1$. Composites of affine maps are affine, with linear part
-$\lin g\circ\lin f$; an affine map is bijective if and only if its linear part
-is, and its inverse is affine; the affine maps with linear part $\id$ are the
-translations (\bk{affine-spaces:prop:composition}).
+\begin{essthm}[2]{The hulls are the smallest sets of their kind}{affine-spaces:prop:hulls}
+Let $S$ be a non-empty subset of an affine space, $\aff(S)$ the set of the
+affine combinations of its points and $\conv(S)$ the set of their convex
+combinations.
+\begin{enumerate}
+  \item $\aff(S)$ is the smallest affine subspace that contains $S$: it is one,
+        and every affine subspace that contains $S$ contains $\aff(S)$.
+  \item $\conv(S)$ is the smallest convex set that contains $S$: it is one, and
+        every convex set that contains $S$ contains $\conv(S)$.
+\end{enumerate}
 \end{essthm}
 
-\begin{essthm}[2]{Level sets and fixed points}{affine-spaces:prop:fibre}
-For an affine map $f\colon\Aff\to\Bff$ and $c\in\Bff$, $f^{-1}(c)$ is empty
-or an affine subspace with direction $\ker\lin f$. If $\Aff$ is
-finite-dimensional, $f\colon\Aff\to\Aff$ is affine and $1$ is not an
-eigenvalue of $\lin f$, then $f$ has exactly one fixed point $c$, and
-$f^k(a)-c=(\lin f)^k(a-c)$ for every $a$ and $k\ge0$; if $1$ is an
-eigenvalue, $f$ has no fixed point or infinitely many
-(\bk{affine-spaces:prop:fixed-point}).
+\Needspace{8\baselineskip}
+\begin{essthm}[1]{Affine hull of finitely many points}{affine-spaces:prop:finite-hull}
+For points $a_0,a_1,\dots,a_k$ of an affine space,
+\[
+  \aff\{a_0,\dots,a_k\}=a_0+\Span(a_1-a_0,\dots,a_k-a_0) .
+\]
+In particular, the dimension of this affine subspace is at most $k$.
 \end{essthm}
 
-\Needspace{7\baselineskip}
-\begin{essex}[3]{Gradient descent on a quadratic is affine}{affine-spaces:ex:quadratic}
-For $L(x)=\frac12x^\top Hx-b^\top x$ with
-$H$ symmetric invertible, a step of gradient descent with step size $\eta>0$ is
-$x\mapsto(I-\eta H)x+\eta b$, an affine map with fixed point the solution
-$x_\star$ of $Hx=b$. So $x_k-x_\star=(I-\eta H)^k(x_0-x_\star)$: the error is
-governed by the linear part only.
+\begin{essex}[1]{Two convex hulls: the simplex and the disc}{affine-spaces:ex:hulls}
+Let $e_1,\dots,e_n$ be the points $(1,0,\dots,0)$, \dots, $(0,\dots,0,1)$ of
+$\R^n$. Their affine hull is the hyperplane $p_1+\dots+p_n=1$. Their convex
+hull is the set of the probability vectors, the simplex.
+
+The convex hull of the circle $x^2+y^2=1$ of $\R^2$ is the disc
+$x^2+y^2\le1$: every point $(x,y)$ of the disc lies on the segment joining the
+points $(x,-s)$ and $(x,s)$ of the circle, with $s=\sqrt{1-x^2}$. For instance,
+\[
+  (0.6,0.2)=0.375\,(0.6,-0.8)+0.625\,(0.6,0.8) .
+\]
 \end{essex}
 
-\begin{essthm}[2]{Homogeneous coordinates}{affine-spaces:prop:homogeneous}
-Write a point with coordinates $x$ as $(x,1)$ and a vector as $(v,0)$. A
-weighted sum is a point when its last coordinate is $1$, a vector when it is
-$0$. The affine map $y=Ax+\beta$ acts on points, and its linear part on
-vectors, through the single matrix $\begin{bsmallmatrix}A&\beta\\0&1
-\end{bsmallmatrix}$, and composition becomes the matrix product.
+\esssection{Affine maps}
+
+\begin{essdef}[3]{Affine map}{affine-spaces:def:map}
+Let $\Aff$ and $\Bff$ be affine spaces with directions $V$ and $W$. A map
+$f\colon\Aff\to\Bff$ is \emph{affine} if there is a linear map
+$\lin f\colon V\to W$ such that
+\[
+  f(a+v)=f(a)+\lin f(v)\qquad\text{for all }a\in\Aff,\ v\in V .
+\]
+The map $\lin f$ is the \emph{linear part} of $f$. It is determined by $f$,
+since $\lin f(v)=f(a+v)-f(a)$.
+
+\emph{Example} (\bk{affine-spaces:ex:plane-map}). The map
+$f(x,y)=(x-y+2,\ x+y)$ of $\R^2$ is affine, with $\lin f(u,v)=(u-v,\ u+v)$. The
+constant $2$ appears in the images of points, not in the images of
+displacements.
+\end{essdef}
+
+\begin{essthm}[1]{One base point is enough}{affine-spaces:prop:one-point}
+Let $f\colon\Aff\to\Bff$ be a map between affine spaces with directions $V$ and
+$W$. If there are one point $o\in\Aff$ and a linear map $T\colon V\to W$ such
+that $f(o+v)=f(o)+T(v)$ for all $v\in V$, then $f$ is affine with linear part
+$T$.
+\end{essthm}
+
+\begin{essthm}[2]{Affine maps in coordinates}{affine-spaces:prop:coordinates}
+Let $\Aff$ and $\Bff$ be affine spaces of finite dimensions $n$ and $m$. Choose
+a frame of $\Aff$ with origin $o$ and a frame of $\Bff$ with origin $q$.
+\begin{enumerate}
+  \item A map $f\colon\Aff\to\Bff$ is affine if and only if there are an
+        $m\times n$ matrix $A$ and $\beta\in\R^m$ such that the image of the
+        point of coordinates $x$ has the coordinates
+        \[
+          y=Ax+\beta
+        \]
+        for every $x\in\R^n$. Then $A$ is the matrix of the linear part
+        $\lin f$, and $\beta$ holds the coordinates of the point $f(o)$.
+  \item Move the origin $o$ by a vector of components $\omega$ and the origin
+        $q$ by a vector of components $\zeta$, with the same bases. Then $A$
+        does not change, and $\beta$ becomes $\beta+A\omega-\zeta$.
+\end{enumerate}
+\inwords{$A$ depends only on the two bases; $\beta$ depends on both origins. An
+affine map has no intrinsic constant term.}
+\end{essthm}
+
+\begin{essthm}[2]{Affine maps preserve affine combinations}{affine-spaces:prop:map-comb}
+A map $f$ between two affine spaces is affine if and only if
+\[
+  f\Bigl(\sum_i\lambda_ia_i\Bigr)=\sum_i\lambda_if(a_i)
+\]
+for all points $a_1,\dots,a_k$ and all weights with $\sum_i\lambda_i=1$.
+
+\emph{Example} (\bk{affine-spaces:ex:map-comb}). The map $g(x)=x^2$ of $\R$ is
+not affine: the midpoint of $0$ and $2$ is $1$ and $g(1)=1$, whereas
+$\frac12g(0)+\frac12g(2)=2$.
+\end{essthm}
+
+\begin{essthm}[2]{Composition, inverse, translations}{affine-spaces:prop:composition}
+Let $\Aff$, $\Bff$, $\mathcal C$ be affine spaces, and let
+$f\colon\Aff\to\Bff$ and $g\colon\Bff\to\mathcal C$ be affine, with linear
+parts $\lin f$ and $\lin g$.
+\begin{enumerate}
+  \item $g\circ f$ is affine, with linear part $\lin g\circ\lin f$.
+  \item $f$ is bijective if and only if $\lin f$ is bijective, and then
+        $f^{-1}$ is affine with linear part $(\lin f)^{-1}$.
+  \item The affine maps $\Aff\to\Aff$ whose linear part is the identity are the
+        translations $a\mapsto a+u$, with $u$ in the direction of $\Aff$.
+\end{enumerate}
+
+\emph{Example} (\bk{affine-spaces:ex:composition}). For $f(x)=2x+1$ and
+$g(x)=3x-4$ on $\R$, $g(f(x))=6x-1$ and $f^{-1}(y)=\frac12y-\frac12$. The
+linear part $6=3\cdot2$ is the product of the linear parts; the constant
+$-1=3\cdot1-4$ mixes the two maps.
+
+\emph{Machine learning.} A stack of layers $x\mapsto Wx+b$ without
+nonlinearities computes nothing more than a single such layer.
+\end{essthm}
+
+\begin{essthm}[2]{Level sets of affine maps}{affine-spaces:prop:fibre}
+Let $f\colon\Aff\to\Bff$ be an affine map with linear part $\lin f$, and let
+$c\in\Bff$. The set $f^{-1}(c)=\{a\in\Aff:f(a)=c\}$ is either empty or an
+affine subspace of $\Aff$ with direction $\ker\lin f$.
+
+\emph{Examples} (\bk{affine-spaces:ex:fibre}). The level sets of
+$f(x,y)=x+2y-3$ on $\R^2$ are parallel lines, whose direction is spanned by
+$(2,-1)$. For $f(x,y)=(x+y,2x+2y)$ from $\R^2$ to $\R^2$, the level set of
+$(1,3)$ is empty.
+\end{essthm}
+
+\begin{essthm}[2]{Fixed points of an affine map}{affine-spaces:prop:fixed-point}
+Let $\Aff$ be a finite-dimensional affine space and $f\colon\Aff\to\Aff$ an
+affine map with linear part $\lin f$.
+
+If $1$ is not an eigenvalue of $\lin f$, then $f$ has exactly one fixed point
+$c$, and for every point $a$ and every $k\ge0$
+\[
+  f^k(a)-c=(\lin f)^k(a-c) .
+\]
+
+If $1$ is an eigenvalue of $\lin f$, then $f$ has either no fixed point or
+infinitely many. In the second case they form an affine subspace with direction
+$\ker(\id-\lin f)$.
+
+\inwords{seen from a fixed point, an affine map is linear.}
+\end{essthm}
+
+\Needspace{16\baselineskip}
+\begin{essex}[2]{Gradient descent on a quadratic function is an affine map}{affine-spaces:ex:quadratic}
+In coordinates, let $L(x)=\frac12x^\top Hx-b^\top x$ with $H$ symmetric and
+invertible. One step of gradient descent with step size $\eta>0$ is
+\[
+  x\ \longmapsto\ x-\eta(Hx-b)=(I-\eta H)x+\eta b ,
+\]
+an affine map with linear part $I-\eta H$. Its only fixed point is the solution
+$x_\star$ of $Hx=b$; therefore the error after $k$ steps is
+\[
+  x_k-x_\star=(I-\eta H)^k(x_0-x_\star) .
+\]
+
+\emph{Example} (\bk{affine-spaces:ex:quadratic-steps}). At $x=(u,v)$ let
+$L(x)=\frac12(u^2+3v^2)-u-3v$, so $x_\star=(1,1)$. With $\eta=\frac12$, each
+step multiplies the first component of the error by $\frac12$ and the second
+by $-\frac12$. From $x_0=(3,3)$ the errors are $(2,2)$, $(1,-1)$,
+$(\frac12,\frac12)$, \dots
+\end{essex}
+
+\begin{essthm}[1]{Homogeneous coordinates}{affine-spaces:prop:homogeneous}
+Store a point of coordinates $x\in\R^n$ as the column of the $n+1$ numbers
+$x,1$, and a vector of components $v$ as the column of the numbers $v,0$.
+
+A weighted sum of points $\sum_i\lambda_ia_i$ then has the last number
+$\sum_i\lambda_i$: it is a point when this number is $1$, a vector when it is
+$0$, and neither otherwise.
+
+The affine map $y=Ax+\beta$ acts on points, and its linear part on vectors,
+through one matrix:
+\[
+  \begin{bmatrix}A&\beta\\0&1\end{bmatrix}\begin{bmatrix}x\\1\end{bmatrix}
+  =\begin{bmatrix}Ax+\beta\\1\end{bmatrix},
+  \qquad
+  \begin{bmatrix}A&\beta\\0&1\end{bmatrix}\begin{bmatrix}v\\0\end{bmatrix}
+  =\begin{bmatrix}Av\\0\end{bmatrix} .
+\]
+The composition of affine maps corresponds to the product of these matrices.
 \end{essthm}
 
 \esssection{The origin test}
 
 \begin{essdef}[2]{Origin test}{affine-spaces:def:origin-test}
-A formula computed in the coordinates of a frame of a finite-dimensional
-affine space passes the origin test if its result does not depend on the
-origin of the frame: when the origin moves by $w$, of components $\omega$, the
-coordinates of the result move by $-\omega$ if it is meant to be a point,
-and do not change if it is meant to be a vector or a number.
+A formula is computed on the coordinates of points and vectors in a frame of a
+finite-dimensional affine space. It \emph{passes the origin test} if its result
+does not depend on the origin of the frame. This means that, when the origin is
+moved by a vector of components $\omega$,
+\begin{itemize}
+  \item the coordinates of the result change by $-\omega$ if the result is
+        meant to be a point;
+  \item the result does not change if it is meant to be a vector or a number.
+\end{itemize}
+\emph{Examples.} $\frac12(x+y)$ passes: it becomes $\frac12(x+y)-\omega$. The
+sum $x+y$ fails: it becomes $(x+y)-2\omega$. The distance $\norm{y-x}$ of two
+points passes; $\norm x$, $x\cdot y$ and the cosine similarity of two points
+fail.
 \end{essdef}
 
-\begin{essex}[2]{Weight decay has a hidden origin}{affine-spaces:ex:decay}
-The update $x_{k+1}=(1-\eta\lambda)x_k+\eta\gamma(x_k)$, where $\gamma(x)$
-holds the coordinates of the update vector, gives the point $x_k$
-a weight different from $1$, so it fails the test: run in two frames whose
-origins differ by $w$, from the same point, it gives points that differ by
-$\eta\lambda w$. It pulls the parameters towards the origin of the frame,
-a choice that the notation hides.
-\end{essex}
-
-\begin{essmethod}[3]{apply the origin test to a formula}
-The formula is computed on coordinates in a frame of an affine space, as
-in \bk{affine-spaces:def:origin-test}.
+\Needspace{15\baselineskip}
+\begin{essmethod}[2]{apply the origin test to a formula}
+The formula is computed on coordinates in a frame of an affine space of
+dimension at least $1$, and its result is meant to be a point or a vector.
 \begin{steps}
-  \item Write the formula as a combination $\sum_i\lambda_ia_i$ of the
-        points involved, plus vectors.
-  \item If the weights add up to $1$, the result is a point that does not
-        depend on the origin; if they add up to $0$, it is a vector; with
-        any other total it is not defined, and its value in coordinates
-        depends on the origin (\bk{affine-spaces:prop:affine-comb}).
-  \item If the formula fails, run it in two frames whose origins differ by
-        $w$: the two points obtained differ by $(1-\sum_i\lambda_i)w$, because
-        each frame uses its own origin.
+  \item Write the formula as a combination $\sum_i\lambda_ia_i$ of the points
+        involved, plus vectors.
+  \item Add the weights (\bk{affine-spaces:prop:affine-comb}). If
+        $\sum_i\lambda_i=1$, the result is a point that does not depend on the
+        origin. If $\sum_i\lambda_i=0$, it is a vector that does not depend on
+        the origin. With any other total the result depends on the origin.
+  \item If the formula fails, find what it hides. Computed from two origins
+        that differ by $w$, it gives two points that differ by
+        $(1-\sum_i\lambda_i)w$: the origin acts as a chosen centre.
 \end{steps}
-$\frac12(a+b)$ and $2a-b$ are points, $a-2b+c$ is a vector, and $a+b$ is
-undefined (\bk{affine-spaces:ex:midpoint}). For $a$ and $b$ of coordinates
-$(1,2)$ and $(3,1)$, $a+b$ computed from two origins differing by $w$ of
-components $(1,1)$ gives the points of coordinates $(4,3)$ and $(3,2)$,
-which differ by $-w$ (\bk{affine-spaces:ex:two-origins}).
+\emph{Example.} The update $a_{k+1}=a_k+\eta\,g(a_k)$ with a vector field $g$
+is a point plus a vector: it passes. The extrapolation $x+\alpha(x-y)$ has the
+weights $1+\alpha$ and $-\alpha$: it passes too.
 \end{essmethod}
 
-\Needspace{18\baselineskip}
+\begin{essex}[2]{Weight decay has a hidden origin}{affine-spaces:ex:decay}
+Let $x_k$ hold the coordinates of the parameters and $\gamma(x_k)$ the
+components of the update vector. Weight decay, with a coefficient $\lambda>0$
+and a step size $\eta>0$, is
+\[
+  x_{k+1}=(1-\eta\lambda)x_k+\eta\gamma(x_k) .
+\]
+The weight of the point $x_k$ is $1-\eta\lambda\ne1$: the formula fails the
+origin test. Computed from the same point in two frames whose origins differ by
+$w$, it gives two points that differ by $\eta\lambda w$.
+
+For $0<\eta\lambda<1$ the factor $1-\eta\lambda$ pulls the parameters towards
+the origin of the frame, a choice that the notation hides. AdamW does the same:
+its decay is this factor.
+\end{essex}
+
+\begin{essex}[1]{Where weight decay ends}{affine-spaces:ex:decay-limit}
+In a finite-dimensional affine space, take the field $g(a)=c-a$, which pulls
+every point $a$ towards a point $c$, and weight decay with a coefficient
+$\lambda>0$ centred at a point $o$. For a step size
+$0<\eta<\frac2{1+\lambda}$ the iterates converge, from every starting point, to
+the barycentre
+\[
+  a_\star=\frac1{1+\lambda}\,c+\frac\lambda{1+\lambda}\,o .
+\]
+The limit depends on the centre $o$ of the decay. For $\lambda=1$ it is the
+midpoint of $c$ and $o$: with $c=(3,1)$ it is $(1.5,0.5)$ for $o=(0,0)$, and
+$(2.5,1.5)$ for a decay centred at $(2,2)$.
+\end{essex}
+
+\Needspace{17\baselineskip}
 \begin{esspitfall}
 \begin{tight}
-  \item Angles and hours on a clock satisfy the first two axioms but not the
-        third: from $350^\circ$ to $10^\circ$ the displacement can be
-        $+20^\circ$, $-340^\circ$, $+380^\circ$, and so on; so on the circle
-        the midpoint of two points takes two values
-        (\exr{affine-spaces:exr:7}).
-  \item In $y=Ax+\beta$ the constant $\beta$ is not intrinsic: it is the
-        position of the image of the origin and changes with both origins, while
-        $A$ depends only on the bases. With $f(x)=2x+1$ and $g(x)=3x-4$, the
-        constant of $g\circ f$ is $-1=3\cdot1-4$, which mixes both maps
-        (\bk{affine-spaces:ex:composition}).
-  \item Failing the origin test does not make a formula wrong: it reveals a
-        hidden choice of centre. Weight decay pulls towards $0$, a
-        meaningful centre for a network trained from scratch; for
-        fine-tuning, one can pull towards the pretrained weights $\theta_0$
-        instead, with $\lambda(\theta-\theta_0)$.
+  \item \emph{Angles are not points of an affine space.} They satisfy the
+        first two axioms, but the displacement from one angle to another is not
+        unique: from $350^\circ$ to $10^\circ$ it can be $+20^\circ$,
+        $-340^\circ$, $+380^\circ$, and so on. An average that relies on
+        uniqueness fails: $(350+10)/2=180^\circ$ is opposite to the direction
+        $0^\circ$ halfway between them.
+  \item \emph{The constant of $y=Ax+\beta$ is not intrinsic.} It is the
+        position of the image of the origin. The map $f(x,y)=(x-y+2,\ x+y)$ of
+        $\R^2$ has the constant $(2,0)$ in the standard frame, and the constant
+        $(0,0)$ when its fixed point $(0,2)$ is taken as origin.
+  \item \emph{A fixed point may fail to exist when $1$ is an eigenvalue of the
+        linear part.} A translation by $u\ne0$ has no fixed point. The identity
+        has the same linear part, and every point is fixed. The map
+        $(x,y)\mapsto(x,\frac12y+1)$ of $\R^2$ fixes the line $y=2$.
+  \item \emph{Failing the origin test does not make a formula wrong.} The test
+        reveals a choice of centre. For a network trained from scratch, the
+        zero weights are a meaningful centre of decay. For fine-tuning from
+        pretrained weights $\theta_0$, one can pull towards $\theta_0$, with
+        $\lambda(\theta-\theta_0)$ in place of $\lambda\theta$.
 \end{tight}
 \end{esspitfall}
 
@@ -217,36 +552,45 @@ which differ by $-w$ (\bk{affine-spaces:ex:two-origins}).
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{affine-spaces:exr:1}: $b-a=c-d$ if and only if $d-a=c-b$, if and
-        only if the midpoints of $[a,c]$ and $[b,d]$ coincide (parallelograms)
-        (\stars{2}).
-  \item \exr{affine-spaces:exr:2}: $a+2u$, $\frac14(a+3b)$, $a+b-c$, $3a-2b$
-        are points; $2a-b-c$ and $\frac13(a+b+c)-a$ are vectors; $a+b+u$ is
-        undefined (\stars{3}).
-  \item \exr{affine-spaces:exr:3}: combinations of two points suffice to
-        recognize affine subspaces and affine maps (\stars{2}).
-  \item \exr{affine-spaces:exr:4}: the centroid lies two thirds of the way
-        along each median, so the medians meet there (\stars{2}).
-  \item \exr{affine-spaces:exr:5}: weight decay in two frames, from the same
-        point: with $\gamma=0$ the points
-        differ by $(1-(1-\eta\lambda)^k)w$ after $k$ steps, and for
-        $0<\eta\lambda<2$ each sequence converges to the origin of its own frame; with
-        $\gamma(x)=\chi-x$ the
-        fixed point is $\chi/(1+\lambda)$, and for $\eta,\lambda>0$ the
-        iteration started at another point converges if and only if
-        $\eta<2/(1+\lambda)$ (\stars{2}).
-  \item \exr{affine-spaces:exr:6}: composing with a translation keeps a
-        model with bias of the same form ($b$ becomes $b+W\omega$), a model
-        without bias only if $W\omega=0$; so Celsius and kelvin fits agree
-        with a bias and can differ without one (\stars{2}).
-  \item \exr{affine-spaces:exr:7}: the circle $\R/\Z$ fails the third axiom,
-        and its ``midpoint'' takes two values (\stars{1}).
-  \item \exr{affine-spaces:exr:8}: in homogeneous coordinates
-        $M^{-1}=\begin{bsmallmatrix}A^{-1}&-A^{-1}\beta\\0&1\end{bsmallmatrix}$
-        and $MT_\omega=\begin{bsmallmatrix}A&\beta+A\omega\\0&1
-        \end{bsmallmatrix}$ (\stars{1}).
-  \item \exr{affine-spaces:exr:9}: preimages of convex sets under affine
-        maps are convex, and $\theta\mapsto\varphi(X\theta-y)$ is convex for
-        convex $\varphi$ (\stars{3}).
+  \item \exr{affine-spaces:exr:1} (\stars{2}): for four points $a,b,c,d$,
+        $b-a=c-d$ if and only if $d-a=c-b$, if and only if the midpoints of
+        $[a,c]$ and $[b,d]$ coincide (parallelogram).
+  \item \exr{affine-spaces:exr:2} (\stars{3}): for points $a,b,c$ and a vector
+        $u$, the expressions $a+2u$, $\frac14(a+3b)$, $a+b-c$, $3a-2b$ are
+        points; $2a-b-c$ and $\frac13(a+b+c)-a$ are vectors; $a+b+u$ is
+        undefined.
+  \item \exr{affine-spaces:exr:3} (\stars{2}): affine combinations of two
+        points are enough to recognize affine subspaces and affine maps.
+  \item \exr{affine-spaces:exr:4} (\stars{2}): the three medians of a triangle
+        $a,b,c$ meet at the centroid $\frac13a+\frac13b+\frac13c$, two thirds
+        of the way from each vertex to the midpoint of the opposite side.
+  \item \exr{affine-spaces:exr:5} (\stars{2}): weight decay alone
+        ($\gamma=0$), run in two frames whose origins differ by $w$ from the
+        same point, gives after $k$ steps two points that differ by
+        $(1-(1-\eta\lambda)^k)w$. For $0<\eta\lambda<2$ each run converges to
+        the origin of its own frame.
+
+        With $\gamma(x)=\chi-x$ the fixed point is $\chi/(1+\lambda)$, and the
+        iteration started at another point converges to it if and only if
+        $\eta<2/(1+\lambda)$.
+  \item \exr{affine-spaces:exr:6} (\stars{2}): the translation of the inputs
+        by $\omega$ turns the model $x\mapsto Wx+b$ into a model of the same
+        form, with the bias $b+W\omega$. A model $x\mapsto Wx$ without bias
+        keeps its form only if $W\omega=0$. So the
+        predictions of least-squares models fitted to temperatures in degrees
+        Celsius and in kelvins can differ without a bias; with a bias they
+        agree, when the minimizer is unique.
+  \item \exr{affine-spaces:exr:7} (\stars{1}): on the circle $\R/\Z$, where a
+        number $v$ acts by $[x]+v=[x+v]$, the third axiom of an affine space
+        fails, and the ``midpoint'' of two points takes exactly two values.
+  \item \exr{affine-spaces:exr:8} (\stars{1}): in homogeneous coordinates, the
+        matrix of the inverse of $y=Ax+\beta$ is
+        $\begin{bsmallmatrix}A^{-1}&-A^{-1}\beta\\0&1\end{bsmallmatrix}$. With
+        the origin moved by $\omega$ in the space of $x$, the matrix of the map
+        is $\begin{bsmallmatrix}A&\beta+A\omega\\0&1\end{bsmallmatrix}$.
+  \item \exr{affine-spaces:exr:9} (\stars{3}): the preimage of a convex set
+        under an affine map is convex, and a convex function composed with an
+        affine map is convex. So $\theta\mapsto\varphi(X\theta-y)$ is convex
+        for every convex function $\varphi$: least squares is an example.
 \end{tight}
 \end{essexercises}
