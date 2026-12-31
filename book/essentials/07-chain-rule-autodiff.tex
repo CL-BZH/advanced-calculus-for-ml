@@ -7,191 +7,498 @@ readings are the forward and reverse modes of automatic differentiation:
 one forward pass gives a column of the Jacobian matrix, one reverse pass a row,
 so a scalar loss needs a single reverse pass. Backpropagation is reverse
 mode on a layered network. Where a value is used twice the pulled-back
-covectors add.}
+covectors add. All spaces are finite-dimensional.}
 
 \esssection{The chain rule}
 
 \begin{essthm}[3]{Chain rule}{chain-rule-autodiff:thm:chain}
-Let $\Aff,\Bff,\mathcal C$ be normed affine spaces with directions $V,W,X$,
-$f$ defined on an open set of $\Aff$ with values in an open set of $\Bff$, and
-$g$ defined there with values in $\mathcal C$. If $f$ is differentiable at $a$
-and $g$ at $b=f(a)$, then $g\circ f$ is differentiable at $a$ and $D(g\circ
-f)(a)=Dg(b)\circ Df(a)$. In frames, the Jacobian matrix of $g\circ f$ is the
-product $J_g(b)J_f(a)$, that is $\partial z_i/\partial x_j=\sum_k(\partial
-z_i/\partial y_k) (\partial y_k/\partial x_j)$
-(\bk{chain-rule-autodiff:cor:jacobian}).
+Let $\Aff$, $\Bff$, $\mathcal C$ be normed affine spaces, $U\subset\Aff$ and
+$\tilde U\subset\Bff$ open sets, and $f\colon U\to\Bff$ and $g\colon\tilde
+U\to\mathcal C$ maps with $f(U)\subset\tilde U$. If $f$ is differentiable at
+$a\in U$ and $g$ is differentiable at $b=f(a)$, then $g\circ f$ is
+differentiable at $a$, and
+\[
+  D(g\circ f)(a)=Dg(b)\circ Df(a),\qquad b=f(a) .
+\]
+The differential of $g$ is taken at the point $f(a)$, not at $a$. In one
+variable, $\frac{\dd}{\dd x}\sin(x^2)=\cos(x^2)\cdot2x$.
 \end{essthm}
 
-\begin{essproof}[3]{compose the expansions}{chain-rule-autodiff:thm:chain}
-The setting is that of \bk{chain-rule-autodiff:thm:chain}.
-\emph{Step 1.} Write $f(a+h)=b+Df(a)h+r(h)$ and $g(b+k)=g(b)+Dg(b)k+s(k)$,
-with $r(h)=o(h)$, $s(k)=o(k)$, and put $k(h)=Df(a)h+r(h)$. Then
-$g(f(a+h))=g(b)+Dg(b)Df(a)h+Dg(b)r(h)+s(k(h))$.
-\emph{Step 2.} $Dg(b)r(h)=o(h)$, a linear map applied to an $o(h)$.
-\emph{Step 3.} $\norm{k(h)}\le C\norm h$ for small $h$, with
-$C=\norm{Df(a)}+1$, so for every $\varepsilon>0$ and small $h$,
-$\norm{s(k(h))}\le\varepsilon\norm{k(h)}\le\varepsilon C\norm h$: also
-$o(h)$.
+\begin{essproof}[2]{put one expansion into the
+other}{chain-rule-autodiff:thm:chain} Let $f$, defined near the point $a$, be
+differentiable at $a$, let $g$, defined near $b=f(a)$, be differentiable at $b$;
+both are maps between normed affine spaces. We expand $g\bigl(f(a+h)\bigr)$.
+
+\emph{Step 1: one expansion inside the other.} Write
+\[
+  f(a+h)=b+Df(a)h+r(h),\qquad g(b+k)=g(b)+Dg(b)k+s(k) ,
+\]
+with $r(h)=o(h)$ and $s(k)=o(k)$. With $k(h)=Df(a)h+r(h)$,
+\[
+  g\bigl(f(a+h)\bigr)=g(b)+Dg(b)Df(a)h+Dg(b)r(h)+s\bigl(k(h)\bigr) .
+\]
+
+\emph{Step 2: the third term.} $Dg(b)$ is a bounded linear map and $r(h)=o(h)$;
+therefore $Dg(b)r(h)=o(h)$.
+
+\emph{Step 3: the fourth term.} For small $h$, $\norm{k(h)}\le C\norm h$ with
+$C=\norm{Df(a)}+1$. Let $\varepsilon>0$. Since $s(k)=o(k)$, for small $h$
+\[
+  \norm{s\bigl(k(h)\bigr)}\le\varepsilon\norm{k(h)}\le\varepsilon C\norm h ;
+\]
+hence $s\bigl(k(h)\bigr)=o(h)$.
+
+\emph{Conclusion.} $g\bigl(f(a+h)\bigr)=g(b)+Dg(b)Df(a)h+o(h)$, and
+$h\mapsto Dg(b)Df(a)h$ is linear: it is the differential of $g\circ f$ at $a$.
 \end{essproof}
 
-\begin{essthm}[3]{Consequences}{chain-rule-autodiff:cor:consequences}
-In the setting of \bk{chain-rule-autodiff:thm:chain}: if $f$ and $g$ are $C^1$
-so is $g\circ f$; for a bilinear $B$ and maps $f_1$, $f_2$ differentiable at
-$a$, $p=B(f_1,f_2)$ has $Dp(a)h=B(Df_1(a)h,f_2(a))+B(f_1(a),Df_2(a)h)$
-(product rule); and if $f$ is a bijection differentiable at $a$ whose inverse
-is differentiable at $f(a)$, then $Df(a)$ is invertible,
-$D(f^{-1})(f(a))=Df(a)^{-1}$ and $\dim V=\dim W$.
+\Needspace{12\baselineskip}
+\begin{essthm}[2]{The chain rule in coordinates}{chain-rule-autodiff:cor:jacobian}
+Let $f$ and $g$ be maps between open sets of finite-dimensional affine spaces,
+$f$ differentiable at $a$ and $g$ at $b=f(a)$. In frames with coordinates $x$,
+$y$, $z$ in the three spaces, the Jacobian matrix of $g\circ f$ at $a$ is the
+product of the Jacobian matrices:
+\[
+  J_{g\circ f}(a)=J_g(b)\,J_f(a),\qquad
+  \frac{\partial z_i}{\partial x_j}
+  =\sum_k\frac{\partial z_i}{\partial y_k}\frac{\partial y_k}{\partial x_j} ,
+\]
+where the $\partial z_i/\partial y_k$ are taken at the coordinates of $b$ and
+the $\partial y_k/\partial x_j$ at those of $a$.
 \end{essthm}
 
-\begin{essex}[2]{Two first uses}{chain-rule-autodiff:ex:first}
-In an inner product space, away from $0$, $\dd(\norm\cdot)(x)(h)=\inner
-xh/\norm x$. Along a differentiable curve $c$, $(L\circ c)'(t)=\dd
-L(c(t))\,c'(t)$.
+\begin{essex}[1]{A velocity through two maps}{chain-rule-autodiff:ex:two-maps}
+On $\R^2$ let $f(x_1,x_2)=(x_1,x_1^2+x_2)$ and $g(y_1,y_2)=(y_1y_2,y_2-y_1)$,
+$a=(1,0)$ and $b=f(a)=(1,1)$. Then
+\[
+  J_g(b)\,J_f(a)=\begin{bmatrix}1&1\\-1&1\end{bmatrix}
+  \begin{bmatrix}1&0\\2&1\end{bmatrix}
+  =\begin{bmatrix}3&1\\1&1\end{bmatrix} .
+\]
+The velocity $v=(1,0)$ at $a$ becomes $Df(a)v=(1,2)$ at $b$, then
+$Dg(b)(1,2)=(3,1)$, the first column of the product.
+
+The matrix of $Dg$ at $a$ instead of $b$ is
+$\begin{bsmallmatrix}0&1\\-1&1\end{bsmallmatrix}$. It sends $(1,2)$ to $(2,1)$:
+a wrong answer.
 \end{essex}
+
+\begin{essthm}[2]{Class $C^1$ and product
+rule}{chain-rule-autodiff:cor:consequences}
+Let $U$ be an open subset of a finite-dimensional normed affine space.
+\begin{itemize}
+  \item If $f\colon U\to\tilde U$ and $g\colon\tilde U\to\mathcal C$ are of
+        class $C^1$, where $\tilde U$ is open in a second finite-dimensional
+        normed affine space and $\mathcal C$ is a third one, then $g\circ f$ is
+        of class $C^1$.
+  \item \emph{(Product rule.)} Let $B\colon W_1\times W_2\to X$ be a bilinear
+        map between finite-dimensional normed spaces, and let $f_1\colon U\to
+        W_1$ and $f_2\colon U\to W_2$ be differentiable at $a$. Then
+        $p(x)=B\bigl(f_1(x),f_2(x)\bigr)$ is differentiable at $a$, and
+        \[
+          Dp(a)h=B\bigl(Df_1(a)h,f_2(a)\bigr)+B\bigl(f_1(a),Df_2(a)h\bigr) .
+        \]
+\end{itemize}
+For two real functions, $\dd(f_1f_2)(a)=f_2(a)\,\dd f_1(a)+f_1(a)\,\dd f_2(a)$.
+\end{essthm}
+
+\begin{essthm}[2]{Differential of an
+inverse}{chain-rule-autodiff:cor:consequences} Let $U$ and $\tilde U$ be open
+subsets of finite-dimensional normed affine spaces with directions $V$ and $W$.
+Let $f\colon U\to\tilde U$ be a bijection that is differentiable at $a$, whose
+inverse is differentiable at $b=f(a)$. Then $Df(a)$ is invertible, and
+\[
+  D(f^{-1})(b)=Df(a)^{-1} .
+\]
+In particular $\dim V=\dim W$.
+
+\emph{Example.} For $f(x)=x^2$ on $(0,\infty)$, $f'(3)=6$, and the derivative of
+$y\mapsto\sqrt y$ at $9$ is $\frac16$.
+
+The differentiability of $f^{-1}$ is a hypothesis: $x\mapsto x^3$ is a
+differentiable bijection of $\R$ whose inverse is not differentiable at $0$.
+\end{essthm}
+
+\begin{essex}[2]{Three uses of the chain rule}{chain-rule-autodiff:ex:first}
+\emph{The norm.} In an inner product space, the differential of $x\mapsto\norm
+x$ at a point $x\ne0$ is
+\[
+  h\mapsto\frac{\inner xh}{\norm x} .
+\]
+For $x=(3,4)$ and the dot product, it has the row $[\frac35\ \ \frac45]$.
+
+\emph{A function along a curve.} If $c$ is a differentiable curve in the domain
+of a differentiable real function $L$, then $(L\circ c)'(t)=\dd
+L\bigl(c(t)\bigr)\bigl(c'(t)\bigr)$. For a differentiable curve $t\mapsto A(t)$
+of invertible matrices this gives \emph{Jacobi's formula} $\frac{\dd}{\dd t}\det
+A(t)=\det A(t)\,\tr\bigl(A(t)^{-1}A'(t)\bigr)$.
+
+\emph{Least squares.} For a linear map $A\colon V\to W$ between inner product
+spaces, $b\in W$ and $f(x)=\frac12\norm{Ax-b}^2$,
+\[
+  \dd f(x)(h)=\inner{Ax-b}{Ah}=\inner{\adj A(Ax-b)}h .
+\]
+\end{essex}
+
+\esssection{Push-forward and pull-back}
 
 \begin{essdef}[3]{Push-forward and pull-back}{chain-rule-autodiff:def:push-pull}
-In the setting of \bk{chain-rule-autodiff:thm:chain}, let $f\colon
-U\to\Bff$ be differentiable at $a$, with $\Aff$ and $\Bff$ of directions
-$V$ and $W$, $v\in V$ and $\psi\in W^*$. The push-forward of a velocity $v$
-at $a$
-is $Df(a)v$ at $f(a)$; the pull-back of a covector $\psi$ at $f(a)$ is
-$\dual{Df(a)}\psi=\psi\circ Df(a)$ at $a$.
+Let $f$ be a map from an open subset of a normed affine space with direction $V$
+to a normed affine space with direction $W$, differentiable at $a$.
+\begin{itemize}
+  \item The \emph{push-forward} of a velocity $v\in V$ at $a$ is the velocity
+        $Df(a)v\in W$ at $f(a)$.
+  \item The \emph{pull-back} of a covector $\psi\in W^*$ at $f(a)$ is the
+        covector $\dual{Df(a)}\psi=\psi\circ Df(a)\in V^*$ at $a$.
+\end{itemize}
+By definition the two are linked by
+\[
+  \bigl(\dual{Df(a)}\psi\bigr)(v)=\psi\bigl(Df(a)v\bigr) .
+\]
+Velocities travel with the map, covectors against it. No inner product is used:
+$\dual{Df(a)}$ is the dual operator, not the adjoint.
 \end{essdef}
 
-\begin{essthm}[3]{The two readings of the chain rule}{chain-rule-autodiff:prop:two-readings}
-In the setting of \bk{chain-rule-autodiff:thm:chain}, velocities are pushed
-forward in the order of the composition, $D(g\circ f)(a)v=Dg(b)(Df(a)v)$, and
-covectors pulled back in the opposite order, $\dual{D(g\circ
-f)(a)}\chi=\dual{Df(a)}(\dual{Dg(b)}\chi)$. For a real function $g$,
-$\dd(g\circ f)(a)=\dual{Df(a)}\dd g(b)$: the differential of the composite is
-the pull-back of $\dd g$.
+\begin{essthm}[2]{The two readings of the chain
+rule}{chain-rule-autodiff:prop:two-readings} Let $f$ and $g$ be maps between
+open sets of normed affine spaces, $f$ differentiable at $a$ and $g$
+differentiable at $b=f(a)$. Let $V$ be the direction of the source of $f$ and
+$X$ that of the target of $g$.
+\begin{enumerate}
+  \item Velocities are pushed forward in the order of the composition: for $v\in
+        V$, $D(g\circ f)(a)v=Dg(b)\bigl(Df(a)v\bigr)$.
+  \item Covectors are pulled back in the opposite order: for $\chi\in X^*$,
+        $\dual{D(g\circ f)(a)}\chi=\dual{Df(a)}\bigl(\dual{Dg(b)}\chi\bigr)$.
+  \item If $g$ is real-valued, the differential of $g\circ f$ is the pull-back
+        of the differential of $g$:
+        \[
+          \dd(g\circ f)(a)=\dual{Df(a)}\,\dd g(b),\qquad
+          [\dd(g\circ f)(a)]=[\dd g(b)]\,J_f(a) .
+        \]
+\end{enumerate}
 \end{essthm}
 
-\esssection{Automatic differentiation}
+\Needspace{10\baselineskip}
+\begin{essex}[1]{Both operations at one point}{chain-rule-autodiff:ex:push-pull}
+Let $f(\rho,\theta)=(\rho\cos\theta,\rho\sin\theta)$ and $a=(2,0)$. Then
+$f(a)=(2,0)$ and $J_f(a)=\begin{bsmallmatrix}1&0\\0&2\end{bsmallmatrix}$.
 
-\begin{essthm}[3]{Forward and reverse modes}{chain-rule-autodiff:prop:modes}
-Let $f_k$ be differentiable maps between affine spaces of directions
-$V_{k-1}$ and $V_k$, $f=f_N\circ\dots\circ f_1$, $a_k=f_k(a_{k-1})$, and
-$J_k=Df_k(a_{k-1})$; let $v\in V_0$ and $\psi\in V_N^*$. Forward
-mode: $v_0=v$, $v_k=J_kv_{k-1}$ gives $v_N=Df(a_0)v$. Reverse mode:
-$\psi_N=\psi$, $\psi_{k-1}=\dual{J_k}\psi_k$ gives
-$\psi_0=\dual{Df(a_0)}\psi$. For an $m\times n$ Jacobian matrix, a forward pass
-with $e_j$ gives column $j$ and a reverse pass with $e_i^*$ gives row $i$,
-so $n$ forward or $m$ reverse passes give the whole matrix, and for a scalar
-function one reverse pass is enough (\bk{chain-rule-autodiff:prop:cost}).
-\end{essthm}
+The push-forward of the velocity $v=(1,1)$ is $(1,2)$. The pull-back of the
+covector $\psi$ with row $[4\ \ 3]$ has the row $[4\ \
+3]\begin{bsmallmatrix}1&0\\0&2\end{bsmallmatrix}=[4\ \ 6]$.
 
-\begin{essthm}[3]{Backpropagation}{chain-rule-autodiff:thm:backprop}
-Consider a network $z_k=W_ka_{k-1}+b_k$, $a_k=\sigma_k(z_k)$ for
-$k=1,\dots,N$, with $a_0=x$, $\sigma_k$ applying a $C^1$ function $s_k$ to
-each coordinate, and loss $L(\theta)=\ell(a_N)$ for a differentiable $\ell$
-and $\theta=(W_1,b_1,\dots,W_N,b_N)$. Write $s_k'(z_k)$ for the tuple of the
-numbers $s_k'((z_k)_i)$. Define rows
-$\delta_N=[\dd\ell(a_N)]\diag(s_N'(z_N))$ and
-$\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$. Then $\dd
-L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_k\delta_k(H_ka_{k-1}+ \beta_k)$;
-in components $\partial L/\partial(b_k)_i=(\delta_k)_i$ and $\partial
-L/\partial(W_k)_{ij}=(\delta_k)_i(a_{k-1})_j$.
-\end{essthm}
-
-\begin{essproof}[3]{a backward induction on the layers}{chain-rule-autodiff:thm:backprop}
-The setting is that of \bk{chain-rule-autodiff:thm:backprop}.
-\emph{Step 1.} Let $\Lambda_k$ be the loss as a function of $z_k$, the later
-parameters fixed. By descending induction, $[\dd\Lambda_k(z_k)]=\delta_k$:
-for $k=N$, $\Lambda_N=\ell\circ\sigma_N$; and $\Lambda_{k-1}$ is $\sigma_{k-1}$,
-then $a\mapsto W_ka+b_k$, then $\Lambda_k$, so by the chain rule the row of
-its differential at $z_{k-1}$ is
-$\delta_kW_k\diag(s_{k-1}'(z_{k-1}))=\delta_{k-1}$.
-\emph{Step 2.} $\dd L(\theta)$ is linear, so it is the sum of its values on
-increments of one layer at a time. As a function of $(W_k,b_k)$,
-$L=\Lambda_k(W_ka_{k-1}+b_k)$, with $a_{k-1}$ fixed; the chain rule gives
-the term $\delta_k(H_ka_{k-1}+\beta_k)$.
-
-\emph{Step 3.} The coefficients of $(H_k)_{ij}$ and of $(\beta_k)_i$ in this
-sum are the partial derivatives: $(\delta_k)_i(a_{k-1})_j$ and $(\delta_k)_i$.
-\end{essproof}
-
-\begin{essthm}[3]{A value used twice}{chain-rule-autodiff:prop:fanout}
-Copying and adding are dual: the dual of $v\mapsto(v,v)$ is
-$(\phi_1,\phi_2)\mapsto\phi_1+\phi_2$, and the dual of the addition is the
-copy (\bk{chain-rule-autodiff:lem:copy}). Hence if $U$ is open in a normed
-affine space and $G\colon U\times U\to\R$ is differentiable at $(a,a)$ and
-$g(x)=G(x,x)$, then $\dd g(a)=\partial_1G(a,a)+\partial_2G(a,a)$, the partial
-differentials being $h\mapsto\dd G(a,a)(h,0)$ and $h\mapsto\dd G(a,a)(0,h)$.
-\end{essthm}
-
-\begin{essex}[2]{A variable used twice}{chain-rule-autodiff:ex:copy}
-In $x\sin x$ the value $x$ goes to two factors; reverse mode sends back
-$\sin x$ and $x\cos x$ and adds them: $(x\sin x)'=\sin x+x\cos x$.
+The two numbers agree: the pulled-back covector has the value $4+6=10$ on
+$(1,1)$, and $\psi$ the value $4+6=10$ on $(1,2)$.
 \end{essex}
 
-\begin{essmethod}[3]{compute the differential of a loss by hand in reverse mode}
-Let $f=f_N\circ\dots\circ f_1$, with $a_k=f_k(a_{k-1})$ and Jacobian matrices
-$J_k$ of $f_k$ at $a_{k-1}$, be followed by a differentiable loss $\ell$.
+\esssection{Forward mode and reverse mode}
+
+\begin{essthm}[2]{Two recursions}{chain-rule-autodiff:prop:modes}
+Let $f=f_N\circ\dots\circ f_1$ be a composition of differentiable maps between
+open subsets of affine spaces with directions $V_0,\dots,V_N$. Let $a_0$ be a
+point of the domain, $a_k=f_k(a_{k-1})$ the intermediate points and
+$J_k=Df_k(a_{k-1})\colon V_{k-1}\to V_k$. By the chain rule
+$Df(a_0)=J_N\circ\dots\circ J_1$.
+\begin{enumerate}
+  \item \emph{Forward mode.} For $v\in V_0$, put $v_0=v$ and
+        \[
+          v_k=J_kv_{k-1}\qquad(k=1,\dots,N) .
+        \]
+        Then $v_N=Df(a_0)v$, a \emph{Jacobian--vector product}.
+  \item \emph{Reverse mode.} For $\psi\in V_N^*$, put $\psi_N=\psi$ and
+        \[
+          \psi_{k-1}=\dual{J_k}\psi_k\qquad(k=N,\dots,1) .
+        \]
+        Then $\psi_0=\dual{Df(a_0)}\psi$, a \emph{vector--Jacobian product}. In
+        bases, $[\psi_{k-1}]=[\psi_k]J_k$.
+\end{enumerate}
+Forward mode runs along with the evaluation. Reverse mode starts from $J_N$,
+hence after the evaluation, and the points $a_0,\dots,a_{N-1}$ must be kept (or
+computed again).
+\end{essthm}
+
+\begin{essthm}[3]{What one pass gives}{chain-rule-autodiff:prop:cost}
+Let $f$ be a composition of differentiable maps, from an affine space of
+dimension $n$ to an affine space of dimension $m$, and $J$ its $m\times n$
+Jacobian matrix at a point, in given frames.
+\begin{enumerate}
+  \item One forward pass with the basis vector $v=e_j$ gives the $j$th column of
+        $J$; so $n$ passes give $J$.
+  \item One reverse pass with the vector $\psi=e_i^*$ of the dual basis gives
+        the $i$th row of $J$; so $m$ passes give $J$.
+  \item For a scalar function ($m=1$), one reverse pass gives all $n$ partial
+        derivatives.
+\end{enumerate}
+This is why training uses reverse mode: with $n=10^8$ parameters, forward mode
+would need $10^8$ passes. The price of reverse mode is memory. A single
+directional derivative $\dd L(a)(v)$ costs one forward pass.
+\end{essthm}
+
+\Needspace{17\baselineskip}
+\begin{essex}[2]{Both modes by hand}{chain-rule-autodiff:ex:hand}
+Let $f=f_2\circ f_1$ with $f_1(x_1,x_2)=(x_1x_2,\ x_1-x_2)$ and
+$f_2(u_1,u_2)=u_1^2+3u_2$, at $a_0=(2,1)$. The evaluation gives $a_1=(2,1)$ and
+$a_2=7$, and
+\[
+  J_1=\begin{bmatrix}1&2\\1&-1\end{bmatrix},\qquad
+  J_2=\begin{bmatrix}4&3\end{bmatrix} .
+\]
+\emph{Forward mode.} From $v_0=(1,0)$: $v_1=(1,1)$ and $v_2=7$. From
+$v_0=(0,1)$: $v_1=(2,-1)$ and $v_2=5$. Two passes, one partial derivative each.
+
+\emph{Reverse mode.} From $[\psi_2]=[1]$: $[\psi_1]=[4\ \ 3]$ and
+$[\psi_0]=[4\ \ 3]J_1=[7\ \ 5]$. One pass gives the whole row $[\dd f(a_0)]$.
+
+\emph{Check.} $f(x)=x_1^2x_2^2+3x_1-3x_2$ has the partial derivatives
+$2x_1x_2^2+3=7$ and $2x_1^2x_2-3=5$ at $(2,1)$.
+\end{essex}
+
+\esssection{Backpropagation}
+
+\begin{essthm}[3]{Backpropagation}{chain-rule-autodiff:thm:backprop}
+\emph{The network.} The input is $a_0=x\in\R^{d_0}$, and for $k=1,\dots,N$
+\[
+  z_k=W_ka_{k-1}+b_k,\qquad a_k=\sigma_k(z_k) ,
+\]
+where $W_k$ is a $d_k\times d_{k-1}$ matrix, $b_k\in\R^{d_k}$, and $\sigma_k$
+applies a $C^1$ function $s_k\colon\R\to\R$ to each coordinate; $s_k'(z_k)$ is
+the tuple of the numbers $s_k'\bigl((z_k)_i\bigr)$. The loss is
+$L(\theta)=\ell(a_N)$ for a differentiable $\ell\colon\R^{d_N}\to\R$ and the
+parameters $\theta=(W_1,b_1,\dots,W_N,b_N)$.
+
+\emph{The rows $\delta_k$.} After the evaluation of the network, define the rows
+\[
+  \delta_N=[\dd\ell(a_N)]\,\diag\bigl(s_N'(z_N)\bigr),\qquad
+  \delta_{k-1}=\delta_k\,W_k\,\diag\bigl(s_{k-1}'(z_{k-1})\bigr)\quad(k=N,\dots,2) .
+\]
+\emph{The differential.} For an increment $(H_1,\beta_1,\dots,H_N,\beta_N)$ of
+$\theta$,
+\[
+  \dd L(\theta)(H_1,\beta_1,\dots,H_N,\beta_N)=\sum_{k=1}^N\delta_k\bigl(H_ka_{k-1}+\beta_k\bigr) .
+\]
+In components,
+\[
+  \frac{\partial L}{\partial(b_k)_i}=(\delta_k)_i,\qquad
+  \frac{\partial L}{\partial(W_k)_{ij}}=(\delta_k)_i\,(a_{k-1})_j .
+\]
+The cost is one forward and one backward pass, whatever the number of
+parameters.
+\end{essthm}
+
+\Needspace{19\baselineskip}
+\begin{essproof}[2]{a backward induction on the layers}{chain-rule-autodiff:thm:backprop}
+Consider a network $z_k=W_ka_{k-1}+b_k$, $a_k=\sigma_k(z_k)$, $k=1,\dots,N$,
+where $\sigma_k$ applies a $C^1$ function $s_k$ to each coordinate, with loss
+$L=\ell(a_N)$, $\ell$ differentiable. Let
+$\delta_N=[\dd\ell(a_N)]\diag(s_N'(z_N))$ and
+$\delta_{k-1}=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))$.
+
+\emph{Step 1: $\delta_k$ is the row of the differential of the loss as a
+function of $z_k$.} Let $\Lambda_k$ be this function, the later parameters being
+fixed. The Jacobian matrix of $\sigma_k$ at $z_k$ is $\diag(s_k'(z_k))$.
+
+For $k=N$, $\Lambda_N=\ell\circ\sigma_N$; so $[\dd\Lambda_N(z_N)]=\delta_N$. If
+$[\dd\Lambda_k(z_k)]=\delta_k$, then, since $\Lambda_{k-1}$ is $\sigma_{k-1}$
+followed by $a\mapsto W_ka+b_k$ and by $\Lambda_k$, the chain rule gives
+$[\dd\Lambda_{k-1}(z_{k-1})]=\delta_kW_k\diag(s_{k-1}'(z_{k-1}))=\delta_{k-1}$.
+
+\emph{Step 2: the parameters.} $\dd L(\theta)$ is linear, so it is the sum of
+its values on increments of one layer at a time. When only $(W_k,b_k)$ varies,
+$a_{k-1}$ is fixed and $L=\Lambda_k(W_ka_{k-1}+b_k)$; the chain rule gives the
+term $\delta_k(H_ka_{k-1}+\beta_k)$.
+
+\emph{Step 3: the components.} In $\delta_k(H_ka_{k-1}+\beta_k)$ the coefficient
+of $(H_k)_{ij}$ is $(\delta_k)_i(a_{k-1})_j$, and that of $(\beta_k)_i$ is
+$(\delta_k)_i$.
+\end{essproof}
+
+\begin{essex}[2]{A small network by hand}{chain-rule-autodiff:sec:backprop}
+(Book, p.~\pageref*{book-chain-rule-autodiff:exs:network}.) Let $z_1=W_1x+b_1$,
+let $a_1$ be the tuple of the squares of the components of $z_1$,
+$a_2=W_2a_1+b_2$ and $L=\frac12(a_2-y)^2$, with
+\[
+  x=(1,2),\quad W_1=\begin{bmatrix}1&0\\-1&1\end{bmatrix},\quad b_1=(0,0),\quad
+  W_2=\begin{bmatrix}1&3\end{bmatrix},\quad b_2=0,\quad y=1 .
+\]
+\emph{Forward pass.} $z_1=(1,1)$, $a_1=(1,1)$, $a_2=4$ and $L=4.5$.
+
+\emph{Backward pass.} $\delta_2=[a_2-y]=[3]$, and with $s_1'(z_1)=(2,2)$,
+\[
+  \delta_1=\delta_2W_2\,\diag(2,2)=\begin{bmatrix}6&18\end{bmatrix} .
+\]
+\emph{Partial derivatives.} The array of $W_2$ is $[3\ \ 3]$ and that of $b_2$
+is $3$. The array of $b_1$ is $(6,18)$, and that of $W_1$ is a column times a
+row:
+\[
+  \delta_1^\top x^\top=\begin{bmatrix}6\\18\end{bmatrix}\begin{bmatrix}1&2\end{bmatrix}
+  =\begin{bmatrix}6&12\\18&36\end{bmatrix} .
+\]
+\end{essex}
+
+\begin{essthm}[1]{Vanishing, exploding, residual}{chain-rule-autodiff:sec:backprop}
+Let $\delta_{k-1}=\delta_kW_k\diag\bigl(s_{k-1}'(z_{k-1})\bigr)$ be the rows of
+backpropagation in a network with layers $z_k=W_ka_{k-1}+b_k$,
+$a_k=\sigma_k(z_k)$, where $\sigma_k$ applies $s_k$ to each coordinate. For the
+Euclidean norms, with the spectral norm $\norm{W_k}$,
+\[
+  \norm{\delta_{k-1}}\le\norm{\delta_k}\,\norm{W_k}\,\max_i\abs{s_{k-1}'\bigl((z_{k-1})_i\bigr)} .
+\]
+If the products of the last two factors stay below a constant $c<1$, the
+covector shrinks geometrically through the layers; if they are above $1$, it
+\emph{may} grow geometrically.
+
+A residual layer $a_k=a_{k-1}+F_k(a_{k-1})$ pulls a covector back by
+$\psi\mapsto\psi+\dual{DF_k(a_{k-1})}\psi$: the covector is passed back
+unchanged, plus a correction.
+\end{essthm}
+
+\Needspace{14\baselineskip}
+\esssection{Computational graphs}
+
+\begin{essthm}[1]{Copying and adding are dual}{chain-rule-autodiff:lem:copy}
+Let $V$ be a finite-dimensional vector space, and identify $(V\times V)^*$ with
+$V^*\times V^*$ by $(\phi_1,\phi_2)(v_1,v_2)=\phi_1(v_1)+\phi_2(v_2)$.
+\begin{enumerate}
+  \item The dual of the copy $v\mapsto(v,v)$ is the addition
+        $(\phi_1,\phi_2)\mapsto\phi_1+\phi_2$.
+  \item The dual of the addition $(v_1,v_2)\mapsto v_1+v_2$ is the copy
+        $\phi\mapsto(\phi,\phi)$.
+\end{enumerate}
+\inwords{in reverse mode, where the computation forks the covectors add; where
+the computation adds, the covector is copied.}
+\end{essthm}
+
+\begin{essthm}[3]{A value used twice}{chain-rule-autodiff:prop:fanout}
+Let $U$ be an open subset of a normed affine space, $G\colon U\times U\to\R$
+differentiable at $(a,a)$, and $g(x)=G(x,x)$. Then
+\[
+  \dd g(a)=\partial_1G(a,a)+\partial_2G(a,a) ,
+\]
+where $\partial_1G(a,a)(h)=\dd G(a,a)(h,0)$ and $\partial_2G(a,a)(h)=\dd
+G(a,a)(0,h)$ are the partial differentials of $G$.
+
+In the same way, the covector of a value that is used $T$ times is the sum of
+the $T$ covectors pulled back from its uses. This is the case of a weight shared
+by several positions (convolution) or time steps (recurrent network).
+\end{essthm}
+
+\begin{essex}[1]{A variable used twice}{chain-rule-autodiff:ex:copy}
+In $g(x)=x\sin x$ the value $x$ is copied to two factors: $g(x)=G(x,x)$ with
+$G(x_1,x_2)=x_1\sin x_2$. Reverse mode starts from $1$ on the output. The first
+factor receives $\sin x$. For the second, the covector on the value $\sin x_2$
+is $x$, and the one on $x_2$ is $x\cos x$. The copy adds them:
+\[
+  g'(x)=\sin x+x\cos x .
+\]
+\end{essex}
+
+\begin{essthm}[1]{Pull-backs of the elementary operations}{chain-rule-autodiff:sec:graphs}
+Let $x$ and $y$ be values in a program, vectors or, for the product, numbers;
+let $\psi$ be a covector on the output of an operation, with row $[\psi]$, $W$ a
+matrix and $s$ a $C^1$ function of one variable.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Differential & Pull-back\\
+\midrule
+copy $x\mapsto(x,x)$ & $h\mapsto(h,h)$ & $(\psi_1,\psi_2)\mapsto\psi_1+\psi_2$\\
+sum $(x,y)\mapsto x+y$ & $(h,k)\mapsto h+k$ & $\psi\mapsto(\psi,\psi)$\\
+product of numbers $(x,y)\mapsto xy$ & $(h,k)\mapsto yh+xk$ & $\psi\mapsto(y\psi,\ x\psi)$\\
+linear map $x\mapsto Wx$ & $h\mapsto Wh$ & $[\psi]\mapsto[\psi]W$\\
+$s$ on each coordinate & $h\mapsto\diag(s'(x))h$ & $[\psi]\mapsto[\psi]\diag(s'(x))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{essthm}
+
+\Needspace{20\baselineskip}
+\begin{essmethod}[2]{compute the partial derivatives of a loss by hand in reverse mode}
+Input: a real function given as a sequence of elementary operations, and a
+point. Output: all its partial derivatives at the point. The component $\bar p$
+of the covector at an intermediate value $p$ is the partial derivative of the
+output with respect to $p$.
 \begin{steps}
-  \item Forward pass: evaluate the intermediate values $a_1,\dots,a_N$ and
-        keep them.
-  \item Backward pass: start from the covector $\psi_N=\dd\ell(a_N)$ and
-        pull it back, $\psi_{k-1}=\dual{J_k}\psi_k$, with the local Jacobian
-        matrices
-        at the stored values (\bk{chain-rule-autodiff:prop:modes}).
-  \item A value used several times receives the sum of the covectors
-        sent back by its uses (\bk{chain-rule-autodiff:prop:fanout}); the
-        partial derivatives with respect to the parameters are read off on
-        the way (\bk{chain-rule-autodiff:thm:backprop}).
+  \item \emph{Forward pass.} Draw the graph of the operations and compute all
+        the intermediate values. Keep them.
+  \item \emph{Start.} Give the output $y$ the covector $\bar y=1$.
+  \item \emph{Backward pass.} Go through the operations in the opposite order.
+        Pull the covector of the output of each operation back to its arguments,
+        with the local differential at the stored values.
+  \item When a value has several uses, add the covectors that come back from
+        them, before going further back.
+  \item Read the partial derivatives at the inputs and at the parameters.
 \end{steps}
-In $y=(x_1+x_2)x_1$ at $(3,2)$, the partial derivative
-$\bar x_1=5+3=8$ adds two contributions and $\bar x_2=3$
-(\exr{chain-rule-autodiff:exr:8}). For the network $a_1=(w_1x+b_1)^2$,
-$\hat y=w_2a_1$, $L=\frac12(\hat y-y)^2$ at $x=y=w_1=b_1=1$,
-$w_2=\frac12$: $\partial L/\partial w_2=4$ and $\partial L/\partial
-w_1=\partial L/\partial b_1=2$ (\exr{chain-rule-autodiff:exr:7}).
+\emph{Example} (\exr{chain-rule-autodiff:exr:8}). For $y=(x_1+x_2)x_1$ at
+$(3,2)$, put $u=x_1+x_2=5$. Then $\bar u=x_1=3$, the product sends $u=5$ back to
+$x_1$ and the sum sends $\bar u=3$ back to $x_1$ and to $x_2$: $\bar x_1=5+3=8$
+and $\bar x_2=3$.
 \end{essmethod}
+
+\esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
 \begin{tight}
-  \item The words ``adjoint'' and ``vector'' again: the ``adjoint mode''
-        and the ``adjoint'' $\bar x$ of automatic differentiation are a
-        dual operator and the components of a pulled-back covector, with no
-        inner product; the ``vector'' of a vector--Jacobian product is a
-        covector. The transpose in backpropagation comes from storing rows
-        as columns, not from a metric.
-  \item The order of the products matters for the cost: for Jacobian matrices of
-        sizes $100\times1000$, $100\times100$, $1\times100$, computing
-        $J_3(J_2J_1)$ takes about $92$ times more multiplications than
-        $(J_3J_2)J_1$ (\exr{chain-rule-autodiff:exr:6}).
+  \item \emph{The ``adjoint'' of automatic differentiation is not an adjoint.}
+        The \emph{adjoint mode} is reverse mode, and the ``adjoint'' $\bar x$ of
+        a variable is the row of a pulled-back covector. The operator at work is
+        the dual operator $\dual{Df(a)}$: no inner product has been chosen. The
+        transpose in backpropagation comes from storing rows as columns, not
+        from a metric.
+  \item \emph{The ``vector'' of a vector--Jacobian product is a covector.}
+  \item \emph{The order of the products matters for the cost.} For Jacobian
+        matrices $J_1$, $J_2$, $J_3$ of sizes $100\times1000$, $100\times100$
+        and $1\times100$, $J_3(J_2J_1)$ takes about $92$ times more
+        multiplications than $(J_3J_2)J_1$ (\exr{chain-rule-autodiff:exr:6}).
+  \item \emph{The hypotheses of the chain rule are sufficient, and neither can
+        be dropped.} With $f(x)=x$ and $g(y)=\abs y$, or with $f(x)=\abs x$ and
+        $g(y)=y$, one of the two maps is not differentiable at $0$, and $g\circ
+        f=\abs\cdot$ is not either. But for $f(x)=\abs x$ and $g(y)=y^2$ the
+        composite $x\mapsto x^2$ is differentiable at $0$, although $f$ is not.
+  \item \emph{ReLU.} The formulas of backpropagation hold when no $(z_k)_i$ is
+        $0$. If one is $0$, the loss need not be differentiable, and the arrays
+        that PyTorch returns, with the convention $s'(0)=0$, need not be the
+        components of a differential.
 \end{tight}
 \end{esspitfall}
 
-\esssection{Exercises}
-
+\Needspace{27\baselineskip}
 \begin{essexercises}
 \begin{tight}
-  \item \exr{chain-rule-autodiff:exr:1}:
-        $J_gJ_f=\begin{bsmallmatrix}12&13\\-1&3\\8&4\end{bsmallmatrix}$
-        at $(1,2)$; forward mode gives the entries $12,-1,8$ of its first column, reverse
-        mode its third row $[8\ \ 4]$ (\stars{3}).
-  \item \exr{chain-rule-autodiff:exr:2}: the partial derivatives in polar
-        coordinates, and their inversion: $\partial f/\partial
-        x=\cos\theta\,\partial_\rho g- \frac{\sin\theta}\rho\partial_\theta g$
+  \item \exr{chain-rule-autodiff:exr:1}: for $f(x,y)=(x+y^2,xy)$ and
+        $g(u,v)=(uv,u-v,v^2)$, the Jacobian matrix of $g\circ f$ at $(1,2)$ is
+        $\begin{bsmallmatrix}12&13\\-1&3\\8&4\end{bsmallmatrix}$; one forward
+        pass gives its first column, one reverse pass its third row $[8\ \ 4]$
+        (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:2}: if
+        $g(\rho,\theta)=f(\rho\cos\theta,\rho\sin\theta)$ and $\rho>0$, then
+        $\partial f/\partial x=\cos\theta\,\partial g/\partial\rho
+        -\frac{\sin\theta}\rho\,\partial g/\partial\theta$ and $\partial
+        f/\partial y=\sin\theta\,\partial g/\partial\rho
+        +\frac{\cos\theta}\rho\,\partial g/\partial\theta$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:3}: in an inner product space, the
+        differential of $x\mapsto x/\norm x$ at $x\ne0$ is $h\mapsto\frac1{\norm
+        x}(h-\inner uh\,u)$ with $u=x/\norm x$; its kernel is the line $\R x$
+        and its image $\{x\}^\perp$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:4}: for
+        $A_0=\begin{bsmallmatrix}2&1\\1&1\end{bsmallmatrix}$, Jacobi's formula
+        gives the derivative $\tr(A_0^{-1})=3$ of $t\mapsto\det(A_0+tI)$ at $0$
+        (\stars{1}).
+  \item \exr{chain-rule-autodiff:exr:5}: if a differentiable curve $u$ has a
+        constant norm $\norm{u(t)}$, then $u'(t)\perp u(t)$; if $L(cw)=L(w)$ for
+        all $c>0$, then $\dd L(w)(w)=0$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:6}: the two orders of a product of three
+        Jacobian matrices cost $1.01\times10^7$ multiplications (forward mode)
+        and $1.1\times10^5$ (reverse mode) (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:7}: for $a_1=(w_1x+b_1)^2$, $\hat
+        y=w_2a_1$, $L=\frac12(\hat y-y)^2$ at $x=y=w_1=b_1=1$ and $w_2=\frac12$,
+        backpropagation gives $\partial L/\partial w_2=4$ and $\partial
+        L/\partial w_1=\partial L/\partial b_1=2$ (\stars{3}).
+  \item \exr{chain-rule-autodiff:exr:8}: in $(x_1+x_2)x_1$ at $(3,2)$ the input
+        $x_1$ is used twice: $\bar x_1=5+3=8$ and $\bar x_2=3$ (\stars{2}).
+  \item \exr{chain-rule-autodiff:exr:9}: the differential of $w\mapsto
+        w\tanh(wx)$ is the sum of the partial differentials of $w_2\tanh(w_1x)$
+        at $w_1=w_2=w$; through residual layers $x\mapsto x+F_k(x)$ whose
+        differentials $DF_k$ vanish, a covector comes back unchanged
         (\stars{2}).
-  \item \exr{chain-rule-autodiff:exr:3}: $x\mapsto x/\norm x$ has
-        differential $\frac1{\norm x}(h-\inner uh\,u)$, with kernel the line
-        of $x$ and image $x^\perp$ (\stars{2}).
-  \item \exr{chain-rule-autodiff:exr:4}: Jacobi's formula gives
-        $\frac{\dd}{\dd t}\det(A_0+tI)|_0=3$ (\stars{1}).
-  \item \exr{chain-rule-autodiff:exr:5}: if $\norm{u(t)}$ is constant then
-        $u'\perp u$; a scale-invariant $L$ has $\dd L(w)w=0$ (\stars{2}).
-  \item \exr{chain-rule-autodiff:exr:6}: $1.01\times10^7$ against
-        $1.1\times10^5$ multiplications for the two orders (\stars{3}).
-  \item \exr{chain-rule-autodiff:exr:7}: backpropagation by hand through a
-        two-layer network gives $\partial L/\partial w_2=4$ and
-        $\partial L/\partial w_1=\partial L/\partial b_1=2$ (\stars{3}).
-  \item \exr{chain-rule-autodiff:exr:8}: in $(x_1+x_2)x_1$ at $(3,2)$,
-        $\bar x_1=5+3=8$ adds two contributions and $\bar x_2=3$
-        (\stars{2}).
-  \item \exr{chain-rule-autodiff:exr:9}: a shared weight receives the sum
-        of the partial differentials; a residual layer pulls back
-        $\psi\mapsto\psi+\dual{DF(x)}\psi$ (\stars{2}).
 \end{tight}
 \end{essexercises}
