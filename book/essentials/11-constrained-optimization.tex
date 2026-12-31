@@ -33,10 +33,11 @@ and $[0\ \ 0\ \ 1]$ are dependent: this point is not regular.
 Let $g\colon U\to X$ be of class $C^1$ on an open subset $U$ of a
 finite-dimensional affine space with direction $V$, with values in a
 finite-dimensional vector space. Let $S=\{g=0\}$, let $a\in S$ be a point where
-$Dg(a)$ is surjective, and $v\in V$. There is a $C^1$ curve
-$c\colon(-\varepsilon,\varepsilon)\to S$ with $c(0)=a$ and
+$Dg(a)$ is surjective, and $v\in V$. The vector $v$ is the velocity $c'(0)$ of a
+$C^1$ curve $c\colon(-\varepsilon,\varepsilon)\to U$, $\varepsilon>0$, with
+values in $S$ and $c(0)=a$, if and only if
 \[
-  c'(0)=v\qquad\text{if and only if}\qquad Dg(a)v=0 .
+  Dg(a)v=0 .
 \]
 One direction is the chain rule for $g\circ c=0$. For the other one, the local
 form of a submersion straightens $S$ into a piece of a vector subspace, where a
@@ -82,10 +83,12 @@ tangent space $\ker Dg(a)$.
 Let $f$ and $g$ be of class $C^1$ on an open subset of a finite-dimensional
 affine space, with values in $\R$ and in a finite-dimensional vector space $X$;
 let $g(a)=0$, $Dg(a)$ be surjective, and let $f$ have a local extremum at $a$ on
-$S=\{g=0\}$.
+$S=\{g=0\}$. We show that $\dd f(a)+\lambda\circ Dg(a)=0$ for a unique
+$\lambda\in X^*$.
 
 \emph{Step 1: $\dd f(a)$ vanishes on $\ker Dg(a)$.} Let $Dg(a)v=0$. There is a
-$C^1$ curve $c$ in $S$ with $c(0)=a$ and $c'(0)=v$. The function $f\circ c$ of
+$C^1$ curve $c$ in $S$ with $c(0)=a$ and $c'(0)=v$
+(\bk{constrained-optimization:lem:tangent}). The function $f\circ c$ of
 one variable has a local extremum at $0$; therefore
 \[
   0=(f\circ c)'(0)=\dd f(a)(v) .
@@ -281,29 +284,33 @@ feasible set must not decrease $f$. An inactive one exerts no force.
 \begin{essproof}[1]{forget the inactive constraints, then leave one active
 constraint}{constrained-optimization:thm:kkt} Let $a$ be a local minimizer of
 $f$ subject to $g=0$ and $h_j\le0$, all functions of class $C^1$, such that the
-map made of $g$ and of the $h_j$ active at $a$ is a submersion at $a$.
+map made of $g$ and of the $h_j$ active at $a$ is a submersion at $a$. We show
+that there are $\lambda$ and $\mu_j\ge0$ with $\mu_jh_j(a)=0$ and
+$\dd f(a)+\lambda\circ Dg(a)+\sum_j\mu_j\,\dd h_j(a)=0$.
 
 \emph{Step 1: the multipliers.} Near $a$ the inactive constraints hold. So $a$
 is also a local minimizer of $f$ on the smaller set where $g=0$ and all the
 active $h_j$ are $0$. Lagrange's theorem gives $\lambda$ and the $\mu_j$ of the
-active constraints; put $\mu_j=0$ for the others. This gives (1) and (3).
+active constraints; put $\mu_j=0$ for the others. The equation holds, and
+$\mu_jh_j(a)=0$ for every $j$.
 
 \emph{Step 2: a direction that leaves one constraint.} Let $h_i$ be active. By
 surjectivity there is a vector $v$ with $Dg(a)v=0$, $\dd h_i(a)(v)=-1$ and $\dd
-h_j(a)(v)=0$ for the other active $j$. There is a curve $c$ with $c(0)=a$,
-$c'(0)=v$ on which $g$ and these other $h_j$ are $0$.
+h_j(a)(v)=0$ for the other active $j$. There is a $C^1$ curve $c$ with $c(0)=a$,
+$c'(0)=v$ on which $g$ and these other $h_j$ are $0$
+(\bk{constrained-optimization:lem:tangent}).
 
 \emph{Step 3: the curve is feasible for small $t\ge0$}, because
-$h_i(c(t))=-t+o(t)$.
+$h_i(c(t))=-t+o(t)$, and the inactive constraints hold near $a$.
 
 \emph{Step 4: the sign of $\mu_i$.} Hence $f(c(t))\ge f(a)$ for small $t\ge0$,
-and $\dd f(a)(v)\ge0$. Evaluate (1) at $v$: $\dd f(a)(v)-\mu_i=0$. Therefore
-$\mu_i\ge0$.
+and $\dd f(a)(v)\ge0$. The equation of Step 1, evaluated at $v$, is $\dd
+f(a)(v)-\mu_i=0$. Therefore $\mu_i\ge0$.
 \end{essproof}
 
-\begin{essex}[1]{The three conditions on a disc}{constrained-optimization:sec:kkt}
-(Book, p.~\pageref*{book-constrained-optimization:exs:disk}.) Minimize
-$f(x,y)=(x-2)^2+(y-1)^2$ subject to $h(x,y)=x^2+y^2-1\le0$. Stationarity is
+\begin{essex}[1]{The three conditions on a disc}{constrained-optimization:exs:disk}
+Minimize $f(x,y)=(x-2)^2+(y-1)^2$ subject to $h(x,y)=x^2+y^2-1\le0$. The
+stationarity condition $\dd f+\mu\,\dd h=0$ is
 \[
   (1+\mu)(x,y)=(2,1) .
 \]
@@ -332,8 +339,10 @@ regularity is needed.
 
 \begin{essproof}[2]{compare $f$ with the Lagrangian}{constrained-optimization:thm:convex}
 Let $f$ and the $h_j$ be convex and differentiable on a convex open set $U$, $g$
-affine, and let the feasible point $a$ satisfy the KKT conditions with $\lambda$
-and $\mu_j\ge0$. Put
+affine, and let $a$ be feasible ($g(a)=0$, $h_j(a)\le0$). Suppose that there are
+$\lambda$ and $\mu_j\ge0$ with $\mu_jh_j(a)=0$ and $\dd f(a)+\lambda\circ
+Dg(a)+\sum_j\mu_j\,\dd h_j(a)=0$. We show that $f(x)\ge f(a)$ for every feasible
+$x$. Put
 \[
   \mathcal L_{\lambda,\mu}(x)=f(x)+\lambda\bigl(g(x)\bigr)+\sum_j\mu_jh_j(x) .
 \]
@@ -362,7 +371,11 @@ all $j$.
         for the active ones.
   \item Reject the solution if $x$ is not feasible or if some $\mu_j<0$, and
         choose another set.
-  \item If $x$ is feasible and all $\mu_j\ge0$, then $x$ is a global minimizer.
+  \item If $x$ is feasible and all $\mu_j\ge0$, then $x$ is a global minimizer:
+        stop.
+  \item If all the $2^p$ sets have been rejected, there is no minimizer at which
+        the differentials of the active constraints are independent: by the KKT
+        theorem the set of these constraints would have given a solution.
 \end{steps}
 \emph{Example} (\exr{constrained-optimization:exr:6}). Minimize $(x-3)^2+y^2$
 subject to $x+y-2\le0$ and $-y\le0$. No active constraint gives $(3,0)$, the
@@ -371,8 +384,10 @@ feasible. Both active give $(2,0)$ with $\mu=(2,2)$: this is the minimizer.
 \end{essmethod}
 
 \begin{essdef}[1]{Dual function, dual problem}{constrained-optimization:def:dual}
-For the problem ``minimize $f(x)$ subject to $g(x)=0$ and $h_j(x)\le0$,
-$j=1,\dots,p$'' on $U$, with $g$ taking its values in a vector space $X$, let
+Let $f$ and $h_1,\dots,h_p$ be real functions on an open subset $U$ of a
+finite-dimensional affine space, and $g$ a map from $U$ to a vector space $X$.
+For the problem ``minimize $f(x)$ subject to $g(x)=0$ and $h_j(x)\le0$ for all
+$j$'' let
 \[
   \mathcal L(x,\lambda,\mu)=f(x)+\lambda\bigl(g(x)\bigr)+\sum_j\mu_jh_j(x),\qquad
   q(\lambda,\mu)=\inf_{x\in U}\mathcal L(x,\lambda,\mu) ,
@@ -392,7 +407,8 @@ $\mu_j\ge0$.
         $\mu\ge0$ and every feasible $x$. No convexity is needed.
   \item \emph{(Strong duality.)} Let $U$, $f$ and the $h_j$ be convex, $f$ and
         the $h_j$ differentiable, and $g$ affine. If a feasible point $a$
-        satisfies the KKT conditions with the multipliers $\lambda$, $\mu$, then
+        satisfies the KKT conditions with the multipliers $\lambda$, $\mu$
+        (stationarity, $\mu_j\ge0$, $\mu_jh_j(a)=0$), then
         $(\lambda,\mu)$ solves the dual problem, and
         \[
           q(\lambda,\mu)=f(a) .
