@@ -10,7 +10,7 @@ small in a sense that says nothing about how near is near enough. To
 conclude anything over a finite distance, for instance that an iteration
 converges, the information at single points must be assembled along a
 path. The tool is the mean value inequality: a bound on the differential
-along a segment bounds the change of the map between its end points. From
+along a segment bounds the change of the map between its endpoints. From
 it come the Lipschitz constants of networks, the proof that gradient
 descent contracts distances under strong convexity, and the fast
 convergence of Newton's method. You will learn
@@ -25,7 +25,8 @@ convergence of Newton's method. You will learn
         contraction;
   \item Newton's method for equations: its invariance, its quadratic
         convergence, and a theorem of Kantorovich that guarantees
-        convergence from data at the starting point.
+        convergence from data at the starting point and a Lipschitz
+        constant of the differential around that point.
 \end{itemize}
 \prerequisites{\cref{ch:differential,ch:chain-rule-autodiff,%
 ch:gradient-hessian}; the contraction principle of \cref{ch:norms-banach}
@@ -52,7 +53,8 @@ for every $t$: there is no $\tau$ with
 $c(2\pi) - c(0) = 2\pi\,c'(\tau)$. What remains true is an inequality:
 the displacement $0$ is no longer than the speed $1$ times the duration
 $2\pi$. On a part of the circle (\cref{contractions-newton:fig:circle}),
-$\norm{c(\beta) - c(\alpha)} < \beta - \alpha$.
+$\norm{c(\beta) - c(\alpha)} < \beta - \alpha$ for $\alpha < \beta$: the
+chord is shorter than the arc.
 \end{minipage}\hfill
 \begin{minipage}[c]{0.37\linewidth}
 \centering
@@ -71,7 +73,8 @@ $\norm{c(\beta) - c(\alpha)} < \beta - \alpha$.
     {$c(\beta) - c(\alpha)$};
   \node[bookdef, font=\small, anchor=west] at (1.15,0.75) {$c'(t)$};
 \end{tikzpicture}
-\captionof{figure}{Velocities (green) and displacement (red).}
+\captionof{figure}{Velocities (green, drawn at about half their length) and
+displacement (red).}
 \label{contractions-newton:fig:circle}
 \end{minipage}
 \end{example}}
@@ -152,8 +155,8 @@ $U$. If $\norm{Df(x)}\leq K$ for every $x\in[a, b]$, then
 \end{theorem}
 
 \begin{proof}
-The curve $c(t) = f(a + t(b - a))$, $t\in[0, 1]$, is continuous, and it
-has the velocity
+The curve $c(t) = f(a + t(b - a))$, $t\in[0, 1]$, is continuous, and for
+$t\in(0, 1)$ it has the velocity
 $c'(t) = Df(a + t(b - a))(b - a)$ (\cref{differential:thm:velocity}). The
 point $a + t(b - a)$ is on the segment $[a, b]$, so by the definition of
 the operator norm
@@ -235,19 +238,24 @@ speed, which grows along the segment, rather than its largest value $L$,
 is what gives the factor $\frac12$.
 
 (5) These proofs use only the segments between the points considered,
-which lie in $C$. The ``only if'' part of (1) needs $C$ open: it uses
-$a + tv$ for every $v$. On $C = [0, 1]\times\{0\}$ in $\R^2$, the map
-$f(x, y) = 100y$ is $0$-Lipschitz, while $\norm{Df} = 100$.
+which lie in $C$.
+
+The proof of the ``only if'' part of (1) uses the points $a + tv$ for every
+direction $v$, and this part can fail when $C$ is not open. On
+$C = [0, 1]\times\{0\}$ in $\R^2$, the map $f(x, y) = 100y$ is
+$0$-Lipschitz, while $\norm{Df} = 100$.
 \end{proof}
 
 \begin{example}[A Lipschitz constant]\label{contractions-newton:ex:cor-mvi}
 For $f(x) = \sin x_1 + \cos x_2$ on $\R^2$ with the Euclidean norm,
-$\dd f(x) = [\cos x_1\ \ -\sin x_2]$ has norm $\sqrt{\cos^2x_1 +
+the covector $\dd f(x)$ has the row
+$[\dd f(x)] = [\cos x_1\ \ {-\sin x_2}]$ and the norm $\sqrt{\cos^2x_1 +
 \sin^2x_2}\leq\sqrt2$, with equality at $x = (0, \pi/2)$. By (1), $f$ is
-$\sqrt2$-Lipschitz and no smaller constant works. The Hessian is
-$\diag(-\sin x_1, -\cos x_2)$, of norm at most $1$, so $\dd f$ is
-$1$-Lipschitz and (4) gives $\abs{f(b) - f(a) - \dd f(a)(b - a)}\leq
-\frac12\norm{b - a}^2$.
+$\sqrt2$-Lipschitz and no smaller constant works.
+
+The Hessian matrix is $\diag(-\sin x_1, -\cos x_2)$, of norm at most $1$,
+so $\dd f$ is $1$-Lipschitz by (1) applied to $\dd f$, and (4) gives
+$\abs{f(b) - f(a) - \dd f(a)(b - a)}\leq\frac12\norm{b - a}^2$.
 \end{example}
 
 Statement (3) is the quantitative form of differentiability: the tangent
@@ -257,13 +265,22 @@ analysis of Newton's method. The constant $\frac L2$ cannot be improved:
 for $f(x) = \frac L2x^2$ on $\R$, $f'(x) = Lx$ is $L$-Lipschitz and
 $f(b) - f(a) - f'(a)(b - a) = \frac L2(b - a)^2$ exactly.
 
-Convexity of the domain is needed in (1)--(4), because the proofs join
-two points by a segment. On $U = (0, 1)\cup(2, 3)\subset\R$, the function
-equal to $0$ on the first interval and to $1$ on the second has
-derivative $0$ everywhere and is not constant
-(\cref{contractions-newton:exr:3}). On a domain that is connected but not
-convex, two points are joined by a path longer than the segment, and the
-Lipschitz constant may exceed the bound on the differential.
+The proofs of (1)--(4) join two points by a segment, and none of the four
+statements holds on every open set. On
+$U = (0, 1)\cup(2, 3)\subset\R$, the function equal to $0$ on the first
+interval and to $1$ on the second has derivative $0$ everywhere and is not
+constant (\cref{contractions-newton:exr:3}): for $a$ in the first interval
+and $b$ in the second, the left-hand sides in (3) and (4) are $1$, and the
+differential does not vary at all.
+
+On an open set that is connected but not convex, a path in $U$ between two
+points may have to be much longer than the segment, and a bound on the
+differential need not give a Lipschitz constant. Let
+$U\subset\R^2$ be the set of the points with polar coordinates $\rho > 1$
+and $-\pi < \theta < \pi$, and let $f$ be the angle $\theta$. Then
+$\norm{\dd f} = 1/\rho < 1$ on $U$. But at the points $(-2, s)$ and
+$(-2, -s)$, for a small $s > 0$, the values of $f$ are close to $\pi$ and to
+$-\pi$, while the distance of the two points is $2s$: $f$ is not Lipschitz.
 
 \begin{proposition}[Smoothness and Lipschitz gradients]
 \label{contractions-newton:prop:smooth}
@@ -284,15 +301,20 @@ $\norm{D(\nabla f)(a)}\leq L$ for all $a$, and the statement is
 \end{proof}
 
 \begin{mlthread}[Machine learning: Lipschitz constants of networks]
-Let a layer be $x\mapsto\sigma(Wx + b)$ with a differentiable activation
-such that $\abs{s'}\leq1$ ($\tanh$, the logistic function). Its
-differential is $\diag(s'(z))W$, of norm at most $\norm W$ for the
+Let a layer be $x\mapsto\sigma(Wx + b)$, where $\sigma$ applies to each
+coordinate a differentiable function $s$ such that $\abs{s'}\leq1$
+($\tanh$, the logistic function). Its differential has the matrix
+$\diag(s'(z_1),\dots, s'(z_m))\,W$, where $z = Wx + b$, of norm at most
+$\norm W$ for the
 Euclidean norms, so by \cref{contractions-newton:cor:mvi} the layer is
 Lipschitz with constant $\norm W$, the largest singular value of $W$. For
 ReLU, which is not differentiable at $0$, the same constant follows
 directly from $\abs{s(u) - s(v)}\leq\abs{u - v}$:
-$\norm{\sigma(Wx + b) - \sigma(Wy + b)}\leq\norm{W(x - y)}$. By
-the chain rule a network is Lipschitz with constant at most
+$\norm{\sigma(Wx + b) - \sigma(Wy + b)}\leq\norm{W(x - y)}$.
+
+A composition of Lipschitz maps is Lipschitz, and the product of their
+constants is a Lipschitz constant of the composition. So a network made of
+such layers, with the matrices $W_1,\dots, W_N$, is Lipschitz with constant
 $\prod_k\norm{W_k}$. This is the bound behind spectral normalization
 (\cref{ch:norms-banach}); it is usually far from tight, because the
 directions most stretched by one layer need not be those most stretched by
@@ -308,7 +330,8 @@ subsets, to a differentiable map $f$, and $Df = G$.
 \end{theorem}
 
 \begin{proof}
-Let $\varepsilon_k = \sup_U\norm{Df_k - G}$, which tends to $0$.
+Let $\varepsilon_k = \sup_U\norm{Df_k - G}$, which tends to $0$. This
+number is finite from some index on; only these indices are considered.
 \begin{enumerate}
   \item \emph{A uniform Cauchy estimate.} $\norm{D(f_j - f_k)}\leq
         \varepsilon_j + \varepsilon_k$ on $U$, so by
@@ -322,7 +345,9 @@ Let $\varepsilon_k = \sup_U\norm{Df_k - G}$, which tends to $0$.
         \norm{f_j(a_0) - f_k(a_0)} + (\varepsilon_j + \varepsilon_k)\norm{x
         - a_0}$: $(f_k(x))$ is a Cauchy sequence, uniformly for $x$ in a
         bounded set. $W$ is complete (\cref{norms-banach:cor:finite}), so
-        $f_k$ converges to a map $f$.
+        $(f_k(x))$ converges, to a limit that we call $f(x)$. Letting
+        $j\to\infty$ in the inequality shows that the convergence of
+        $(f_k)$ to $f$ is uniform on bounded subsets of $U$.
   \item \emph{An estimate for the limit.} Fix $a\in U$. Letting
         $k\to\infty$ in \eqref{contractions-newton:eq:cauchy} with $y = a$
         gives
@@ -346,15 +371,29 @@ Let $\varepsilon_k = \sup_U\norm{Df_k - G}$, which tends to $0$.
 \end{proof}
 
 \begin{example}[A power series]\label{contractions-newton:ex:limit}
-On $U = (-r, r)$ with $r < 1$, let $f_k(x) = \sum_{j\leq k}x^j$. The
+On $U = (-r, r)$ with $0 < r < 1$, let $f_k(x) = \sum_{j\leq k}x^j$. The
 derivatives $f_k'(x) = \sum_{1\leq j\leq k}jx^{j-1}$ converge uniformly
 on $U$, since $\sum_jjr^{j-1} < \infty$, and $f_k(0) = 1$ converges. By
 the theorem the limit $1/(1 - x)$ is differentiable on $U$ with
 derivative $\sum_{j\geq1}jx^{j-1}$, which is therefore $1/(1 - x)^2$.
 \end{example}
 
-The theorem will be used to differentiate maps defined by series, such as
-the exponential of a matrix (\cref{ch:odes-flows}). Its hypothesis bears
+The theorem differentiates maps defined by series, for instance the
+exponential of an operator $A$ of $V$. On $U = (-r, r)$ the partial sums
+$f_k(t) = \sum_{j\leq k}t^jA^j/j!$, with values in $L(V, V)$, have the
+derivatives
+\[
+  f_k'(t) = \sum_{1\leq j\leq k}\frac{t^{j-1}A^j}{(j - 1)!} = A\,f_{k-1}(t)
+  \qquad(k\geq1) .
+\]
+The norm of the $j$th term of $f_k(t)$ is at most $r^j\norm A^j/j!$, the
+term of a convergent series of numbers. So $(f_k)$ converges uniformly on
+$U$, to a map $f$ written $f(t) = e^{tA}$, and $f_k' = A\,f_{k-1}$
+converges uniformly to $A\,f$. By the theorem $f$ is
+differentiable and $f'(t) = A\,f(t)$. \Cref{ch:odes-flows} finds this
+function again as the solution of the equation $\Phi' = A\Phi$.
+
+The hypothesis of the theorem bears
 on the derivatives: uniform convergence of the maps themselves is not
 enough. On $\R$, the functions $f_k(x) = \frac1k\sin(kx)$ converge
 uniformly to $0$, since $\abs{f_k}\leq\frac1k$, but
@@ -363,16 +402,20 @@ limit: $f_k'(0) = 1$ for every $k$.
 
 \section{Iterations and contractions}\label{contractions-newton:sec:iterations}
 
-Many algorithms have the form $a_{k+1} = g(a_k)$. A limit of such a
-sequence is a \emph{fixed point} of $g$, and the contraction principle
-(\cref{norms-banach:thm:contraction}) gives convergence when $g$ is
-Lipschitz with a constant $\kappa < 1$. By
+Many algorithms have the form $a_{k+1} = g(a_k)$. If such a sequence has a
+limit $a^*$ and $g$ is continuous at $a^*$, then
+$g(a^*) = \lim g(a_k) = \lim a_{k+1} = a^*$: the limit is a \emph{fixed
+point} of $g$.
+
+The contraction principle (\cref{norms-banach:thm:contraction}) gives
+convergence when $g$ maps a non-empty closed set into itself and is
+Lipschitz there with a constant $\kappa < 1$. By
 \cref{contractions-newton:cor:mvi}, for a differentiable $g$ on a convex
-set this means $\norm{Dg(x)}\leq\kappa$ at every point. Near a fixed point
-it is enough to look at the differential there.
+open set the second condition means $\norm{Dg(x)}\leq\kappa$ at every
+point. Near a fixed point it is enough to look at the differential there.
 
 \begin{theorem}[Local convergence]\label{contractions-newton:thm:local}
-Let $g:U\to\Aff$ be of class $C^1$ with a fixed point $a^*$, and suppose
+Let $g:U\to\Aff$ be of class $C^1$ with a fixed point $a^*\in U$, and suppose
 that $q = \norm{Dg(a^*)} < 1$. For every $\kappa\in(q, 1)$ there is
 $r > 0$ such that $g$ maps the closed ball $\bar B(a^*, r)$ into itself
 and, for every $a_0$ in that ball, the sequence $a_{k+1} = g(a_k)$
@@ -401,8 +444,16 @@ has the fixed point $a^* = 0.739085\dots$, where
 $\abs{g'(a^*)} = \sin a^* = 0.6736 < 1$. From $a_0 = 1$ the iterates are
 $0.5403$, $0.8576$, $0.6543$, $0.7935$, $0.7014$, with errors $0.261$,
 $0.199$, $0.118$, $0.085$, $0.054$, $0.038$ (starting with that of
-$a_0$): each is about $0.67$ times the previous one, as the theorem
-predicts (\cref{contractions-newton:exr:5}). The hypothesis $q < 1$
+$a_0$).
+
+The ratios of successive errors, $0.76$, $0.60$, $0.72$, $0.64$, $0.69$,
+approach $0.6736$: for a function of one variable
+$\frac{g(a_k) - g(a^*)}{a_k - a^*}\to g'(a^*)$ when $a_k\to a^*$, by the
+definition of the derivative. This agrees with the theorem, which bounds
+the error by a multiple of $\kappa^k$ for every $\kappa > 0.6736$
+(\cref{contractions-newton:exr:5}).
+
+The hypothesis $q < 1$
 cannot be weakened to $q\leq1$: for $g(x) = x + x^3$, with fixed point
 $0$ and $g'(0) = 1$, every iterate is farther from $0$ than the previous
 one, since $\abs{g(x)} = \abs x(1 + x^2) > \abs x$ for $x\neq0$.
@@ -412,9 +463,10 @@ one, since $\abs{g(x)} = \abs x(1 + x^2) > \abs x$ for $x\neq0$.
 The hypothesis $\norm{Dg(a^*)} < 1$ depends on the norm, whereas
 convergence does not (\cref{norms-banach:cor:finite}). The condition that
 does not depend on the norm is that all the eigenvalues of $Dg(a^*)$,
-real or complex, have modulus less than $1$: then some norm makes
-$\norm{Dg(a^*)} < 1$ (Horn and Johnson, \emph{Matrix Analysis}, 2nd ed.,
-Lemma~5.6.10). We shall not need it. When
+real or complex, have modulus less than $1$: this holds if and only if some
+norm of $V$ makes $\norm{Dg(a^*)} < 1$ (Horn and Johnson, \emph{Matrix
+Analysis}, 2nd ed., Theorem~5.6.9 and Lemma~5.6.10). We shall not need it.
+When
 $Dg(a^*)$ is self-adjoint for an inner product, its norm for that inner
 product is the largest $\abs{\lambda_i}$
 (\cref{spectral-svd:cor:norm}), and nothing is lost.
@@ -445,16 +497,24 @@ $\operatorname{Hess}f(a)$, which lie in $[m, L]$ by
 the largest $\abs{1 - \eta\lambda_i}$
 (\cref{spectral-svd:cor:norm}), at most $\kappa(\eta)$ because
 $t\mapsto\abs{1 - \eta t}$ is convex, so that its largest value on
-$[m, L]$ is taken at an end point. Moreover $\kappa(\eta) < 1$: from
+$[m, L]$ is taken at an endpoint. Moreover $\kappa(\eta) < 1$: from
 $0 < \eta m\leq\eta L < 2$ we get $-1 < 1 - \eta L\leq1 - \eta m < 1$.
 So $g$ is $\kappa(\eta)$-Lipschitz
 on $\Aff$ (\cref{contractions-newton:cor:mvi}(1)), and the contraction
 principle (\cref{norms-banach:thm:contraction}) applies with $X = \Aff$,
 which is complete: $g$ has a unique fixed point $a^*$, and
 $\norm{a_k - a^*} = \norm{g(a_{k-1}) - g(a^*)}
-\leq\kappa(\eta)\norm{a_{k-1} - a^*}$. A fixed point of $g$ satisfies
-$\eta\nabla f(a^*) = 0$: it is a critical
-point of $f$, hence its minimizer (\cref{gradient-hessian:cor:global}).
+\leq\kappa(\eta)\norm{a_{k-1} - a^*}$ for $k\geq1$, which gives the
+estimate by induction.
+
+A point $a$ is a fixed point of $g$ if and only if $\eta\nabla f(a) = 0$,
+that is, if and only if $a$ is a critical point of $f$. The function $f$ is
+convex, since $D^2f(a)(h, h)\geq m\norm h^2\geq0$
+(\cref{gradient-hessian:thm:convex}), so its critical point $a^*$ is a
+global minimum (\cref{gradient-hessian:cor:global}). Conversely, every
+minimizer of $f$ is a critical point (\cref{differential:thm:fermat}), hence
+a fixed point of $g$, hence equal to $a^*$: the minimizer is unique.
+
 For the optimal step, let $0 < \eta < 2/L$. Then $1 - \eta m > 0$, and
 $\abs{1 - \eta L} = \max(1 - \eta L, \eta L - 1)$ with
 $1 - \eta L\leq1 - \eta m$, so $\kappa(\eta) = \max(1 - \eta m,
@@ -504,33 +564,45 @@ the two curves cross at $(L - m)/(L + m) = 0.6$.}
 \par\medskip
 
 This extends \cref{spectral-svd:thm:gd} from quadratic functions to all
-smooth strongly convex ones, with the same constants. It also sharpens
-\cref{gradient-hessian:thm:rates}: for $\eta = 1/L$ the distance to the
-minimizer is multiplied by $1 - m/L$ at each step, whereas that theorem
-gave this factor for the excess loss, which behaves like the
-\emph{square} of the distance.
+smooth strongly convex ones of class $C^2$, with the same constants.
+
+It also improves the rate of \cref{gradient-hessian:thm:rates}. For
+$\eta = 1/L$ the distance to the minimizer is multiplied by at most
+$1 - m/L$ at each step, whereas that theorem gave this factor for the excess
+loss. The excess loss behaves like the \emph{square} of the distance: by
+\cref{gradient-hessian:prop:bounds} at the point $a^*$, where
+$\dd f(a^*) = 0$,
+\[
+  \frac m2\norm{a - a^*}^2\leq f(a) - f(a^*)\leq\frac L2\norm{a - a^*}^2 .
+\]
+So the excess loss after $k$ steps is at most
+$\frac L2(1 - \frac mL)^{2k}\norm{a_0 - a^*}^2$.
 
 \begin{mlthread}[Machine learning: what the learning rate allows]
-Near a non-degenerate local minimum $a^*$ of a loss that is not convex,
-\cref{contractions-newton:thm:local} applies to
+Near a non-degenerate local minimum $a^*$ of a loss $f$ of class $C^2$,
+convex or not, \cref{contractions-newton:thm:local} applies to
 $g(a) = a - \eta\nabla f(a)$, whose differential at $a^*$ has the
-eigenvalues $1 - \eta\lambda_i$, the $\lambda_i > 0$ being those of
-$\operatorname{Hess}f(a^*)$. If $\eta < 2/\lambda_1$, gradient descent
-started close enough converges to $a^*$, at any rate
-$\kappa > \max_i\abs{1 - \eta\lambda_i}$. If $\eta > 2/\lambda_1$, one
-eigenvalue
-is below $-1$ and the minimum repels along the corresponding direction.
-To first order, a given learning rate can therefore only settle in minima
-whose largest curvature is below $2/\eta$: large learning rates rule out
-sharp minima, where sharpness is measured in the inner product used by
-the optimizer (\cref{ch:gradient-hessian}).
+eigenvalues $1 - \eta\lambda_i$, where $\lambda_1\geq\dots\geq\lambda_n > 0$
+are those of $\operatorname{Hess}f(a^*)$. If $0 < \eta < 2/\lambda_1$,
+gradient descent started close enough converges to $a^*$, at least as fast
+as $\kappa^k$ for every $\kappa$ with
+$\max_i\abs{1 - \eta\lambda_i} < \kappa < 1$.
+
+If $\eta > 2/\lambda_1$, the eigenvalue $1 - \eta\lambda_1$ is below $-1$:
+in the linearized iteration, the component of the error along the
+corresponding eigenvector grows at each step, and only starting points where
+this component is $0$ can lead to $a^*$. In this approximation gradient
+descent with the learning rate $\eta$ settles, apart from such exceptional
+starting points, only in minima whose largest curvature is below $2/\eta$:
+large learning rates rule out sharp minima, where sharpness is measured in
+the inner product used by the optimizer (\cref{ch:gradient-hessian}).
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: layers defined by a fixed point]
 Instead of stacking $N$ layers one can define the output of a block as
 the fixed point of a single layer, $z^* = g_\theta(z^*, x)$ (Bai, Kolter
-and Koltun, 2019). The contraction principle says when this makes sense:
-if $z\mapsto g_\theta(z, x)$ is Lipschitz with a constant $\kappa < 1$,
+and Koltun, 2019). The contraction principle gives a sufficient condition
+for this to make sense: if $z\mapsto g_\theta(z, x)$ is Lipschitz with a constant $\kappa < 1$,
 for instance $g_\theta(z, x) = \tanh(Wz + Ux)$ with $\norm W < 1$, the
 fixed point exists, is unique, and is reached by iteration at the rate
 $\kappa^k$. How $z^*$ varies with $\theta$, without differentiating
@@ -541,7 +613,7 @@ through the iterations, is a question for the implicit function theorem
 \section{Newton's method for equations}\label{contractions-newton:sec:newton}
 
 Let $F:U\to W$ be a map of class $C^1$ from an open set of $\Aff$ to a
-vector space $W$ with $\dim W = \dim V$. To solve $F(a) = 0$, replace $F$
+normed space $W$ with $\dim W = \dim V\geq1$. To solve $F(a) = 0$, replace $F$
 by its tangent affine map at the current point and solve that instead.
 
 \begin{definition}[Newton's method]\label{contractions-newton:def:newton}
@@ -550,7 +622,8 @@ Where $DF(a)$ is invertible, the \emph{Newton map} is
   N(a) = a - DF(a)^{-1}F(a) ,
 \]
 the unique zero of $x\mapsto F(a) + DF(a)(x - a)$. \emph{Newton's method}
-is the iteration $a_{k+1} = N(a_k)$.
+is the iteration $a_{k+1} = N(a_k)$, which can be continued as long as
+$a_k$ belongs to $U$ and $DF(a_k)$ is invertible.
 \end{definition}
 
 The method of \cref{gradient-hessian:def:newton} is the case
@@ -558,15 +631,23 @@ $F = \dd f$, with $W = V^*$: a critical point of $f$ is a zero of its
 differential, and $D(\dd f)(a)$ is the map $\Phi_a$.
 
 \begin{proposition}[Invariance]\label{contractions-newton:prop:invariance}
-Let $\varphi:\Aff'\to\Aff$ be an affine isomorphism, $B:W\to W'$ a linear
-isomorphism, and $G = B\circ F\circ\varphi$. Then
-$N_G = \varphi^{-1}\circ N_F\circ\varphi$: the Newton iterates of $G$ are
-the images by $\varphi^{-1}$ of those of $F$.
+Let $\varphi:\widetilde{\Aff}\to\Aff$ be an affine isomorphism,
+$B:W\to\widetilde W$ a linear isomorphism, and
+$G = B\circ F\circ\varphi$, a map on the open set $\varphi^{-1}(U)$ of
+$\widetilde{\Aff}$. Write $N_F$ and $N_G$ for the Newton maps of $F$ and
+$G$. Then $DG(x)$ is invertible if and only if $DF(\varphi(x))$ is, and at
+these points
+\[
+  N_G(x) = \varphi^{-1}\bigl(N_F(\varphi(x))\bigr) .
+\]
+So the Newton iterates of $G$ from $\varphi^{-1}(a_0)$ are the images by
+$\varphi^{-1}$ of those of $F$ from $a_0$.
 \end{proposition}
 
 \begin{proof}
 Let $A$ be the linear part of $\varphi$. By the chain rule
-$DG(x) = B\,DF(\varphi(x))\,A$, whose inverse is
+$DG(x) = B\,DF(\varphi(x))\,A$. As $A$ and $B$ are invertible, $DG(x)$ is
+invertible if and only if $DF(\varphi(x))$ is, and then its inverse is
 $A^{-1}DF(\varphi(x))^{-1}B^{-1}$, so
 \[
   N_G(x) = x - A^{-1}DF(\varphi(x))^{-1}B^{-1}BF(\varphi(x))
@@ -580,12 +661,22 @@ $v = -A^{-1}DF(\varphi(x))^{-1}F(\varphi(x))$,
 \]
 \end{proof}
 
-Newton's method is thus defined by the equation alone: it uses no norm
+Newton's method is thus defined by the map $F$ alone: it uses no norm
 and no inner product, and it is unaffected by affine changes of the
-unknown and by linear recombinations of the equations. Norms enter only
-to measure how fast it converges (\cref{contractions-newton:fig:newton}).
+unknown and by invertible linear recombinations of the equations.
 
-\begin{figure}[ht]
+Other changes can modify the iterates, even when they keep the
+solutions. The equations $x^2 - 2 = 0$ and $x - 2/x = 0$ have the same
+solutions, but from $a_0 = 1$ the first Newton iterate is
+$1 - \frac{-1}2 = \frac32$ for $x^2 - 2$, whose derivative at $1$ is $2$,
+and $1 - \frac{-1}3 = \frac43$ for $x - 2/x$, whose derivative
+$1 + 2/x^2$ at $1$ is $3$.
+
+\Needspace{20\baselineskip}
+Norms enter only to measure how fast the method converges
+(\cref{contractions-newton:fig:newton}).
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth]
   \begin{scope}[xscale=5.0, yscale=1.25]
@@ -629,9 +720,9 @@ number of correct digits per step; Newton's method doubles it.}
 \begin{theorem}[Local quadratic convergence]
 \label{contractions-newton:thm:quadratic}
 Let $F(a^*) = 0$ with $DF(a^*)$ invertible, and put
-$\beta = \norm{DF(a^*)^{-1}}$. Suppose that $DF$ is Lipschitz with
-constant $L$ on a ball $\bar B(a^*, r)\subset U$ with
-$r\leq1/(2\beta L)$. Then for every $a_0$ in this ball the Newton iterates
+$\beta = \norm{DF(a^*)^{-1}}$. Suppose that $DF$ is Lipschitz with a
+constant $L > 0$ on a ball $\bar B(a^*, r)\subset U$ with
+$0 < r\leq1/(2\beta L)$. Then for every $a_0$ in this ball the Newton iterates
 are defined, remain in the ball, and satisfy
 \[
   \norm{a_{k+1} - a^*}\leq\beta L\norm{a_k - a^*}^2 ,
@@ -680,8 +771,8 @@ $N(x) = x - (x^2 - 2)/(2x) = \frac12(x + 2/x)$ and
 From $a_0 = 1$ the iterates are
 $1.5$, $1.41667$, $1.4142157$, $1.41421356237$, with errors
 $8.6\times10^{-2}$, $2.5\times10^{-3}$, $2.1\times10^{-6}$,
-$1.6\times10^{-12}$: each is about the square of the previous one divided
-by $2\sqrt2$.
+$1.6\times10^{-12}$: each is the square of the previous one divided
+by $2x$, where $x$ is the previous iterate, that is, by about $2\sqrt2$.
 \end{example}
 
 \begin{pitfall}[A zero where the differential is not invertible]
@@ -689,8 +780,10 @@ The hypothesis that $DF(a^*)$ is invertible cannot be dropped. For
 $F(x) = x^2$ on $\R$, with the zero $a^* = 0$ where $F'(0) = 0$, the
 Newton map is $N(x) = x - x^2/(2x) = x/2$ for $x\neq0$: the error is
 halved at each step, not squared. The iteration still converges, but
-only at a constant rate, and ten steps gain three digits where the
-iteration of \cref{contractions-newton:ex:sqrt} needs two.
+only at a constant rate: ten steps divide the error by $2^{10} = 1024$ and
+gain three digits. The first three steps of the iteration of
+\cref{contractions-newton:ex:sqrt} take the error from $0.41$ to
+$2.1\times10^{-6}$ and gain more than five.
 \end{pitfall}
 
 \begin{corollary}[Newton's method for minimization]
@@ -700,7 +793,7 @@ critical point $a^*$ where $D^2f(a^*)$ is non-degenerate. (This holds
 for instance if $f$ is of class $C^3$: then $D(\dd f)$ is of class $C^1$,
 its differential is bounded on a closed ball around $a^*$ by
 continuity and compactness, and $D(\dd f)$ is Lipschitz on that ball by
-\cref{contractions-newton:cor:mvi}.) Then the Newton iteration of
+\cref{contractions-newton:cor:mvi}, (1) with (5).) Then the Newton iteration of
 \cref{gradient-hessian:def:newton}, started close enough to $a^*$,
 converges to $a^*$ with
 $\norm{a_{k+1} - a^*}\leq C\norm{a_k - a^*}^2$.
@@ -720,7 +813,7 @@ which $D(\dd f)$ is $L$-Lipschitz and $r\leq1/(2\beta L)$.
 
 \begin{example}[Newton on a convex function of one variable]
 \label{contractions-newton:ex:min}
-For $f(x) = x - \ln x$ on $(0, \infty)$, $f'(x) = 1 - 1/x$ and $f''(x) =
+For $f(x) = x - \log x$ on $(0, \infty)$, $f'(x) = 1 - 1/x$ and $f''(x) =
 1/x^2$, with the minimum at $a^* = 1$. The Newton step is $x_{k+1} =
 x_k - f'(x_k)/f''(x_k) = 2x_k - x_k^2$, so $1 - x_{k+1} = (1 - x_k)^2$:
 from $x_0 = 0.5$ the errors are $0.5$, $0.25$, $0.0625$, $0.0039$,
@@ -728,12 +821,14 @@ squared at each step.
 \end{example}
 
 The corollary holds at every non-degenerate critical point: Newton's
-method is attracted to saddle points and maxima as strongly as to minima.
+method is attracted to such saddle points and maxima as strongly as to
+minima.
 It solves $\dd f = 0$ and does not know that it is asked to minimize.
 
 \Cref{contractions-newton:thm:quadratic} assumes a zero and a starting
-point near it. The next theorem assumes neither: from quantities measured
-at the starting point it proves that a zero \emph{exists} and that
+point near it. The next theorem assumes neither: from two quantities
+measured at the starting point, and a Lipschitz constant of $DF$ on a ball
+around that point, it proves that a zero \emph{exists} and that
 Newton's method finds it.
 
 \begin{theorem}[Kantorovich]\label{contractions-newton:thm:kantorovich}
@@ -760,8 +855,10 @@ $\eta_k = \norm{a_{k+1} - a_k}$ and $h_k = \beta_kL\eta_k$. We prove by
 induction that $a_k$ is in the ball, $DF(a_k)$ is invertible,
 $h_k\leq\frac12$ and $\eta_k\leq\eta_0/2^k$. This holds for $k = 0$.
 Assume it up to $k$. Then
-$\norm{a_{k+1} - a_0}\leq\sum_{j\leq k}\eta_j < 2\eta_0$, so $a_{k+1}$ is
-in the ball, as is the segment $[a_k, a_{k+1}]$.
+$\norm{a_{k+1} - a_0}\leq\sum_{j\leq k}\eta_j
+\leq\eta_0\sum_{j\leq k}2^{-j}\leq2\eta_0$, so $a_{k+1}$ is
+in the ball $\bar B(a_0, 2\eta_0)$, as is the segment $[a_k, a_{k+1}]$,
+because a ball is convex.
 
 \emph{Invertibility.} $\norm{DF(a_{k+1}) - DF(a_k)}\leq L\eta_k$, so
 $T = DF(a_k)^{-1}\bigl(DF(a_k) - DF(a_{k+1})\bigr)$ has norm at most
@@ -771,7 +868,7 @@ $\beta_{k+1}\leq\beta_k/(1 - h_k)$.
 
 \emph{The new residual.} By definition of the Newton step,
 $F(a_k) + DF(a_k)(a_{k+1} - a_k) = 0$, so by
-\cref{contractions-newton:cor:mvi}(4)
+\cref{contractions-newton:cor:mvi}(4), applied on the ball (item~(5)),
 \[
   \norm{F(a_{k+1})}
   = \norm{F(a_{k+1}) - F(a_k) - DF(a_k)(a_{k+1} - a_k)}
@@ -797,7 +894,10 @@ $2h_k^2\leq\frac12$. This completes the induction.
 
 \emph{Convergence.} For $j > k$, by the triangle inequality and
 $\eta_i\leq\eta_k/2^{i-k}$ for $i\geq k$,
-$\norm{a_j - a_k}\leq\sum_{i\geq k}\eta_i\leq2\eta_k\leq\eta_0/2^{k-1}$:
+\[
+  \norm{a_j - a_k}\leq\sum_{i\geq k}\eta_i\leq2\eta_k
+  \leq\frac{\eta_0}{2^{k-1}} :
+\]
 the sequence is Cauchy, and it converges to a point $a^*$ of the closed
 ball (\cref{norms-banach:cor:finite}). Letting $j\to\infty$ gives
 $\norm{a^* - a_k}\leq\eta_0/2^{k-1}$. Finally $F$ is continuous, so
@@ -805,8 +905,18 @@ $F(a^*) = \lim F(a_k) = 0$ because
 $\norm{F(a_{k+1})}\leq\frac L2\eta_k^2\to0$.
 \end{proof}
 
-The inequality $h_{k+1}\leq2h_k^2$ shows that the convergence is quadratic
-as soon as $h_0 < \frac12$. Kantorovich's theorem also gives the
+If $h_0 < \frac12$, the errors decrease much faster than $\eta_0/2^{k-1}$.
+The inequality $2h_{k+1}\leq(2h_k)^2$ of the proof gives
+$2h_k\leq(2h_0)^{2^k}$ by induction, and the proof also gives
+$\eta_{k+1}\leq\frac{h_k}{2(1 - h_k)}\eta_k\leq h_k\eta_k$. Since
+$\norm{a_{k+1} - a^*}\leq2\eta_{k+1}\leq2h_k\eta_k$,
+\[
+  \norm{a_{k+1} - a^*}\leq(2h_0)^{2^k}\,\eta_0 ,
+\]
+a bound in which the exponent doubles at each step, as in
+\cref{contractions-newton:thm:quadratic}.
+
+Kantorovich's theorem also gives the
 uniqueness of the zero in a ball, which we do not prove (Ortega and
 Rheinboldt, \emph{Iterative Solution of Nonlinear Equations in Several
 Variables}, \S12.6). Its hypothesis
@@ -819,8 +929,9 @@ Far from a zero, nothing is guaranteed. For $F(x) = \arctan x$, whose only
 zero is $0$, the iteration $N(x) = x - (1 + x^2)\arctan x$ converges from
 $a_0 = 1$ and diverges from $a_0 = 1.5$, with iterates of alternating sign
 and growing size (\cref{contractions-newton:exr:9}). Practical versions
-shorten the step until the residual decreases; near the zero the full
-step is accepted and the quadratic rate is recovered.
+shorten the step until the residual decreases enough; near a zero where
+$DF$ is invertible the full step is accepted and the quadratic rate is
+recovered.
 \end{pitfall}
 
 \section{Updating an inverse}\label{contractions-newton:sec:woodbury}
@@ -885,15 +996,15 @@ and its determinant is $1 + \phi(w)$.
 \end{proof}
 
 \begin{example*}[The rank-one formula with numbers]\pagelabel{contractions-newton:exs:sherman-morrison}
-On $\R^2$ let $A = \diag(2, 1)$,
-$u = (1, 1)$ and $\phi = [1\ \ 0]$, so that
-$A + u\otimes\phi = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}
+On $\R^2$ let $[A] = \diag(2, 1)$,
+$u = (1, 1)$ and $[\phi] = [1\ \ 0]$, so that
+$[A + u\otimes\phi] = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}
 + \begin{bsmallmatrix}1\\1\end{bsmallmatrix}[1\ \ 0]
 = \begin{bsmallmatrix}3 & 0\\1 & 1\end{bsmallmatrix}$. Then
 $A^{-1}u = (\frac12, 1)$, $s = 1 + \phi(A^{-1}u) = \frac32$ and
 $[\phi\circ A^{-1}] = [\frac12\ \ 0]$, so the formula gives
 \[
-  (A + u\otimes\phi)^{-1}
+  [(A + u\otimes\phi)^{-1}]
   = \begin{bmatrix}\frac12 & 0\\0 & 1\end{bmatrix}
   - \frac23\begin{bmatrix}\frac12\\1\end{bmatrix}
     \begin{bmatrix}\frac12 & 0\end{bmatrix}
@@ -907,36 +1018,46 @@ determinant is $3 = s\det A = \frac32\cdot2$.
 \end{example*}
 
 The formulas are named after Sherman, Morrison and Woodbury. Given
-$A^{-1}$, they cost a number of operations of order $n^2k$, and the
-inversion of a $k\times k$ matrix, instead of $n^3$. To first order in
-$H = BC$ they reduce to $-A^{-1}HA^{-1}$, the differential of the
-inverse (\cref{differential:prop:inverse}); they are the exact form of
-that differential for increments of low rank.
+$A^{-1}$ and $k\leq n$, they cost a number of operations of order $n^2k$,
+the inversion of the $k\times k$ matrix $S$ included, instead of $n^3$.
+
+For $H = BC$ they give the exact increment
+$(A + H)^{-1} - A^{-1} = -A^{-1}BS^{-1}CA^{-1}$. When $H$ is small, its
+first-order part is $-A^{-1}HA^{-1}$, the differential of the inverse at $A$
+applied to $H$ (\cref{differential:prop:inverse}): this is the formula with
+$I$ in place of $S^{-1}$.
 
 \begin{mlthread}[Machine learning: where inverses are updated]
 \begin{itemize}
   \item \emph{Quasi-Newton methods.} BFGS replaces the inverse of the
         Hessian by an approximation corrected at each step by a term
-        of rank two, built from the last displacement and the last
-        change of the gradient. A step costs $n^2$ operations instead
-        of $n^3$, and the limited-memory variant stores only the last
+        of rank at most two, built from the last displacement and the last
+        change of the gradient. A step costs a number of operations of
+        order $n^2$ instead of $n^3$, and the limited-memory variant stores only the last
         few corrections.
-  \item \emph{Conditioning a Gaussian.} Observing $z = Hx + $ noise of
-        covariance $R$ turns the prior covariance $\Sigma$ of $x$ into
+  \item \emph{Conditioning a Gaussian.} Let $x$ be Gaussian with an
+        invertible covariance $\Sigma$. Observing $z = Hx + $ noise,
+        where the noise is Gaussian, independent of $x$ and of invertible
+        covariance $R$, turns $\Sigma$ into
         $(\Sigma^{-1} + H^\top R^{-1}H)^{-1}
         = \Sigma - \Sigma H^\top(H\Sigma H^\top + R)^{-1}H\Sigma$: an
         inverse of the size of the observation instead of the size of
-        the state. This is the update of the Kalman filter.
+        the state. This is the update of the covariance in the Kalman
+        filter.
   \item \emph{Ridge regression.} The identity
         $(X^\top X + \lambda I)^{-1}X^\top
         = X^\top(XX^\top + \lambda I)^{-1}$
         (\cref{contractions-newton:exr:10}) trades a matrix of the
         size of the features for one of the size of the data, which is
         what allows kernels.
-  \item \emph{Flows.} A layer $x\mapsto x + u\,h(\phi(x) + b)$ has the
-        differential $I + h'\,u\otimes\phi$, of determinant
-        $1 + h'\,\phi(u)$: the density of a ``planar'' normalizing flow
-        is computed in $n$ operations.
+  \item \emph{Flows.} A layer $x\mapsto x + u\,h(\phi(x) + b)$, with a
+        differentiable $h:\R\to\R$, has the differential
+        $I + h'(\phi(x) + b)\,u\otimes\phi$, of determinant
+        $1 + h'(\phi(x) + b)\,\phi(u)$: this determinant, which the
+        density of a ``planar'' normalizing flow requires, is computed
+        in a number of operations of order $n$. The parameters are
+        restricted so that the determinant is positive everywhere, and the
+        layer is then injective.
 \end{itemize}
 \end{mlthread}
 
@@ -978,21 +1099,27 @@ with PyTorch in \notebook{09-contractions-newton.ipynb}.
   \item There is no mean value equality for vector-valued maps, but
         $\norm{Df}\leq K$ on a segment implies
         $\norm{f(b) - f(a)}\leq K\norm{b - a}$.
-  \item On a convex set: $K$-Lipschitz means $\norm{Df}\leq K$; the
+  \item On a convex open set: $K$-Lipschitz means $\norm{Df}\leq K$; the
         tangent affine map errs by at most
         $\sup\norm{Df(x) - Df(a)}\norm{b - a}$, and by
         $\frac L2\norm{b - a}^2$ if $Df$ is $L$-Lipschitz. $L$-smooth
-        means that the gradient is $L$-Lipschitz.
-  \item An iteration $a_{k+1} = g(a_k)$ converges near a fixed point where
-        $\norm{Dg(a^*)} < 1$, at a rate arbitrarily close to that norm.
-  \item Gradient descent on an $L$-smooth, $m$-strongly convex function
-        is a contraction with constant
+        means that the gradient is $L$-Lipschitz ($f$ of class $C^2$).
+  \item An iteration $a_{k+1} = g(a_k)$, with $g$ of class $C^1$,
+        converges from every point near a fixed point $a^*$ where
+        $\norm{Dg(a^*)} < 1$, at least as fast as $\kappa^k$ for every
+        $\kappa\in(\norm{Dg(a^*)}, 1)$.
+  \item Gradient descent with a step $0 < \eta < 2/L$ on an $L$-smooth,
+        $m$-strongly convex function is a contraction with constant
         $\max(\abs{1 - \eta m}, \abs{1 - \eta L})$.
   \item Newton's method $a - DF(a)^{-1}F(a)$ is invariant under affine
         changes of the unknown and linear changes of the equations. Near
-        a zero with invertible differential the error is squared at each
-        step. Kantorovich: if $\beta_0L\eta_0\leq\frac12$ at the starting
-        point, a zero exists and the method converges to it.
+        a zero with invertible differential, and if $DF$ is Lipschitz
+        there, the new error is at most a constant times the square of the
+        previous one. Kantorovich: if
+        $\norm{DF(a_0)^{-1}}\,L\,\eta_0\leq\frac12$, where $\eta_0$ is the
+        length of the first step and $L$ a Lipschitz constant of $DF$ on
+        the ball $\bar B(a_0, 2\eta_0)$, a zero exists and the method
+        converges to it.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1011,7 +1138,7 @@ $c(2\pi) - c(0) = 2\pi\,c'(\tau)$.
 Let $W = \begin{bsmallmatrix}3 & 0\\4 & 5\end{bsmallmatrix}$ and
 $\ell(x) = \tanh(Wx + b)$, with $\tanh$ applied to each coordinate. Give a
 Lipschitz constant of $\ell$ for the Euclidean norm, and one for the
-composition of two such layers. Is the first one attained?
+composition of two such layers. Is the first one the smallest possible?
 \solutionlink{contractions-newton:exr:2}
 \end{exercise}
 
@@ -1075,7 +1202,8 @@ For $F(x) = \arctan x$, compute three Newton iterates from $a_0 = 1$ and
 from $a_0 = 1.5$. Show that the iteration alternates between $x_c$ and
 $-x_c$ for ever when $a_0 = x_c$, where $x_c > 0$ solves
 $2x = (1 + x^2)\arctan x$, and locate $x_c$ between the two starting
-points.
+points. Show that the iteration converges to $0$ when
+$\abs{a_0} < x_c$, and that $\abs{a_k}\to\infty$ when $\abs{a_0} > x_c$.
 \solutionlink{contractions-newton:exr:9}
 \end{exercise}
 
