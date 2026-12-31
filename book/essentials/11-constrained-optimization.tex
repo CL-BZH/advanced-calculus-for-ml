@@ -5,8 +5,8 @@ the tangent space $\ker Dg(a)$, hence is a pull-back by $Dg(a)$: this is
 the Lagrange condition, with a multiplier that is a covector on the space
 of constraint values and measures the sensitivity of the optimal value.
 Second-order conditions use the Lagrangian on the tangent space.
-Inequality constraints add signs and complementary slackness (KKT), which
-are sufficient in the convex case. On a closed convex set, projected
+Inequality constraints add signs and complementary slackness (KKT); the
+conditions are sufficient in the convex case. On a closed convex set, projected
 gradient descent converges like gradient descent.}
 
 \esssection{Equality constraints}
@@ -17,8 +17,12 @@ $V$, $X$ a vector space of dimension $k\le n$, and $g\colon U\to X$,
 $f\colon U\to\R$ of class $C^1$. The constraint set is
 $S=\{x\in U:g(x)=0\}$. A point $a\in S$ is regular if $Dg(a)$ is
 surjective, that is, if $\dd g_1(a),\dots,\dd g_k(a)$ are linearly
-independent. Then the velocities at $a$ of $C^1$ curves in $S$ are exactly
-the $v$ with $Dg(a)v=0$ (\bk{constrained-optimization:lem:tangent}).
+independent.
+
+At a regular point $a$, the velocities $c'(0)$ of the $C^1$ curves
+$c\colon(-\varepsilon,\varepsilon)\to S$ with $c(0)=a$ are exactly
+the $v$ with $Dg(a)v=0$ (\bk{constrained-optimization:lem:tangent}). They
+form the tangent space $T_aS=\ker Dg(a)$, of dimension $n-k$.
 \end{essdef}
 
 \begin{essthm}[3]{Lagrange multipliers}{constrained-optimization:thm:lagrange}
@@ -42,9 +46,12 @@ $Dg(a)$ being onto.
 \end{essproof}
 
 \begin{essex}[2]{A linear form on a sphere}{constrained-optimization:ex:first}
-Maximizing a linear form $\phi$ on the unit sphere of an inner product
-space gives $x=\pm R_V^{-1}\phi/\norm\phi_*$ with values $\pm\norm\phi_*$:
-the Lagrange condition recovers the vector that represents a covector.
+For a non-zero linear form $\phi$ on the unit sphere of a
+finite-dimensional inner product space $V$, with Riesz map $R_V$, the
+Lagrange condition gives
+$x=\pm R_V^{-1}\phi/\norm\phi_*$ with the values $\pm\norm\phi_*$:
+the maximum is $\norm\phi_*$, in the direction of the vector that represents
+$\phi$.
 \end{essex}
 
 \begin{essthm}[3]{Multipliers are sensitivities}{constrained-optimization:prop:sensitivity}
@@ -60,9 +67,11 @@ $\lambda(c)=-(1+c/2)$ (\bk{constrained-optimization:ex:sensitivity}).
 In the setting of \bk{constrained-optimization:lem:tangent}, let $f$ and $g$ be
 $C^2$, $a\in S$ regular and
 $\dd f(a)+\lambda\circ Dg(a)=0$. Let $\ell=f+\lambda\circ g$ and $Q$ the
-restriction of $D^2\ell(a)$ to $T_aS=\ker Dg(a)$. A local minimum of $f$ on
-$S$ at $a$ has $Q$ positive semidefinite; if $Q$ is positive definite, $a$
-is a strict local minimum on $S$.
+restriction of $D^2\ell(a)$ to $T_aS=\ker Dg(a)$.
+
+If $f$ has a local minimum on $S$ at $a$, then $Q$ is positive semidefinite.
+If $Q$ is positive definite, then $f$ has a strict local minimum on $S$ at
+$a$.
 \end{essthm}
 
 \begin{essex}[2]{The curvature of the constraint}{constrained-optimization:ex:second}
@@ -81,7 +90,8 @@ open subset $U$ of an affine space, and $S=\{x\in U:g(x)=0\}$.
   \item Solve $\dd f(a)+\lambda_1\dd g_1(a)+\dots+\lambda_k\dd g_k(a)=0$
         together with $g(a)=0$, for $a$ and the multipliers $\lambda_i$
         (\bk{constrained-optimization:thm:lagrange}).
-  \item Compare the values of $f$ at the solutions: on a compact $S$ the
+  \item Compare the values of $f$ at the solutions and at the points of
+        $S$ that are not regular: on a compact non-empty $S$ the
         extrema exist and are among them (\bk{norms-banach:thm:extreme});
         otherwise use the second-order conditions
         (\bk{constrained-optimization:thm:second}).
@@ -113,13 +123,16 @@ global minimum; no regularity is needed for this direction.
 
 \begin{essex}[3]{Maximum entropy and support vector machines}{constrained-optimization:par:maxent}
 Maximizing the entropy $-\sum_ip_i\log p_i$ over $p_i>0$, $\sum_ip_i=1$,
-with prescribed mean energy $\sum_ip_iE_i=e$, where the $E_i$ are not all
-equal and $\min_iE_i<e<\max_iE_i$, gives $p_i\propto e^{\beta E_i}$, a softmax
-in which the multiplier $\beta$ of the
-mean constraint is minus the inverse temperature
-(\exr{constrained-optimization:exr:8}). For the support vector machine,
-complementary slackness says that only the points on the margin have non-zero
-multipliers: the support vectors (\bkp{constrained-optimization:par:svm},
+with prescribed mean energy $\sum_ip_iE_i=c$, where the $E_i$ are not all
+equal and $\min_iE_i<c<\max_iE_i$, gives $p_i\propto e^{\beta E_i}$, a softmax
+in which $\beta$ is the multiplier of the
+mean constraint. When $c$ is less than the mean of the $E_i$, $\beta<0$, and
+$-\beta$ is an inverse temperature
+(\exr{constrained-optimization:exr:8}).
+
+For the support vector machine,
+complementary slackness says that only points on the margin can have non-zero
+multipliers; the points with a non-zero multiplier are the support vectors (\bkp{constrained-optimization:par:svm},
 \exr{constrained-optimization:exr:9}).
 \end{essex}
 
@@ -128,7 +141,7 @@ multipliers: the support vectors (\bkp{constrained-optimization:par:svm},
 \begin{essthm}[3]{Projection on a convex set}{constrained-optimization:prop:projection}
 Let $C$ be a non-empty closed convex subset of a finite-dimensional
 Euclidean affine space. Every $a$ has a unique closest point $P_C(a)$ in
-$C$; $p=P_C(a)$ iff $p\in C$ and $\inner{a-p}{c-p}\le0$ for all $c\in C$;
+$C$; $p=P_C(a)$ if and only if $p\in C$ and $\inner{a-p}{c-p}\le0$ for all $c\in C$;
 and $P_C$ is $1$-Lipschitz. For a box and the dot product, $P_C$ clips each
 coordinate (\bk{constrained-optimization:ex:projection}).
 \end{essthm}
@@ -143,7 +156,7 @@ some, and then every, $\eta>0$.
 
 \begin{essthm}[3]{Projected gradient descent}{constrained-optimization:thm:pgd}
 With $C$ as in \bk{constrained-optimization:prop:projection}, let $f$ be
-$C^2$, $L$-smooth and $m$-strongly convex on the whole space, and
+of class $C^2$, $L$-smooth and $m$-strongly convex on the whole space, and
 $0<\eta<2/L$. The iteration $a_{k+1}=P_C(a_k-\eta\nabla f(a_k))$ converges
 from every start to the unique minimizer $a^*$ of $f$ on $C$, with
 $\norm{a_k-a^*}\le\kappa(\eta)^k\norm{a_0-a^*}$,
@@ -152,7 +165,8 @@ $\kappa(\eta)=\max(\abs{1-\eta m},\abs{1-\eta L})$.
 
 \begin{esspitfall}
 \begin{tight}
-  \item Regularity cannot be dropped: $x$ on the cusp $y^2=x^3$ is
+  \item Regularity cannot be dropped: $f(x,y)=x$ on the cusp
+        $g(x,y)=y^2-x^3=0$ is
         minimal at the origin, where $\dd g=0$ and no multiplier satisfies
         $\dd f+\lambda\dd g=0$.
   \item At a minimum on the boundary the derivative need not vanish:
