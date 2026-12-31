@@ -110,8 +110,24 @@ Fix a point, let $v = X(p)$ and let $\beta$ be a covector.
         form are smooth exactly when those of the field are, because
         $\sqrt{\det G}$ is smooth and positive. Therefore the map and
         its inverse send smooth fields to smooth forms and back.
-        \qedhere
+                \qedhere
 \end{enumerate}
+\end{proof}
+
+\begin{lemma}[Mass forms]\label{vector-calculus:lem:mass}
+The map $h\mapsto h\operatorname{vol}$ is a bijection from the smooth
+functions on $M$ onto the $n$-forms on $M$.
+\end{lemma}
+
+\begin{proof}
+Let $\eta$ be an $n$-form. At each point $p$, $\Lambda^nT_p^*M$ is a line
+and $\operatorname{vol}(p)\neq0$ is a basis of this line; therefore there
+is exactly one number $h(p)$ with
+$\eta(p) = h(p)\operatorname{vol}(p)$.
+
+The function $h$ is smooth: in a positive chart, with
+$\eta = g\,\dd x_1\wedge\dots\wedge\dd x_n$, $h = g/\sqrt{\det G}$ is a
+quotient of smooth functions with a positive denominator.
 \end{proof}
 
 \begin{example}[A vertical field in space]\label{vector-calculus:ex:star}
@@ -119,13 +135,13 @@ In $\R^3$ with Cartesian coordinates let $X = \partial_3$. Its work form
 is $\dd x_3$, and its flux form is $i_{\partial_3}(\dd x_1\wedge\dd x_2
 \wedge\dd x_3) = \dd x_1\wedge\dd x_2$, which is $\star\dd x_3$
 (\cref{multilinear-algebra:ex:cross}). The work form measures how far a
-displacement goes up; the flux form measures the area of the shadow of
+displacement goes up; the flux form measures the signed area of the shadow of
 a parallelogram on the horizontal plane, how much of a vertical flow
 crosses it.
 \end{example}
 
-A \emph{hypersurface} $S$ of $M$ is a submanifold of dimension
-$n - 1$. A \emph{unit normal} of $S$ is a smooth field $\nu$ of unit
+Let $n\geq2$. A \emph{hypersurface} $S$ of $M$ is a submanifold of
+dimension $n - 1$. A \emph{unit normal} of $S$ is a smooth field $\nu$ of unit
 vectors along $S$, orthogonal to its tangent spaces. It orients $S$ by
 the rule of \cref{stokes:ex:orientations}: a basis $(v_2,\dots,v_n)$ of
 $T_pS$ is positive when $(\nu, v_2,\dots,v_n)$ is a positive basis of
@@ -136,7 +152,8 @@ Let $\nu$ be a unit normal of a hypersurface $S$. The $(n - 1)$-form
 $\operatorname{vol}_S$ on $S$ given by
 $\operatorname{vol}_S(p)(v_2,\dots,v_n)
 = \operatorname{vol}(p)(\nu(p), v_2,\dots,v_n)$, that is,
-$\iota^*(i_\nu\operatorname{vol})$, is smooth and vanishes nowhere, and
+$\iota^*(i_\nu\operatorname{vol})$ with $\iota:S\to M$ the inclusion, is
+smooth and vanishes nowhere, and
 the orientation it defines (\cref{stokes:prop:form}) is the one given
 by $\nu$. In particular that rule is an orientation of $S$.
 \end{lemma}
@@ -153,30 +170,47 @@ $\operatorname{vol}_S(p)\neq0$, and $\operatorname{vol}_S$ is positive
 exactly on the bases that $\nu$ declares positive.
 \end{proof}
 
-For the boundary of a domain, an outward unit normal exists. In an
-adapted chart $(U, x)$ of kind (iii), let $\nabla x_1$ be the gradient
-of $x_1$ for the metric, a smooth field, and
-$\nu = \nabla x_1/\norm{\nabla x_1}$ on $\partial D\cap U$. It is
-orthogonal to $T_p\partial D = \ker\dd x_1(p)$, since
-$\inner{\nabla x_1}w = \dd x_1(w)$, and outward, since
-$\dd x_1(\nu) = \norm{\nabla x_1} > 0$; and it is the only such unit
-vector, the orthogonal complement of $\ker\dd x_1(p)$ being a line. So
-these local fields agree on overlaps and form a smooth unit normal of
-$\partial D$. With it, the orientation of the rule is the boundary
-orientation (\cref{stokes:def:bdry-orientation}).
+\begin{lemma}[Outward unit normal]\label{vector-calculus:lem:outward}
+Let $n\geq2$ and let $D$ be a domain with smooth boundary in $M$. There is
+exactly one unit normal $\nu$ of $\partial D$ whose vectors are all
+outward. The orientation of $\partial D$ that it gives is the boundary
+orientation.
+\end{lemma}
+
+\begin{proof}
+\emph{Uniqueness.} At $p\in\partial D$, the orthogonal complement of the
+hyperplane $T_p\partial D$ of $T_pM$ is a line, which contains two unit
+vectors, $w$ and $-w$. In an adapted chart $(U, x)$ of kind (iii),
+$T_p\partial D = \ker\dd x_1(p)$ (\cref{stokes:prop:boundary}), so
+$\dd x_1(w)\neq0$, and exactly one of the two vectors is outward.
+
+\emph{Existence and smoothness.} In the same chart, let $\nabla x_1$ be
+the gradient of $x_1$ for the metric, a smooth field without zero, and
+$\nu = \nabla x_1/\norm{\nabla x_1}$ on $\partial D\cap U$. The vector
+$\nu(p)$ is orthogonal to $T_p\partial D$, since
+$\inner{\nabla x_1}w = \dd x_1(w) = 0$ for $w\in\ker\dd x_1(p)$. It is
+outward, since $\dd x_1(\nu) = \norm{\nabla x_1} > 0$. By uniqueness these
+local fields agree on overlaps; therefore they form a smooth unit normal
+of $\partial D$.
+
+\emph{Orientation.} The rule for a unit normal and
+\cref{stokes:def:bdry-orientation} are the same rule for this $\nu$.
+\end{proof}
 
 \begin{proposition}[What the two forms integrate]
 \label{vector-calculus:prop:integrals}
+Let $X$ be a vector field on $M$.
 \begin{enumerate}
-  \item Along a curve $c$,
-        $\int_cRX = \int\inner{X(c(t))}{c'(t)}\,\dd t$. If the curve is
+  \item Along a curve $c:(a, b)\to M$,
+        $\int_cRX = \int_a^b\inner{X(c(t))}{c'(t)}\,\dd t$ when the
+        integrand is integrable. If the curve is
         parametrized with unit speed and $\tau = c'$ is its unit
         tangent, this is $\int\inner X\tau\,\dd s$: the \emph{work},
         or \emph{circulation}, of $X$ along $c$
         (\cref{vector-calculus:fig:work},
         p.~\pageref{vector-calculus:fig:work}).
-  \item Let $S$ be a hypersurface with unit normal $\nu$ and inclusion
-        $\iota$. Then $\operatorname{vol}_S
+    \item Let $n\geq2$ and let $S$ be a hypersurface with unit normal
+        $\nu$ and inclusion $\iota$. Then $\operatorname{vol}_S
         = \iota^*(i_\nu\operatorname{vol})$ is the volume form of $S$
         for the induced inner products and the orientation given by
         $\nu$, and
@@ -214,8 +248,8 @@ orientation (\cref{stokes:def:bdry-orientation}).
         characterizes the volume form of $T_pS$
         (\cref{multilinear-algebra:thm:volume}).
   \item \emph{Only the normal component counts.} Write
-        $X = \inner X\nu\nu + X'$ with $X'$ tangent to $S$. Then
-        $\operatorname{vol}(X', v_2,\dots,v_n) = 0$, because these $n$
+        $X = \inner X\nu\nu + Y$ with $Y$ tangent to $S$. Then
+        $\operatorname{vol}(Y, v_2,\dots,v_n) = 0$, because these $n$
         vectors lie in the space $T_pS$ of dimension $n - 1$. Hence, on
         $T_pS$, $i_X\operatorname{vol} = \inner X\nu\,i_\nu
         \operatorname{vol} = \inner X\nu\operatorname{vol}_S$.
@@ -250,12 +284,12 @@ orientation (\cref{stokes:def:bdry-orientation}).
 \caption{The work form of $X$, evaluated on the unit tangent $\tau$ of a
 curve at the point $c(t)$, is the component of $X$ along the curve; the
 component across the curve (dashed) does no work. In the picture
-$\inner X\tau\approx0.33$: the projection $\inner X\tau\,\tau$ is a
-third of $\tau$.}
+$\inner X\tau\approx0.33$: the projection $\inner X\tau\,\tau$ is about
+a third of $\tau$.}
 \label{vector-calculus:fig:work}
 \end{figure}
 
-\Needspace{27\baselineskip}
+\Needspace{21\baselineskip}
 \begin{example}[Flux of the radial field through a sphere]
 \label{vector-calculus:ex:flux}
 In $\R^3$ let $E(x) = x$ and $S$ the sphere of radius $r$ with outward
@@ -294,7 +328,7 @@ a surface.
      $= \inner X\nu\,\times$ area of its base};
 \end{tikzpicture}
 \caption{The flux form of $X$, evaluated on two small vectors tangent
-to a surface, is the volume of the box that they span with $X$: what
+to a surface, is the signed volume of the box that they span with $X$: what
 flows through the small parallelogram in a unit of time if $X$ is a
 velocity. Only the component of $X$ along the normal counts; sliding
 along the surface carries nothing through it.}
@@ -346,12 +380,10 @@ Let $f$ be a function and $X$ a vector field on $M$.
 \end{enumerate}
 \end{definition}
 
-These fields and functions exist and are unique. An $n$-form $\eta$ is
-$h\operatorname{vol}$ for exactly one function $h$, and $h$ is smooth when
-$\eta$ is: at each point $\Lambda^nT_p^*M$ is a line and
-$\operatorname{vol}(p)\neq0$, and in a positive chart, with
-$\eta = g\,\dd x_1\wedge\dots\wedge\dd x_n$, $h = g/\sqrt{\det G}$. The
-curl exists and is unique because $Y\mapsto i_Y\operatorname{vol}$ is a
+These fields and functions exist and are unique: the divergence because
+every $n$-form is the mass form of exactly one function
+(\cref{vector-calculus:lem:mass}), the curl because
+$Y\mapsto i_Y\operatorname{vol}$ is a
 bijection onto the $2$-forms (\cref{vector-calculus:prop:star}). On
 $\R^n$ with $\operatorname{vol} = \mu$, the divergence is the one used in
 \cref{stokes:sec:ml}.
@@ -390,6 +422,7 @@ and, for $n = 3$,
 \]
 \end{theorem}
 
+\Needspace{6\baselineskip}
 \begin{proof}
 \leavevmode
 \begin{enumerate}
@@ -444,6 +477,7 @@ $\frac12\norm x^2$.
 \end{enumerate}
 \end{proposition}
 
+\Needspace{6\baselineskip}
 \begin{proof}
 \leavevmode
 \begin{enumerate}
@@ -490,8 +524,11 @@ identities (2) are local, the potentials are not.
 \begin{itemize}
   \item \emph{Curl $0$, not a gradient.} On $\R^3$ without the third
         axis, $X = \frac1{x_1^2 + x_2^2}(-x_2, x_1, 0)$ has the work form
-        $\frac{x_1\,\dd x_2 - x_2\,\dd x_1}{x_1^2 + x_2^2}$, the angle
-        form of \cref{differential-forms:ex:angle}, which is closed: so
+        $\frac{x_1\,\dd x_2 - x_2\,\dd x_1}{x_1^2 + x_2^2}$, the
+        pull-back of the angle form of \cref{differential-forms:ex:angle}
+        by the projection $(x_1, x_2, x_3)\mapsto(x_1, x_2)$. The angle
+        form is closed, hence so is its pull-back
+        (\cref{differential-forms:thm:natural}): so
         $\operatorname{curl}X = 0$. But its circulation along the unit
         circle of the plane $x_3 = 0$ is $2\pi$
         (\cref{stokes:ex:computing}), while the circulation of a
@@ -542,7 +579,7 @@ circle; the circulation is the curl, here the function
 $\partial_1X_2 - \partial_2X_1$, times the area. Right: a shear has no
 divergence, and a circulation that is easy to miss: the field points to
 the right along the top of the circle and to the left along the bottom,
-against the counter-clockwise direction both times.}
+against the counterclockwise direction both times.}
 \label{vector-calculus:fig:fields}
 \end{figure}
 
@@ -550,8 +587,8 @@ against the counter-clockwise direction both times.}
 
 The gradient needs an inner product and no orientation. The curl needs
 an inner product, an orientation, and $n = 3$: in other dimensions
-$\dd(RX)$ is a $2$-form, with $\binom n2$ components, which is not the
-flux form of a vector field. In the plane it is a function times
+$\dd(RX)$ is a $2$-form, with $\binom n2$ components, while flux forms have
+degree $n - 1\neq2$. In the plane it is a function times
 $\operatorname{vol}$, the function
 $\partial_1X_2 - \partial_2X_1$ of \cref{stokes:ex:green}
 (\cref{vector-calculus:fig:fields}). The
@@ -574,7 +611,9 @@ function $\operatorname{div}_\mu X$ such that
           \operatorname{div}_\mu X
           = \frac1\rho\sum_i\frac{\partial(\rho X_i)}{\partial x_i} .
         \]
-        On a Riemannian manifold, $\rho = \sqrt{\det G}$.
+                On an oriented Riemannian manifold with
+        $\mu = \operatorname{vol}$, $\rho = \sqrt{\det G}$ in a positive
+        chart.
   \item $\operatorname{div}_{c\mu} = \operatorname{div}_\mu$ for a
         constant $c\neq0$; in particular the divergence does not depend
         on the orientation.
@@ -584,6 +623,7 @@ function $\operatorname{div}_\mu X$ such that
 \end{enumerate}
 \end{proposition}
 
+\Needspace{6\baselineskip}
 \begin{proof}
 \leavevmode
 \begin{enumerate}
@@ -614,11 +654,16 @@ function $\operatorname{div}_\mu X$ such that
 
 \begin{keyidea}
 The divergence of a vector field is defined as soon as volumes are:
-by a volume form up to a constant factor, or by a positive density
-(\cref{stokes:def:density}), since a density is locally a volume form
-up to sign. No inner product is involved. With a different notion of
-volume the same field has a different divergence, by (3). The gradient
-goes the other way: it needs angles and lengths, and ignores volume.
+by a volume form up to a constant factor, or by a smooth positive density
+(\cref{stokes:def:density}), since such a density is locally a volume form
+up to sign. No inner product is involved. If the volume is multiplied by
+a function that is not constant, the divergence of some fields changes,
+by (3).
+
+The gradient needs more: the volume does not determine it. On $\R^2$ the
+metrics with the Gram matrices $I$ and $\diag(4, \frac14)$ have the same
+volume form and the same divergence, but the gradients of $f$ are
+$(\partial_1f, \partial_2f)$ and $(\frac14\partial_1f, 4\partial_2f)$.
 \end{keyidea}
 
 \begin{example}[Polar coordinates]\label{vector-calculus:ex:polar}
@@ -633,7 +678,7 @@ and a function $f$,
   \qquad
   \operatorname{grad}f
   = \frac{\partial f}{\partial r}\,\partial_r
-  + \frac1{r^2}\frac{\partial f}{\partial\theta}\,\partial_\theta ,
+    + \frac1{r^2}\frac{\partial f}{\partial\theta}\,\partial_\theta .
 \]
 The first is (1) of \cref{vector-calculus:prop:div-mu} with $\rho = r$
 and the coordinates $(r, \theta)$:
@@ -642,7 +687,7 @@ $\operatorname{div}X = \frac1r\bigl(\partial_r(rX_r) +
 r\,\partial_\theta X_\theta$ since $r$ does not depend on $\theta$. The
 second holds because the components of the gradient are
 $G^{-1}[\dd f]^\top$, with $G^{-1} = \diag(1, 1/r^2)$ and
-$[\dd f] = (\partial_rf, \partial_\theta f)$. For instance $f = r^2$,
+$[\dd f] = [\,\partial_rf\ \ \partial_\theta f\,]$. For instance $f = r^2$,
 that is, $x^2 + y^2$, has $\operatorname{grad}f = 2r\,\partial_r$ and
 $\Delta f = \operatorname{div}\operatorname{grad}f =
 \frac1r\partial_r(r\cdot2r) = 4$, as $\partial_x^2f + \partial_y^2f =
@@ -650,9 +695,12 @@ $\Delta f = \operatorname{div}\operatorname{grad}f =
 \end{example}
 
 \begin{pitfall}[Components in curvilinear coordinates]
-The formula $\sum_i\partial_iX_i$ is the divergence only when the
-coordinates preserve volume, and the row of partial derivatives is
-the gradient only when they are orthonormal. In the example the two
+The formula $\sum_i\partial_iX_i$ gives the divergence of every field
+only when $\rho$ is constant, that is, when the coordinates preserve
+volume up to a constant factor. The partial derivatives of every $f$ are
+the components of the gradient only when $G = I$, that is, when the
+coordinate basis is orthonormal at every point. In
+\cref{vector-calculus:ex:polar} the two
 fail in different ways: the divergence picks up $\rho = r$, the
 gradient $G^{-1}$. Physics textbooks write these formulas with the
 components of $X$ along the unit vectors $\partial_r$ and
@@ -663,7 +711,8 @@ $\frac1r\partial_\theta$, which changes them once more.
 
 \begin{theorem}[Divergence theorem]\label{vector-calculus:thm:divergence}
 Let $n\geq2$, let $D$ be a compact domain with smooth boundary in $M$,
-$\nu$ its outward unit normal and $X$ a smooth vector field. Then
+$\nu$ its outward unit normal (\cref{vector-calculus:lem:outward}) and $X$ a
+smooth vector field on $M$. Then
 \[
   \int_D\operatorname{div}X\,\dd\!\operatorname{vol}_M
   = \int_{\partial D}\inner X\nu\,\dd\sigma .
@@ -742,8 +791,10 @@ oriented surface $S$, for the $1$-form $\iota^*(RX)$, gives
 $\int_D\iota^*\dd(RX) = \int_{\partial D}RX$. By the definition of the
 curl and \cref{vector-calculus:prop:integrals},
 $\iota^*\dd(RX) = \iota^*(i_{\operatorname{curl}X}\operatorname{vol})
-= \inner{\operatorname{curl}X}\nu\operatorname{vol}_S$, and the
-integral of $RX$ along $\partial D$ is that of $\inner X\tau$.
+= \inner{\operatorname{curl}X}\nu\operatorname{vol}_S$, and the restriction of
+$RX$ to $\partial D$ takes the value
+$(RX)(\tau) = \inner X\tau$ on the positive unit tangent $\tau$, so its
+integral is that of the function $\inner X\tau$ for the length.
 \end{proof}
 
 \begin{example}[Rotation over a disc]
@@ -757,8 +808,9 @@ the length $2\pi$.
 \end{example}
 
 \Needspace{22\baselineskip}
-The orientations are tied together: seen from the side to which $\nu$
-points, the boundary is traversed counter-clockwise
+The orientations are tied together: for the usual orientation of space,
+an observer on the side to which $\nu$ points sees the boundary traversed
+with $D$ on its left, counterclockwise for a cap
 (\cref{vector-calculus:fig:kelvin}). Changing $\nu$ into $-\nu$ changes
 the sign of both sides. In the plane, with $S$ the plane itself, the
 theorem is Green's formula (\cref{stokes:ex:green}).
@@ -787,16 +839,16 @@ theorem is Green's formula (\cref{stokes:ex:green}).
     {\small circulation and\\\small normal: right hand};
 \end{tikzpicture}
 \caption{A surface with boundary in space. With the normal chosen on
-the upper side, the boundary is traversed counter-clockwise when seen
+the upper side, the boundary is traversed counterclockwise when seen
 from above. The flux of the curl through the surface is the
-circulation along the boundary; it is the same for every surface with
-this boundary.}
+circulation along the boundary; it is the same for every compact surface
+in the domain of the field with this oriented boundary.}
 \label{vector-calculus:fig:kelvin}
 \end{figure}
 
 \begin{corollary}[Green's identities]\label{vector-calculus:cor:green}
-Let $D$ be a compact domain with smooth boundary in $M$, with outward
-unit normal $\nu$, and $f, g$ smooth functions. Write
+Let $n\geq2$, let $D$ be a compact domain with smooth boundary in $M$, with
+outward unit normal $\nu$, and $f, g$ smooth functions on $M$. Write
 $\Delta g = \operatorname{div}\operatorname{grad}g$ and
 $\partial_\nu g = \dd g(\nu)$. Then
 \begin{align*}
@@ -880,10 +932,15 @@ In particular, for functions with compact support,
         two integrals, both terms must be integrable; they are
         continuous, so it suffices that both vanish off $K =
         \operatorname{supp}(fX)$, a compact set. A point outside $K$ has
-        a neighbourhood on which $fX\equiv0$. If $X\neq0$ at the point,
-        then $f\equiv0$ near it and $\dd f = 0$ there; if $X = 0$ at
-        the point, then $\dd f(X) = 0$ anyway. Exchanging the roles of
-        $f$ and $X$ gives $f\operatorname{div}X = 0$ off $K$ as well.
+        a neighbourhood on which $fX = 0$.
+
+        If $X\neq0$ at the point, then $X\neq0$ and hence $f = 0$ near
+        it, so $\dd f = 0$ there; if $X = 0$ at the point, then
+        $\dd f(X) = 0$ anyway.
+
+        If $f\neq0$ at the point, then $f\neq0$ and hence $X = 0$ near
+        it, so $\operatorname{div}X = 0$ there; if $f = 0$ at the point,
+        then $f\operatorname{div}X = 0$ anyway.
   \item \emph{The gradient.} $\dd f(X) = \inner{\operatorname{grad}f}X$,
         which gives the first formula.
   \item \emph{The Laplacian.} Take $X = \operatorname{grad}g$: then
@@ -907,7 +964,8 @@ $-\Delta$ is non-negative.
 
 \begin{intuition}
 For the inner products $\int fg$ on functions and $\int\inner XY$ on
-vector fields, the adjoint of the gradient is minus the divergence,
+vector fields, both smooth with compact support, the adjoint of the gradient is
+minus the divergence,
 and $-\Delta = \adj{\operatorname{grad}}\operatorname{grad}$ is a
 symmetric, non-negative operator:
 $\int f(-\Delta f) = \int\norm{\operatorname{grad}f}^2\geq0$. This is
@@ -922,10 +980,10 @@ volume, and measure volumes with $p\operatorname{vol}$. By
 \cref{vector-calculus:prop:div-mu},
 \[
   \operatorname{div}_pX
-  = \operatorname{div}X + \inner{\operatorname{grad}\ln p}X ,
+  = \operatorname{div}X + \inner{\operatorname{grad}\log p}X ,
   \qquad
   \Delta_pf = \operatorname{div}_p\operatorname{grad}f
-  = \Delta f + \inner{\operatorname{grad}\ln p}{\operatorname{grad}f} ,
+  = \Delta f + \inner{\operatorname{grad}\log p}{\operatorname{grad}f} ,
 \]
 and the proof of \cref{vector-calculus:prop:adjoint}, with
 $p\operatorname{vol}$ in place of $\operatorname{vol}$, gives the
@@ -945,18 +1003,21 @@ when $fX$ has compact support.
 
 \begin{mlthread}[Machine learning: the score is a change of volume]
 On $\R^n$ let $p$ be a probability density with score
-$s_p = \operatorname{grad}\ln p$, and let the fields and functions
-below be such that the products to which
-\eqref{vector-calculus:eq:weighted} is applied have compact support,
-or decrease fast enough for the argument to pass to the limit over
-large balls, as in \cref{stokes:sec:ml}.
+$s_p = \operatorname{grad}\log p$, and let the fields and functions
+below be such that \eqref{vector-calculus:eq:weighted} holds. It holds
+when $fX$ has compact support, and also when $\norm{fX}$,
+$\inner{\operatorname{grad}f}X$ and $f\operatorname{div}_pX$ have finite
+means under $p$: this is Stein's identity (\cref{stokes:sec:ml}) for the
+field $fX$, since $\operatorname{div}_p(fX) = \dd f(X) +
+f\operatorname{div}_pX$.
 \begin{itemize}
   \item The expression $\inner{s_p}X + \operatorname{div}X$ of Stein's
         identity (\cref{stokes:sec:ml}) is
         $\operatorname{div}_pX$, the divergence of $X$ when volume is
         measured by $p$. The identity $\E_p[\operatorname{div}_pX] = 0$
         is \eqref{vector-calculus:eq:weighted} for $f = 1$: a field
-        cannot create probability.
+        moves probability from place to place, and creates none in
+        total.
   \item $\Delta_pf = \Delta f + \inner{s_p}{\operatorname{grad}f}$ is
         the generator of the Langevin dynamics that samples from $p$.
         By \eqref{vector-calculus:eq:weighted},
@@ -969,13 +1030,14 @@ large balls, as in \cref{stokes:sec:ml}.
   \item A continuous normalizing flow moves points with a velocity
         field $X$; the logarithm of the density of a moving point
         decreases at the rate $\operatorname{div}X$
-        (\cref{ch:odes-flows}). Training such a model needs the
-        divergence of a network at every step.
+        (\cref{ch:odes-flows}). Training such a model by maximum likelihood
+        needs the divergence of a network along the trajectories.
 \end{itemize}
 \end{mlthread}
 
 In Cartesian coordinates the divergence is the trace of the Jacobian
-matrix $J$ of the components of $X$. Computing the $n$ diagonal entries
+matrix $J$ of the components of $X$. For a general network, computing the $n$
+diagonal entries
 of $J$ exactly takes $n$ passes of automatic differentiation. One pass
 gives a product $Ju$ or $u^\top J$
 (\cref{chain-rule-autodiff:tab:modes}), and this is enough for an
@@ -1036,9 +1098,11 @@ avoid.
 \begin{mlthread}[Machine learning: one derivative instead of $n$]
 \begin{itemize}
   \item $u^\top Ju$ is the pairing of $u$ with one Jacobian--vector
-        product: the cost of one evaluation of the network, whatever
-        $n$. Averaging over a few probes $u$ reduces the variance, and
-        signs never do worse than Gaussians, by the diagonal terms.
+        product, whose cost is a small multiple of that of one evaluation
+        of the network, whatever $n$. Averaging over $q$ independent
+        probes $u$ divides the variance by $q$. The variance is never
+        larger with signs than with Gaussians: the difference is
+        $2\sum_iS_{ii}^2$.
   \item The estimator is used for the divergence in continuous
         normalizing flows, for the term $\operatorname{div}s$ of score
         matching (\cref{stokes:sec:ml}), and for the Laplacian
@@ -1046,7 +1110,8 @@ avoid.
         Hessian--vector products
         (\cref{gradient-hessian:def:hessian}), when a differential
         equation is imposed on it as a loss.
-  \item Only the symmetric part $S$ of $J$ appears. The Jacobian
+    \item Only the symmetric part $S$ of $J$ appears. In Cartesian
+        coordinates, the Jacobian
         matrix of a field holds two different objects: its
         antisymmetric part is $-\frac12$ times the array $J^\top - J$
         of $\dd(RX)$, the rotation of
@@ -1065,7 +1130,7 @@ points, by solving a differential equation. The divergence then
 becomes the rate of change of volume along the flow, and the two
 operations $\dd$ and $i_X$ combine into the derivative of a form along
 the flow. The transport of a density by a flow, which is the
-mathematics of continuous normalizing flows and of diffusion models,
+mathematics of continuous normalizing flows and a part of that of diffusion models,
 is the divergence theorem read in time.
 
 \paragraph{Sources.} Hubbard and Hubbard define the work form, the
@@ -1127,7 +1192,7 @@ with PyTorch in \notebook{25-vector-calculus.ipynb}.
   \item $-\Delta = \adj{\operatorname{grad}}\operatorname{grad}$ is
         symmetric and non-negative. With the volume $p\operatorname{vol}$
         the divergence becomes $\operatorname{div}X
-        + \inner{\operatorname{grad}\ln p}X$, the operator of Stein's
+        + \inner{\operatorname{grad}\log p}X$, the operator of Stein's
         identity.
   \item $\E[u^\top Ju] = \tr J$: the divergence of a network is
         estimated with one Jacobian--vector product.
@@ -1188,15 +1253,17 @@ $\Delta_pf = \Delta f - \inner x{\operatorname{grad}f}$.
 \begin{enumerate}
   \item Compute $\Delta_pf$ for $f = x_i$, $f = x_i^2 - 1$ and
         $f = x_ix_j$ with $i\neq j$.
-  \item Admitting \eqref{vector-calculus:eq:weighted} for polynomials,
-        deduce that $\E[x_i(x_j^2 - 1)] = 0$ without computing any
+    \item Using \eqref{vector-calculus:eq:weighted}, which holds for
+        polynomials because all the means involved are finite, deduce that
+        $\E[x_i(x_j^2 - 1)] = 0$ without computing any
         integral.
 \end{enumerate}
 \solutionlink{vector-calculus:exr:5}
 \end{exercise}
 
 \begin{exercise}\label{vector-calculus:exr:6}
-Let $D$ be a closed ball of a Euclidean affine space and $f$ a smooth
+Let $D$ be a closed ball of a Euclidean affine space of dimension
+$n\geq2$ and $f$ a smooth
 function on a neighbourhood of $D$ with $\Delta f = 0$ in $D$.
 \begin{enumerate}
   \item Show that $\int_{\partial D}\partial_\nu f\,\dd\sigma = 0$.
@@ -1226,8 +1293,9 @@ $c(X) = \partial_xQ - \partial_yP$.
 \begin{enumerate}
   \item Show that $i_X\operatorname{vol} = R(\mathcal JX)$, and deduce
         that $\operatorname{div}X = c(\mathcal JX)$.
-  \item Show that, on the boundary of a domain, the unit tangent is
-        $\tau = \mathcal J\nu$, and that the divergence theorem for $X$
+  \item Show that, on the boundary of a compact domain with smooth
+        boundary, the positive unit tangent is $\tau = \mathcal J\nu$, and that
+        the divergence theorem for $X$
         is Green's formula for $\mathcal JX$.
   \item Compute the divergence and $c$ for the field $(y, -x)$, whose
         work form is the covector field $\xi = y\,\dd x - x\,\dd y$ of
