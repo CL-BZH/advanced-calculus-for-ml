@@ -7,13 +7,16 @@
 \begin{chapterintro}
 Part~III ended on a debt: expectations were integrals taken on trust,
 and derivatives were moved under the integral sign without
-justification. The integral of first-year calculus cannot pay it. It is
-defined on intervals and boxes, whereas expectations are taken over
-data sets, sequences and function spaces; and it behaves badly under
-limits, whereas learning theory is made of limits. The remedy is to
-separate two questions that the Riemann integral mixes: what is the size
-of a set, and how are sizes added up to integrate a function. This
-chapter answers the first. You will learn
+justification. The integral of first-year calculus cannot pay this debt.
+It is defined on intervals and boxes, whereas expectations are taken over
+data sets, sequences and function spaces. And it behaves badly under
+limits, whereas a derivative is a limit, and so is an average over more
+and more data.
+
+The remedy is to separate two questions that the Riemann integral mixes:
+what is the size of a set, and how are sizes added up to integrate a
+function? This chapter answers the first question, and
+\cref{ch:lebesgue-integral} the second. You will learn
 \begin{itemize}
   \item $\sigma$-algebras, the families of sets that have a size, and
         measures, the countably additive notions of size;
@@ -49,10 +52,11 @@ things go wrong.
 numbers of $[0, 1]$, and let $f_n$ be equal to $1$ at $q_1,\dots,q_n$
 and to $0$ elsewhere. Each $f_n$ is Riemann integrable with integral
 $0$. The sequence increases to the function $f$ equal to $1$ on the
-rationals and $0$ elsewhere, for which every Riemann sum can be made
-equal to $1$ (rational $t_k$) or to $0$ (irrational $t_k$): $f$ is not
-Riemann integrable, and ``the integral of the limit is the limit of the
-integrals'' cannot even be stated.
+rationals and $0$ elsewhere. For every subdivision, the Riemann sum of $f$
+is $1$ if the points $t_k$ are rational and $0$ if they are irrational. So
+the Riemann sums have no common limit, and $f$ is not Riemann integrable:
+``the integral of the limit is the limit of the integrals'' cannot even be
+stated.
 
 \emph{Domains.} An expectation over the draws of a training set, over
 infinite sequences of coin flips or over the paths of a process is an
@@ -61,35 +65,27 @@ integral over a set that is not a box of $\R^n$.
 \emph{Completeness.} The continuous functions on $[0, 1]$ with the norm
 $\int\abs f$ are not complete (\cref{norms-banach:ex:incomplete}), and
 adding the Riemann integrable functions, which are all bounded, does not
-repair this. The continuous functions
-$f_n(x) = \min(n, x^{-1/2})$, with $f_n(0) = n$, satisfy
-$\int_0^1\abs{f_m - f_n}\leq\int_0^{1/n^2}x^{-1/2}\,\dd x = 2/n$ for
-$m > n$, so they form a Cauchy sequence.
+repair this. Take the continuous functions
+$f_n(x) = \min(n, x^{-1/2})$, with $f_n(0) = n$. For $m > n$ the functions
+$f_m$ and $f_n$ are equal on $[1/n^2, 1]$, and
+$0\leq f_m - f_n\leq x^{-1/2}$ on $(0, 1/n^2]$, so
+\[
+  \int_0^1\abs{f_m - f_n}\,\dd x\leq\int_0^{1/n^2}x^{-1/2}\,\dd x
+  = \frac2n .
+\]
+Hence the $f_n$ form a Cauchy sequence.
 
 Their natural limit $x^{-1/2}$ is unbounded, and no bounded function $g$ is a
-limit: if $\abs g\leq M$, then $f_n - g\geq1$ on
-$(0, (M + 1)^{-2}]$ for every $n\geq M + 1$, so
-$\int_0^1\abs{f_n - g}\geq(M + 1)^{-2}$ does not tend to $0$.
+limit. Indeed, suppose that $\abs g\leq M$. On $(0, (M + 1)^{-2}]$ we have
+$x^{-1/2}\geq M + 1$, so $f_n\geq M + 1\geq g + 1$ there for every
+$n\geq M + 1$. Therefore $\int_0^1\abs{f_n - g}\,\dd x\geq(M + 1)^{-2}$ for
+these $n$, and this integral does not tend to $0$.
 
+\Needspace{18\baselineskip}
 The cure, due to Lebesgue, is to cut the range of the function instead
 of its domain (\cref{measures:fig:slicing}). The sum
 $\sum_kc_k\cdot\text{size}\{x : c_k\leq f(x) < c_{k+1}\}$ makes sense on
-any set, provided the sets $\{c_k\leq f < c_{k+1}\}$ have a size. The
-function $f$ above takes only the values $0$ and $1$, so at most two of
-these slices are non-empty, whatever the cuts $c_k$. With $0$ and $1$ among
-the cuts, the slice containing the value $1$ is $f^{-1}(1)$, the set of
-rationals of $[0, 1]$, the slice containing the value $0$ is $f^{-1}(0)$, the
-set of irrationals of $[0, 1]$, and the sum has two terms,
-\[
-  1\cdot\text{size}\bigl(\mathbb Q\cap[0, 1]\bigr)
-  + 0\cdot\text{size}\bigl([0, 1]\setminus\mathbb Q\bigr) ,
-\]
-and makes sense as soon as these two sets have a size. With Lebesgue
-measure, countable sets have size $0$
-(\cref{measures:prop:lebesgue}), so the integral of $f$ is $0$: the
-limit of the integrals of the $f_n$, as it should be. Neither set is
-an interval. So the first task is to measure sets much more general
-than intervals.
+any set, provided the sets $\{c_k\leq f < c_{k+1}\}$ have a size.
 
 \begin{figure}[ht]
 \noindent
@@ -139,7 +135,54 @@ segments) may be complicated, but it only needs to have a size.}
 \label{measures:fig:slicing}
 \end{figure}
 
+\begin{example*}[Cutting the range]\pagelabel{measures:exs:range}
+Take $f(x) = x^2$ on $[0, 1]$ and cut the range at $0$, $\frac14$,
+$\frac12$, $\frac34$ and $1$. Since $c\leq x^2 < d$ means
+$\sqrt c\leq x < \sqrt d$, the slices are the intervals
+\[
+  \bigl[0, \tfrac12\bigr),\quad
+  \bigl[\tfrac12, \tfrac1{\sqrt2}\bigr),\quad
+  \bigl[\tfrac1{\sqrt2}, \tfrac{\sqrt3}2\bigr),\quad
+  \bigl[\tfrac{\sqrt3}2, 1\bigr) ,
+\]
+of lengths $0.500$, $0.207$, $0.159$ and $0.134$ (rounded), and the single
+point $1$, of length $0$. So the sum is
+\[
+  0\cdot0.500 + \tfrac14\cdot0.207 + \tfrac12\cdot0.159
+  + \tfrac34\cdot0.134\approx0.232 .
+\]
+The integral is $\frac13$. The sum is smaller by less than $\frac14$, as it
+must be: on each slice $f$ exceeds $c_k$ by less than the step $\frac14$, and
+the slices have the total length $1$.
+
+With the step $\frac1N$ the error is less than $\frac1N$. This bound does
+not ask how fast $f$ varies: this is the advantage of cutting the range.
+\end{example*}
+
+The function $f$ of the rationals above takes only the values $0$ and $1$,
+so at most two of
+these slices are non-empty, whatever the cuts $c_k$. With $0$ and $1$ among
+the cuts, the slice containing the value $1$ is $f^{-1}(1)$, the set of
+rationals of $[0, 1]$, the slice containing the value $0$ is $f^{-1}(0)$, the
+set of irrationals of $[0, 1]$, and the sum has two terms,
+\[
+  1\cdot\text{size}\bigl(\mathbb Q\cap[0, 1]\bigr)
+  + 0\cdot\text{size}\bigl([0, 1]\setminus\mathbb Q\bigr) ,
+\]
+and makes sense as soon as these two sets have a size. With Lebesgue
+measure, countable sets have size $0$
+(\cref{measures:prop:lebesgue}), so the integral of $f$ is $0$: the
+limit of the integrals of the $f_n$, as it should be. Neither set is
+an interval. So the first task is to measure sets much more general
+than intervals.
+
 \section{$\sigma$-algebras}\label{measures:sec:sigma}
+
+The family of the sets that have a size must allow the operations that
+computations use. The whole space must be in it. If a set is in it, so must
+be what is left when this set is removed. And since limits are the purpose
+of the new integral, the union of a whole sequence of its members must be in
+it. These three requirements are the definition.
 
 \begin{definition}[$\sigma$-algebra]\label{measures:def:sigma}
 A \emph{$\sigma$-algebra} on a set $X$ is a family $\mathcal M$ of
@@ -181,8 +224,13 @@ in \cref{sets:prop:rules}.
         complements and unions of its members stay in it. It is the
         information ``whether $A$ happened'', in the sense of
         \cref{measures:ex:partition} below, with the two blocks $A$
-        and $X\setminus A$.
-  \item \emph{Not a $\sigma$-algebra.} On $\R$, the finite unions of
+        and $X\setminus A$. For $X = \{1, 2, 3, 4\}$ and $A = \{1, 2\}$ it
+        is $\{\emptyset, \{1, 2\}, \{3, 4\}, X\}$.
+  \item \emph{Unions are missing.} On $X = \{1, 2, 3\}$, the family
+        $\{\emptyset, \{1\}, \{2\}, \{2, 3\}, \{1, 3\}, X\}$ contains the
+        complements of its members, but not the union
+        $\{1\}\cup\{2\} = \{1, 2\}$: it is not a $\sigma$-algebra.
+  \item \emph{Only countable unions are missing.} On $\R$, the finite unions of
         intervals are stable under complements and finite unions, but
         not under countable unions: the union of the single points
         $\{\frac1n\}$ is an infinite set of isolated points, not a
@@ -202,27 +250,32 @@ The idea is to intersect all the candidates.
         subsets of $X$ is a $\sigma$-algebra containing $\mathcal C$.
   \item \emph{An intersection of $\sigma$-algebras is a
         $\sigma$-algebra.} Let $\mathcal S$ be the family of the sets
-        that belong to every $\sigma$-algebra containing $\mathcal C$.
-        Each of them contains $X$, so $\mathcal S$ does. If
-        $A\in\mathcal S$, then $A$ lies in each of them, hence so does
-        $X\setminus A$, and $X\setminus A\in\mathcal S$. If $A_1, A_2,
-        \dots\in\mathcal S$,
-        each $A_n$ lies in every $\sigma$-algebra $\mathcal M$ containing
-        $\mathcal C$; such an $\mathcal M$ is stable under countable
-        unions, so $\bigcup_nA_n\in\mathcal M$; this holds for every such
-        $\mathcal M$, so $\bigcup_nA_n\in\mathcal S$.
+        that belong to every $\sigma$-algebra containing $\mathcal C$, and
+        let $\mathcal M$ be any of these $\sigma$-algebras.
+        \begin{itemize}
+          \item $X\in\mathcal M$, by condition~(1) for $\mathcal M$.
+          \item If $A\in\mathcal S$, then $A\in\mathcal M$, so
+                $X\setminus A\in\mathcal M$.
+          \item If $A_1, A_2, \dots\in\mathcal S$, then every $A_n$ is in
+                $\mathcal M$, so $\bigcup_nA_n\in\mathcal M$.
+        \end{itemize}
+        This holds for every such $\mathcal M$; therefore $X$,
+        $X\setminus A$ and $\bigcup_nA_n$ are in $\mathcal S$, and
+        $\mathcal S$ is a $\sigma$-algebra.
   \item \emph{It is the smallest.} $\mathcal S$ contains $\mathcal C$,
         and it is contained in every $\sigma$-algebra containing
         $\mathcal C$, by its definition. So $\sigma(\mathcal C) =
-        \mathcal S$.
+        \mathcal S$. \qedhere
 \end{enumerate}
 \end{proof}
 
 For instance, $\sigma(\{A\})$ is the family
 $\{\emptyset, A, X\setminus A, X\}$ of \cref{measures:ex:sigma}~(2): it
 is a $\sigma$-algebra containing $A$, and every $\sigma$-algebra that
-contains $A$ contains these four sets. The definition from above, as an
-intersection, says nothing about what the members look like; for the
+contains $A$ contains these four sets.
+
+The definition of $\sigma(\mathcal C)$ as an
+intersection says nothing about what the members look like. For the
 Borel sets below this is unavoidable, and \cref{measures:sec:pilambda}
 shows how to work with it.
 
@@ -274,14 +327,16 @@ same Borel sets.
         equivalent (\cref{norms-banach:thm:equivalence}): there are
         constants $c, C > 0$ with $cN_1\leq N_2\leq CN_1$.
   \item Hence every ball of $N_1$ around a point contains a ball of $N_2$
-        around the same point, and the other way round: the $N_2$-ball of
-        radius $cr$ lies in the $N_1$-ball of radius $r$, and the
-        $N_1$-ball of radius $r/C$ lies in the $N_2$-ball of radius $r$.
+        around the same point, and the other way round. If $N_2(v) < cr$,
+        then $N_1(v)\leq N_2(v)/c < r$: the $N_2$-ball of radius $cr$ lies in
+        the $N_1$-ball of radius $r$. If $N_1(v) < r/C$, then
+        $N_2(v)\leq CN_1(v) < r$: the $N_1$-ball of radius $r/C$ lies in the
+        $N_2$-ball of radius $r$.
   \item A set is open when it contains a small ball around each of its
         points. So a set is open for $N_1$ if and only if it is open for
         $N_2$. In $\R^2$, for instance, round discs ($\norm\cdot_2$) and
         squares ($\norm\cdot_\infty$) give the same open sets.
-  \item The same open sets generate the same $\sigma$-algebra.
+  \item The same open sets generate the same $\sigma$-algebra. \qedhere
 \end{itemize}
 \end{proof}
 
@@ -499,7 +554,7 @@ walking down this tree. Let $U\subset\R^n$ be open.
         dropped. The right half of \cref{measures:fig:dyadic} shows the
         squares kept down to level~$4$.
   \item \emph{The kept cubes are disjoint.} The walk stops below a kept
-        cube, so no kept cube lies inside another. By~1, two kept cubes
+        cube, so no kept cube lies inside another. By~(1), two kept cubes
         are disjoint.
   \item \emph{The kept cubes cover $U$.} Let $x\in U$. The cubes
         containing $x$, one per level, all meet $U$, and from some level
@@ -519,7 +574,7 @@ walking down this tree. Let $U\subset\R^n$ be open.
         \dots, and $x\in(0, 1)$ lies in the one with
         $2^{-k}\leq x < 2^{-k+1}$.
   \item \emph{Why half-open cubes.} The cubes of one level tile $\R^n$,
-        with no overlap and no gap, and 1 and~4 rest on this. Closed
+        with no overlap and no gap, and (1) and~(4) rest on this. Closed
         cubes would share their faces, and open cubes would miss the
         points of the grid lines. So $U$ is the disjoint union of the
         countably many kept cubes, and once volumes are defined,
@@ -581,17 +636,27 @@ whether the outcome is even or odd.
   \item \emph{Every $\sigma$-algebra on a finite set is of this kind.}
         Let $\mathcal M$ be a $\sigma$-algebra on a finite set $X$. For
         $x\in X$, let $B(x)$ be the intersection of the members of
-        $\mathcal M$ that contain $x$: a finite intersection, so the
-        smallest member of $\mathcal M$ that contains $x$. If $z$ lies
-        in $B(x)$, then $x$ lies in $B(z)$, for otherwise
-        $B(x)\setminus B(z)$ would be a smaller member of $\mathcal M$
-        containing $x$. So $B(z)\subset B(x)$, as $B(x)$ is a member
-        containing $z$, and $B(x)\subset B(z)$, as $B(z)$ is a member
-        containing $x$: $B(x) = B(z)$. Hence two sets $B(x)$, $B(y)$
-        that meet are both equal to $B(z)$ for a common point $z$: the
-        distinct sets $B(x)$ form a partition of $X$. Every
-        $A\in\mathcal M$ is the union of the $B(x)$, $x\in A$, so
-        $\mathcal M$ is the family of unions of these blocks.
+        $\mathcal M$ that contain $x$. They are finitely many, so
+        $B(x)\in\mathcal M$: it is the smallest member of $\mathcal M$
+        that contains $x$. For the die above,
+        $B(1) = B(3) = B(5) = B_1$ and $B(2) = B(4) = B(6) = B_2$.
+        \begin{itemize}
+          \item \emph{If $z\in B(x)$, then $B(z) = B(x)$.} First, $B(x)$ is
+                a member that contains $z$, so $B(z)\subset B(x)$. Next,
+                $x\in B(z)$, for otherwise $B(x)\setminus B(z)$ would be a
+                member that contains $x$ and is smaller than $B(x)$, since
+                it misses $z$. So $B(z)$ is a member that contains $x$,
+                and $B(x)\subset B(z)$.
+          \item \emph{The sets $B(x)$ form a partition of $X$.} They cover
+                $X$, since $x\in B(x)$. If $B(x)$ and $B(y)$ have a common
+                point $z$, then $B(x) = B(z) = B(y)$ by the previous point;
+                hence two different ones are disjoint.
+          \item \emph{$\mathcal M$ is the family of the unions of these
+                blocks.} If $A\in\mathcal M$ and $x\in A$, then
+                $B(x)\subset A$, so $A = \bigcup_{x\in A}B(x)$. Conversely,
+                a union of blocks is a finite union of members of
+                $\mathcal M$.
+        \end{itemize}
   \item \emph{More information, larger $\sigma$-algebra.} Suppose you
         are also told whether the outcome is at most $3$. The blocks
         become $\{1, 3\}$, $\{5\}$, $\{2\}$ and $\{4, 6\}$: each old
@@ -616,6 +681,17 @@ countable unions and intersections.
 
 \section{Measures}\label{measures:sec:measures}
 
+A size should be additive: when a set is cut into disjoint pieces, its size
+is the sum of the sizes of the pieces. Here sequences of pieces are allowed.
+For instance, the interval $(0, 1)$ is the disjoint union of
+$[\frac12, 1)$, $[\frac14, \frac12)$, $[\frac18, \frac14)$, \dots{}
+(\cref{measures:rem:filling}~(5)), and the lengths of these pieces add up to
+the length of $(0, 1)$:
+\[
+  \tfrac12 + \tfrac14 + \tfrac18 + \cdots = 1 .
+\]
+A measure is a size for which such computations are always right.
+
 \begin{definition}[Measure]\label{measures:def:measure}
 A \emph{measure} on a measurable space $(X, \mathcal M)$ is a map
 $\mu:\mathcal M\to[0, \infty]$ such that $\mu(\emptyset) = 0$ and
@@ -630,7 +706,7 @@ if $X$ is a countable union of sets of finite measure. A measurable set
 of measure $0$ is a \emph{null set}.
 \end{definition}
 
-Four points of this definition need a word.
+Five points of this definition need a word.
 \begin{itemize}
   \item \emph{Why $\infty$ is a value.} Some sets have an infinite
         size: the length of $\R$, or the number of elements of an
@@ -669,11 +745,16 @@ Four points of this definition need a word.
         $\mu(A_1\cup\dots\cup A_N) = \mu(A_1) + \dots + \mu(A_N)$: apply
         countable additivity to the sequence completed by
         $A_n = \emptyset$ for $n > N$, whose terms add $\mu(\emptyset) = 0$.
+  \item \emph{Why a sequence of pieces, and not any family of pieces.} The
+        interval $[0, 1)$ is also the disjoint union of its points, and each
+        point has length $0$ (\cref{measures:prop:lebesgue}). If additivity
+        held for this family, the length of $[0, 1)$ would be $0$. It is not
+        asked for: the points of $[0, 1)$ cannot be numbered in a sequence.
 \end{itemize}
 
 \begin{example}[Measures]\label{measures:ex:measures}
-In each case $\mu(\emptyset) = 0$ is clear, and the point is countable
-additivity.
+In (1) to~(3) the definition gives $\mu(\emptyset) = 0$ at once, and the
+point is countable additivity.
 \begin{enumerate}
   \item \emph{The counting measure} on any set, with all subsets
         measurable: $\mu(A)$ is the number of elements of $A$, or
@@ -688,19 +769,37 @@ additivity.
         $0$ otherwise. All the mass sits at $a$.
   \item \emph{Non-negative combinations}
         $\sum_{i=1}^mw_i\delta_{a_i}$ of finitely many Dirac measures,
-        with $w_i\geq0$. A finite sum of measures with non-negative
-        weights is a measure: for pairwise disjoint $A_n$,
-        $\sum_iw_i\delta_{a_i}(\bigcup_nA_n)
-        = \sum_iw_i\sum_n\delta_{a_i}(A_n)
-        = \sum_n\sum_iw_i\delta_{a_i}(A_n)$, since a finite sum of
+        with $w_i\geq0$. They are measures: for pairwise disjoint $A_n$,
+        \[
+          \sum_iw_i\delta_{a_i}\Bigl(\bigcup_nA_n\Bigr)
+          = \sum_iw_i\sum_n\delta_{a_i}(A_n)
+          = \sum_n\sum_iw_i\delta_{a_i}(A_n) ,
+        \]
+        since a finite sum of
         series with terms in $[0, \infty]$ is the series of the sums
-        (add the partial sums and pass to the limit). With weights
-        summing to $1$ this is a discrete probability distribution: a
-        fair die is $\frac16(\delta_1 + \dots + \delta_6)$ on $\R$, and
-        gives the set $\{2, 4, 6\}$, or the interval $[1.5, 6.5]$, the
-        mass $\frac12$ and $\frac56$. For a sample $x_1,\dots,x_N$ the
+        (add the partial sums and pass to the limit).
+
+        With weights
+        summing to $1$ this is a discrete probability distribution. A
+        fair die is $\frac16(\delta_1 + \dots + \delta_6)$ on $\R$. It
+        gives the set $\{2, 4, 6\}$ the mass $\frac12$, and the interval
+        $[1.5, 6.5]$, which contains the five points $2, \dots, 6$, the
+        mass $\frac56$.
+
+        For a sample $x_1,\dots,x_N$ the
         \emph{empirical measure} $\frac1N\sum_i\delta_{x_i}$ gives to a
         set the fraction of the sample that falls in it.
+  \item \emph{Finite, $\sigma$-finite, or neither.} The combinations of~(3)
+        are finite. The counting measure on $\N$ is not, but it is
+        $\sigma$-finite: $\N$ is the union of the sets $\{1, \dots, k\}$, of
+        measure $k$. The counting measure on $\R$ is not even
+        $\sigma$-finite: the sets of finite measure are the finite sets, a
+        countable union of finite sets is countable, and $\R$ is not
+        countable.
+  \item \emph{A null set is null for one measure, not in itself.} The point
+        $\{0\}$ is a null set for $\delta_1$, but not for $\delta_0$. For the
+        fair die of~(3), the set $\R\setminus\{1, \dots, 6\}$ is a null set,
+        although it is an unbounded part of the line.
 \end{enumerate}
 \end{example}
 
@@ -736,14 +835,18 @@ and~(3)).
           &= \mu(A\setminus B) + 2\mu(A\cap B) + \mu(B\setminus A) .
         \end{align*}
   \item The sets $A_n$ may overlap, so remove from each what was
-        already counted: $B_n = A_n\setminus(A_1\cup\dots\cup A_{n-1})$.
-        The $B_n$ are pairwise disjoint, since a point lies in $B_n$
-        only for the first $n$ with $x\in A_n$; they have the same union
-        as the $A_n$, since every point of the union has such a first
-        $n$; and $B_n\subset A_n$ (\cref{sets:prop:disjoint}). So, by
-        countable additivity and~(1),
-        $\mu(\bigcup_nA_n) = \sum_n\mu(B_n)\leq\sum_n\mu(A_n)$. If all
-        $\mu(A_n)$ are $0$, the right-hand side is $0$.
+        already counted: $B_n = A_n\setminus(A_1\cup\dots\cup A_{n-1})$
+        (\cref{sets:prop:disjoint}). A point $x$ lies in $B_n$ only for the
+        first $n$ with $x\in A_n$. So the $B_n$ are pairwise disjoint; they
+        have the same union as the $A_n$, since every point of the union has
+        such a first $n$; and $B_n\subset A_n$.
+
+        By countable additivity and~(1),
+        \[
+          \mu\Bigl(\bigcup_nA_n\Bigr) = \mu\Bigl(\bigcup_nB_n\Bigr)
+          = \sum_n\mu(B_n)\leq\sum_n\mu(A_n) .
+        \]
+        If all $\mu(A_n)$ are $0$, the right-hand side is $0$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1026,7 +1129,7 @@ $A$, or shrink to it from a set of finite measure, their measures tend to
 $\mu(A)$, just as $f(x_n)$
 tends to $f(x)$ when $x_n$ tends to $x$ for a continuous $f$. So the
 measure of a set can be computed, or estimated, from simpler sets that
-approach it. The examples below use it in three ways.
+approach it, as in the examples below.
 
 \begin{example}[Using the continuity of measures]
 \label{measures:ex:continuity}
@@ -1078,15 +1181,19 @@ approach it. The examples below use it in three ways.
                 $\mu((-\infty, t)) = F(t) - \mu(\{t\})$
                 (\cref{measures:prop:basic}).
         \end{itemize}
-        So $F$ jumps at $t$ by exactly $\mu(\{t\})$, and it is
-        continuous at $t$ if and only if $\mu(\{t\}) = 0$. For the Dirac
+        So $F$ jumps at $t$ by exactly $\mu(\{t\})$, and $F$ is
+        continuous at $t$ if and only if $\mu(\{t\}) = 0$. A point of
+        positive measure is called an \emph{atom} of $\mu$. For the Dirac
         measure $\delta_0$, $F$ is $0$ on $(-\infty, 0)$ and $1$ on
-        $[0, \infty)$: one jump of size $1$ at $0$, the value at $0$
-        being the one on the right. \Cref{measures:fig:cdf} shows a
-        measure with one atom and a spread-out part,
+        $[0, \infty)$: one jump of size $1$ at the atom $0$, the value at $0$
+        being the one on the right.
+  \item \emph{An atom and a spread-out part.} \Cref{measures:fig:cdf} shows
+        the distribution function of
         $\mu(A) = \frac12\delta_1(A) + \frac14\lambda(A\cap[0, 2])$:
         half of the mass sits at the point $1$ and half is spread
-        evenly over $[0, 2]$. For $0\leq t < 1$ the half-line
+        evenly over $[0, 2]$.
+
+        For $0\leq t < 1$ the half-line
         $(-\infty, t]$ does not contain $1$, so
         $F(t) = \frac14\lambda([0, t]) = \frac t4$; for $1\leq t\leq2$
         it does, so $F(t) = \frac12 + \frac t4$. The limit from the left
@@ -1116,7 +1223,7 @@ approach it. The examples below use it in three ways.
 \end{tikzpicture}
 \caption{The distribution function of
 $\mu = \frac12\delta_1 + \frac14\lambda(\,\cdot\cap[0, 2])$
-(\cref{measures:ex:continuity}~(3)). The hollow dot is the limit from the
+(\cref{measures:ex:continuity}~(4)). The hollow dot is the limit from the
 left, $\mu((-\infty, 1)) = \frac14$; the full dot is the value
 $F(1) = \frac34$. The function is continuous from the right at $1$ and
 jumps there by the mass $\frac12$ of the point $1$; it is continuous at
@@ -1159,10 +1266,33 @@ probability measures.
         $\nu(\{HT\}) = \nu(\{TH\}) = \frac12$ and
         $\nu(\{HH\}) = \nu(\{TT\}) = 0$.
 \end{itemize}
-They agree on $A$ and on $B$: $\mu(A) = \nu(A) = \frac12$ and
-$\mu(B) = \nu(B) = \frac12$. Each coin, looked at alone, is fair under
-both. But $\mu(A\cap B) = \mu(\{HH\}) = \frac14$ while
-$\nu(A\cap B) = 0$. Listing the sixteen events, $\mu$ and $\nu$ agree
+The two tables give the probability of each outcome, with the sums of the
+rows and of the columns in the margins.
+\begin{center}
+\begin{tabular}{lcc|c}
+  \multicolumn{4}{c}{$\mu$ (independent coins)}\\[2pt]
+  & second $H$ & second $T$ & \\
+  first $H$ & $\frac14$ & $\frac14$ & $\frac12$\\[3pt]
+  first $T$ & $\frac14$ & $\frac14$ & $\frac12$\\[2pt]
+  \hline
+  & \rule{0pt}{12pt}$\frac12$ & $\frac12$ & $1$
+\end{tabular}
+\hfill
+\begin{tabular}{lcc|c}
+  \multicolumn{4}{c}{$\nu$ (coins that disagree)}\\[2pt]
+  & second $H$ & second $T$ & \\
+  first $H$ & $0$ & $\frac12$ & $\frac12$\\[3pt]
+  first $T$ & $\frac12$ & $0$ & $\frac12$\\[2pt]
+  \hline
+  & \rule{0pt}{12pt}$\frac12$ & $\frac12$ & $1$
+\end{tabular}
+\end{center}
+The margins are the same: $\mu(A) = \nu(A) = \frac12$ (first row) and
+$\mu(B) = \nu(B) = \frac12$ (first column). Each coin, looked at alone, is
+fair under both measures. The entries are not the same:
+$\mu(A\cap B) = \mu(\{HH\}) = \frac14$ while $\nu(A\cap B) = 0$.
+
+Listing the sixteen events, $\mu$ and $\nu$ agree
 on exactly six of them,
 \[
   \emptyset,\quad X,\quad A,\quad B,\quad
@@ -1182,8 +1312,9 @@ each outcome:
   \mu(\{HT\}) = \mu(A) - \mu(A\cap B),\quad
   \mu(\{TH\}) = \mu(B) - \mu(A\cap B),
 \]
-and $\mu(\{TT\}) = \mu(X) - \mu(A) - \mu(B) + \mu(A\cap B)$. This
-section proves the same thing in general: two probability measures that
+and $\mu(\{TT\}) = \mu(X) - \mu(A) - \mu(B) + \mu(A\cap B)$.
+
+This section proves the same thing in general: two probability measures that
 agree on a family closed under intersection agree on the whole
 $\sigma$-algebra that this family generates.
 \end{example}
@@ -1202,6 +1333,15 @@ $\mathcal L$ is a \emph{$\lambda$-system} if
         $\bigcup_nA_n\in\mathcal L$.
 \end{enumerate}
 \end{definition}
+
+So a $\pi$-system is stable under finite intersections, and a
+$\lambda$-system under differences of nested sets and under increasing
+unions. To remember the names, think of $\pi$ as \emph{product}, for the
+intersection, and of $\lambda$ as \emph{limit}, for the increasing union. The
+$\lambda$ of ``$\lambda$-system'' has nothing to do with Lebesgue measure,
+also written $\lambda$. Every $\sigma$-algebra is both a $\pi$-system and a
+$\lambda$-system; step~1 of the proof of \cref{measures:thm:pilambda} shows
+the converse.
 
 \begin{remark}[Another definition of $\lambda$-systems]
 \label{measures:rem:dynkin}
@@ -1251,18 +1391,23 @@ $\{1\}\cup\{2\}$.
         the same proposition).
   \item \emph{Half-lines.} The half-lines $(-\infty, t]$, $t\in\R$,
         form a $\pi$-system:
-        $(-\infty, s]\cap(-\infty, t] = (-\infty, \min(s, t)]$. It
-        generates $\mathcal B(\R)$. The half-lines are closed, hence
-        Borel, so $\sigma(\mathcal P)\subset\mathcal B(\R)$. Conversely
-        $\sigma(\mathcal P)$ contains the intervals
-        $(s, t] = (-\infty, t]\setminus(-\infty, s]$, and every open set
-        $U$ of $\R$ is a countable union of such intervals: $U$ is the
-        union of the countably many intervals $(p, q)$ with $p, q$
-        rational and $(p, q)\subset U$ (each $x\in U$ lies in one of
-        them, since $U$ contains an interval $(x - r, x + r)$), and
-        $(p, q) = \bigcup_{k > 1/(q - p)}(p, q - \frac1k]$. So
-        $\sigma(\mathcal P)$ contains the open sets, hence
-        $\mathcal B(\R)$.
+        $(-\infty, s]\cap(-\infty, t] = (-\infty, \min(s, t)]$. Write
+        $\mathcal P$ for this family. It generates $\mathcal B(\R)$, by two
+        inclusions.
+        \begin{itemize}
+          \item The half-lines are closed, hence Borel sets, so
+                $\sigma(\mathcal P)\subset\mathcal B(\R)$.
+          \item Conversely, $\sigma(\mathcal P)$ contains the intervals
+                $(s, t] = (-\infty, t]\setminus(-\infty, s]$. Hence it
+                contains, for $p < q$, the open interval
+                $(p, q) = \bigcup_{k > 1/(q - p)}(p, q - \frac1k]$.
+                And an open set $U$ of $\R$ is the union of the countably
+                many intervals $(p, q)\subset U$ with rational $p$ and $q$:
+                each $x\in U$ lies in one of them, since $U$ contains an
+                interval $(x - r, x + r)$, which contains rationals
+                $p < x < q$. So $\sigma(\mathcal P)$ contains the open
+                sets, hence $\mathcal B(\R)$.
+        \end{itemize}
   \item \emph{Two coins.} The family $\{X, A, B, A\cap B\}$ of
         \cref{measures:ex:coins} is a $\pi$-system; the family
         $\{A, B\}$ is not.
@@ -1280,21 +1425,30 @@ $\mu(A) = \nu(A)$ is a $\lambda$-system.
 \end{lemma}
 
 \begin{proof}
-It contains $X$, since $\mu(X) = \nu(X)$ by assumption. If $A$ and $B$
-are in $\mathcal L$, with $A\subset B$, then $\mu(A)$ and $\nu(A)$ are
-finite, because the two measures are finite, so they can be subtracted
-(\cref{measures:prop:basic}~(1)):
-$\mu(B\setminus A) = \mu(B) - \mu(A) = \nu(B) - \nu(A)
-= \nu(B\setminus A)$; hence $B\setminus A\in\mathcal L$. If
-$A_1\subset A_2\subset\cdots$ are in $\mathcal L$, then
-$\mu(\bigcup_nA_n) = \lim_n\mu(A_n) = \lim_n\nu(A_n)
-= \nu(\bigcup_nA_n)$ (\cref{measures:thm:continuity}~(1)); hence
-$\bigcup_nA_n\in\mathcal L$.
+The three conditions of \cref{measures:def:pilambda} are checked in turn.
+\begin{enumerate}
+  \item $X\in\mathcal L$, since $\mu(X) = \nu(X)$ by assumption.
+  \item Let $A\subset B$ be in $\mathcal L$. The numbers $\mu(A)$ and
+        $\nu(A)$ are finite, because the two measures are finite, so they
+        can be subtracted (\cref{measures:prop:basic}~(1)):
+        \[
+          \mu(B\setminus A) = \mu(B) - \mu(A) = \nu(B) - \nu(A)
+          = \nu(B\setminus A) ;
+        \]
+        hence $B\setminus A\in\mathcal L$.
+  \item Let $A_1\subset A_2\subset\cdots$ be in $\mathcal L$. By the
+        continuity of measures (\cref{measures:thm:continuity}~(1)),
+        \[
+          \mu\Bigl(\bigcup_nA_n\Bigr) = \lim_n\mu(A_n) = \lim_n\nu(A_n)
+          = \nu\Bigl(\bigcup_nA_n\Bigr) ;
+        \]
+        hence $\bigcup_nA_n\in\mathcal L$. \qedhere
+\end{enumerate}
 \end{proof}
 
 So the sets where two finite measures of the same total mass agree always
-form a $\lambda$-system, and the trouble in \cref{measures:ex:coins} is only that they need not
-form a $\pi$-system. The theorem below says that this is enough:
+form a $\lambda$-system. The trouble in \cref{measures:ex:coins} is only
+that they need not form a $\pi$-system. The theorem below says that this is enough:
 agreement on a $\pi$-system spreads to the whole $\sigma$-algebra it
 generates.
 
@@ -1347,8 +1501,10 @@ stability under intersection from $\mathcal P$.
         An intersection of $\lambda$-systems is a $\lambda$-system: $X$
         is in each of them; if $A\subset B$ are in each of them, so is
         $B\setminus A$; if an increasing sequence is in each of them, so
-        is its union. And the family of all subsets of $X$ is one. So the
-        intersection of
+        is its union.
+
+        There is at least one $\lambda$-system containing $\mathcal P$, the
+        family of all subsets of $X$. So the intersection of
         all $\lambda$-systems containing $\mathcal P$ is the smallest of
         them. Write it $\lambda(\mathcal P)$, by analogy with
         $\sigma(\mathcal P)$. Since $\mathcal L$ is one of these
@@ -1529,6 +1685,7 @@ partners in $\mathcal P$ to every partner.}
   \item \emph{Conclusion.} By steps~1 and~6, $\lambda(\mathcal P)$ is a
         $\sigma$-algebra containing $\mathcal P$, so
         $\sigma(\mathcal P)\subset\lambda(\mathcal P)\subset\mathcal L$.
+        \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1696,15 +1853,6 @@ through the three checks.
 \end{enumerate}
 \end{example}
 
-\begin{intuition}
-The sets on which two finite measures of the same total mass agree always
-form a $\lambda$-system (\cref{measures:lem:agree}): conditions~(2) and~(3)
-are what subtraction and monotone limits give. They need not be
-stable by intersection (\cref{measures:ex:coins,measures:exr:4}). The
-theorem says that agreement on a family that \emph{is} stable by
-intersection spreads to everything that family generates.
-\end{intuition}
-
 \section{Measurable maps and push-forwards}\label{measures:sec:maps}
 
 To integrate a function $f$, Lebesgue's sum of \cref{measures:sec:why}
@@ -1730,30 +1878,37 @@ $f^{-1}(B)$, not images $f(A)$, as the definition of continuity does
 with open sets. There are three reasons, and they are the same for both.
 \begin{itemize}
   \item \emph{Preimages respect every operation on sets; images do not.}
-        A point $x$ either lands in $B$ or it does not, so, as
+        A point $x$ either lands in $B$ or not, so, as
         \cref{sets:prop:preimages} shows,
         \[
           f^{-1}(Y\setminus B) = X\setminus f^{-1}(B) ,\qquad
           f^{-1}\Bigl(\bigcup_nB_n\Bigr) = \bigcup_nf^{-1}(B_n) ,\qquad
           f^{-1}\Bigl(\bigcap_nB_n\Bigr) = \bigcap_nf^{-1}(B_n) .
         \]
-        Images fail as soon as $f$ is not injective. For
-        $f(x) = x^2$ on $\R$, $f([-1, 0])\cap f([0, 1]) = [0, 1]$ while
-        $f([-1, 0]\cap[0, 1]) = \{0\}$; for $A = [0, \infty)$, the
-        complement of $f(A) = [0, \infty)$ is $(-\infty, 0)$, while the
-        image of the complement of $A$ is $(0, \infty)$; and the disjoint
-        sets
-        $[-1, 0)$ and $(0, 1]$ have the same image, so that
-        $A\mapsto\mu(f(A))$ is not even additive. Because of the
+        Images fail when $f$ is not injective. Take
+        $f(x) = x^2$ on $\R$.
+        \begin{itemize}
+          \item \emph{Intersections:} $f([-1, 0])\cap f([0, 1]) = [0, 1]$,
+                while $f([-1, 0]\cap[0, 1]) = \{0\}$.
+          \item \emph{Complements:} for $A = [0, \infty)$, the complement
+                of $f(A) = [0, \infty)$ is $(-\infty, 0)$, while the image
+                of the complement of $A$ is $(0, \infty)$.
+          \item \emph{Disjoint sets:} $[-1, 0)$ and $(0, 1]$ have the same
+                image $(0, 1]$. So $A\mapsto\mu(f(A))$ is not even additive
+                when $\mu((0, 1])$ is finite and not $0$.
+        \end{itemize}
+        Because of the
         identities above, the sets $f^{-1}(B)$, $B\in\mathcal N$, always
         form a $\sigma$-algebra on $X$: a $\sigma$-algebra can be pulled
         back along any map, whereas the images $f(A)$, $A\in\mathcal M$,
-        need not form a $\sigma$-algebra on $Y$. The same
-        holds for open sets, which are stable under unions and finite
+        need not form a $\sigma$-algebra on $Y$.
+
+        The same identities hold for open sets, which are stable under
+        unions and finite
         intersections, and this is why continuity between metric spaces
-        can be stated by preimages: if $f$ is continuous and $U$ is open,
+        can be stated by preimages. If $f$ is continuous and $U$ is open,
         a point $x$ of $f^{-1}(U)$ has $f(x)\in U$, a ball around $f(x)$
-        lies in $U$, and by continuity a ball around $x$ is sent into it,
+        lies in $U$, and by continuity a ball around $x$ is sent into it;
         so $f^{-1}(U)$ is open.
   \item \emph{The questions are asked on the target, the answers live on
         the source.} What one wants to know about $f$ is whether $f(x)$
@@ -1766,10 +1921,9 @@ with open sets. There are three reasons, and they are the same for both.
         forward.} The mass that $f$ sends into $B$ is the mass of the
         set of points sent there, $\mu(f^{-1}(B))$: this is the
         push-forward of \cref{measures:def:pushforward}, a measure
-        (\cref{measures:prop:pushforward}) precisely because of the
-        identities of the first point. And
-        compositions behave, since $(g\circ f)^{-1}(C) =
-        f^{-1}(g^{-1}(C))$.
+        (\cref{measures:prop:pushforward}) because of the
+        identities of the first point. Compositions cause no trouble
+        either, since $(g\circ f)^{-1}(C) = f^{-1}(g^{-1}(C))$.
 \end{itemize}
 The parallel can be summed up in a table.
 \begin{center}
@@ -1823,12 +1977,17 @@ of the sets of values it can take.
 The pattern is general on this finite space: a map is measurable for
 $\mathcal M$ exactly when it is constant on each block $\{1, 3, 5\}$ and
 $\{2, 4, 6\}$, that is, when its value can be computed from the parity
-alone. If it takes two different values $a\neq b$ on the same block, the
-preimage of $\{a\}$ contains part of that block but not all of it, and
-is not a union of blocks. Conversely, if it is constant on each block,
-the preimage of any set is a union of blocks, hence in $\mathcal M$.
+alone.
+\begin{itemize}
+  \item If the map takes two different values $a\neq b$ on the same block,
+        the preimage of $\{a\}$ contains part of that block but not all of
+        it, so this preimage is not a union of blocks.
+  \item Conversely, if the map is constant on each block, the preimage of
+        any set is a union of blocks, hence in $\mathcal M$.
+\end{itemize}
 \end{example}
 
+\Needspace{13\baselineskip}
 \begin{proposition}\label{measures:prop:measurable}
 Let $(X, \mathcal M)$ and $(Y, \mathcal N)$ be measurable spaces and
 $f:X\to Y$ a map.
@@ -1923,7 +2082,7 @@ Item~(1) is the tool, and the other items follow from it.
           \end{cases}
         \]
         All four are measurable when $A$ is; conversely
-        $1_A^{-1}(\{1\}) = A$ must be measurable when $1_A$ is.
+        $1_A^{-1}(\{1\}) = A$ must be measurable when $1_A$ is. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -1956,15 +2115,9 @@ Item~(1) is the tool, and the other items follow from it.
 
 \paragraph{Why limits.} The integral of \cref{ch:lebesgue-integral} is
 defined only for measurable functions, and its main theorems are about
-limits. For a non-negative measurable $f$, $\int f$ is the supremum of
-the integrals of the simple functions below $f$
-(\cref{lebesgue-integral:def:positive}); it is also the limit of the
-integrals of an increasing sequence of simple functions that converges
-to $f$ (\cref{lebesgue-integral:lem:dyadic,lebesgue-integral:thm:mct}).
-And the convergence theorems say when $\int\lim_nf_n = \lim_n\int f_n$.
+limits: they say when $\int\lim_nf_n = \lim_n\int f_n$.
 For such a statement even to make sense, $\lim_nf_n$ must have an
-integral, hence be measurable. This is exactly
-where the older notions fail.
+integral, hence be measurable. This is where the older notions fail.
 \begin{itemize}
   \item \emph{Continuous functions are not closed under limits.} The
         functions $x^n$ on $[0, 1]$ are continuous, and their limit, the
@@ -2010,7 +2163,7 @@ Taking the real part respects the operations on sets
         (B\cap\R)$, which is Borel when $B\cap\R$ is;
   \item the real part of a union is the union of the real parts,
         $\bigl(\bigcup_nB_n\bigr)\cap\R = \bigcup_n(B_n\cap\R)$, which is
-        Borel when each $B_n\cap\R$ is.
+        Borel when each $B_n\cap\R$ is. \qedhere
 \end{itemize}
 \end{proof}
 
@@ -2036,36 +2189,37 @@ $\{\infty\}$ are $d$-closed. So every $B\in\overline{\mathcal B}$, the
 union of $B\cap\R$ and of $B\cap\{\pm\infty\}$, is $d$-Borel.}
 Nothing in this book uses that distance.
 
-Recall what these limits are for a sequence of numbers $a_n$ in
-$[-\infty, \infty]$. The supremum $\sup_na_n$ is the smallest upper bound
+\paragraph{Upper and lower limits.} Recall what these limits are for a
+sequence of numbers $a_n$ in $[-\infty, \infty]$. The supremum $\sup_na_n$ is
+the smallest upper bound
 of all the terms, and the infimum $\inf_na_n$ the largest lower bound.
-The \emph{upper limit} looks only at the far terms: the supremum of the
+
+The \emph{upper limit} and the \emph{lower limit} look only at the far terms.
+The supremum of the
 tail from $n$ on, $\sup_{k\geq n}a_k$, decreases as $n$ grows, since it is
-taken over fewer and fewer terms, and the upper and lower limits are
-defined by
+taken over fewer and fewer terms; for the same reason the infimum of the
+tail, $\inf_{k\geq n}a_k$, increases. So both have a limit, and one sets
 \[
   \limsup_na_n = \lim_n\sup_{k\geq n}a_k ,
   \qquad
   \liminf_na_n = \lim_n\inf_{k\geq n}a_k .
 \]
-The limits exist in $[-\infty, \infty]$ because the sequences are
-monotone: a decreasing sequence tends to its infimum, and an increasing
+A decreasing sequence tends to its infimum, and an increasing
 one to its supremum. So, equivalently,
-$\limsup_na_n = \inf_n\sup_{k\geq n}a_k$ and
-$\liminf_na_n = \sup_n\inf_{k\geq n}a_k$; some books take these as the
-definitions. The symbol $\limsup$ is one operation, not $\lim$ applied to
+\[
+  \limsup_na_n = \inf_n\sup_{k\geq n}a_k ,
+  \qquad
+  \liminf_na_n = \sup_n\inf_{k\geq n}a_k ;
+\]
+some books take these as the definitions. \Cref{measures:fig:limsup} shows
+the two limits for a sequence that does not converge.
+
+The symbol $\limsup$ is one operation, not $\lim$ applied to
 $\sup_na_n$: the supremum $\sup_na_n$ is already a single number, with no
 $n$ left to let tend to infinity. What tends to a limit is the supremum
-of the tail, $\sup_{k\geq n}a_k$, which still depends on $n$. The
-sequence converges, in $[-\infty, \infty]$, exactly when its upper and
-lower limits are equal, its limit being their common value: from
-$\inf_{k\geq n}a_k\leq a_n\leq\sup_{k\geq n}a_k$, if the two limits
-agree then $a_n$ is squeezed between two sequences with that limit;
-conversely, if $a_n\to\ell\in\R$, then for every $\epsilon > 0$ the
-tail from some $n$ on lies in $[\ell - \epsilon, \ell + \epsilon]$, so
-both limits lie in that interval and equal $\ell$ (for $\ell = \pm\infty$
-replace the interval by $[M, \infty]$ or $[-\infty, -M]$). For
-functions, all four are taken point by point:
+of the tail, $\sup_{k\geq n}a_k$, which still depends on $n$.
+
+For functions, all four operations are taken point by point:
 $(\sup_nf_n)(x) = \sup_nf_n(x)$, and so on.
 
 \begin{figure}[ht]
@@ -2106,6 +2260,52 @@ whole sequence has $\sup_na_n = a_2 = \frac32$ and
 $\inf_na_n = a_1 = -2$.}
 \label{measures:fig:limsup}
 \end{figure}
+
+The upper and lower limits always exist, whereas the limit may not. They
+tell whether the limit exists.
+
+\begin{lemma}[Limit, upper limit and lower limit]\label{measures:lem:limsup}
+Let $a_1, a_2, \dots$ be a sequence in $[-\infty, \infty]$.
+\begin{enumerate}
+  \item $\liminf_na_n\leq\limsup_na_n$.
+  \item The sequence has a limit in $[-\infty, \infty]$ if and only if
+        $\liminf_na_n = \limsup_na_n$, and the limit is then their common
+        value.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $s_n = \sup_{k\geq n}a_k$ and $i_n = \inf_{k\geq n}a_k$. Since $a_n$ is
+one of the terms of the tail from $n$ on,
+\[
+  i_n\leq a_n\leq s_n \quad\text{for every } n .
+\]
+\begin{enumerate}
+  \item Let $n\to\infty$ in $i_n\leq s_n$.
+  \item \emph{Equal limits give a limit.} If $i_n$ and $s_n$ have the same
+        limit $\ell$, then $a_n$, which lies between them, tends to $\ell$.
+
+        \emph{Conversely}, suppose that $a_n\to\ell$ with $\ell\in\R$, and
+        let $\epsilon > 0$. There is $N$ with
+        $\ell - \epsilon\leq a_k\leq\ell + \epsilon$ for every $k\geq N$.
+        Hence $\ell - \epsilon\leq i_n\leq s_n\leq\ell + \epsilon$ for
+        every $n\geq N$, and, letting $n\to\infty$,
+        \[
+          \ell - \epsilon\leq\liminf_na_n\leq\limsup_na_n
+          \leq\ell + \epsilon .
+        \]
+        This holds for every $\epsilon > 0$; therefore both are equal to
+        $\ell$.
+
+        If $a_n\to\infty$, then for every $M\in\R$ there is $N$ with
+        $a_k\geq M$ for every $k\geq N$. So $M\leq i_n\leq s_n$ for
+        every $n\geq N$, and both limits are at least $M$, for every $M$:
+        both are $\infty$. If $a_n\to-\infty$, then for every $M\in\R$
+        there is $N$ with $a_k\leq M$ for every $k\geq N$. So
+        $i_n\leq s_n\leq M$ for every $n\geq N$, and both limits are
+        $-\infty$. \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{example}[Suprema and upper limits of functions]
 \label{measures:ex:limsup}
@@ -2185,18 +2385,17 @@ $\inf_nf_n$, $\limsup_nf_n$ and $\liminf_nf_n$ are measurable, and so is
 $\lim_nf_n$ if the limit exists at every point.
 \end{theorem}
 
-The limit may be infinite at some points: $f_n(x)\to\infty$ means that
-$f_n(x)$ eventually exceeds every real number $M$, and then
-$\limsup_nf_n(x) = \liminf_nf_n(x) = \infty$. For instance
+The limit may be infinite at some points. For instance
 $f_n(x) = nx$ on $\R$ tends to $\infty$ for $x > 0$, to $-\infty$ for
 $x < 0$, and to $0$ at $x = 0$; the limit, with these three values, is
 measurable. The partial sums of a series of non-negative functions are
 another case: they increase, and their limit may be $\infty$ at some
 points.
 
-\begin{proof}
-Each function is obtained from the previous ones, starting with the
-supremum.
+\begin{proof}[Proof of \cref{measures:thm:limits}]
+Step~1 gives a simple test for measurability. Then each function is obtained
+from the previous ones: the supremum in step~2, the infimum in step~3, the
+upper and lower limits in step~4 and the limit in step~5.
 \begin{enumerate}
   \item \emph{A test with half-lines.} The goal of this step is a
         simple test for measurability: a function
@@ -2330,9 +2529,10 @@ supremum.
         step~2. In \cref{measures:ex:limsup}~(1), the $g_n$ and $h_n$ are
         the two staircases of \cref{measures:fig:limsup}.
   \item \emph{The limit.} At a point $x$ where the limit exists, finite
-        or infinite, it equals $\limsup_nf_n(x)$. So, if the limit exists
+        or infinite, it equals $\limsup_nf_n(x)$
+        (\cref{measures:lem:limsup}). So, if the limit exists
         at every point, $\lim_nf_n = \limsup_nf_n$, which is measurable by
-        step~4.
+        step~4. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -2357,8 +2557,9 @@ supremum.
         theorem.
   \item \emph{Where a sequence converges.} The set $C$ of the points
         where $f_n(x)$ converges in $[-\infty, \infty]$ is measurable.
-        It is the set where $\limsup_nf_n = \liminf_nf_n$, the
-        complement of $\{\liminf_nf_n < \limsup_nf_n\}$, and two
+        By \cref{measures:lem:limsup} it is the set where
+        $\limsup_nf_n = \liminf_nf_n$, the
+        complement of $\{\liminf_nf_n < \limsup_nf_n\}$. Two
         numbers $u < v$ are separated by a rational $q$, so
         \[
           \{\liminf_nf_n < \limsup_nf_n\} = \bigcup_{q\in\mathbb Q}
@@ -2510,11 +2711,68 @@ Each point uses one identity of preimages
                 $f^{-1}([0, t]) = [0, t/2]$, so
                 $f_\#\mu([0, t]) = t/2$ for $0\leq t\leq2$. The mass is
                 spread uniformly over $[0, 2]$, at half the density.
-          \item For $f(x) = x^2$:
+          \item \begin{keeptogether}
+                For $f(x) = x^2$:
                 $f^{-1}([0, t]) = [0, \sqrt t]$, so
                 $f_\#\mu([0, t]) = \sqrt t$ for $0\leq t\leq1$. The
                 interval $[0, \frac14]$ already receives half of the
-                mass: squaring piles the mass up near $0$.
+                mass: squaring piles the mass up near $0$
+                (\cref{measures:fig:square}).
+\par\smallskip
+\noindent
+\begin{tikzpicture}[>=Stealth, x=3.7cm, y=3.3cm, baseline=0pt]
+  \fill[bookpitfall!15] (0,0) rectangle (0.5,0.25);
+  \draw[->] (-0.08,0) -- (1.18,0) node[right] {$x$};
+  \draw[->] (0,-0.08) -- (0,1.12) node[above] {$t$};
+  \draw[bookdef, very thick, domain=0:1.04, samples=60, smooth, variable=\x]
+    plot ({\x}, {\x*\x});
+  \node[bookdef, left] at (0.86,0.78) {$t = x^2$};
+  \draw[gray, dashed] (0.5,0) -- (0.5,0.25) -- (0,0.25);
+  \draw[bookpitfall, line width=2.6pt] (0,0) -- (0,0.25);
+  \draw[bookaccent, line width=2.6pt] (0,0) -- (0.5,0);
+  \node[left] at (0,0.25) {\small$\frac14$};
+  \node[left] at (0,1) {\small$1$};
+  \draw (-0.02,1) -- (0.02,1);
+  \node[below] at (0.5,-0.01) {\small$\frac12$};
+  \node[below] at (1,-0.02) {\small$1$};
+  \draw (1,-0.02) -- (1,0.02);
+  \node[bookaccent, below] at (0.25,-0.02) {\small$f^{-1}(B)$};
+  \node[bookpitfall, left] at (-0.01,0.11) {\small$B$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, x=5.2cm, y=1cm, baseline=0pt]
+  \foreach \k in {0,...,7} {
+    \pgfmathsetmacro{\a}{\k/8}
+    \pgfmathsetmacro{\b}{(\k + 1)/8}
+    \pgfmathsetmacro{\A}{\a*\a}
+    \pgfmathsetmacro{\B}{\b*\b}
+    \pgfmathtruncatemacro{\p}{12 + 22*mod(\k, 2)}
+    \fill[bookaccent!\p] (\a,2.9) rectangle (\b,3.2);
+    \fill[bookaccent!\p] (\A,0.6) rectangle (\B,0.9);
+  }
+  \foreach \k in {0,...,8} {
+    \pgfmathsetmacro{\a}{\k/8}
+    \pgfmathsetmacro{\A}{\a*\a}
+    \draw[gray] (\a,2.9) -- (\A,0.9);
+  }
+  \draw (0,2.9) rectangle (1,3.2);
+  \draw (0,0.6) rectangle (1,0.9);
+  \foreach \t/\l in {0/0, 0.5/\frac12, 1/1}
+    \node[above] at (\t,3.2) {\small$\l$};
+  \foreach \t/\l in {0/0, 0.25/\frac14, 1/1}
+    \node[below] at (\t,0.6) {\small$\l$};
+  \node[right] at (1.01,3.05) {$x$};
+  \node[right] at (1.01,0.75) {$x^2$};
+\end{tikzpicture}
+\par\smallskip
+\captionof{figure}{The uniform probability on $[0, 1]$ pushed by $f(x) = x^2$. Left:
+the set $B = [0, \frac14]$ on the vertical axis (red) has the preimage
+$[0, \frac12]$ on the horizontal axis (blue), of length $\frac12$, so
+$f_\#\mu(B) = \frac12$. Right: eight intervals of mass $\frac18$ each (top)
+and their images by $f$ (bottom), which carry the same masses: four of them
+lie in $[0, \frac14]$.}
+\label{measures:fig:square}
+\end{keeptogether}
         \end{itemize}
         This is what happens when a random number drawn uniformly is
         transformed, the starting point of sampling
@@ -2523,6 +2781,10 @@ Each point uses one identity of preimages
 \end{example}
 
 \section{Lebesgue measure}\label{measures:sec:lebesgue}
+
+Which measure on the Borel sets of $\R^n$ deserves the name of length
+($n = 1$), area ($n = 2$) or volume? One requirement is not in doubt: a box
+must have the product of its sides as its volume. This requirement is enough.
 
 \begin{theorem}[Lebesgue measure]\label{measures:thm:lebesgue}
 There is a unique measure $\lambda$ on $\mathcal B(\R^n)$ such that, for
@@ -2582,6 +2844,7 @@ the closed subsets.
 \end{remark}
 
 \begin{proposition}\label{measures:prop:lebesgue}
+Let $\lambda$ be Lebesgue measure on $\R^n$.
 \begin{enumerate}
   \item Points, and hence countable sets, are null sets. In particular
         the rational numbers form a null set of $\R$.
@@ -2648,7 +2911,7 @@ Each item uses only the value of $\lambda$ on boxes, monotonicity
                 $\lambda(H_k)\leq(2k)^{n-1}\epsilon$ for every
                 $\epsilon$, and $\lambda(H_k) = 0$.
           \item The $H_k$ increase to $H$, so by continuity from below
-                $\lambda(H) = \lim_k\lambda(H_k) = 0$.
+                $\lambda(H) = \lim_k\lambda(H_k) = 0$. \qedhere
         \end{itemize}
 \end{enumerate}
 \end{proof}
@@ -2658,6 +2921,10 @@ every affine subspace of dimension less than $n$
 (\cref{measures:cor:hyperplane}), but the proof needs
 the behaviour of $\lambda$ under translations and linear maps, which
 comes next.
+
+A null set need not be countable, although every countable set is null. The
+horizontal axis of $\R^2$ is null by~(4) and is not countable. On the line,
+the Cantor set of \cref{caratheodory:ex:cantor} is another example.
 
 The function of \cref{measures:sec:why}, equal to $1$ on the rationals,
 is thus $0$ outside a null set. For the integral of
@@ -2781,8 +3048,10 @@ $c\lambda$ agree on the dyadic boxes, then that this is enough.
         \]
   \item \emph{The dyadic boxes.} Let $R = \prod_i[a_i, b_i)$ be a box
         whose corners are multiples of $2^{-k}$: $a_i = 2^{-k}p_i$,
-        $b_i = 2^{-k}q_i$ with integers $p_i < q_i$. In the same way as
-        in step~1, $R$ is the disjoint union of the
+        $b_i = 2^{-k}q_i$ with integers $p_i < q_i$. A point $x$ lies in $R$
+        when $p_i\leq2^kx_i < q_i$ for every $i$. Since $p_i$ and $q_i$ are
+        integers, this means $p_i\leq m_i < q_i$ for
+        $m_i = \lfloor2^kx_i\rfloor$. So $R$ is the disjoint union of the
         $N = \prod_i(q_i - p_i)$ cubes $Q_k + 2^{-k}m$ with
         $p_i\leq m_i < q_i$. By invariance and additivity, and by
         step~1,
@@ -2898,8 +3167,8 @@ Lebesgue measure; the factor is then computed on simple maps.
         $[0, d_i)$ or $(d_i, 0]$, of side lengths $\abs{d_i}$. It
         contains the open box and lies in the closed box with the same
         sides, which both have measure $\prod_i\abs{d_i}$
-        (\cref{measures:prop:lebesgue}~(2)); by monotonicity so does
-        it. So
+        (\cref{measures:prop:lebesgue}~(2)). By monotonicity
+        $D([0, 1)^n)$ has the same measure; hence
         $c(D) = \prod_i\abs{d_i}$.
   \item \emph{Orthogonal maps.} If $U$ is orthogonal, then
         $\norm{Ux} = \norm x$, so $U$ maps the open unit ball $B_1$ into
@@ -2907,7 +3176,8 @@ Lebesgue measure; the factor is then computed on simple maps.
         ball is open and bounded, so $0 < \lambda(B_1) < \infty$
         (\cref{measures:prop:lebesgue}~(3)), and
         $\lambda(B_1) = c(U)\lambda(B_1)$ gives $c(U) = 1$.
-  \item \emph{All invertible maps.} Write the singular value
+  \item \begin{keeptogether}
+        \emph{All invertible maps.} Write the singular value
         decomposition $T = U\Sigma V^\top$
         (\cref{spectral-svd:thm:svd}), with $U$ and $V$ orthogonal and
         $\Sigma$ diagonal with entries $\sigma_i > 0$. By steps~6 to~8,
@@ -2916,50 +3186,8 @@ Lebesgue measure; the factor is then computed on simple maps.
         $\abs{\det T} = \abs{\det U}\det\Sigma\,\abs{\det V^\top}
         = \prod_i\sigma_i$, since orthogonal matrices have determinant
         $\pm1$.
-  \item \emph{The second form.} Applied to $T^{-1}$, whose determinant
-        is $1/\det T$, the formula gives
-        $T_\#\lambda(B) = \lambda(T^{-1}(B)) = \abs{\det T}^{-1}\lambda(B)$.
-\end{enumerate}
-\emph{(2) Non-invertible $T$.} The idea: the image lies in a hyperplane,
-and every hyperplane through $0$ is the image of $\{x_n = 0\}$ by an
-invertible map.
-\begin{enumerate}
-  \item \emph{A hyperplane.} The image $T(\R^n)$ is a subspace of
-        dimension less than $n$. Complete a basis of $T(\R^n)$ to $n - 1$
-        independent vectors $v_1, \dots, v_{n-1}$, and then to a basis
-        $v_1, \dots, v_n$ of $\R^n$. Then $T(\R^n)$ is contained in the
-        hyperplane $H = \Span(v_1, \dots, v_{n-1})$.
-  \item \emph{$H$ is a null set.} Let $W$ be the linear map that sends the
-        $i$-th vector of the standard basis to $v_i$. It is invertible,
-        since it sends a basis to a basis, and $H = W(\{x_n = 0\})$. By
-        part~(1) and \cref{measures:prop:lebesgue}~(4), $H$ is a Borel set
-        and
-        \[
-          \lambda(H) = \abs{\det W}\,\lambda(\{x_n = 0\}) = 0 .
-        \]
-  \item \emph{So is the image.} The subspace $T(\R^n)$ is closed
-        (\cref{norms-banach:cor:subspace-closed}), hence a Borel set, and
-        it is contained in $H$; therefore
-        $\lambda(T(\R^n))\leq\lambda(H) = 0$. \qedhere
-\end{enumerate}
-\end{proof}
-
-\begin{corollary}[Affine subspaces are null sets]
-\label{measures:cor:hyperplane}\label{measures:par:hyperplane}
-Every affine subspace of $\R^n$ of dimension less than $n$, in particular
-every hyperplane, is a Borel set and a null set.
-\end{corollary}
-
-\begin{proof}
-Write the affine subspace as $a + E$, with direction $E$, $\dim E < n$. The
-orthogonal projection $T$ of $\R^n$ onto $E$ is linear with image $E$, and it
-is not invertible since $E\neq\R^n$. By \cref{measures:thm:linear}~(2), $E$ is
-a null set; and its translate $a + E$ is a Borel set of the same measure $0$
-by \cref{measures:thm:translation}.
-\end{proof}
-
-\begin{figure}[ht]
-\centering
+\par\smallskip
+{\centering
 % the images of the corners (1,0), (1,1), (0,1) of the unit square under
 % V^T (rotation by -30 degrees), then Sigma = diag(2, 0.75), then U
 % (rotation by 20 degrees)
@@ -3011,12 +3239,54 @@ by \cref{measures:thm:translation}.
     \node at (1.4,-1.0) {area $\abs{\det T}$};
   \end{scope}
 \end{tikzpicture}
-\caption{The proof of \cref{measures:thm:linear} in a picture, for
+\par}\smallskip
+\captionof{figure}{The proof of \cref{measures:thm:linear} in a picture, for
 $T = U\Sigma V^\top$ with $\sigma_1 = 2$ and $\sigma_2 = 0.75$. The two
 orthogonal maps do not change areas; the diagonal map multiplies them by
 $\sigma_1\sigma_2 = \abs{\det T} = 1.5$.}
 \label{measures:fig:svd}
-\end{figure}
+\end{keeptogether}
+  \item \emph{The second form.} Applied to $T^{-1}$, whose determinant
+        is $1/\det T$, the formula gives
+        $T_\#\lambda(B) = \lambda(T^{-1}(B)) = \abs{\det T}^{-1}\lambda(B)$.
+\end{enumerate}
+\emph{(2) Non-invertible $T$.} The idea: the image lies in a hyperplane,
+and every hyperplane through $0$ is the image of $\{x_n = 0\}$ by an
+invertible map.
+\begin{enumerate}
+  \item \emph{A hyperplane.} The image $T(\R^n)$ is a subspace of
+        dimension less than $n$. Complete a basis of $T(\R^n)$ to $n - 1$
+        independent vectors $v_1, \dots, v_{n-1}$, and then to a basis
+        $v_1, \dots, v_n$ of $\R^n$. Then $T(\R^n)$ is contained in the
+        hyperplane $H = \Span(v_1, \dots, v_{n-1})$.
+  \item \emph{$H$ is a null set.} Let $W$ be the linear map that sends the
+        $i$-th vector of the standard basis to $v_i$. It is invertible,
+        since it sends a basis to a basis, and $H = W(\{x_n = 0\})$. By
+        part~(1) and \cref{measures:prop:lebesgue}~(4), $H$ is a Borel set
+        and
+        \[
+          \lambda(H) = \abs{\det W}\,\lambda(\{x_n = 0\}) = 0 .
+        \]
+  \item \emph{So is the image.} The subspace $T(\R^n)$ is closed
+        (\cref{norms-banach:cor:subspace-closed}), hence a Borel set, and
+        it is contained in $H$; therefore
+        $\lambda(T(\R^n))\leq\lambda(H) = 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Affine subspaces are null sets]
+\label{measures:cor:hyperplane}\label{measures:par:hyperplane}
+Every affine subspace of $\R^n$ of dimension less than $n$, in particular
+every hyperplane, is a Borel set and a null set.
+\end{corollary}
+
+\begin{proof}
+Write the affine subspace as $a + E$, with direction $E$, $\dim E < n$. The
+orthogonal projection $T$ of $\R^n$ onto $E$ is linear with image $E$, and it
+is not invertible since $E\neq\R^n$. By \cref{measures:thm:linear}~(2), $E$ is
+a null set; and its translate $a + E$ is a Borel set of the same measure $0$
+by \cref{measures:thm:translation}.
+\end{proof}
 
 \begin{example}[Volumes under linear maps]\label{measures:ex:linear}
 \leavevmode
@@ -3047,6 +3317,19 @@ $\sigma_1\sigma_2 = \abs{\det T} = 1.5$.}
         volume. This factor is the
         one that appears in the change of variables formula of
         \cref{ch:change-of-variables} and in normalizing flows.
+  \item \emph{A triangle.} Let $D = \{(x, y)\in[0, 1)^2 : y < x\}$, the
+        triangle with vertices $0$, $(1, 0)$, $(1, 1)$. The reflection
+        $(x, y)\mapsto(y, x)$ has determinant $-1$ and maps $D$ onto the
+        other half $\{(x, y)\in[0, 1)^2 : x < y\}$ of the unit square. The
+        two halves and a part of the diagonal line, a null set
+        (\cref{measures:cor:hyperplane}), make up the square, so
+        $1 = 2\lambda(D)$ and $\lambda(D) = \frac12$.
+
+        The map $T$ with matrix
+        $\begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$, of
+        determinant $3$, maps $D$ onto the triangle with vertices
+        $0$, $T(1, 0) = (2, 1)$ and $T(1, 1) = (3, 3)$. So this triangle has
+        the area $3\cdot\frac12 = \frac32$.
 \end{enumerate}
 \end{example}
 
@@ -3086,8 +3369,10 @@ continuous:
 Conversely, $\varphi$ is continuous too: $p\mapsto p - o$
 is an isometry of $\Aff$ onto $V$, and the map that sends a vector to the
 tuple of its components in $e$ is linear from $V$ to $\R^n$, hence Lipschitz
-(\cref{norms-banach:cor:finite}). So if $\varphi(A)$ is Borel, then
-$A = \varphi^{-1}(\varphi(A))$ is Borel, by the same argument.
+(\cref{norms-banach:cor:finite}). So $\varphi$ is measurable. If
+$\varphi(A)$ is a Borel set of $\R^n$, then its preimage by $\varphi$ is a
+Borel set of $\Aff$, and this preimage is
+$\varphi^{-1}(\varphi(A)) = A$, since $\varphi$ is a bijection.
 \end{proof}
 
 \begin{definition}[Lebesgue measures on an affine space]
@@ -3279,24 +3564,28 @@ measurable maps, and these give Borel sets again.
 \section{The vocabulary of probability}\label{measures:sec:probability}
 
 Probability theory is measure theory with its own words. A random
-experiment has a set $\Omega$ of possible outcomes; the questions one can
+experiment has a set $\Omega$ of possible outcomes. The questions one can
 ask about it (``is the total of the two dice at least $10$?'') are sets
 of outcomes, and they must form a $\sigma$-algebra so that the answers
 to countably many questions can be combined. Each question $A$ then
-gets a probability $P(A)\in[0, 1]$, with $P(\Omega) = 1$. Two questions
+gets a probability $P(A)\in[0, 1]$, with $P(\Omega) = 1$.
+
+Two questions
 are \emph{incompatible} when they cannot both have the answer ``yes'',
-that is, when the sets $A$ and $B$ are disjoint; the question ``$A$ or
+that is, when the sets $A$ and $B$ are disjoint. The question ``$A$ or
 $B$?'' is then the union $A\cup B$, and its probability is the sum
 $P(A\cup B) = P(A) + P(B)$. For two dice, ``the total is $11$'' and
 ``the total is $12$'' are incompatible, with probabilities
 $\frac2{36}$ and $\frac1{36}$, so ``the total is at least $11$'' has
 probability $\frac3{36}$. Asking the same of countably many pairwise
 incompatible questions is countable additivity: $P$ is a measure of
-total mass $1$. A quantity computed from the outcome, such as the
+total mass $1$.
+
+A quantity computed from the outcome, such as the
 total of the dice or the output of a model on a random input, is a map
-on $\Omega$, and asking ``is it in $B$?'' is asking about the preimage of
-$B$: the quantity must be measurable, and its probabilities are those of
-a push-forward.
+on $\Omega$. To ask whether this quantity is in $B$ is to ask about the
+preimage of $B$: the quantity must be measurable, and its probabilities are
+those of a push-forward.
 
 \begin{definition}[Probability space, random variable, law]
 \label{measures:def:probability}
@@ -3312,15 +3601,19 @@ measure on $X$ (\cref{measures:prop:pushforward}~(1), (2)):
 A property holds \emph{almost surely} if it holds outside a null event.
 \end{definition}
 
-Probability statements about $Z$ only involve its law; the space
-$\Omega$ stays in the background. For a real random variable the law is
+Probability statements about $Z$ alone only involve its law; the space
+$\Omega$ stays in the background.
+
+For a real random variable the law is
 determined by the \emph{distribution function}
 $t\mapsto P(Z\leq t)$: two laws with the same distribution function agree
 on the half-lines $(-\infty, t]$, which form a $\pi$-system generating
 $\mathcal B(\R)$, and so they are equal by \cref{measures:cor:uniqueness}
 (the three checks are made in \cref{measures:ex:uniqueness}~(2)).
-Similarly the law of a random vector is determined by the probabilities
-of boxes.
+The law of a random vector with values in $\R^n$ is determined by the
+probabilities of the half-open boxes: with $\emptyset$, they form a
+$\pi$-system generating $\mathcal B(\R^n)$ (\cref{measures:ex:pilambda}~(1)),
+which contains the boxes $[-k, k)^n$ that increase to $\R^n$.
 
 \begin{example}[Two dice]\label{measures:ex:dice}
 Throw two dice: $\Omega = \{1, \dots, 6\}^2$, with the probability
@@ -3363,16 +3656,53 @@ Almost surely $U$ is irrational, since the rationals form a null set
         exponential: $I = (0, \infty)$; the Gaussian: $I = \R$). Then
         $F$ is a bijection from $I$ onto $(0, 1)$, and $Z = F^{-1}(U)$ is
         defined for $U\in(0, 1)$, that is, except at the single point
-        $\omega = 0$, of probability $0$ (set $Z = 0$ there). $Z$ is
-        measurable: $F^{-1}$ is continuous on $(0, 1)$ (the inverse of a
-        continuous strictly increasing function on an interval), and
-        changing a function at one point keeps it measurable. For
-        $t\in I$ the inequality $F^{-1}(U)\leq t$ means $U\leq F(t)$, so
-        $P(Z\leq t) = F(t)$; for $t$ below $I$ both sides are $0$ (up to
-        the null set $\{\omega = 0\}$) and above $I$ both are $1$, since
-        $Z$ takes its values in $I$ off that null set. The exponential case is
+        $\omega = 0$, of probability $0$ (set $Z = 0$ there).
+        \begin{itemize}
+          \item \emph{$Z$ is measurable.} $F^{-1}$ is continuous on
+                $(0, 1)$, as the inverse of a
+                continuous strictly increasing function on an interval, and
+                changing a function at one point keeps it measurable.
+          \item \emph{$Z$ has the distribution function $F$.} For
+                $t\in I$ the inequality $F^{-1}(U)\leq t$ means
+                $U\leq F(t)$, so $P(Z\leq t) = F(t)$. For $t$ below $I$
+                both sides are $0$, and for $t$ above $I$ both are $1$,
+                since $Z$ takes its values in $I$ except on the null set
+                $\{\omega = 0\}$.
+        \end{itemize}
+        \begin{keeptogether}
+        The exponential case is
         $F(t) = 1 - e^{-t}$ on $(0, \infty)$, whose inverse is
-        $u\mapsto-\log(1 - u)$.
+        $u\mapsto-\log(1 - u)$ (\cref{measures:fig:inverse}).
+\par\smallskip
+{\centering
+\begin{tikzpicture}[>=Stealth, x=2.9cm, y=3.3cm]
+  \draw[->] (-0.1,0) -- (3.15,0) node[right] {$t$};
+  \draw[->] (0,-0.08) -- (0,1.14) node[above] {$u$};
+  \draw[gray, dashed] (0,1) -- (3,1);
+  \draw[bookdef, very thick, domain=0:3, samples=80, smooth, variable=\t]
+    plot ({\t}, {1 - exp(-\t)});
+  \node[bookdef] at (2.68,0.78) {$u = F(t)$};
+  \foreach \u in {0.1,0.2,...,0.95} {
+    \pgfmathsetmacro{\t}{-ln(1 - \u)}
+    \draw[bookaccent!60] (0,\u) -- (\t,\u) -- (\t,0);
+    \fill[bookaccent] (0,\u) circle (1.6pt);
+    \fill[bookpitfall] (\t,0) circle (1.6pt);
+  }
+  \foreach \x in {1,2,3}
+    \draw (\x,0.015) -- (\x,-0.015) node[below] {\small$\x$};
+  \node[left] at (0,1) {\small$1$};
+  \node[left] at (0,0.5) {\small$0.5$};
+\end{tikzpicture}
+\par}\smallskip
+\captionof{figure}{Sampling the exponential distribution
+(\cref{measures:ex:inverse}). The nine equally spaced values
+$u = 0.1, \dots, 0.9$ (blue dots on the vertical axis) are read through the
+graph of $F$ and give the values $t = F^{-1}(u) = -\log(1 - u)$ (red dots on the
+horizontal axis). The red dots are close together where $F$ is steep, and far apart
+where it is flat.}
+\label{measures:fig:inverse}
+\end{keeptogether}
+
         With a suitable generalized inverse, every distribution on $\R$
         is the push-forward of the uniform one by a non-decreasing map
         (Billingsley, \emph{Probability and Measure}, Section~14); this
@@ -3399,8 +3729,9 @@ a single measured feature and $y\in\{0, 1\}$ a class, so the examples
 form the set $Z = \R\times\{0, 1\}$, two horizontal lines in $\R^2$. Its
 measurable sets are the Borel sets of $\R^2$ contained in $Z$ (the trace
 $\sigma$-algebra, \cref{sets:prop:pullback}~(3) and
-\cref{measures:lem:restriction}). The process that produces the
-data is modelled by a probability measure $P$ on $Z$: for a set $A$ of
+\cref{measures:lem:restriction}).
+
+The process that produces the data is modelled by a probability measure $P$ on $Z$: for a set $A$ of
 examples, $P(A)$ is the probability that the next example falls in $A$.
 For instance $P(\R\times\{1\})$ is the proportion of class $1$ in the
 population, and $P((-\infty, 2]\times\{1\})$ the probability of meeting
@@ -3417,18 +3748,67 @@ The \emph{empirical measure} of a sample $z_1, \dots, z_N$ of $Z$ is
 is the fraction of the sample that falls in $A$.
 \end{definition}
 
-It is a probability measure (\cref{measures:ex:measures}). An example
-that appears twice in the sample gets the mass $\frac2N$. Every
+The empirical measure is a probability measure (\cref{measures:ex:measures}).
+An example that appears twice in the sample gets the mass $\frac2N$. Every
 proportion computed on a data set, such as the fraction of class $1$ or
 the training error below, is a value of $\hat P_N$; this is the sense in
 which training ``on the sample'' means using $\hat P_N$ in place of the
-unknown $P$. If the examples are drawn independently from $P$, then for each
+unknown $P$.
+
+If the examples are drawn independently from $P$, then for each
 fixed measurable set $A$, almost surely $\hat P_N(A)\to P(A)$ as
 $N\to\infty$: this is the
 strong law of large numbers (Billingsley, \emph{Probability and Measure},
 Section~6), which this book does not prove.
 
-\Needspace{40\baselineskip}
+\paragraph{The predictions.} A classifier is a map $h:\R\to\{0, 1\}$; the
+simplest one is a threshold, $h(x) = 1$ if $x > t$ and $0$ otherwise.
+The prediction made on an example $z = (x, y)$ is $h(x)$, a measurable
+function of $z$: the set of examples predicted as $1$ is
+$(t, \infty)\times\{0, 1\}$, a Borel set.
+
+A network that outputs
+scores $s_1,\dots,s_K$, followed by the choice of the largest score (the
+smallest index among ties), is measurable too, by
+\cref{measures:prop:measurable}: the scores are continuous functions of
+the input, and the set where class $k$ is chosen,
+$\{s_k > s_j\text{ for } j < k\}\cap\{s_k\geq s_j\text{ for } j > k\}$,
+is the intersection of an open set and a closed set, hence a Borel set.
+
+The \emph{law of the
+predictions} is the push-forward of the data by the prediction map: the
+probability of predicting class $1$ is
+\[
+  P\bigl(\{z : h(x) = 1\}\bigr) = (h\circ\pi_1)_\#P\bigl(\{1\}\bigr) ,
+\]
+where $\pi_1(x, y) = x$. On a sample, by \cref{measures:ex:pushforward},
+the push-forward of $\hat P_N$ is the empirical measure of the
+predictions $h(x_1), \dots, h(x_N)$.
+
+\paragraph{The errors and the risk.} A \emph{loss} measures the error
+made on one example. For classification the simplest is the $0$--$1$
+loss, $L(x, y) = 1$ if $h(x)\neq y$ and $0$ otherwise. Its law
+$L_\#P$ is a probability measure on $\{0, 1\}$, of the form
+$(1 - r)\delta_0 + r\,\delta_1$, and the number
+\[
+  r = L_\#P(\{1\}) = P\bigl(\{z : h(x)\neq y\}\bigr)
+\]
+is the probability that the classifier is wrong on a new example: its
+\emph{risk}. The same number computed with $\hat P_N$ is the fraction of
+the sample that is misclassified, the \emph{empirical risk} or training
+error.
+
+For a loss with more values, such as the squared error
+$(h(x) - y)^2$ of a regression, $L_\#P$ is a measure on $[0, \infty)$
+and the risk is its mean, an integral defined in
+\cref{ch:lebesgue-integral} (it is the mean here too: the mean of
+$(1 - r)\delta_0 + r\,\delta_1$ is $0\cdot(1 - r) + 1\cdot r = r$). On a
+sample the mean is a finite average,
+$\frac1N\sum_iL(z_i)$.
+
+The two examples below compute these laws for a small sample.
+
+\Needspace{33\baselineskip}
 \begin{example}[A sample of five examples]\label{measures:ex:sample}
 Take the sample
 \[
@@ -3506,46 +3886,6 @@ and by the loss. The mass of the loss at $1$ is the fraction of misclassified
 examples, the empirical risk.}
 \label{measures:fig:sample}
 \end{figure}
-
-\paragraph{The predictions.} A classifier is a map $h:\R\to\{0, 1\}$; the
-simplest one is a threshold, $h(x) = 1$ if $x > t$ and $0$ otherwise.
-The prediction made on an example $z = (x, y)$ is $h(x)$, a measurable
-function of $z$: the set of examples predicted as $1$ is
-$(t, \infty)\times\{0, 1\}$, a Borel set. A network that outputs
-scores $s_1,\dots,s_K$, followed by the choice of the largest score (the
-smallest index among ties), is measurable too, by
-\cref{measures:prop:measurable}: the scores are continuous functions of
-the input, and the set where class $k$ is chosen,
-$\{s_k > s_j\text{ for } j < k\}\cap\{s_k\geq s_j\text{ for } j > k\}$,
-is the intersection of an open set and a closed set, hence a Borel set. The
-\emph{law of the
-predictions} is the push-forward of the data by the prediction map: the
-probability of predicting class $1$ is
-\[
-  P\bigl(\{z : h(x) = 1\}\bigr) = (h\circ\pi_1)_\#P\bigl(\{1\}\bigr) ,
-\]
-where $\pi_1(x, y) = x$. On a sample, by \cref{measures:ex:pushforward},
-the push-forward of $\hat P_N$ is the empirical measure of the
-predictions $h(x_1), \dots, h(x_N)$.
-
-\paragraph{The errors and the risk.} A \emph{loss} measures the error
-made on one example. For classification the simplest is the $0$--$1$
-loss, $L(x, y) = 1$ if $h(x)\neq y$ and $0$ otherwise. Its law
-$L_\#P$ is a probability measure on $\{0, 1\}$, of the form
-$(1 - r)\delta_0 + r\,\delta_1$, and the number
-\[
-  r = L_\#P(\{1\}) = P\bigl(\{z : h(x)\neq y\}\bigr)
-\]
-is the probability that the classifier is wrong on a new example: its
-\emph{risk}. The same number computed with $\hat P_N$ is the fraction of
-the sample that is misclassified, the \emph{empirical risk} or training
-error. For a loss with more values, such as the squared error
-$(h(x) - y)^2$ of a regression, $L_\#P$ is a measure on $[0, \infty)$
-and the risk is its mean, an integral defined in
-\cref{ch:lebesgue-integral} (it is the mean here too: the mean of
-$(1 - r)\delta_0 + r\,\delta_1$ is $0\cdot(1 - r) + 1\cdot r = r$). On a
-sample the mean is a finite average,
-$\frac1N\sum_iL(z_i)$.
 
 \begin{example}[Predictions and risk on the sample]
 \label{measures:ex:risk}
@@ -3698,25 +4038,30 @@ $\int g\,\dd(f_\#\mu) = \int g\circ f\,\dd\mu$, in
 \cref{ch:change-of-variables}, where \cref{measures:thm:linear} becomes
 the local model of the change of variables formula.
 
-\paragraph{Sources.} Loomis and Sternberg, \emph{Advanced Calculus},
-Chapter~8, measure sets by a finitely additive \emph{content}: they
-state axioms for a size (\S8.2), build it from rectangles and pavings,
-define contented sets (Definition~6.3) and prove that a linear map
-multiplies the content by the absolute value of its determinant
-(Theorem~8.1). Hubbard and Hubbard define the volume through dyadic
-pavings (Definition~4.1.17) and sets of measure zero (Definition~4.4.1),
-prove that the determinant scales volume (Theorem~4.9.1), and construct
-the Lebesgue integral without measure theory (\S4.11). The countably
-additive theory presented here is the standard one; see for instance
+\paragraph{Sources.} The countably additive theory presented here is the
+standard one; see for instance
 M.~Capi\'nski and E.~Kopp, \emph{Measure, Integral and Probability},
 2nd ed., Springer, 2004, Chapters~2 and~3. They go in the other
 direction: Lebesgue measure on the line is built first, as in
 \cref{ch:caratheodory}, and general measure spaces come afterwards.
+
+Loomis and Sternberg, \emph{Advanced Calculus},
+Chapter~8, measure sets by a finitely additive \emph{content}: they
+state axioms for a size (\S8.2), build it from rectangles and pavings,
+define contented sets (Definition~6.3) and prove that a linear map
+multiplies the content by the absolute value of its determinant
+(Theorem~8.1).
+
+Hubbard and Hubbard define the volume through dyadic
+pavings (Definition~4.1.17) and sets of measure zero (Definition~4.4.1),
+prove that the determinant scales volume (Theorem~4.9.1), and construct
+the Lebesgue integral without measure theory (\S4.11).
+
 The $\pi$--$\lambda$ theorem is Theorem~3.2 of P.~Billingsley,
 \emph{Probability and Measure}, 3rd ed., Wiley, 1995, who names it
 after Dynkin; \cref{measures:cor:uniqueness} is a case of his
 Theorem~10.3, and the effect of translations and of linear maps on
-Lebesgue measure his Theorems~12.1 and~12.2. He proves the second by
+Lebesgue measure is described by his Theorems~12.1 and~12.2. Billingsley proves the second by
 elementary row and column operations; the proof of
 \cref{measures:thm:linear} by the singular value decomposition
 replaces that reduction.
@@ -3752,6 +4097,7 @@ claims of this chapter with PyTorch.
 \end{itemize}
 \end{chaptersummary}
 
+\Needspace{16\baselineskip}
 \section*{Exercises}
 \addcontentsline{toc}{section}{Exercises}
 
@@ -3763,12 +4109,15 @@ $\{4, 5, 6\}$.
   \item Which of the functions $x\mapsto x$, $x\mapsto1_{\{x\leq2\}}$
         and $x\mapsto\min(x, 4)$ are measurable for it?
 \end{enumerate}
+\hint{for (2), read again the end of \cref{measures:ex:die-maps}.}
 \solutionlink{measures:exr:1}
 \end{exercise}
 
 \begin{exercise}\label{measures:exr:2}
 Show that $\mathcal B(\R)$ is generated by the intervals
 $(-\infty, t]$ with $t$ rational.
+\hint{obtain first the intervals $(r, s]$ with rational $r < s$, then every
+open interval as a countable union of them.}
 \solutionlink{measures:exr:2}
 \end{exercise}
 
@@ -3796,6 +4145,8 @@ On $X = \{1, 2, 3, 4\}$:
         probability measures that agree on $\mathcal C$ and differ.
         Which hypothesis of \cref{measures:cor:uniqueness} fails?
 \end{enumerate}
+\hint{for (2), compare the uniform probability with one that gives the mass
+$0$ to the point $2$.}
 \solutionlink{measures:exr:4}
 \end{exercise}
 
@@ -3808,17 +4159,26 @@ On $X = \{1, 2, 3, 4\}$:
         $f^{-1}([a, b))$ for $0\leq a\leq b\leq1$ and show that
         $f_\#\lambda = \lambda$.
 \end{enumerate}
+\hint{for (2), $f(x) = 2x$ on $[0, \frac12)$ and $f(x) = 2x - 1$ on
+$[\frac12, 1)$. Then use \cref{measures:cor:uniqueness}.}
 \solutionlink{measures:exr:5}
 \end{exercise}
 
 \begin{exercise}\label{measures:exr:6}
-Let $T = \begin{bsmallmatrix}2 & 1\\ 0 & 3\end{bsmallmatrix}$. Given
-that the unit disc has area $\pi$, compute the area of its image by
-$T$, the measure $T_\#\lambda$, and the area of the ellipse
-$\{x^2/a^2 + y^2/b^2\leq1\}$, where $a, b > 0$.
+Let $T$ be the linear map of $\R^2$ with matrix
+$\begin{bsmallmatrix}2 & 1\\ 0 & 3\end{bsmallmatrix}$. The unit disc has
+area $\pi$.
+\begin{enumerate}
+  \item Compute the area of the image of the unit disc by $T$, and the
+        measure $T_\#\lambda$.
+  \item Compute the area of the ellipse
+        $\{(x, y) : x^2/a^2 + y^2/b^2\leq1\}$, where $a, b > 0$.
+\end{enumerate}
+\hint{for (2), the ellipse is the image of the unit disc by a diagonal map.}
 \solutionlink{measures:exr:6}
 \end{exercise}
 
+\Needspace{9\baselineskip}
 \begin{exercise}\label{measures:exr:7}
 Let $U$ be uniform on $[0, 1)$.
 \begin{enumerate}
@@ -3826,6 +4186,7 @@ Let $U$ be uniform on $[0, 1)$.
   \item Find a map $h$ such that $h(U)$ has the distribution function
         $t\mapsto t^2$ on $[0, 1]$.
 \end{enumerate}
+\hint{for (2), use \cref{measures:ex:inverse}~(2).}
 \solutionlink{measures:exr:7}
 \end{exercise}
 
@@ -3834,13 +4195,17 @@ Let $U$ be uniform on $[0, 1)$.
   \item Let $\nu$ be a translation-invariant measure on
         $\mathcal B(\R)$ with $\nu([0, 1)) = 3$. Compute
         $\nu([a, b])$ for $a\leq b$.
-  \item The counting measure on $\R$ is invariant under translations
-        and is not a multiple of $\lambda$. Why does this not contradict
+  \item For $A\in\mathcal B(\R)$, let $\nu(A) = 0$ if $\lambda(A) = 0$, and
+        $\nu(A) = \infty$ otherwise. Show that $\nu$ is a measure, that it is
+        invariant under translations, and that it is not $c\lambda$ for any
+        finite $c$. Why does this not contradict
         \cref{measures:thm:translation}?
   \item In a plane with an inner product, a frame has basis vectors of
         lengths $2$ and $3$ at an angle of $60^\circ$. Express the
         area in terms of the measure $\lambda_\varphi$ of this frame.
 \end{enumerate}
+\hint{for (3), compute the Gram matrix of the basis and use
+\cref{measures:prop:affine}~(4).}
 \solutionlink{measures:exr:8}
 \end{exercise}
 
@@ -3854,6 +4219,8 @@ Let $g(z) = (z, z^2)$ from $\R$ to $\R^2$.
   \item Let $\pi$ be a probability measure on $\R$. Show that
         $g_\#\pi$ gives mass $1$ to a null set of $\R^2$.
 \end{enumerate}
+\hint{for (1), cut $[-k, k]$ into $N$ equal intervals and bound
+$\abs{z_1^2 - z_2^2}$ on each of them.}
 \solutionlink{measures:exr:9}
 \end{exercise}
 \end{notechapter}
