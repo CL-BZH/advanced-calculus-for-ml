@@ -26,9 +26,10 @@ Tagged versions (`v*`) also get a release of their own.
 The **Essentials** (`book/essentials.tex`) are a revision volume: for
 each chapter and Appendix A, the definitions, statements, methods,
 classic examples, pitfalls and typical exercises with their results,
-ranked by stars (0 to 3), without the proofs. Every box can be read on its
-own; its corner gives the number and page of the result in the book. They
-are built with the book and attached to the same release:
+ranked by stars (0 to 3), and the steps of the proofs worth knowing. Every
+box can be read on its own; its corner gives the number and page of the
+result in the book. They are built with the book and attached to the same
+release:
 [the Essentials](https://github.com/CL-BZH/advanced-calculus-for-ml/releases/download/latest/Advanced_Calculus_for_Machine_Learning_Essentials.pdf).
 
 ## Contents
@@ -130,9 +131,9 @@ jupyter notebook notebooks/01-affine-spaces.ipynb
 
 ## Conventions
 
-A result that is stated is proved, or quoted with a reference to a proof; definitions and proofs are followed
-by an explanation in words; machine learning examples are set in their own
-boxes; every exercise has a complete solution at the end of the book. See
+A result that is stated is proved, or quoted with a reference to a proof;
+definitions and proofs are followed by an explanation in words; machine
+learning examples are set in their own boxes; every exercise has a complete solution at the end of the book. See
 [`book/STYLE.md`](book/STYLE.md).
 
 ## Related
