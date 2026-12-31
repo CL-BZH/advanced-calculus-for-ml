@@ -32,7 +32,7 @@ ignored by git.
 | N. N. Chentsov, *Statistical Decision Rules and Optimal Inference*, Translations of Mathematical Monographs 53, American Mathematical Society, 1982, ISBN 0821845020 | Ch. 15 | No publisher page opened | Commercial |
 | A. S. Nemirovsky and D. B. Yudin, *Problem Complexity and Method Efficiency in Optimization*, Wiley-Interscience Series in Discrete Mathematics, Wiley, 1983, ISBN 0471103454 | Ch. 15 | No publisher page found for this edition | Commercial |
 | G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, ISBN 9780821883280 | Ch. 26 | DOI 10.1090/gsm/140; the author posts an online edition on his [Vienna page](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/) | Commercial in print; the AMS allows the author's online edition, one copy for personal use |
-| J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, ISBN 9781441999818 | Ch. 24 | DOI 10.1007/978-1-4419-9982-5 | Commercial |
+| J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, ISBN 9781441999818 | Ch. 10, 24 | DOI 10.1007/978-1-4419-9982-5 | Commercial |
 | J. Nocedal and S. J. Wright, *Numerical Optimization*, 2nd ed., Springer Series in Operations Research and Financial Engineering, Springer, 2006, ISBN 9780387303031 | Ch. 9 | DOI 10.1007/978-0-387-40065-5 | Commercial |
 | G. A. Pavliotis, *Stochastic Processes and Applications: Diffusion Processes, the Fokker-Planck and Langevin Equations*, Texts in Applied Mathematics 60, Springer, 2014, ISBN 9781493913220 | Ch. 25 | [Springer](https://link.springer.com/978-1-4939-5479-7); the author also posts the book on his [Imperial College page](https://www.ma.imperial.ac.uk/~pavl/) | Commercial in print; the posted version is free to read |
 | Y. Nesterov, *Lectures on Convex Optimization*, 2nd ed., Springer Optimization and Its Applications 137, Springer, 2018, ISBN 9783319915777 | Ch. 8 | DOI 10.1007/978-3-319-91578-4 | Commercial |
@@ -55,7 +55,7 @@ ignored by git.
 | J. Milnor, *Morse Theory*, based on lecture notes by M. Spivak and R. Wells, Annals of Mathematics Studies 51, Princeton University Press, 1963 (copy printed 1969), ISBN 0691080089 | Ch. 10 | [Princeton University Press](https://press.princeton.edu/isbn/9780691080086) | Commercial. The publisher's page gives the series but not its number; the number is on the book's own title page |
 | R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press, 2013, ISBN 9780521548236 | Ch. 9 | [Cambridge University Press](https://www.cambridge.org/9780521548236) | Commercial |
 | J. M. Ortega and W. C. Rheinboldt, *Iterative Solution of Nonlinear Equations in Several Variables*, Classics in Applied Mathematics 30, SIAM, 2000, ISBN 0898714613 (first published by Academic Press, 1970) | Ch. 9 | [Elsevier](https://shop.elsevier.com/books/iterative-solution-of-nonlinear-equations-in-several-variables/ortega/978-0-12-528550-6) for the edition of 1970 | Commercial |
-| L. C. Evans and R. F. Gariepy, *Measure Theory and Fine Properties of Functions*, revised ed., CRC Press, 2015 | App. A | [Routledge](https://www.routledge.com/products/9780429161483) | Commercial |
+| L. C. Evans and R. F. Gariepy, *Measure Theory and Fine Properties of Functions*, 2nd ed., Textbooks in Mathematics, CRC Press, 2025, ISBN 9781032946443 | App. A | DOI 10.1201/9781003583004 | Commercial |
 
 ## Papers
 
