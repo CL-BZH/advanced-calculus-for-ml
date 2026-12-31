@@ -1,244 +1,659 @@
 % Essentials of Chapter 17: The Lebesgue Integral
 \esschapter{ch:lebesgue-integral}{The Lebesgue Integral}{The integral of a
-non-negative measurable function is the supremum of the integrals of the
-simple functions below it; cutting the range gives increasing simple
-approximations, and monotone convergence passes to the limit. Integrable
-functions are those with $\int\abs f<\infty$, and the integral ignores null
-sets. Dominated convergence controls limits, continuity and derivatives of
-integrals depending on a parameter, which gives the reparametrization and
-score-function estimators of gradients. The transfer theorem computes
-expectations from laws.}
+non-negative measurable function is the supremum of the integrals of the simple
+functions below it; cutting the range gives increasing simple approximations,
+and monotone convergence passes to the limit. Integrable functions are those
+with $\int\abs f<\infty$, and the integral ignores null sets. Dominated
+convergence controls limits, continuity and derivatives of integrals that depend
+on a parameter, which gives the reparametrization and score-function estimators
+of gradients. The transfer theorem computes expectations from laws. The
+conventions are $0\cdot\infty=0$ and $a+\infty=\infty$.}
 
-\esssection{Construction}
+\esssection{Non-negative functions}
 
-\begin{essdef}[3]{Integral of a non-negative function}{lebesgue-integral:def:positive}
-On a measure space $(X,\mathcal M,\mu)$, a simple function
-$s=\sum_ia_i1_{A_i}\ge0$ (finitely many values $a_i$ on $A_i=\{s=a_i\}$) has
-integral $\sum_ia_i\mu(A_i)$ (\bk{lebesgue-integral:def:simple}). For a
-measurable $f\colon X\to[0,\infty]$, $\int f\dd\mu=\sup\{\int s\dd\mu:s\text{
-simple},\ s\le f\}$ and $\int_Af\dd\mu=\int f1_A\dd\mu$.
+\begin{essdef}[2]{Simple function}{lebesgue-integral:def:simple}
+Let $(X,\mathcal M,\mu)$ be a measure space. A \emph{simple function} is a
+measurable function $s\colon X\to[0,\infty)$ with finitely many values. If
+$a_1,\dots,a_m$ are its distinct values and $A_i=\{s=a_i\}$, then
+$s=\sum_ia_i1_{A_i}$, and its \emph{integral} is
+\[
+  \int s\dd\mu=\sum_{i=1}^ma_i\,\mu(A_i)\in[0,\infty] .
+\]
+\emph{Example.} For Lebesgue measure and $s=2\cdot1_{[0,1)}+5\cdot1_{[1,3)}$ on
+$\R$, $\int s\dd\lambda=2\cdot1+5\cdot2=12$. For the indicator of the rationals,
+$\int1_{\mathbb Q}\dd\lambda=\lambda(\mathbb Q)=0$.
 \end{essdef}
 
-\begin{essthm}[3]{Cutting the range}{lebesgue-integral:lem:dyadic}
-For a measurable $f\colon X\to[0,\infty]$ on a measurable space $X$, the
-simple functions
-$s_n=\min(n,2^{-n}\lfloor2^nf\rfloor)$ increase to $f$ at every point, with
-$f-s_n\le2^{-n}$ where $f\le n$.
+\begin{essdef}[3]{Integral of a non-negative
+function}{lebesgue-integral:def:positive}
+Let $(X,\mathcal M,\mu)$ be a measure space and $f\colon X\to[0,\infty]$ a
+measurable function. Its integral is the supremum of the integrals of the simple
+functions below it:
+\[
+  \int f\dd\mu=\sup\Bigl\{\int s\dd\mu:s\text{ simple},\ s\le f\Bigr\} ,
+\]
+where $\int s\dd\mu=\sum_ia_i\mu(\{s=a_i\})$, the sum over the finitely many
+values $a_i$ of $s$. For $A\in\mathcal M$, $\int_Af\dd\mu=\int f1_A\dd\mu$.
+
+If $0\le f\le g$, then $\int f\dd\mu\le\int g\dd\mu$.
+\end{essdef}
+
+\begin{essthm}[2]{Cutting the range}{lebesgue-integral:lem:dyadic}
+Let $f\colon X\to[0,\infty]$ be a measurable function on a measurable space. The
+functions
+\[
+  s_n=\min\bigl(n,\ 2^{-n}\lfloor2^nf\rfloor\bigr),\qquad n=1,2,\dots,
+\]
+are simple, increase with $n$ and converge to $f$ at every point, with
+$0\le f-s_n\le2^{-n}$ where $f\le n$.
+
+\inwords{$s_n$ rounds $f$ down to a multiple of $2^{-n}$, and cuts it at the
+height $n$.}
+
+\emph{Example.} Where $f=5.3$, $s_1,\dots,s_5$ are $1,\dots,5$, and
+$s_6=\frac{339}{64}\approx5.297$.
 \end{essthm}
 
+\Needspace{9\baselineskip}
 \begin{essthm}[3]{Monotone convergence}{lebesgue-integral:thm:mct}
-On a measure space $(X,\mathcal M,\mu)$, if $f_n\colon X\to[0,\infty]$ are
-measurable and increase to $f$, then $\int
-f\dd\mu=\lim_n\int f_n\dd\mu$. Consequently the integral is additive and
-positively homogeneous on measurable functions with values in
-$[0,\infty]$, $\int\sum_nf_n=\sum_n\int f_n$ for such $f_n$, and
-$A\mapsto\int_Af\dd\mu$ is a measure (\bk{lebesgue-integral:cor:additive}).
+Let $(X,\mathcal M,\mu)$ be a measure space and let $f_n\colon X\to[0,\infty]$
+be measurable with $f_1\le f_2\le\cdots$ Let $f=\lim_nf_n$. Then
+\[
+  \int f\dd\mu=\lim_{n\to\infty}\int f_n\dd\mu .
+\]
+Both sides may be $\infty$; no bound is asked.
 \end{essthm}
 
-\begin{essproof}[3]{leave room with a factor $c<1$}{lebesgue-integral:thm:mct}
-The setting is that of \bk{lebesgue-integral:thm:mct}.
-\emph{Step 1.} The integrals increase to a limit $\ell\le\int f$.
-\emph{Step 2.} For the converse it suffices to show $\ell\ge\int s$ for a
-simple $s=\sum_ia_i1_{A_i}\le f$. Fix $0<c<1$ and $E_n=\{f_n\ge cs\}$:
-measurable,
-increasing, and covering $X$, because $cs<f$ where $s>0$.
-\emph{Step 3.} $\int f_n\ge\int cs1_{E_n}=c\sum_ia_i\mu(A_i\cap E_n)\to
-c\int s$, by the continuity of measures.
-\emph{Step 4.} Let $c\to1$, then take the supremum over $s$.
+\begin{essproof}[2]{leave room with a factor $c<1$}{lebesgue-integral:thm:mct}
+On a measure space let the measurable functions $f_n\ge0$ increase to $f$. We
+show $\int f\dd\mu=\lim_n\int f_n\dd\mu$.
+
+\emph{Step 1: one inequality.} The integrals $\int f_n$ increase and are at most
+$\int f$. So they have a limit $\ell\le\int f$.
+
+\emph{Step 2: what remains.} Since $\int f$ is the supremum of the $\int s$ for
+simple $s\le f$, it is enough to show $\ell\ge\int s$ for one such
+$s=\sum_ia_i1_{A_i}$. Fix a number $c$ with $0<c<1$.
+
+\emph{Step 3: where $f_n$ has passed $cs$.} Let $E_n=\{f_n\ge cs\}$. These
+measurable sets increase, and their union is $X$: where $s>0$, $cs<s\le f$, so
+$f_n\ge cs$ for $n$ large.
+
+\emph{Step 4: the limit.} Since $f_n\ge cs1_{E_n}$,
+\[
+  \int f_n\dd\mu\ge c\sum_ia_i\,\mu(A_i\cap E_n)\ \longrightarrow\
+  c\sum_ia_i\,\mu(A_i)=c\int s\dd\mu ,
+\]
+by the continuity of measures. So $\ell\ge c\int s\dd\mu$.
+
+\emph{Step 5: conclusion.} Let $c\to1$, then take the supremum over $s$:
+$\ell\ge\int f\dd\mu$.
 \end{essproof}
 
-\begin{essex}[3]{Sums are integrals}{lebesgue-integral:ex:sums}
-$\int f\dd\delta_a=f(a)$; for an empirical measure $\int f\dd\hat
-P_N=\frac1N\sum_if(z_i)$, the average over the data set: the training loss is
-an integral against $\hat P_N$. For measurable $f\ge0$ and a sum of
-finitely or countably many measures $\nu=\sum_kc_k\mu_k$ on the same
-$\sigma$-algebra, with $c_k\ge0$, $\int f\dd\nu=\sum_kc_k\int
-f\dd\mu_k$ (\bk{lebesgue-integral:lem:measures}).
+\begin{essthm}[2]{Sums, series and densities}{lebesgue-integral:cor:additive}
+Let $(X,\mathcal M,\mu)$ be a measure space, let $f,g,f_1,f_2,\dots$ be
+measurable functions $X\to[0,\infty]$, and $c\ge0$.
+\begin{enumerate}
+  \item $\int(f+g)\dd\mu=\int f\dd\mu+\int g\dd\mu$ and $\int cf\dd\mu=c\int
+        f\dd\mu$.
+  \item A series of non-negative functions is integrated term by term:
+        \[
+          \int\sum_nf_n\dd\mu=\sum_n\int f_n\dd\mu .
+        \]
+  \item $\nu(A)=\int_Af\dd\mu$ defines a measure on $\mathcal M$.
+\end{enumerate}
+\emph{Example} (\exr{lebesgue-integral:exr:3}). For $x>0$,
+$\frac x{e^x-1}=\sum_{n\ge1}xe^{-nx}$, so $\int_0^\infty\frac x{e^x-1}\dd
+x=\sum_{n\ge1}\frac1{n^2}$.
+\end{essthm}
+
+\Needspace{13\baselineskip}
+\begin{essthm}[1]{Combining and restricting
+measures}{lebesgue-integral:lem:measures} Let $\mu,\mu_1,\mu_2,\dots$ be
+measures on the same $\sigma$-algebra $\mathcal M$ of subsets of $X$, $c_k\ge0$,
+and $f\colon X\to[0,\infty]$ measurable.
+\begin{enumerate}
+  \item A finite or countable sum $\nu=\sum_kc_k\mu_k$ is a measure, and
+        $\int f\dd\nu=\sum_kc_k\int f\dd\mu_k$.
+  \item If $\nu(A)\le\rho(A)$ for every $A\in\mathcal M$, for two measures $\nu$
+        and $\rho$, then $\int f\dd\nu\le\int f\dd\rho$.
+  \item For $B\in\mathcal M$, $\mu_B(A)=\mu(A\cap B)$ is a measure, and
+        $\int f\dd\mu_B=\int_Bf\dd\mu$.
+\end{enumerate}
+The formula of (1) also holds for a real function $f$ with
+$\int\abs f\dd\nu<\infty$, with the sum over the $k$ with $c_k>0$
+(\bk{lebesgue-integral:cor:combination}).
+\end{essthm}
+
+\begin{essex}[2]{Sums and averages are integrals}{lebesgue-integral:ex:sums}
+Let $f\ge0$ be measurable.
+\begin{itemize}
+  \item \emph{Dirac measure:} $\int f\dd\delta_a=f(a)$.
+  \item \emph{Empirical measure} of a sample $x_1,\dots,x_N$, $\hat
+        P_N=\frac1N\sum_i\delta_{x_i}$:
+        \[
+          \int f\dd\hat P_N=\frac1N\sum_{i=1}^Nf(x_i) ,
+        \]
+        the average over the data set. A training loss is such an integral.
+  \item \emph{Counting measure} on $\N$: $\int f\dd\mu=\sum_kf(k)$. So a double
+        series of non-negative numbers may be summed in either order.
+\end{itemize}
+The three formulas also hold for real $f$ that are integrable.
 \end{essex}
 
 \begin{essthm}[3]{Markov's inequality}{lebesgue-integral:prop:markov}
-On a measure space $(X,\mathcal M,\mu)$, for measurable
-$f\colon X\to[0,\infty]$ and $c>0$,
-$\mu\{f\ge c\}\le\frac1c\int f\dd\mu$. Hence $\int f\dd\mu=0$ if and only if
-$f=0$ almost everywhere (outside a null set, \bk{lebesgue-integral:def:ae}), and
-$\int f\dd\mu<\infty$ implies $f<\infty$ almost everywhere.
+Let $(X,\mathcal M,\mu)$ be a measure space, $f\colon X\to[0,\infty]$ measurable
+and $c>0$. Then
+\[
+  \mu\{f\ge c\}\le\frac1c\int f\dd\mu ,
+\]
+because $c1_{\{f\ge c\}}\le f$. Consequently
+\begin{itemize}
+  \item $\int f\dd\mu=0$ if and only if $f=0$ outside a null set;
+  \item if $\int f\dd\mu<\infty$, then $f<\infty$ outside a null set.
+\end{itemize}
+\emph{Example.} If the average loss of a model is $1$ and the losses are
+non-negative, at most $10\,\%$ of the examples have a loss of $10$ or more.
 \end{essthm}
 
+\Needspace{18\baselineskip}
+\esssection{Integrable functions}
+
 \begin{essdef}[3]{Integrable function}{lebesgue-integral:def:integrable}
-On a measure space $(X,\mathcal M,\mu)$, a measurable $f\colon X\to\R$ is
-integrable if $\int\abs f\dd\mu<\infty$,
-and then $\int f=\int f^+-\int f^-$; a vector-valued function is
-integrable if its components are. Integrable functions form a vector space
-on which the integral is linear and monotone, with
-$\abs{\int f}\le\int\abs f$ (\bk{lebesgue-integral:thm:linear}). If $g$ is
-measurable and $g=f$
-almost everywhere, $g$ is integrable with the same integral
-(\bk{lebesgue-integral:prop:ae}).
+Let $(X,\mathcal M,\mu)$ be a measure space. A measurable function $f\colon
+X\to\R$ is \emph{integrable} if $\int\abs f\dd\mu<\infty$. Its integral is
+\[
+  \int f\dd\mu=\int f^+\dd\mu-\int f^-\dd\mu,\qquad
+  f^+=\max(f,0),\quad f^-=\max(-f,0) .
+\]
+A function with values in a finite-dimensional vector space is integrable if its
+components in a basis are, and it is integrated component by component.
+
+On a probability space $(\Omega,\mathcal F,P)$ the integral of a random variable
+$Z$ is its \emph{expectation} $\E[Z]=\int Z\dd P$.
+
+\emph{Example.} For $f(x)=1-x$ on $[0,3]$, $\int f^+=\frac12$ and $\int f^-=2$:
+$\int f=-\frac32$ and $\int\abs f=\frac52$.
 \end{essdef}
 
-\esssection{Limits}
+\begin{essthm}[2]{Linearity and order}{lebesgue-integral:thm:linear}
+On a measure space $(X,\mathcal M,\mu)$ the integrable real functions form a
+vector space, on which the integral is linear. For integrable $f$ and $g$,
+\[
+  f\le g\ \Longrightarrow\ \int f\dd\mu\le\int g\dd\mu,\qquad
+  \Bigl|\int f\dd\mu\Bigr|\le\int\abs f\dd\mu .
+\]
+\end{essthm}
 
-\begin{essthm}[3]{Fatou's lemma}{lebesgue-integral:thm:fatou}
-On a measure space $(X,\mathcal M,\mu)$, for measurable
-$f_n\colon X\to[0,\infty]$,
-$\int\liminf_nf_n\dd\mu\le\liminf_n\int f_n\dd\mu$.
+\begin{essthm}[1]{Vector-valued integrals}{lebesgue-integral:prop:vector}
+Let $f$ be a function on a measure space with values in a finite-dimensional
+vector space $V$, whose components in one basis are integrable. Its components
+in every basis are integrable, and the vector $\int f\dd\mu\in V$ does not
+depend on the basis. For every linear map $A\colon V\to W$ into a
+finite-dimensional space,
+\[
+  \int Af\dd\mu=A\int f\dd\mu .
+\]
+\emph{Example.} $f(x)=(x,x^2)$ on $[0,1]$ has the integral $(\frac12,\frac13)$.
+\end{essthm}
+
+\begin{essthm}[1]{Mean of a random point}{lebesgue-integral:prop:mean-point}
+Let $\Aff$ be a finite-dimensional affine space with direction $V$, $(\Omega,
+\mathcal F,P)$ a probability space and $Z\colon\Omega\to\Aff$ a map such that
+$Z-o\colon\Omega\to V$ is integrable for one point $o\in\Aff$. Then $Z-q$ is
+integrable for every point $q\in\Aff$, and the point
+\[
+  \E[Z]=o+\int(Z-o)\dd P
+\]
+does not depend on $o$. For every affine map $g$ from $\Aff$ to a
+finite-dimensional affine space, $\E[g(Z)]=g(\E[Z])$.
+
+\emph{Example} (book, p.~\pageref*{book-lebesgue-integral:exs:mean-point}). If
+$Z$ takes the values $(0,0)$, $(4,0)$, $(0,4)$ with probabilities $\frac12$,
+$\frac14$, $\frac14$, then $\E[Z]=(1,1)$, from every origin. With three masses
+$1$ the result would depend on the origin: the total mass must be $1$, like the
+weights of a combination of points.
+\end{essthm}
+
+\begin{essdef}[2]{Almost everywhere}{lebesgue-integral:def:ae}
+Let $(X,\mathcal M,\mu)$ be a measure space. A property of the points of $X$
+holds \emph{almost everywhere} if it holds outside a null set, that is, outside
+a measurable set of measure $0$. On a probability space one says \emph{almost
+surely}.
+
+\emph{Example.} The indicator of the rationals is $0$ almost everywhere for
+Lebesgue measure. For the counting measure, ``almost everywhere'' means
+``everywhere''.
+\end{essdef}
+
+\begin{essthm}[2]{Changing a function on a null set}{lebesgue-integral:prop:ae}
+Let $f$ be an integrable function on a measure space, and $g$ a measurable
+function equal to $f$ almost everywhere. Then $g$ is integrable and
+\[
+  \int g\dd\mu=\int f\dd\mu .
+\]
+So a function that is defined only outside a null set may be given the value $0$
+there.
+\end{essthm}
+
+\esssection{Limits under the integral sign}
+
+\begin{essthm}[2]{Fatou's lemma}{lebesgue-integral:thm:fatou}
+Let $(X,\mathcal M,\mu)$ be a measure space and let $f_n\colon X\to[0,\infty]$
+be measurable. Then
+\[
+  \int\liminf_{n\to\infty}f_n\dd\mu\le\liminf_{n\to\infty}\int f_n\dd\mu .
+\]
+\inwords{mass can be lost in a limit, not gained.}
+
+\emph{Why.} The functions $g_n=\inf_{k\ge n}f_k$ increase to $\liminf_nf_n$, and
+$\int g_n\le\int f_n$; apply monotone convergence to the $g_n$.
 \end{essthm}
 
 \begin{essthm}[3]{Dominated convergence}{lebesgue-integral:thm:dct}
-On a measure space $(X,\mathcal M,\mu)$, let $f_n$ be measurable and
-$f_n\to f$ almost everywhere, with $f$ measurable. If $\abs{f_n}\le g$ almost everywhere for an integrable $g$,
-then $f$ is integrable, $\int\abs{f_n-f}\dd\mu\to0$ and
-$\int f_n\dd\mu\to\int f\dd\mu$. If $\sum_n\int\abs{f_n}<\infty$, then
-$\sum_nf_n$ converges almost everywhere, is integrable, and may be
-integrated term by term (\bk{lebesgue-integral:cor:series}).
+Let $(X,\mathcal M,\mu)$ be a measure space, and let $f_n\colon X\to\R$ be
+measurable functions that converge almost everywhere to a measurable function
+$f$. Suppose that there is one integrable function $g$, independent of $n$, with
+\[
+  \abs{f_n}\le g\quad\text{almost everywhere, for every }n .
+\]
+Then $f$ is integrable, and
+\[
+  \int\abs{f_n-f}\dd\mu\to0,\qquad\int f_n\dd\mu\to\int f\dd\mu .
+\]
+\emph{Example.} $\int_0^\infty e^{-x}\cos(x/n)\dd x\to\int_0^\infty e^{-x}\dd
+x=1$, with $g(x)=e^{-x}$.
 \end{essthm}
 
-\begin{essproof}[3]{Fatou applied to $2g-\abs{f_n-f}$}{lebesgue-integral:thm:dct}
-The setting is that of \bk{lebesgue-integral:thm:dct}.
-\emph{Step 1.} Changing the functions on a null set, assume $f_n\to f$ and
-$\abs{f_n}\le g$ everywhere; then $\abs f\le g$, so $f$ is integrable.
-\emph{Step 2.} $h_n=2g-\abs{f_n-f}\ge0$ tends to $2g$. Fatou's lemma gives
-$\int2g\le\int2g-\limsup_n\int\abs{f_n-f}$.
-\emph{Step 3.} $\int2g$ is finite, so $\int\abs{f_n-f}\to0$, and
-$\abs{\int f_n-\int f}\le\int\abs{f_n-f}$.
+\Needspace{17\baselineskip}
+\begin{essproof}[2]{Fatou's lemma for
+$2g-\abs{f_n-f}$}{lebesgue-integral:thm:dct}
+On a measure space let $f_n\to f$ almost everywhere and $\abs{f_n}\le g$ almost
+everywhere, with $g$ integrable and all functions measurable. We show
+$\int\abs{f_n-f}\dd\mu\to0$ and $\int f_n\dd\mu\to\int f\dd\mu$.
+
+\emph{Step 1: remove the null sets.} The exceptional sets are countably many
+null sets; their union is null. Replace all functions by $0$ on it: no integral
+changes, and the hypotheses now hold everywhere.
+
+\emph{Step 2: $f$ is integrable,} because $\abs f\le g$ in the limit.
+
+\emph{Step 3: Fatou's lemma.} The functions $h_n=2g-\abs{f_n-f}$ are
+non-negative and tend to $2g$. So
+\[
+  \int2g\dd\mu\le\liminf_n\int h_n\dd\mu
+  =\int2g\dd\mu-\limsup_n\int\abs{f_n-f}\dd\mu .
+\]
+
+\emph{Step 4: conclusion.} The number $\int2g\dd\mu$ is finite and can be
+subtracted: $\limsup_n\int\abs{f_n-f}\dd\mu\le0$. Finally
+$\bigl|\int f_n\dd\mu-\int f\dd\mu\bigr|\le\int\abs{f_n-f}\dd\mu\to0$.
 \end{essproof}
 
-\begin{essthm}[3]{Riemann and Lebesgue}{lebesgue-integral:thm:riemann}
-A continuous function on $[a,b]$ is Lebesgue integrable with integral its
-Riemann integral; for continuous $f\ge0$ on $[a,\infty)$,
-$\int_{[a,\infty)}f\dd\lambda=\lim_{b\to\infty}\int_a^bf(x)\dd x$.
+\begin{essex}[2]{Three ways to lose mass}{lebesgue-integral:box:mass}
+On $\R$ with Lebesgue measure, each of the sequences
+\[
+  1_{[n,n+1)},\qquad n\,1_{(0,1/n)},\qquad\tfrac1n\,1_{[0,n)}
+\]
+tends to $0$ at every point, while all its integrals are $1$. The mass escapes
+to infinity, concentrates at a point, or spreads out.
+
+Fatou's inequality is strict here, $0<1$, and no integrable function dominates
+the sequence.
+\end{essex}
+
+\begin{essthm}[2]{Term-by-term integration}{lebesgue-integral:cor:series}
+Let $f_1,f_2,\dots$ be measurable real functions on a measure space with
+$\sum_n\int\abs{f_n}\dd\mu<\infty$. Then the series $\sum_nf_n$ converges almost
+everywhere, its sum is integrable, and
+\[
+  \int\sum_nf_n\dd\mu=\sum_n\int f_n\dd\mu .
+\]
+\emph{Example} (\bk{lebesgue-integral:ex:series}). Integrating
+$\frac1{1-x/2}=\sum_{k\ge0}(x/2)^k$ over $[0,1]$ gives $\sum_{m\ge1}\frac1{m2^m}
+=\log2$.
 \end{essthm}
 
-\begin{essmethod}[3]{pass to the limit under an integral}
-Let $f_n$ be measurable functions on a measure space, converging almost
-everywhere to $f$.
+\begin{essmethod}[2]{pass to the limit under an integral}
+Input: measurable functions $f_n$ on a measure space that converge almost
+everywhere to $f$. Goal: $\int f_n\dd\mu\to\int f\dd\mu$.
 \begin{steps}
-  \item If the $f_n$ are non-negative and increase to $f$, use monotone
-        convergence (\bk{lebesgue-integral:thm:mct}); the limit may be
-        $\infty$.
-  \item Otherwise find one integrable $g$, independent of $n$, with
+  \item If the $f_n$ are non-negative and increase, use monotone convergence
+        (\bk{lebesgue-integral:thm:mct}). The limit may be $\infty$.
+  \item Otherwise look for one integrable $g$, independent of $n$, with
         $\abs{f_n}\le g$ almost everywhere, and use dominated convergence
         (\bk{lebesgue-integral:thm:dct}).
-  \item If neither applies, Fatou's lemma still gives
-        $\int\liminf_nf_n\le\liminf_n\int f_n$ for $f_n\ge0$
-        (\bk{lebesgue-integral:thm:fatou}), and the limit of the integrals
-        may differ from the integral of the limit.
+  \item If neither applies and $f_n\ge0$, Fatou's lemma still gives
+        $\int f\dd\mu\le\liminf_n\int f_n\dd\mu$
+        (\bk{lebesgue-integral:thm:fatou}). The inequality can be strict.
 \end{steps}
-$f_n(x)=(1-x/n)^n1_{[0,n]}(x)$ tends to $e^{-x}$ with $0\le f_n\le e^{-x}$,
-so $\int_0^n(1-x/n)^n\dd x\to1$ (\exr{lebesgue-integral:exr:5}); for
-$f_n=n1_{(0,1/n)}$ on $(0,1)$ the integrals are $1$ and the limit is $0$
-(\exr{lebesgue-integral:exr:4}).
+\emph{Example} (\exr{lebesgue-integral:exr:5}). The functions
+$f_n(x)=(1-\frac xn)^n1_{[0,n]}(x)$ on $[0,\infty)$ tend to $e^{-x}$, and $0\le
+f_n(x)\le e^{-x}$ because $1-u\le e^{-u}$. Therefore $\int_0^n(1-\frac xn)^n\dd
+x\to1$.
 \end{essmethod}
 
-\Needspace{18\baselineskip}
-\esssection{Integrals depending on a parameter}
+\begin{essthm}[2]{Riemann and Lebesgue integrals}{lebesgue-integral:thm:riemann}
+A continuous function on $[a,b]$ is integrable for Lebesgue measure, and its
+integral is its Riemann integral.
 
-\begin{essthm}[3]{Differentiation under the integral sign}{lebesgue-integral:thm:differentiation}
-Let $(X,\mathcal M,\mu)$ be a measure space, $U$ open in a finite-dimensional
-normed space, $f\colon X\times U\to\R$
-with $x\mapsto f(x,\theta)$ integrable for every $\theta$, and $F(\theta)=\int
-f(x,\theta)\dd\mu(x)$. If, for almost every $x$, $\theta\mapsto f(x,\theta)$
-is continuous at $\theta_0$ and $\abs{f(x,\theta)}\le g(x)$ for all $\theta\in
-U$ with $g$ integrable, $F$ is continuous at $\theta_0$
-(\bk{lebesgue-integral:thm:continuity}). If there is an integrable $g$ such
-that, for almost every $x$, $\abs{f(x,\theta)-f(x,\theta_0)}\le
-g(x)\norm{\theta-\theta_0}$ for all $\theta\in U$ and $f(x,\cdot)$ is
-differentiable at $\theta_0$, then $F$ is differentiable at $\theta_0$ with
-$\dd F(\theta_0)h=\int\dd_\theta f(x,\theta_0)h\dd\mu(x)$. In particular, if
-for almost every $x$, $f(x,\cdot)$ is $C^1$ on an open ball $B\subset U$ with
-$\norm{\dd_\theta f(x,\theta)}\le g(x)$ for all $\theta\in B$, $g$
-integrable, then $F$ is $C^1$ on $B$ and $\dd F(\theta)=\int\dd_\theta
-f(x,\theta)\dd\mu(x)$ (\bk{lebesgue-integral:cor:c1}).
+For a continuous $f\ge0$ on $[a,\infty)$,
+\[
+  \int_{[a,\infty)}f\dd\lambda=\lim_{b\to\infty}\int_a^bf(x)\dd x\in[0,\infty] .
+\]
+So the fundamental theorem of calculus remains the way to compute such
+integrals.
 \end{essthm}
 
-\begin{essthm}[2]{Exponential families}{lebesgue-integral:lem:expfam}
-If $\int \rho_0\,e^{\theta^\top T}\dd\nu<\infty$ for every $\theta$ in an open
-set
-$\Theta\subset\R^d$ and $f$ is bounded measurable, then
-$Z_f(\theta)=\int f\,\rho_0\,e^{\theta^\top T}\dd\nu$ is $C^\infty$ on $\Theta$,
-with
-$\partial^\alpha Z_f=\int f\,T^\alpha \rho_0\,e^{\theta^\top T}\dd\nu$; here
-$\rho_0\ge0$ and $T$, with values in $\R^d$, are measurable. The reason: for
-$\theta$ near
-$\theta_0$, $\abs{T^\alpha}e^{\theta^\top T}$ is bounded by a constant times a
-finite sum of
-exponentials $e^{\eta^\top T}$ with $\eta\in\Theta$. So exponential
-families satisfy the assumptions of \bk{lebesgue-integral:rem:regular}.
+\begin{essex}[2]{$\frac{\sin x}x$ is not
+integrable}{lebesgue-integral:pit:sinc}
+The Lebesgue integral is an absolute integral: $f$ is integrable only if
+$\int\abs f\dd\mu<\infty$.
+
+For $f(x)=\frac{\sin x}x$ on $(0,\infty)$ the limit
+\[
+  \lim_{b\to\infty}\int_0^b\frac{\sin x}x\dd x
+\]
+exists: the integrals over the intervals $[k\pi,(k+1)\pi]$ alternate in sign and
+decrease to $0$ in absolute value. But the absolute values of these integrals
+are at least $\frac1{3(k+1)}$, so $\int_{(0,\infty)}\abs f\dd\lambda=\infty$:
+$f$ is not integrable on $(0,\infty)$.
+\end{essex}
+
+\esssection{Integrals that depend on a parameter}
+
+\begin{essthm}[1]{Continuity in a parameter}{lebesgue-integral:thm:continuity}
+Let $(X,\mathcal M,\mu)$ be a measure space, $U$ an open subset of a
+finite-dimensional normed space, $\theta_0\in U$, and $f\colon X\times U\to\R$
+with $x\mapsto f(x,\theta)$ integrable for every $\theta\in U$. Suppose that
+there is an integrable $g$ such that, for almost every $x$,
+\begin{itemize}
+  \item $\theta\mapsto f(x,\theta)$ is continuous at $\theta_0$;
+  \item $\abs{f(x,\theta)}\le g(x)$ for all $\theta\in U$.
+\end{itemize}
+Then $F(\theta)=\int f(x,\theta)\dd\mu(x)$ is continuous at $\theta_0$.
 \end{essthm}
+
+\begin{essthm}[2]{Differentiation at one
+point}{lebesgue-integral:thm:differentiation} Let $(X,\mathcal M,\mu)$ be a
+measure space, $U$ an open subset of a finite-dimensional normed space $V$,
+$\theta_0\in U$, and $f\colon X\times U\to\R$ with $x\mapsto f(x,\theta)$
+integrable for every $\theta\in U$. Suppose that there is an integrable $g$ such
+that, for almost every $x$,
+\begin{enumerate}
+  \item $\abs{f(x,\theta)-f(x,\theta_0)}\le g(x)\norm{\theta-\theta_0}$ for all
+        $\theta\in U$;
+  \item $\theta\mapsto f(x,\theta)$ is differentiable at $\theta_0$.
+\end{enumerate}
+Then $F(\theta)=\int f(x,\theta)\dd\mu(x)$ is differentiable at $\theta_0$, and
+for every $h\in V$
+\[
+  \dd F(\theta_0)h=\int\dd_\theta f(x,\theta_0)h\dd\mu(x) .
+\]
+Differentiability at $\theta_0$ is needed for almost every $x$ only; the bound
+(1) excludes the functions that jump.
+\end{essthm}
+
+\begin{essproof}[2]{dominate the
+remainders}{lebesgue-integral:thm:differentiation} Let $F(\theta)=\int
+f(x,\theta)\dd\mu(x)$ on an open subset $U$ of a normed space of finite
+dimension. For almost every $x$ let $f(x,\cdot)$ be differentiable at $\theta_0$
+and $\abs{f(x,\theta)-f(x,\theta_0)}\le g(x)\norm{\theta-\theta_0}$ for
+$\theta\in U$, with $g$ integrable.
+
+\emph{Step 1: a bound on the differentials.} Divide the bound for
+$\theta=\theta_0+th$ by $t>0$ and let $t\to0$: $\abs{\dd_\theta
+f(x,\theta_0)h}\le g(x)\norm h$.
+
+\emph{Step 2: the candidate.} So $\Lambda h=\int\dd_\theta
+f(x,\theta_0)h\dd\mu(x)$ is defined, and it is linear in $h$.
+
+\emph{Step 3: the remainder.} Let $h_n\to0$, $h_n\ne0$, and
+\[
+  r_n(x)=\frac{f(x,\theta_0+h_n)-f(x,\theta_0)-\dd_\theta f(x,\theta_0)h_n}
+  {\norm{h_n}} .
+\]
+For almost every $x$, $r_n(x)\to0$, by the differentiability at $\theta_0$, and
+$\abs{r_n(x)}\le2g(x)$, by the bound and Step 1.
+
+\emph{Step 4: dominated convergence.}
+\[
+  \frac{F(\theta_0+h_n)-F(\theta_0)-\Lambda h_n}{\norm{h_n}}=\int r_n\dd\mu\to0 .
+\]
+Therefore $F$ is differentiable at $\theta_0$ with $\dd F(\theta_0)=\Lambda$.
+\end{essproof}
+
+\begin{essthm}[3]{Differentiation under the integral
+sign}{lebesgue-integral:cor:c1} Let $(X,\mathcal M,\mu)$ be a measure space, $U$
+an open subset of a finite-dimensional normed space, $B\subset U$ an open ball,
+and $f\colon X\times U\to\R$ with $x\mapsto f(x,\theta)$ integrable for every
+$\theta\in U$. Suppose that there is an integrable $g$ such that, for almost
+every $x$,
+\begin{itemize}
+  \item $\theta\mapsto f(x,\theta)$ is of class $C^1$ on $B$;
+  \item $\norm{\dd_\theta f(x,\theta)}\le g(x)$ for all $\theta\in B$.
+\end{itemize}
+Then $F(\theta)=\int f(x,\theta)\dd\mu(x)$ is of class $C^1$ on $B$, and
+\[
+  \dd F(\theta)=\int\dd_\theta f(x,\theta)\dd\mu(x)\qquad(\theta\in B) .
+\]
+The bound $g$ must not depend on $\theta$, but it may depend on the ball $B$:
+differentiability is a local property.
+\end{essthm}
+
+\begin{essex}[2]{A bound on each ball is enough}{lebesgue-integral:ex:laplace}
+For $\theta>0$ let $F(\theta)=\int_0^\infty e^{-\theta x}\dd x=\frac1\theta$.
+The derivative of the integrand is $-xe^{-\theta x}$.
+
+\emph{No global bound:} $\sup_{\theta>0}xe^{-\theta x}=x$ is not integrable.
+
+\emph{A local bound:} for $\theta$ in the ball $(a,3a)$, $a>0$, $xe^{-\theta
+x}\le xe^{-ax}$, which is integrable. So $F'(\theta)=-\int_0^\infty xe^{-\theta
+x}\dd x$ for every $\theta>0$, that is,
+\[
+  \int_0^\infty xe^{-\theta x}\dd x=\frac1{\theta^2},\qquad\text{and by induction}
+  \qquad\int_0^\infty x^ke^{-\theta x}\dd x=\frac{k!}{\theta^{k+1}}\quad(k\ge0) .
+\]
+\end{essex}
+
+\begin{essex}[1]{The characteristic function of a
+Gaussian}{lebesgue-integral:ex:gausscos}
+Let $X$ be a centred Gaussian variable of variance $\sigma^2>0$, with density
+$\phi(x)=e^{-x^2/(2\sigma^2)}/(\sigma\sqrt{2\pi})$, and
+$m(a)=\int_\R\cos(ax)\phi(x)\dd x$ for $a\in\R$.
+
+\emph{Differentiate:} $\abs{x\sin(ax)}\phi(x)\le\abs x\phi(x)$, which is
+integrable, so $m'(a)=-\int_\R x\sin(ax)\phi(x)\dd x$.
+
+\emph{Integrate by parts,} with $\phi'(x)=-\frac x{\sigma^2}\phi(x)$:
+$m'(a)=-\sigma^2a\,m(a)$, and $m(0)=1$. Therefore
+\[
+  \E[\cos(aX)]=e^{-\sigma^2a^2/2}=\E[e^{iaX}] ,
+\]
+where the second equality holds because $\sin(ax)\phi(x)$ is odd.
+\end{essex}
+
+\begin{essthm}[1]{Exponential families}{lebesgue-integral:lem:expfam}
+Let $\nu$ be a measure on $\mathcal Y$, let $T\colon\mathcal Y\to\R^d$ and
+$\rho_0\colon\mathcal Y\to[0,\infty)$ be measurable, and let $\Theta\subset\R^d$
+be an open set with $\int\rho_0\,e^{\theta^\top T}\dd\nu<\infty$ for every
+$\theta\in\Theta$. For every bounded measurable $f$ on $\mathcal Y$,
+\[
+  Z_f(\theta)=\int f\,\rho_0\,e^{\theta^\top T}\dd\nu
+\]
+is of class $C^\infty$ on $\Theta$, and it may be differentiated under the
+integral sign any number of times: $\partial^\alpha Z_f(\theta)=\int
+f\,T^\alpha\rho_0\,e^{\theta^\top T}\dd\nu$, where
+$T^\alpha=T_1^{\alpha_1}\cdots T_d^{\alpha_d}$.
+
+\emph{Why.} For $\theta$ near $\theta_0$, $\abs{T^\alpha}e^{\theta^\top T}$ is
+at most a constant times a finite sum of exponentials $e^{\eta^\top T}$ with
+$\eta\in\Theta$.
+
+So the differentiations under the integral sign assumed in Chapter~%
+\bk{ch:natural-gradient} are justified for the exponential families
+$\rho(y;\theta)=\rho_0(y)e^{\theta^\top T(y)-A(\theta)}$.
+\end{essthm}
+
+\esssection{Push-forwards and expectations}
 
 \begin{essthm}[3]{Transfer}{lebesgue-integral:thm:transfer}
-For a measure $\mu$ on $X$, a measurable $f\colon X\to Y$ and a measurable
+Let $\mu$ be a measure on $X$, $f\colon X\to Y$ a measurable map and
+$f_\#\mu(B)=\mu(f^{-1}(B))$ the push-forward of $\mu$. For every measurable
 $g\colon Y\to[0,\infty]$,
-$\int_Yg\dd(f_\#\mu)=\int_Xg\circ f\dd\mu$; a real measurable $g$ is
-integrable for
-$f_\#\mu$ if and only if $g\circ f$ is for $\mu$, and the formula then holds.
-So $\mathbb E[g(Z)]=\int g\dd P_Z$ for a random variable $Z$ of law $P_Z$.
+\[
+  \int_Yg\dd(f_\#\mu)=\int_Xg\circ f\dd\mu .
+\]
+A measurable $g\colon Y\to\R$ is integrable for $f_\#\mu$ if and only if $g\circ
+f$ is integrable for $\mu$, and the formula then holds.
+
+\emph{Expectations.} For a random variable $Z$ of law $P_Z$, $\E[g(Z)]=\int g\dd
+P_Z$: an expectation is computed from the law. For the total $Z$ of two dice,
+$\E[Z]=\sum_{z=2}^{12}z\,P_Z(\{z\})=7$, a sum of $11$ terms instead of $36$.
 \end{essthm}
 
-\begin{essex}[3]{Two estimators of a gradient}{lebesgue-integral:par:estimators}
-For $L(\theta)=\mathbb E_{z\sim P_\theta}[\ell(z)]$: if
-$P_\theta=(g_\theta)_\#\pi$ for a fixed $\pi$ (reparametrization) and
-$\theta\mapsto\ell(g_\theta(\varepsilon))$ satisfies the hypotheses of
-\bk{lebesgue-integral:thm:differentiation}, with $\ell$ and
-$\theta\mapsto g_\theta(\varepsilon)$ differentiable at the points used,
-transfer, differentiation and the chain rule give
-$\dd L(\theta)=\mathbb E_\varepsilon[\dd\ell(g_\theta(\varepsilon))\circ
-D_\theta g_\theta(\varepsilon)]$; if $P_\theta$ has density $\rho$ with
-respect to a fixed $\nu$ (score function) and $\ell\,\dd_\theta\rho$ is
-dominated as in \bk{lebesgue-integral:cor:c1}, $\dd L(\theta)=\mathbb E_{z\sim
-P_\theta}[\ell(z)\dd_\theta\log\rho(z;\theta)]$. The first needs $\ell$
-differentiable along the path; the second needs no regularity of $\ell$, only
-the domination (\exr{lebesgue-integral:exr:8}, \exr{lebesgue-integral:exr:9}).
-\end{essex}
+\Needspace{14\baselineskip}
+\begin{essproof}[2]{from indicators to integrable
+functions}{lebesgue-integral:thm:transfer}
+Let $\mu$ be a measure on $X$ and $f\colon X\to Y$ measurable. We show $\int
+g\dd(f_\#\mu)=\int g\circ f\dd\mu$ for more and more general $g$ on $Y$. Most
+identities between integrals are proved along these four steps.
+
+\emph{Step 1: indicators.} For $g=1_B$, $g\circ f=1_{f^{-1}(B)}$, and both sides
+are $\mu(f^{-1}(B))$.
+
+\emph{Step 2: simple functions.} Both sides are linear in $g$.
+
+\emph{Step 3: non-negative functions.} Choose simple $s_n$ increasing to $g$.
+Then $s_n\circ f$ increases to $g\circ f$; apply monotone convergence to both
+sides.
+
+\emph{Step 4: integrable functions.} Step 3 for $\abs g$ shows that $g$ is
+integrable for $f_\#\mu$ exactly when $g\circ f$ is integrable for $\mu$. Apply
+Step 3 to $g^+$ and $g^-$ and subtract.
+\end{essproof}
+
+\begin{essthm}[2]{Gradient of an expectation by
+reparametrization}{lebesgue-integral:par:estimators} Let $L(\theta)=\E_{z\sim
+P_\theta}[\ell(z)]$, where $P_\theta=(g_\theta)_\#\pi$ is the push-forward of a
+fixed probability measure $\pi$, for instance $z=\mu+\sigma\varepsilon$ with
+$\varepsilon$ standard Gaussian. By the transfer theorem
+$L(\theta)=\E_{\varepsilon\sim\pi}[\ell(g_\theta(\varepsilon))]$.
+
+Suppose that $\theta\mapsto\ell(g_\theta(\varepsilon))$ satisfies the hypotheses
+of the theorem on differentiation (\bk{lebesgue-integral:thm:differentiation}):
+a bound $g(\varepsilon)\norm{\theta-\theta_0}$ on its increments, with $g$
+integrable. Suppose that, for almost every $\varepsilon$, $\theta\mapsto
+g_\theta(\varepsilon)$ is differentiable and $\ell$ is differentiable at
+$g_\theta(\varepsilon)$. Then
+\[
+  \dd L(\theta)=\E_{\varepsilon\sim\pi}
+  \bigl[\dd\ell\bigl(g_\theta(\varepsilon)\bigr)\circ
+  D_\theta g_\theta(\varepsilon)\bigr] ,
+\]
+the mean of what backpropagation through the sampling map computes.
+\end{essthm}
+
+\begin{essthm}[2]{Gradient of an expectation by the score
+function}{lebesgue-integral:par:estimators} Let $L(\theta)=\E_{z\sim
+P_\theta}[\ell(z)]$, where $P_\theta$ has the density $\rho(z;\theta)$ with
+respect to a fixed measure $\nu$. Suppose that $\rho(z;\theta)$ is of class
+$C^1$ in $\theta$ and that the differential in $\theta$ of
+$\ell(z)\rho(z;\theta)$ is bounded, near each $\theta_0$, by an integrable
+function of $z$ (\bk{lebesgue-integral:cor:c1}). Then
+\[
+  \dd L(\theta)=\int\ell\,\dd_\theta\rho(\cdot;\theta)\dd\nu
+  =\E_{z\sim P_\theta}\bigl[\ell(z)\,\dd_\theta\log\rho(z;\theta)\bigr] .
+\]
+No regularity of $\ell$ is needed, and $z$ may be discrete, with $\nu$ a
+counting measure. When reparametrization is available too, it often has a much
+smaller variance.
+
+\emph{Example} (\exr{lebesgue-integral:exr:8}). For $z=\mu+\varepsilon$ and
+$\ell(z)=z^2$ the two estimators of $L'(\mu)=2\mu$ are $2z$ and
+$z^2\varepsilon$.
+\end{essthm}
+
+\begin{essthm}[1]{When stochastic gradients are
+unbiased}{lebesgue-integral:sec:ml} For the risk $R(\theta)=\E_{x\sim
+P}[\ell(x,\theta)]$, the differential of the loss on a random example is an
+unbiased estimator of $\dd R(\theta)$ exactly when
+\[
+  \dd R(\theta)=\E_{x\sim P}[\dd_\theta\ell(x,\theta)] .
+\]
+\begin{itemize}
+  \item \emph{Empirical risk:} always true for differentiable losses, since the
+        expectation is a finite sum.
+  \item \emph{Population risk:} true at $\theta_0$ if, for almost every $x$,
+        $\ell(x,\cdot)$ is differentiable at $\theta_0$ and
+        $\abs{\ell(x,\theta)-\ell(x,\theta_0)}\le g(x)\norm{\theta-\theta_0}$
+        near $\theta_0$, with $g$ integrable. This holds for bounded data and
+        $\ell$ of class $C^1$ in $(x,\theta)$.
+  \item \emph{ReLU activations:} the examples that sit exactly on a kink must
+        form a null set.
+  \item \emph{Hard thresholds:} the bound can fail. For a loss piecewise
+        constant in $\theta$ the expected differential is $0$, that of the
+        expected loss in general is not.
+\end{itemize}
+\end{essthm}
+
+\esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
 \begin{tight}
-  \item Three ways to lose mass: $1_{[n,n+1)}$, $n1_{(0,1/n)}$ and
-        $\frac1n1_{[0,n)}$ tend to $0$ at every point while their integrals
-        stay $1$; no integrable function dominates them.
-  \item A derivative that vanishes almost everywhere:
-        $f(x,\theta)=1_{\{x\le\theta\}}$ on $[0,1]$ has
-        $\partial_\theta f=0$ for $x\ne\theta$, yet $F(\theta)=\theta$; the
-        Lipschitz domination fails.
-  \item Pointwise domination needs a bound uniform in the parameter: for
-        $\int_0^\infty e^{-\theta x}\dd x$, $\sup_{\theta>0}xe^{-\theta x}=x$
-        is not integrable, and one must work on balls $(a,3a)$, $a>0$, with
-        the bound $xe^{-ax}$ (\bk{lebesgue-integral:ex:laplace}).
+  \item \emph{Monotone convergence is for increasing sequences.} The functions
+        $1_{[n,\infty)}$ decrease to $0$ and all have the integral $\infty$. For
+        a decreasing sequence $f_1\ge f_2\ge\dots\ge0$ one needs $\int
+        f_1\dd\mu<\infty$.
+  \item \emph{Fatou's lemma needs non-negative functions.} For
+        $f_n=-1_{[n,n+1)}$ the inequality would read $0\le-1$.
+  \item \emph{Domination is sufficient, not necessary.} For
+        $f_n=1_{[n,n+1/n)}$ on $\R$, $f_n\to0$ and $\int f_n=\frac1n\to0$. But a
+        function $g\ge f_n$ for every $n$ has $\int g\ge\sum_n\frac1n=\infty$
+        (\bk{lebesgue-integral:ex:dct}).
+  \item \emph{A derivative can vanish almost everywhere and miss everything.} On
+        $[0,1]$ let $f(x,\theta)=1_{\{x\le\theta\}}$, $0<\theta<1$. For every
+        $x\ne\theta$, $\partial_\theta f(x,\theta)=0$. Yet
+        $F(\theta)=\int_0^1f(x,\theta)\dd x=\theta$ has the derivative $1$. The
+        Lipschitz bound fails: it would need $g(x)\ge1/\abs{x-\theta_0}$, which
+        is not integrable.
 \end{tight}
 \end{esspitfall}
 
-\Needspace{30\baselineskip}
-\esssection{Exercises}
-
 \begin{essexercises}
 \begin{tight}
-  \item \exr{lebesgue-integral:exr:1}: one step function has integrals
-        $12$, $15$ and $3$ for Lebesgue, $\delta_1+2\delta_2$ and an
-        empirical measure (\stars{2}).
-  \item \exr{lebesgue-integral:exr:2}: for $f(x)=2x$ on $[0,1)$ the dyadic
-        simple functions $s_n$ have integrals $1-2^{-n-1}\uparrow1$ for
-        $n\ge2$; for $n=1$ the cap is active and the integral is $\frac58$
-        (\stars{1}).
+  \item \exr{lebesgue-integral:exr:1}: the function equal to $2$ on $[0,1)$, to
+        $5$ on $[1,3)$ and to $0$ elsewhere has the integral $12$ for Lebesgue
+        measure, $15$ for $\delta_1+2\delta_2$ and $3$ for the empirical measure
+        of $0.5,1.5,2.5,7$ (\stars{2}).
+  \item \exr{lebesgue-integral:exr:2}: for $f(x)=2x$ on $[0,1)$ the simple
+        functions $\min(n,2^{-n}\lfloor2^nf\rfloor)$ have the integrals
+        $1-2^{-n-1}$ for $n\ge2$, and $\frac58$ for $n=1$, where the cap $n$ is
+        active (\stars{1}).
   \item \exr{lebesgue-integral:exr:3}: $\int_0^\infty\frac x{e^x-1}\dd
-        x=\sum_n\frac1{n^2}$, by monotone convergence (\stars{2}).
-  \item \exr{lebesgue-integral:exr:4}: for $n1_{(0,1/n)}$ Fatou's
-        inequality reads $0\le1$, and $\sup_nf_n$ is not integrable
-        (\stars{2}).
-  \item \exr{lebesgue-integral:exr:5}: $\int_0^n(1-x/n)^n\dd x\to1$ by
-        dominated convergence (\stars{3}).
+        x=\sum_{n\ge1}\frac1{n^2}$, by term-by-term integration of non-negative
+        functions (\stars{2}).
+  \item \exr{lebesgue-integral:exr:4}: for $f_n=n1_{(0,1/n)}$ on $(0,1)$ Fatou's
+        inequality reads $0\le1$, and $\sup_nf_n$ is not integrable (\stars{2}).
+  \item \exr{lebesgue-integral:exr:5}: $\int_0^n(1-\frac xn)^n\dd x\to1$, by
+        dominated convergence with the bound $e^{-x}$ (\stars{3}).
   \item \exr{lebesgue-integral:exr:6}: $F(\theta)=\int_0^\infty
-        e^{-x}\cos(\theta x)\dd x=1/(1+\theta^2)$ has
-        $F'(\theta)=-\int_0^\infty xe^{-x}\sin(\theta x)\dd x
-        =-2\theta/(1+\theta^2)^2$ (\stars{3}).
-  \item \exr{lebesgue-integral:exr:7}: $\mathbb E[(Z\bmod3)^2]=\frac53$,
-        directly and from the law (\stars{1}).
-  \item \exr{lebesgue-integral:exr:8}: both estimators of $L'(\mu)$ for
-        $(\mu+\varepsilon)^2$ have mean $2\mu$; the score-function one has
-        a much larger variance ($30$ against $4$ at $\mu=1$) (\stars{3}).
-  \item \exr{lebesgue-integral:exr:9}: for $1_{\{z>0\}}$ the
-        reparametrization formula gives $0$ instead of $\varphi(\mu)$,
-        while the score-function formula is correct (\stars{2}).
-  \item \exr{lebesgue-integral:exr:10}: Feynman's trick gives
-        $\int_0^1\frac{x-1}{\log x}\dd x=\log2$ (\stars{2}).
+        e^{-x}\cos(\theta x)\dd x=\frac1{1+\theta^2}$ has the derivative
+        $-\int_0^\infty xe^{-x}\sin(\theta x)\dd
+        x=-\frac{2\theta}{(1+\theta^2)^2}$ (\stars{3}).
+  \item \exr{lebesgue-integral:exr:7}: for $Z$ uniform on $\{1,\dots,6\}$,
+        $\E[(Z\bmod3)^2]=\frac53$, directly and from the law of $Z\bmod3$
+        (\stars{1}).
+  \item \exr{lebesgue-integral:exr:8}: for $z=\mu+\varepsilon$, $\varepsilon$
+        standard Gaussian, and the loss $z^2$, the reparametrization and the
+        score-function estimators both have the mean $2\mu$; at $\mu=1$ their
+        variances are $4$ and $30$ (\stars{3}).
+  \item \exr{lebesgue-integral:exr:9}: for the same $z$ and the loss
+        $1_{\{z>0\}}$ the reparametrization formula gives $0$ instead of
+        $\varphi(\mu)=e^{-\mu^2/2}/\sqrt{2\pi}$, because the Lipschitz bound
+        fails; the score-function formula gives $\varphi(\mu)$ (\stars{2}).
+  \item \exr{lebesgue-integral:exr:10}: $I(t)=\int_0^1\frac{x^t-1}{\log x}\dd x$
+        has the derivative $\frac1{1+t}$ for $t>-1$, so $\int_0^1\frac{x-1}{\log
+        x}\dd x=I(1)=\log2$ (\stars{2}).
 \end{tight}
 \end{essexercises}
