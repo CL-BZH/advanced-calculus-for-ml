@@ -9,12 +9,15 @@ Near a minimum, a loss looks like a quadratic form, and the speed of
 gradient descent is governed by ``the eigenvalues of the Hessian''.
 \Cref{ch:duality} warned that a bilinear form has no eigenvalues: under a
 change of basis its array becomes $P^\top GP$ and only the signs survive.
+
 Both statements are right. A quadratic form by itself has a
 \emph{signature}, and nothing more. Once an inner product is chosen, the
 form becomes a self-adjoint operator, which does have eigenvalues, and
 these depend on the inner product. This chapter makes both halves precise
 and then describes an arbitrary linear map between inner product spaces by
-its singular values. You will learn
+its singular values.
+
+You will learn
 \begin{itemize}
   \item the signature of a quadratic form and Sylvester's law of inertia,
         which need no inner product;
@@ -26,7 +29,9 @@ its singular values. You will learn
         pseudo-inverse and the step sizes for which gradient descent
         solves least squares;
   \item the best approximation of a linear map by one of lower rank, with
-        principal component analysis as an application.
+        principal component analysis as an application;
+  \item how to find points from their mutual distances, and the isometry
+        that best brings one family of points onto another.
 \end{itemize}
 \prerequisites{\cref{ch:duality,ch:inner-products,ch:norms-banach}. All
 vector spaces are real and finite-dimensional. Over $\C$ as well as $\R$,
@@ -39,7 +44,10 @@ Eckart--Young theorem (Theorem~11.16).}
 \section{Quadratic forms and their signature}
 \label{spectral-svd:sec:signature}
 
-No inner product is used in this section.
+A quadratic function of two variables such as $x^2 + 4xy + y^2$ mixes the
+variables. Can a good choice of basis remove the mixed terms, and what do
+all the good choices have in common? This section answers both questions. No
+inner product is used in it.
 
 \begin{definition}[Quadratic form]\label{spectral-svd:def:quadratic}
 Let $b$ be a symmetric bilinear form on $V$
@@ -47,14 +55,33 @@ Let $b$ be a symmetric bilinear form on $V$
 is the \emph{quadratic form} of $b$.
 \end{definition}
 
-The quadratic form $q$ determines $b$: expanding
-$q(u + v) = b(u + v, u + v)$ by bilinearity and symmetry gives
+The quadratic form $q$ determines $b$. By bilinearity and symmetry,
+\[
+  q(u + v) = b(u + v, u + v) = b(u, u) + b(u, v) + b(v, u) + b(v, v)
+  = q(u) + 2b(u, v) + q(v) ,
+\]
+so
 \begin{equation}\label{spectral-svd:eq:polar}
   b(u, v) = \tfrac12\bigl(q(u + v) - q(u) - q(v)\bigr) .
 \end{equation}
 
 In a basis with Gram matrix $G$, $q(v) = [v]^\top G[v]$, and in another
-basis $G$ becomes $P^\top GP$ (\cref{duality:prop:three}).
+basis $G$ becomes $P^\top GP$ (\cref{duality:prop:three}). For instance, for
+$G = \begin{bsmallmatrix}1 & 2\\2 & 1\end{bsmallmatrix}$ in the standard
+basis of $\R^2$,
+\[
+  q(x, y) = \begin{bmatrix}x & y\end{bmatrix}
+  \begin{bmatrix}1 & 2\\2 & 1\end{bmatrix}
+  \begin{bmatrix}x\\y\end{bmatrix}
+  = x^2 + 2xy + 2yx + y^2 = x^2 + 4xy + y^2 .
+\]
+The coefficient of a square is an entry of the diagonal of $G$; the
+coefficient of $xy$ is the sum of the two equal entries off the diagonal.
+
+The next theorem removes the mixed terms. Its proof is the completion of
+squares, one basis vector at a time: choose a vector $v_1$ at which $q$ does
+not vanish, keep the vectors $v$ with $b(v_1, v) = 0$, which form a space of
+dimension one less, and start again there.
 
 \begin{theorem}[Diagonal form]\label{spectral-svd:thm:diagonal}
 For every symmetric bilinear form $b$ on $V$ there is a basis
@@ -74,21 +101,33 @@ By induction on $n = \dim V$; the case $n = 0$ is empty.
         does $b$, by \eqref{spectral-svd:eq:polar},
         and any basis works, with $p = m = 0$.
   \item \emph{A first basis vector.} Otherwise choose $v$ with
-        $q(v)\neq0$ and let $v_1 = v/\sqrt{\abs{q(v)}}$. By homogeneity
+        $q(v)\neq0$ and let $v_1 = v/\sqrt{\abs{q(v)}}$. Since
+        $q(cv) = b(cv, cv) = c^2q(v)$ for every $c\in\R$,
         $q(v_1) = q(v)/\abs{q(v)} = \pm1$.
   \item \emph{A complementary hyperplane.} The linear form $\phi =
         b(v_1, \cdot)$ is non-zero, since $\phi(v_1) = q(v_1)\neq0$. Its
         kernel $U$ is a hyperplane (\cref{duality:prop:kernel}) that
-        does not contain $v_1$, so $V = \R v_1\oplus U$.
+        does not contain $v_1$. So $\R v_1\cap U = \{0\}$, and since
+        $\dim U = n - 1$, a basis of $U$ together with $v_1$ is a basis of
+        $V$.
   \item \emph{Induction.} By the induction hypothesis applied to the
         restriction of $b$ to $U$, there is a basis $(v_2,\dots,v_n)$ of
         $U$ with the required properties. Moreover $b(v_1, v_j) =
-        \phi(v_j) = 0$ for $j\geq2$, since $v_j\in U$. So $(v_1, \dots,
-        v_n)$ works. In its coordinates, $q(v) = \sum_{i,j}x_ix_jb(v_i,
-        v_j) = \sum_ix_i^2q(v_i)$, which is the formula after reordering.
-        \qedhere
+        \phi(v_j) = 0$ for $j\geq2$, since $v_j\in U$. So the basis
+        $(v_1, \dots, v_n)$ of $V$ has the required properties.
+  \item \emph{The formula.} For $v = \sum_ix_iv_i$,
+        \[
+          q(v) = \sum_{i,j}x_ix_jb(v_i, v_j) = \sum_ix_i^2q(v_i) ,
+        \]
+        because the terms with $i\neq j$ are $0$. Numbering first the $v_i$
+        with $q(v_i) = 1$, then those with $q(v_i) = -1$, then the others,
+        gives the formula of the theorem. \qedhere
 \end{enumerate}
 \end{proof}
+
+The basis is far from unique: any vector $v$ with $q(v)\neq0$ could be chosen
+first. What does not depend on the choices is the number of squares of each
+sign. To see it, we describe $p$ and $m$ without a basis.
 
 A quadratic form $q$ is \emph{positive definite on a subspace} $W$ if
 $q(v) > 0$ for every non-zero $v\in W$, and \emph{negative definite on}
@@ -105,33 +144,29 @@ which $q$ is negative definite.
 Take a basis as in \cref{spectral-svd:thm:diagonal} and let $V_+$, $V_-$
 and $V_0$ be the spans of the basis vectors with value $1$, $-1$ and $0$.
 \begin{enumerate}
-  \item \emph{A positive subspace of dimension $p$.} On $V_+$, $q(v) =
-        \sum_ix_i^2 > 0$ for $v\neq0$, so $q$ is positive definite on a
-        subspace of dimension $p$.
+  \item \emph{A positive subspace of dimension $p$.} On $V_+$, $q(v)$ is
+        the sum of the squares of the coordinates of $v$, which is $> 0$
+        for $v\neq0$. So $q$ is positive definite on the subspace $V_+$,
+        of dimension $p$.
   \item \emph{No larger one.} Let $W$ be any subspace on which $q$ is
-        positive definite. On $V_-\oplus V_0$, $q(v) = -\sum x_i^2\leq0$,
-        so $W\cap(V_-\oplus V_0) = \{0\}$: a non-zero vector of the
-        intersection would have $q(v) > 0$ and $q(v)\leq0$. Two
-        subspaces that meet only in $0$ have dimensions adding up to at
-        most $n$ (the union of a basis of each is linearly independent);
-        therefore $\dim W + (m + z)\leq n$, that is,
-        $\dim W\leq n - m - z = p$.
+        positive definite. On $V_-\oplus V_0$, $q(v)$ is minus a sum of
+        squares, so $q(v)\leq0$. A non-zero vector of
+        $W\cap(V_-\oplus V_0)$ would have both $q(v) > 0$ and
+        $q(v)\leq0$; hence $W\cap(V_-\oplus V_0) = \{0\}$.
+
+        Two subspaces that meet only in $0$ have dimensions adding up to at
+        most $n$ (a basis of the first together with a basis of the second
+        is linearly independent). Therefore $\dim W + (m + z)\leq n$, that
+        is, $\dim W\leq n - m - z = p$.
   \item \emph{Conclusion.} By steps~1 and~2, $p$ is the largest
         dimension of a subspace on which $q$ is positive definite, a
-        description that involves no basis. Applying the argument to
-        $-q$ characterizes $m$, and $z = n - p - m$. \qedhere
+        description that involves no basis. The same basis suits the form
+        $-q$, with $p$ and $m$ exchanged; so, by steps~1 and~2 for $-q$,
+        $m$ is the largest dimension of a subspace on which $-q$ is
+        positive definite, that is, on which $q$ is negative definite.
+        Finally $z = n - p - m$. \qedhere
 \end{enumerate}
 \end{proof}
-
-\begin{example}[A form of the plane]\label{spectral-svd:ex:sylvester}
-Let $q(x, y) = x^2 + 4xy + y^2 = (x + 2y)^2 - 3y^2$ on $\R^2$. In the
-coordinates $s = x + 2y$, $t = \sqrt3\,y$, $q = s^2 - t^2$, so
-$(p, m) = (1, 1)$. Completing the square in the other order,
-$q = (y + 2x)^2 - 3x^2$, gives the same signature, as the theorem
-guarantees. Directly: $q(1, 1) = 6 > 0$, so $q$ is positive definite on
-the line spanned by $(1, 1)$, and $q(1, -1) = -2 < 0$, so $q$ is not
-positive definite on the whole plane: $p = 1$.
-\end{example}
 
 \begin{definition}[Signature]\label{spectral-svd:def:signature}
 The pair $(p, m)$ is the \emph{signature} of $q$, and $p + m$ its
@@ -145,16 +180,105 @@ are used for the symmetric bilinear form $b$ of $q$.
 The companion book \linalgbook{} lists the three numbers $(p, m, z)$; since
 $z = n - p - m$, the pair and the triple say the same.
 
-So $q$ is positive definite if and only if $q(v) > 0$ for every $v\neq0$,
-and positive semidefinite if and only if $q(v)\geq0$ for every $v$. In
-the coordinates of \cref{spectral-svd:thm:diagonal},
-$q = x_1^2 + \dots + x_p^2 - x_{p+1}^2 - \dots - x_{p+m}^2$: if $p = n$
-this is $> 0$ off $0$, and if $m = 0$ it is $\geq0$. Conversely, if
-$p < n$ the last basis vector $v_n$ has $q(v_n)\in\{-1, 0\}$, and if
-$m > 0$ the vector $v_{p+1}$ has $q(v_{p+1}) = -1$. Applied to $-q$, this
-shows that $q$ is negative definite if and only if $q(v) < 0$ for every
-$v\neq0$, and negative semidefinite if and only if $q(v)\leq0$ for
-every $v$.
+The definition counts squares. The next proposition says what each word means
+for the values of $q$, and this is how the words are used most of the time.
+
+\begin{proposition}[Definite forms and the signs of the values]
+\label{spectral-svd:prop:signs}
+Let $q$ be a quadratic form on $V$.
+\begin{enumerate}
+  \item $q$ is positive definite if and only if $q(v) > 0$ for every
+        $v\neq0$.
+  \item $q$ is positive semidefinite if and only if $q(v)\geq0$ for every
+        $v$.
+  \item $q$ is negative definite if and only if $q(v) < 0$ for every
+        $v\neq0$, and negative semidefinite if and only if $q(v)\leq0$ for
+        every $v$.
+  \item $q$ is indefinite if and only if it takes a positive and a negative
+        value.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Use the coordinates of \cref{spectral-svd:thm:diagonal}.
+
+(1) If $p = n$, then $q(v) = x_1^2 + \dots + x_n^2 > 0$ for $v\neq0$. If
+$p < n$, one of the basis vectors has $q(v_i)\in\{-1, 0\}$, so $q$ is not
+$> 0$ at every non-zero vector.
+
+(2) If $m = 0$, then $q(v) = x_1^2 + \dots + x_p^2\geq0$ for every $v$. If
+$m > 0$, one of the basis vectors has $q(v_i) = -1$.
+
+(3) The form $-q$ has the signature $(m, p)$. So $q$ is negative definite if
+and only if $-q$ is positive definite, and negative semidefinite if and only
+if $-q$ is positive semidefinite; apply (1) and (2) to $-q$.
+
+(4) By (3), $p > 0$ if and only if $q$ takes a positive value; by (2), $m > 0$
+if and only if $q$ takes a negative value.
+\end{proof}
+
+In particular an inner product on $V$ is the same thing as a symmetric
+bilinear form that is positive definite.
+
+\Needspace{30\baselineskip}
+\begin{example}[A form of the plane]\label{spectral-svd:ex:sylvester}
+Let $q(x, y) = x^2 + 4xy + y^2$ on $\R^2$. We follow the proof of
+\cref{spectral-svd:thm:diagonal}. Take $v_1 = (1, 0)$: $q(v_1) = 1$. Since
+$b\bigl(v_1, (x, y)\bigr) = x + 2y$, the space $U$ is the line $x + 2y = 0$,
+spanned by $(-2, 1)$, with $q(-2, 1) = 4 - 8 + 1 = -3$. So
+$v_2 = \frac1{\sqrt3}(-2, 1)$ has $q(v_2) = -1$.
+
+The point $(x, y) = sv_1 + tv_2$ has $y = t/\sqrt3$ and $x = s - 2t/\sqrt3$,
+that is, $t = \sqrt3\,y$ and $s = x + 2y$. In these coordinates
+\[
+  q = s^2 - t^2 = (x + 2y)^2 - 3y^2 , \qquad (p, m) = (1, 1) .
+\]
+
+Starting with $\tilde v_1 = (0, 1)$ leads in the same way to
+$\tilde v_2 = \frac1{\sqrt3}(1, -2)$ and completes the square in the other
+order, $q = (y + 2x)^2 - 3x^2$. The basis is another one, the signature is
+the same, as the theorem guarantees (\cref{spectral-svd:fig:cones}).
+
+Directly: $q(1, 1) = 6 > 0$, so $q$ is positive definite on the line spanned
+by $(1, 1)$, and $q(1, -1) = -2 < 0$, so $q$ is not positive definite on the
+whole plane: $p = 1$. All the entries of the Gram matrix are positive, and
+yet $q$ takes negative values.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=1.45]
+  % q = x^2 + 4xy + y^2 vanishes for y/x = -2 +- sqrt 3 = tan(-15), tan(-75)
+  \fill[bookaccent!14] (0,0) -- (-15:1.6) arc[start angle=-15,
+    end angle=105, radius=1.6] -- cycle;
+  \fill[bookaccent!14] (0,0) -- (165:1.6) arc[start angle=165,
+    end angle=285, radius=1.6] -- cycle;
+  \fill[bookpitfall!16] (0,0) -- (105:1.6) arc[start angle=105,
+    end angle=165, radius=1.6] -- cycle;
+  \fill[bookpitfall!16] (0,0) -- (-75:1.6) arc[start angle=-75,
+    end angle=-15, radius=1.6] -- cycle;
+  \draw[gray] (165:1.6) -- (-15:1.6) (105:1.6) -- (-75:1.6);
+  \draw[->, very thick, bookdef] (0,0) -- (1,0) node[above] {$v_1$};
+  \draw[->, very thick, bookdef] (0,0) -- ({-2/sqrt(3)},{1/sqrt(3)})
+    node[above] {$v_2$};
+  \draw[->, very thick, bookexample, densely dashed] (0,0) -- (0,1)
+    node[right] {$\tilde v_1$};
+  \draw[->, very thick, bookexample, densely dashed] (0,0)
+    -- ({1/sqrt(3)},{-2/sqrt(3)}) node[right] {$\tilde v_2$};
+  \fill (0,0) circle (1.2pt);
+  \node[bookaccent] at (45:1.2) {$q > 0$};
+  \node[bookaccent] at (225:1.1) {$q > 0$};
+  \node[bookpitfall, anchor=south east] at (135:1.62) {$q < 0$};
+  \node[bookpitfall, anchor=north west] at (-45:1.62) {$q < 0$};
+\end{tikzpicture}
+\caption{The signs of $q(x, y) = x^2 + 4xy + y^2$ in a disc around the
+origin: positive in the blue sectors, negative in the red ones, zero on the
+two grey lines. Each of the two bases of \cref{spectral-svd:ex:sylvester},
+$(v_1, v_2)$ (green) and $(\tilde v_1, \tilde v_2)$ (orange, dashed), has one
+vector where $q > 0$ and one where $q < 0$. Each colour contains many lines
+through the origin, but neither fills the plane: $p = m = 1$.}
+\label{spectral-svd:fig:cones}
+\end{figure}
 
 \begin{proposition}[Non-degenerate forms]\label{spectral-svd:prop:nondegenerate}
 A symmetric bilinear form $b$ on $V$ is non-degenerate if and only if the
@@ -163,24 +287,42 @@ only if its Gram matrix in one (or every) basis is invertible.
 \end{proposition}
 
 \begin{proof}
-In the basis of \cref{spectral-svd:thm:diagonal} the Gram matrix is
-$\diag(I_p, -I_m, 0)$, invertible exactly when $z = 0$. A Gram matrix $G$
-becomes $P^\top GP$ with $P$ invertible under a change of basis
-(\cref{duality:prop:three}), which preserves invertibility. And the row of
-$\Phi(v)$ is $[v]^\top G$ (\cref{duality:prop:bilinear-map}), so
-$\Phi$ has the matrix
-$G^\top = G$ in the basis $e$ and its dual basis, and is an isomorphism if
-and only if $G$ is invertible.
+\emph{The Gram matrices.} In the basis of \cref{spectral-svd:thm:diagonal}
+the Gram matrix of $b$ is $\diag(I_p, -I_m, 0)$, invertible exactly when
+$z = 0$, that is, when $b$ is non-degenerate. Under a change of basis a Gram
+matrix $G$ becomes $P^\top GP$ with $P$ invertible
+(\cref{duality:prop:three}), and $P^\top GP$ is invertible if and only if $G$
+is. So if $b$ is non-degenerate, its Gram matrix in every basis is
+invertible; and if its Gram matrix in one basis is invertible, $b$ is
+non-degenerate.
+
+\emph{The map $\Phi$.} In a basis $e$, the row of $\Phi(v)$ is $[v]^\top G$
+(\cref{duality:prop:bilinear-map}). Its transpose $G^\top[v] = G[v]$ is the
+column of the components of $\Phi(v)$ in the dual basis. So $\Phi$ has the
+matrix $G$ in the basis $e$ and its dual basis, and is an isomorphism if and
+only if $G$ is invertible.
 \end{proof}
 
-In terms of arrays, the two theorems say that every symmetric matrix $G$
-can be brought to the form $P^\top GP = \diag(I_p, -I_m, 0)$ by an
-invertible $P$, and that $p$ and $m$ do not depend on $P$.
+When $b$ is degenerate, the number $z$ measures by how much. For
+$v = \sum_ix_iv_i$ in the basis of \cref{spectral-svd:thm:diagonal},
+$b(v, v_j) = x_jq(v_j)$, so $b(v, \cdot) = 0$ if and only if $x_j = 0$ for
+every $j$ with $q(v_j)\neq0$. The vectors $v$ with $b(v, \cdot) = 0$ are
+therefore those of the span of the $z$ basis vectors with $q(v_j) = 0$: they
+form a subspace of dimension $z$.
 
-The pair $(p, m)$ is therefore a complete invariant under the rule
-$G\mapsto P^\top GP$: two symmetric matrices of the same size are related by
-this rule if and only if they have the same $p$ and the same $m$, since both
-are then related to the same diagonal matrix. That $p$ and $m$ are also the
+In terms of arrays, \cref{spectral-svd:thm:diagonal,spectral-svd:thm:sylvester}
+say that every symmetric matrix $G$ can be brought to the form
+$P^\top GP = \diag(I_p, -I_m, 0)$ by an invertible $P$, and that $p$ and $m$
+do not depend on $P$.
+
+The pair $(p, m)$ is therefore a \emph{complete invariant} under the rule
+$G\mapsto P^\top GP$: two symmetric matrices $G$ and $\tilde G$ of the same
+size are related by this rule if and only if they have the same $p$ and the
+same $m$. If they have, there are invertible $P$ and $\tilde P$ with
+$P^\top GP = \tilde P^\top\tilde G\tilde P$, and then
+$\tilde G = (P\tilde P^{-1})^\top G\,(P\tilde P^{-1})$.
+
+That $p$ and $m$ are also the
 numbers of positive and of negative eigenvalues of $G$, the ``signs'' of
 \cref{duality:prop:three}, is \cref{spectral-svd:cor:matrix}~(3) with $M = I$.
 
@@ -236,25 +378,34 @@ another.}
 \end{figure}
 
 \begin{example}[Completing squares]\label{spectral-svd:ex:squares}
-On $\R^2$, $q(x) = x_1x_2 = \frac14(x_1 + x_2)^2 - \frac14(x_1 - x_2)^2$
-has signature $(1, 1)$: in the basis in which the coordinates are
-$\frac12(x_1 + x_2)$ and $\frac12(x_1 - x_2)$ it is $y_1^2 - y_2^2$. And
-$q(x) = x_1^2 + 4x_1x_2 + x_2^2 = (x_1 + 2x_2)^2 - 3x_2^2$ also has
-signature $(1, 1)$, although all the entries of its matrix are positive.
+On $\R^2$, the form $q(x) = x_1x_2$ contains no square to complete. Put
+$x_1 = y_1 + y_2$ and $x_2 = y_1 - y_2$, that is,
+$y_1 = \frac12(x_1 + x_2)$ and $y_2 = \frac12(x_1 - x_2)$: then
+$x_1x_2 = y_1^2 - y_2^2$, and the signature is $(1, 1)$.
+
+The form $q(x) = x_1^2 + 2x_1x_2 + x_2^2 = (x_1 + x_2)^2$ is a single square:
+its signature is $(1, 0)$ and $z = 1$. It vanishes on the whole line
+$x_1 + x_2 = 0$, the bottom of the valley: it is positive semidefinite and
+not positive definite.
 \end{example}
 
 \begin{mlthread}[Machine learning: what a Hessian knows without a metric]
 At a critical point of a loss, the second-order behaviour is a quadratic
-form $q$ on the space $V$ of displacements (\cref{ch:gradient-hessian}).
-The signature of $q$ is intrinsic: $m$ is the largest dimension of a
-subspace of $V$ along which the loss decreases to second order, $z$ is the
-dimension of the space of the $v$ with $b(v, \cdot) = 0$, which are flat to
-second order, and the point is a strict local minimum when $p = n$. (Counting
-independent \emph{directions} of decrease would not give $m$: for
-$x_1^2 - x_2^2$, where $m = 1$, both $(\frac12, 1)$ and $(-\frac12, 1)$ are
-such directions.)
+form $q$ on the space $V$ of displacements (\cref{ch:gradient-hessian}), and
+the signature of $q$ is intrinsic.
+\begin{itemize}
+  \item $m$ is the largest dimension of a subspace of $V$ along which the
+        loss decreases to second order. (Counting independent
+        \emph{directions} of decrease would not give $m$: for
+        $x_1^2 - x_2^2$, where $m = 1$, both $(\frac12, 1)$ and
+        $(-\frac12, 1)$ are such directions.)
+  \item $z$ is the dimension of the space of the vectors $v$ with
+        $b(v, \cdot) = 0$, which are flat to second order.
+  \item When $p = n$, the point is a strict local minimum.
+\end{itemize}
 
-None of this depends on the parametrization. What does depend on it is every statement about the
+None of this depends on the parametrization. What does depend on it is every
+statement about the
 \emph{size} of the curvature: ``sharp'', ``flat'', ``ill-conditioned''.
 Those statements concern eigenvalues, and eigenvalues need the inner
 product of the next section.
@@ -262,7 +413,13 @@ product of the next section.
 
 \section{Self-adjoint operators}\label{spectral-svd:sec:spectral}
 
-From now on $V$ is an inner product space.
+From now on $V$ is an inner product space. Eigenvalues belong to operators:
+the equation $Sv = \lambda v$ compares two vectors of the same space, whereas
+a bilinear form takes two vectors and returns a number. With an inner
+product, the Riesz theorem turns a symmetric bilinear form into an operator
+$S$, and this operator is self-adjoint: $\adj S = S$, that is,
+$\inner{Su}v = \inner u{Sv}$ for all $u$ and $v$
+(\cref{inner-products:sec:adjoint}).
 
 \begin{proposition}[Forms and self-adjoint operators]
 \label{spectral-svd:prop:form-operator}
@@ -278,9 +435,9 @@ self-adjoint operator defines a symmetric bilinear form by this formula.
 
 \begin{proof}
 For fixed $v$, $u\mapsto b(u, v)$ is a linear form, so by the Riesz
-theorem (\cref{inner-products:thm:riesz}) there is a unique vector $Sv$
-with $\inner u{Sv} = b(u, v)$ for all $u$. This defines $S$, and it is
-the only possible choice, so $S$ is unique.
+theorem (\cref{inner-products:thm:riesz}) there is a unique vector, which we
+call $Sv$, with $\inner u{Sv} = b(u, v)$ for all $u$. This defines a map
+$S:V\to V$, and it is the only map with the required property.
 \begin{enumerate}
   \item \emph{$S$ is linear.} For all $u$, $\inner u{S(v + cw)} = b(u, v
         + cw) = b(u, v) + c\,b(u, w) = \inner u{Sv + cSw}$. By the
@@ -289,10 +446,11 @@ the only possible choice, so $S$ is unique.
         inner product, $\inner u{Sv} = b(u, v) = b(v, u) = \inner v{Su} =
         \inner{Su}v$.
   \item \emph{Its matrix.} In components, $\inner u{Sv} = [u]^\top
-        M[S][v]$ and $b(u, v) = [u]^\top G[v]$. These agree for all
-        columns $[u]$, $[v]$; taking basis columns gives $M[S] = G$
-        entry by entry, and $M$ is invertible (a Gram matrix of an
-        inner product), so $[S] = M^{-1}G$.
+        M[S][v]$ and $b(u, v) = [u]^\top G[v]$. These agree for all $u$
+        and $v$. For $u$ the $i$th and $v$ the $j$th basis vector, they are
+        the entries in row $i$ and column $j$ of $M[S]$ and of $G$; so
+        $M[S] = G$. The matrix $M$ is invertible, being the Gram matrix of
+        an inner product; therefore $[S] = M^{-1}G$.
   \item \emph{The converse.} If $S$ is self-adjoint, $b(u, v) =
         \inner u{Sv}$ is bilinear, because the inner product is bilinear
         and $S$ is linear, and symmetric: $b(v, u) = \inner v{Su} =
@@ -300,17 +458,51 @@ the only possible choice, so $S$ is unique.
 \end{enumerate}
 \end{proof}
 
+A non-zero vector $v$ is an \emph{eigenvector} of an operator $S$, with
+\emph{eigenvalue} $\lambda$, if $Sv = \lambda v$.
+
 \begin{intuition}
 The operator $S$ is the form $b$ measured with the ruler
 $\inner\cdot\cdot$. The form is one object; each inner product turns it
-into a different operator $M^{-1}G$, with different eigenvalues. The
+into a different operator, with the matrix $M^{-1}G$ and in general with
+different eigenvalues. The
 ``Hessian matrix'' of a loss is the array $G$. Its eigenvalues as a matrix
 are those of the operator obtained with the dot product of the
 coordinates.
 \end{intuition}
 
-A non-zero vector $v$ is an \emph{eigenvector} of an operator $S$, with
-\emph{eigenvalue} $\lambda$, if $Sv = \lambda v$.
+\begin{example}[One form, two operators]\label{spectral-svd:ex:two-operators}
+The form $q(x, y) = x^2 + 4xy + y^2$ of \cref{spectral-svd:ex:sylvester} has
+the Gram matrix $G = \begin{bsmallmatrix}1 & 2\\2 & 1\end{bsmallmatrix}$.
+
+For the dot product, $M = I$ and $[S] = G$. Then $S(1, 1) = (3, 3)$ and
+$S(1, -1) = (-1, 1)$: the eigenvalues are $3$ and $-1$, with eigenvectors
+$(1, 1)$ and $(1, -1)$.
+
+For the inner product with Gram matrix $M = \diag(6, 1)$, the operator
+$\tilde S$ of the same form has the matrix
+\[
+  [\tilde S] = M^{-1}G
+  = \begin{bmatrix}\frac16 & 0\\0 & 1\end{bmatrix}
+    \begin{bmatrix}1 & 2\\2 & 1\end{bmatrix}
+  = \begin{bmatrix}\frac16 & \frac13\\2 & 1\end{bmatrix} .
+\]
+Now $\tilde S(1, 4) = (\frac32, 6) = \frac32(1, 4)$ and
+$\tilde S(2, -3) = (-\frac23, 1) = -\frac13(2, -3)$: the eigenvalues are
+$\frac32$ and $-\frac13$, and the eigenvectors are other vectors too. What
+the two operators share is one positive and one negative eigenvalue, in
+agreement with the signature $(1, 1)$.
+
+In both cases the two eigenvectors are orthogonal, each time for the inner
+product that defines the operator: $1\cdot1 + 1\cdot(-1) = 0$ for the dot
+product, and $6\cdot1\cdot2 + 1\cdot4\cdot(-3) = 0$ for $M$. The matrix
+$[\tilde S]$ is not symmetric, although $\tilde S$ is self-adjoint for the
+inner product $M$: only in an orthonormal basis is the matrix of a
+self-adjoint operator always symmetric.
+\end{example}
+
+That the eigenvectors are orthogonal, and that there are enough of them to
+make a basis, is general.
 
 \begin{theorem}[Spectral theorem]\label{spectral-svd:thm:spectral}
 Let $S$ be a self-adjoint operator on an inner product space $V$ of
@@ -320,43 +512,58 @@ $\lambda_1\geq\dots\geq\lambda_n$ real.
 \end{theorem}
 
 \begin{proof}
-By induction on $n$; the case $n = 0$ is empty, so let $n\geq1$. The unit
-sphere $\{v : \norm v = 1\}$ is non-empty and compact
-(\cref{norms-banach:cor:finite}) and $v\mapsto\inner v{Sv}$ is continuous
-(in coordinates it is a polynomial: the coordinates are continuous by
-\cref{norms-banach:cor:finite}~(2), and sums and products of continuous
-functions are continuous), so by
-\cref{norms-banach:thm:extreme} it attains a largest value $\lambda_1$ at
-some unit vector $e_1$.
+The idea: the unit vector $e_1$ at which $\inner v{Sv}$ is largest is an
+eigenvector, and $S$ maps the orthogonal complement of $e_1$ into itself, so
+that one can start again there. The proof is by induction on $n$; the case
+$n = 0$ is empty, so let $n\geq1$.
 
-\emph{$e_1$ is an eigenvector.} Let $u$ be orthogonal to $e_1$. For every
-$t\in\R$, the vector $e_1 + tu$ has squared norm $1 + t^2\norm u^2$, so
-by the maximality of $\lambda_1$ and homogeneity,
-$\inner{e_1 + tu}{S(e_1 + tu)}\leq\lambda_1(1 + t^2\norm u^2)$. Expanding
-the left-hand side with $\inner u{Se_1} = \inner{Su}{e_1}$,
+\emph{Step 1: a largest value.} The unit sphere $\{v : \norm v = 1\}$ is
+non-empty and compact (\cref{norms-banach:cor:finite}). The function
+$v\mapsto\inner v{Sv}$ is continuous: in coordinates it is a polynomial, the
+coordinates are continuous by \cref{norms-banach:cor:finite}~(2), and sums
+and products of continuous functions are continuous. So, by
+\cref{norms-banach:thm:extreme}, it attains on the unit sphere a largest
+value $\lambda_1$, at some unit vector $e_1$.
+
+Every $v\neq0$ is $\norm v$ times a unit vector; hence
+$\inner v{Sv}\leq\lambda_1\norm v^2$ for all $v\in V$.
+
+\emph{Step 2: $Se_1$ is orthogonal to every vector orthogonal to $e_1$.} Let
+$\inner u{e_1} = 0$. For every $t\in\R$, the vector $e_1 + tu$ has squared
+norm $1 + t^2\norm u^2$, so by Step~1
+$\inner{e_1 + tu}{S(e_1 + tu)}\leq\lambda_1(1 + t^2\norm u^2)$. In the
+expansion of the left-hand side, $\inner{e_1}{Su} = \inner{Se_1}u
+= \inner u{Se_1}$, so
 \[
   \lambda_1 + 2t\inner u{Se_1} + t^2\inner u{Su}
   \leq\lambda_1 + t^2\lambda_1\norm u^2 \qquad\text{for all } t .
 \]
-So $2t\inner u{Se_1}\leq t^2C$ for all $t$, with $C = \lambda_1\norm u^2 -
-\inner u{Su}$. Dividing by $t > 0$ gives $2\inner u{Se_1}\leq tC$, and
-letting $t\to0$, $\inner u{Se_1}\leq0$; dividing by $t < 0$ reverses the
-inequality, and gives $\inner u{Se_1}\geq0$. So $\inner u{Se_1} = 0$.
-Thus $Se_1$ is orthogonal to every vector orthogonal to $e_1$, that is,
-$Se_1\in\bigl((\R e_1)^\perp\bigr)^\perp$. By
-\cref{inner-products:prop:perp}, this space is the line $\R e_1$; therefore
-$Se_1 = ce_1$ for some $c\in\R$, and
-$c = c\inner{e_1}{e_1} = \inner{e_1}{Se_1} = \lambda_1$.
+With $C = \lambda_1\norm u^2 - \inner u{Su}$, this reads
+\[
+  2t\inner u{Se_1}\leq t^2C \qquad\text{for all } t .
+\]
+Dividing by $t > 0$ gives $2\inner u{Se_1}\leq tC$, and letting $t\to0$,
+$\inner u{Se_1}\leq0$. Dividing by $t < 0$ reverses the inequality,
+$2\inner u{Se_1}\geq tC$, and letting $t\to0$, $\inner u{Se_1}\geq0$.
+Therefore $\inner u{Se_1} = 0$.
 
-\emph{Induction.} Let $U = \{e_1\}^\perp$, of dimension $n - 1$. If
+\emph{Step 3: $e_1$ is an eigenvector.} By Step~2,
+$Se_1\in\bigl((\R e_1)^\perp\bigr)^\perp$, and this space is the line
+$\R e_1$ by \cref{inner-products:prop:perp}; therefore $Se_1 = ce_1$ for some
+$c\in\R$, and $c = c\inner{e_1}{e_1} = \inner{e_1}{Se_1} = \lambda_1$.
+
+\emph{Step 4: induction.} Let $U = \{e_1\}^\perp$, of dimension $n - 1$. If
 $u\in U$ then $\inner{Su}{e_1} = \inner u{Se_1} = \lambda_1\inner u{e_1}
-= 0$, so $S$ maps $U$ into itself, and its restriction to $U$ is
-self-adjoint. By the induction hypothesis $U$ has an orthonormal basis
+= 0$, so $S$ maps $U$ into itself. The restriction of $S$ to $U$ is
+self-adjoint, since $\inner{Su}v = \inner u{Sv}$ holds in particular for $u$
+and $v$ in $U$. By the induction hypothesis $U$ has an orthonormal basis
 $(e_2,\dots,e_n)$ of eigenvectors, with eigenvalues
-$\lambda_2\geq\dots\geq\lambda_n$ that are values of
-$\inner v{Sv}$ on unit vectors, hence at most $\lambda_1$. Since
-$\norm{e_1} = 1$ and $e_1$ is orthogonal to $U$, the family
-$(e_1,\dots,e_n)$ is an orthonormal basis of $V$.
+$\lambda_2\geq\dots\geq\lambda_n$. For $i\geq2$,
+$\lambda_i = \inner{e_i}{Se_i}\leq\lambda_1$, because $e_i$ is a unit vector.
+
+Since $\norm{e_1} = 1$ and $e_1$ is orthogonal to $U$, the family
+$(e_1,\dots,e_n)$ is orthonormal; it has $n$ vectors, so it is an
+orthonormal basis of $V$.
 \end{proof}
 
 \begin{proposition}[Eigenvalues counted with multiplicity]
@@ -380,23 +587,32 @@ in the list.
 \end{proof}
 
 The numbers $\lambda_1\geq\dots\geq\lambda_n$ are the \emph{eigenvalues of
-$S$, counted with multiplicity}.
+$S$, counted with multiplicity}. For $S = \diag(2, 2, 1)$ on $\R^3$ with the
+dot product the list is $2, 2, 1$. The basis is not unique, since any
+orthonormal basis of the plane $x_3 = 0$ can be used for the eigenvalue $2$;
+the list is.
 
+\Needspace{26\baselineskip}
 \begin{example}[A symmetric $2\times2$ matrix]\label{spectral-svd:ex:spectral}
-For $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ on $\R^2$
-with the dot product, $\inner v{Sv} = 2x^2 + 2xy + 2y^2$ on the unit
-circle is largest at $e_1 = \frac1{\sqrt2}(1, 1)$, with value $3$, and
-indeed $Se_1 = 3e_1$. The orthogonal vector $e_2 = \frac1{\sqrt2}(-1,
-1)$ has $Se_2 = e_2$. In the basis $(e_1, e_2)$, $S$ is $\diag(3, 1)$
-(\cref{spectral-svd:fig:spectral}). The value $3$ is found by writing a
-unit vector as $v = (\cos\theta, \sin\theta)$: then
-$\inner v{Sv} = 2 + 2\cos\theta\sin\theta = 2 + \sin2\theta$, largest for
-$\theta = \pi/4$.
+Let $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ on $\R^2$
+with the dot product. We follow the proof of \cref{spectral-svd:thm:spectral}.
+A unit vector is $v = (\cos\theta, \sin\theta)$, and
+\[
+  \inner v{Sv} = 2\cos^2\theta + 2\cos\theta\sin\theta + 2\sin^2\theta
+  = 2 + \sin2\theta .
+\]
+The largest value is $3$, at $\theta = \pi/4$, so
+$e_1 = \frac1{\sqrt2}(1, 1)$, and indeed $Se_1 = 3e_1$. The orthogonal
+direction is that of $e_2 = \frac1{\sqrt2}(-1, 1)$, at $\theta = 3\pi/4$, and
+$Se_2 = e_2$: here $\inner v{Sv}$ has its smallest value, $1$. In the basis
+$(e_1, e_2)$ the matrix of $S$ is $\diag(3, 1)$
+(\cref{spectral-svd:fig:spectral}).
 \end{example}
 
 \begin{figure}[H]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=0.85]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.85, baseline=(current bounding
+  box.center)]
   \draw[bookaccent, thick] (0,0) circle (1);
   \draw[bookpitfall, thick, rotate=45] (0,0) ellipse (3 and 1);
   \draw[->, thick, bookpitfall] (0,0) -- (2.121,2.121);
@@ -404,17 +620,47 @@ $\theta = \pi/4$.
   \draw[->, very thick, bookdef] (0,0) -- (-0.707,0.707);
   \node[bookdef, anchor=north west] at (0.35,0.42) {$e_1$};
   \node[bookdef, anchor=south east] at (-0.7,0.7) {$e_2 = Se_2$};
-  \node[bookpitfall, anchor=south west] at (2.12,2.12) {$Se_1 = 3e_1$};
+  \node[bookpitfall, anchor=south west] at (2.0,2.12) {$Se_1 = 3e_1$};
   \fill (0,0) circle (1.6pt);
+\end{tikzpicture}%
+\hfill
+\begin{tikzpicture}[>=Stealth, x=0.95cm, y=1.05cm, baseline=(current
+  bounding box.center)]
+  % <v, Sv> = 2 + sin(2 theta) on the unit circle
+  \draw[->, gray] (-0.2,0) -- (6.75,0) node[right] {$\theta$};
+  \draw[->, gray] (0,-0.2) -- (0,3.5) node[above] {$\inner v{Sv}$};
+  \draw[gray, dashed] (0,3) node[left, black] {$3$} -- (6.4,3);
+  \draw[gray, dashed] (0,1) node[left, black] {$1$} -- (6.4,1);
+  \draw[bookaccent, very thick, domain=0:6.283, samples=100]
+    plot (\x, {2 + sin(2*\x r)});
+  \draw[densely dotted] (0.785,0) node[below] {$\frac\pi4$} -- (0.785,3);
+  \draw[densely dotted] (2.356,0) node[below] {$\frac{3\pi}4$} -- (2.356,1);
+  \draw (3.142,0.06) -- (3.142,-0.06) node[below] {$\pi$};
+  \draw (6.283,0.06) -- (6.283,-0.06) node[below] {$2\pi$};
+  \fill[bookdef] (0.785,3) circle (1.8pt) node[above] {$e_1$};
+  \fill[bookdef] (2.356,1) circle (1.8pt) node[below right] {$e_2$};
 \end{tikzpicture}
-\caption{The self-adjoint operator
+\caption{The operator
 $S = \begin{bsmallmatrix}2 & 1\\ 1 & 2\end{bsmallmatrix}$ of
-\cref{spectral-svd:ex:spectral} sends the unit circle (blue) to an ellipse
-(red) whose axes lie along the orthonormal eigenvectors $e_1$ and $e_2$
-(green): $e_1$ is stretched to $Se_1 = 3e_1$ (red arrow) and $e_2$ is left
-in place.}
+\cref{spectral-svd:ex:spectral}. Left: $S$ sends the unit circle (blue) to an
+ellipse (red) whose axes lie along the orthonormal eigenvectors $e_1$ and
+$e_2$ (green); $e_1$ is stretched to $Se_1 = 3e_1$ (red arrow) and $e_2$ is
+left in place. Right: $\inner v{Sv}$ for the unit vectors
+$v = (\cos\theta, \sin\theta)$. The largest value $\lambda_1 = 3$ is attained at
+$e_1$ and the smallest $\lambda_2 = 1$ at $e_2$ (green dots), and again at
+$-e_1$ and $-e_2$.}
 \label{spectral-svd:fig:spectral}
 \end{figure}
+
+The theorem needs a self-adjoint operator. With the dot product, the rotation
+of $\R^2$ by a right angle has no eigenvector at all, and
+$\begin{bsmallmatrix}1 & 1\\0 & 2\end{bsmallmatrix}$ has the eigenvalues $1$
+and $2$, whose eigenvectors are the multiples of $(1, 0)$ and of $(1, 1)$:
+they are not orthogonal, so no orthonormal basis is made of eigenvectors.
+
+Matrices are operators or forms written in a basis. The next corollary
+translates the theorem for them. Its part~(2) treats two symmetric matrices
+at once, one of which plays the role of the inner product.
 
 \begin{corollary}[Matrix forms of the spectral theorem]
 \label{spectral-svd:cor:matrix}
@@ -433,26 +679,49 @@ in place.}
 \end{corollary}
 
 \begin{proof}
+We begin with (2), of which (1) is a special case.
+
 (2) On $V = \R^n$, take the inner product and the symmetric bilinear form
 $b$ whose Gram matrices in the standard basis are $M$ and $G$. Let $S$ be
 the operator of $b$, with matrix $M^{-1}G$
 (\cref{spectral-svd:prop:form-operator}), and $P$ the change of basis
-matrix from the standard basis to an orthonormal basis $(e_i)$ of
-eigenvectors of $S$ (\cref{spectral-svd:thm:spectral}). By the rule
-for Gram matrices under a change of basis
+matrix from the standard basis to a basis $(e_i)$ of eigenvectors of $S$,
+orthonormal for this inner product (\cref{spectral-svd:thm:spectral}). By
+the rule for Gram matrices under a change of basis
 (\cref{duality:prop:three}), the Gram matrix of the inner product in
 that basis is $P^\top MP$, and it is $I$ since the basis is orthonormal.
+
 The Gram matrix of $b$ there is $P^\top GP$, with entries $b(e_i, e_j)
 = \inner{e_i}{Se_j} = \lambda_j\inner{e_i}{e_j} = \lambda_j\delta_{ij}$.
 
-(1) is the case $M = I$, where $P^\top MP = I$ reads $P^\top P = I$.
+(1) This is the case $M = I$ with $Q = P$: there $P^\top MP = I$ reads
+$P^\top P = I$.
 
-(3) Replacing each $e_i$ with $\lambda_i\neq0$ by
-$e_i/\sqrt{\abs{\lambda_i}}$ gives a basis as in
-\cref{spectral-svd:thm:diagonal}, with $p$ the number of positive
-$\lambda_i$ and $m$ the number of negative ones, and these do not depend
-on the basis by \cref{spectral-svd:thm:sylvester}.
+(3) In the basis $(e_i)$ of (2), $b(e_i, e_i) = \lambda_i$ and
+$b(e_i, e_j) = 0$ for $i\neq j$. Replacing each $e_i$ with $\lambda_i\neq0$
+by $e_i/\sqrt{\abs{\lambda_i}}$ gives a basis as in
+\cref{spectral-svd:thm:diagonal}, in which the numbers of values $1$ and
+$-1$ are those of the positive and of the negative $\lambda_i$. By
+\cref{spectral-svd:thm:sylvester}, these two numbers are $p$ and $m$.
 \end{proof}
+
+\begin{example}[Two matrices made diagonal at once]
+\label{spectral-svd:ex:simultaneous}
+Take $M = \diag(6, 1)$ and
+$G = \begin{bsmallmatrix}1 & 2\\2 & 1\end{bsmallmatrix}$, as in
+\cref{spectral-svd:ex:two-operators}. The eigenvectors $(1, 4)$ and $(2, -3)$
+of $M^{-1}G$ are orthogonal for $M$, with squared norms
+$6\cdot1 + 16 = 22$ and $6\cdot4 + 9 = 33$. Divided by their norms, they give
+the columns of
+\[
+  P = \begin{bmatrix}\frac1{\sqrt{22}} & \frac2{\sqrt{33}}\\[3pt]
+  \frac4{\sqrt{22}} & \frac{-3}{\sqrt{33}}\end{bmatrix} ,
+  \qquad P^\top MP = I ,
+  \qquad P^\top GP = \begin{bmatrix}\frac32 & 0\\0 & -\frac13\end{bmatrix} .
+\]
+For instance the first diagonal entry of $P^\top GP$ is
+$q(1, 4)/22 = (1 + 16 + 16)/22 = \frac32$.
+\end{example}
 
 \begin{keyidea}
 A quadratic form has a signature. A quadratic form \emph{and} an inner
@@ -465,6 +734,14 @@ A self-adjoint operator $S$ is called \emph{positive definite} or
 \emph{positive semidefinite} if the quadratic form $v\mapsto\inner v{Sv}$ is.
 By \cref{spectral-svd:cor:matrix}~(3), this means that all the eigenvalues of
 $S$ are $> 0$, respectively $\geq0$.
+
+The proof of the spectral theorem finds $\lambda_1$ as the largest value of
+$\inner v{Sv}$ on the unit sphere. The other eigenvalues can be described in
+the same way, without eigenvectors, if one looks at subspaces: on each
+subspace of dimension $k$ take the smallest value, then choose the subspace
+for which this smallest value is as large as possible. Such a description
+shows how the eigenvalues react when $S$ changes, and it will give the same
+information on singular values in \cref{spectral-svd:sec:svd}.
 
 \begin{theorem}[Courant--Fischer]\label{spectral-svd:thm:minmax}
 Let $S$ be self-adjoint with eigenvalues
@@ -482,9 +759,10 @@ all $v$.
 The minima and maxima exist: $v\mapsto\inner v{Sv}$ is continuous and the
 unit sphere of a subspace $U\neq\{0\}$ is non-empty and compact, as in the
 proof of \cref{spectral-svd:thm:spectral}. Let $(e_i)$ be an orthonormal
-basis of eigenvectors. For $v = \sum_ic_ie_i$ of norm $1$, $\inner v{Sv} =
-\sum_i\lambda_ic_i^2$ with
-$\sum_ic_i^2 = 1$.
+basis with $Se_i = \lambda_ie_i$. For $v = \sum_ic_ie_i$ of norm $1$,
+\[
+  \inner v{Sv} = \sum_i\lambda_ic_i^2 \qquad\text{with } \sum_ic_i^2 = 1 .
+\]
 \begin{enumerate}
   \item \emph{One subspace where the minimum is $\lambda_k$.} On $U_k =
         \Span(e_1,\dots,e_k)$, $\inner v{Sv} = \sum_{i\leq k}\lambda_ic_i^2
@@ -492,9 +770,12 @@ $\sum_ic_i^2 = 1$.
         $e_k$: the minimum over $U_k$ is $\lambda_k$.
   \item \emph{No subspace does better.} Let $U$ be any subspace of
         dimension $k$. The span of $e_k,\dots,e_n$ has dimension
-        $n - k + 1$, and $k + (n - k + 1) > n$, so the two subspaces meet
-        in a non-zero vector, which can be taken of norm $1$. For it,
-        $\inner v{Sv} = \sum_{i\geq k}\lambda_ic_i^2\leq\lambda_k$. So the
+        $n - k + 1$, and $k + (n - k + 1) > n$, so the two subspaces do not
+        meet only in $0$ (step~2 of the proof of
+        \cref{spectral-svd:thm:sylvester}): they have a common vector $v$ of
+        norm $1$. For this $v$,
+        $\inner v{Sv} = \sum_{i\geq k}\lambda_ic_i^2\leq
+        \lambda_k\sum_{i\geq k}c_i^2 = \lambda_k$. So the
         minimum over $U$ is at most $\lambda_k$.
   \item \emph{The first equality} follows from steps~1 and~2.
   \item \emph{The second} is the first applied to $-S$, whose $j$th
@@ -505,7 +786,8 @@ $\sum_ic_i^2 = 1$.
           = -\min_{\dim U = n - k + 1}\ \max_{v\in U,\ \norm v = 1}
           \inner v{Sv} ,
         \]
-        because $\min(-f) = -\max f$ and $\max(-g) = -\min g$.
+        because $\min(-f) = -\max f$ and $\max(-g) = -\min g$ whenever one
+        of the two sides exists.
   \item \emph{The bounds.} For $k = 1$ and $k = n$ the formulas give
         $\lambda_n\leq\inner v{Sv}\leq\lambda_1$ for unit $v$; multiply
         by $\norm v^2$. \qedhere
@@ -529,9 +811,16 @@ norm of the inner product is $\norm S = \max_i\abs{\lambda_i}
 
 \begin{proof}
 Let $(e_i)$ be an orthonormal basis with $Se_i = \lambda_ie_i$.
-For $v = \sum_ic_ie_i$, $\norm{Sv}^2 = \sum_i\lambda_i^2c_i^2
-\leq\max_i\lambda_i^2\,\norm v^2$, with equality at an eigenvector for the
-eigenvalue of largest absolute value.
+For $v = \sum_ic_ie_i$, $Sv = \sum_i\lambda_ic_ie_i$, so
+\[
+  \norm{Sv}^2 = \sum_i\lambda_i^2c_i^2
+  \leq\bigl(\max_i\lambda_i^2\bigr)\sum_ic_i^2
+  = \bigl(\max_i\lambda_i^2\bigr)\norm v^2 ,
+\]
+with equality for $v = e_i$ when $\abs{\lambda_i}$ is the largest absolute
+value. This gives $\norm S = \max_i\abs{\lambda_i}$. Since
+$\lambda_n\leq\lambda_i\leq\lambda_1$ for every $i$, the largest absolute
+value is that of $\lambda_1$ or that of $\lambda_n$.
 \end{proof}
 
 \begin{example}[Norm and eigenvalues]\label{spectral-svd:ex:norm}
@@ -543,16 +832,22 @@ are $0$ and the norm is $1$: the corollary needs self-adjointness.
 
 \subsection{Gradient descent on a quadratic}
 
+On a quadratic loss, one step of gradient descent multiplies the error by a
+fixed matrix; \cref{affine-spaces:ex:quadratic} left open whether, and how
+fast, the powers of this matrix tend to $0$. The spectral theorem answers.
+
 Let $\Aff$ be a Euclidean affine space with direction $V\neq\{0\}$,
 $a^*\in\Aff$, and
 \begin{equation}\label{spectral-svd:eq:quadratic}
   L(a) = c + \tfrac12\inner{a - a^*}{S(a - a^*)} ,
 \end{equation}
-with $S$ self-adjoint and \emph{positive definite} (all
-$\lambda_i > 0$), so that $a^*$ is the unique minimizer: by
+with $c\in\R$ and $S$ self-adjoint and \emph{positive definite} (all
+$\lambda_i > 0$). Then $a^*$ is the unique minimizer: $L(a^*) = c$, and by
 \cref{spectral-svd:thm:minmax},
-$L(a) - c\geq\frac12\lambda_n\norm{a - a^*}^2 > 0$ for $a\neq a^*$, and
-$L(a^*) = c$. Write $w = a - a^*$. By bilinearity, and since
+$L(a) - c\geq\frac12\lambda_n\norm{a - a^*}^2 > 0$ for $a\neq a^*$.
+
+To write gradient descent, we need the part of $L(a + v) - L(a)$ that is
+linear in the displacement $v$. Put $w = a - a^*$. By bilinearity, and since
 $\inner v{Sw} = \inner{Sv}w = \inner w{Sv}$ ($S$ is self-adjoint),
 \begin{align*}
   \tfrac12\inner{w + v}{S(w + v)}
@@ -562,22 +857,24 @@ $\inner v{Sw} = \inner{Sv}w = \inner w{Sv}$ ($S$ is self-adjoint),
 \end{align*}
 that is,
 \[
-  L(a + v) = L(a) + \inner{S(a - a^*)}v + \tfrac12\inner v{Sv} :
+  L(a + v) = L(a) + \inner{S(a - a^*)}v + \tfrac12\inner v{Sv} .
 \]
-the part of $L(a + v) - L(a)$ that is linear in $v$ is the covector
-$R_V\bigl(S(a - a^*)\bigr)$, and the metric update \eqref{inner-products:eq:metric-gd} is
+The linear part is the covector $v\mapsto\inner{S(a - a^*)}v$, that is,
+$R_V\bigl(S(a - a^*)\bigr)$. The metric update
+\eqref{inner-products:eq:metric-gd} subtracts from the point $\eta$ times the
+vector that represents this covector:
 \[
   a_{k+1} = a_k - \eta\,S(a_k - a^*) .
 \]
+
 In coordinates, with $L(x) = c + \frac12(x - x^*)^\top H(x - x^*)$, this is
 $x_{k+1} = x_k - \eta M^{-1}H(x_k - x^*)$, and $S$ has the matrix
 $M^{-1}H$. For $M = I$ this is the affine map of
 \cref{affine-spaces:ex:quadratic}, whose powers are now easy to describe.
 
 \begin{theorem}[Convergence rate on a quadratic]\label{spectral-svd:thm:gd}
-Let $\epsilon_k = a_k - a^*$ and let $\lambda_1\geq\dots\geq\lambda_n > 0$ be
-the
-eigenvalues of $S$. Then $\epsilon_k = (\id - \eta S)^k\epsilon_0$, and
+Let $\epsilon_k = a_k - a^*$ be the error, and let
+$\lambda_1\geq\dots\geq\lambda_n > 0$ be the eigenvalues of $S$. Then $\epsilon_k = (\id - \eta S)^k\epsilon_0$, and
 \[
   \norm{\epsilon_k}\leq r(\eta)^k\norm{\epsilon_0} ,
   \qquad
@@ -596,41 +893,55 @@ with equality for all $k$ for a suitable $\epsilon_0\neq0$.
 
 \begin{proof}
 \emph{Step 1: the error is multiplied by a fixed operator.} Subtracting
-$a^*$ from the update gives $\epsilon_{k+1} = (\id - \eta S)\epsilon_k$. The
+$a^*$ from the update gives $\epsilon_{k+1} = (\id - \eta S)\epsilon_k$, hence
+$\epsilon_k = (\id - \eta S)^k\epsilon_0$. The
 operator $\id - \eta S$ is self-adjoint, with the eigenvectors of $S$ and
-the eigenvalues $1 - \eta\lambda_i$, so its norm is
-$\max_i\abs{1 - \eta\lambda_i}$ (\cref{spectral-svd:cor:norm}). Since
-$t\mapsto\abs{1 - \eta t}$ is convex, its maximum over
-$[\lambda_n, \lambda_1]$ is attained at an endpoint: the norm is
-$r(\eta)$, and $\norm{\epsilon_k}\leq r(\eta)^k\norm{\epsilon_0}$ by
-\cref{norms-banach:prop:opnorm}. If $\lambda$ is the one of $\lambda_1$,
+the eigenvalues $1 - \eta\lambda_i$. These numbers lie between
+$1 - \eta\lambda_1$ and $1 - \eta\lambda_n$, so the largest absolute value is
+attained for $i = 1$ or $i = n$: by \cref{spectral-svd:cor:norm},
+\[
+  \norm{\id - \eta S} = \max_i\abs{1 - \eta\lambda_i} = r(\eta) ,
+\]
+and $\norm{\epsilon_k}\leq r(\eta)^k\norm{\epsilon_0}$ by
+\cref{norms-banach:prop:opnorm}.
+
+This bound cannot be improved. If $\lambda$ is the one of $\lambda_1$,
 $\lambda_n$ with $\abs{1 - \eta\lambda} = r(\eta)$ and $\epsilon_0$ is an
 eigenvector of $S$ for $\lambda$, then
 $\epsilon_k = (1 - \eta\lambda)^k\epsilon_0$, and the inequality is an
 equality for every $k$.
 
-\emph{Step 2: convergence, (1).} In the eigenbasis the $i$th
-component of $\epsilon_k$ is $(1 - \eta\lambda_i)^k$ times that of $\epsilon_0$.
-All
-components tend to $0$ for every $\epsilon_0$ if and only if
+\emph{Step 2: convergence, (1).} In an orthonormal basis of eigenvectors of
+$S$, the $i$th component of $\epsilon_k$ is $(1 - \eta\lambda_i)^k$ times that
+of $\epsilon_0$. All components tend to $0$ for every $\epsilon_0$ if and only
+if
 $\abs{1 - \eta\lambda_i} < 1$ for all $i$, that is,
 $0 < \eta\lambda_i < 2$ for all $i$, that is, $0 < \eta < 2/\lambda_1$.
 
 \emph{Step 3: the best step size, (2).} For $\eta\leq0$,
-$r(\eta)\geq1 - \eta\lambda_n\geq1 > (\kappa - 1)/(\kappa + 1)$. For
-$\eta > 0$, write $\abs x = \max(x, -x)$: of the four numbers
-$\pm(1 - \eta\lambda_1)$, $\pm(1 - \eta\lambda_n)$, the largest is
-$1 - \eta\lambda_n$ or $\eta\lambda_1 - 1$, since
-$1 - \eta\lambda_n\geq1 - \eta\lambda_1$ and $\eta\lambda_1 - 1\geq
-\eta\lambda_n - 1$. So $r(\eta) = \max(1 - \eta\lambda_n,
-\eta\lambda_1 - 1)$, the maximum of a strictly decreasing and a strictly
-increasing function of $\eta$. This maximum is smallest at the single point
-where the two functions are equal, $\eta = 2/(\lambda_1 + \lambda_n)$: to the
-left the first is larger than there, to the right the second. The common
-value is $(\lambda_1 - \lambda_n)/(\lambda_1 + \lambda_n)
-= (\kappa - 1)/(\kappa + 1)$, after division by $\lambda_n$.
+$r(\eta)\geq1 - \eta\lambda_n\geq1 > (\kappa - 1)/(\kappa + 1)$.
+
+Let $\eta > 0$. Since $\abs x = \max(x, -x)$, $r(\eta)$ is the largest of the
+four numbers $\pm(1 - \eta\lambda_1)$, $\pm(1 - \eta\lambda_n)$. As
+$1 - \eta\lambda_n\geq1 - \eta\lambda_1$ and
+$\eta\lambda_1 - 1\geq\eta\lambda_n - 1$, two of them suffice:
+\[
+  r(\eta) = \max(1 - \eta\lambda_n,\ \eta\lambda_1 - 1) .
+\]
+The first function of $\eta$ is strictly decreasing, the second strictly
+increasing. They are equal at the single point
+$\eta = 2/(\lambda_1 + \lambda_n)$. To the left of this point the first
+function is larger than its value there, to the right the second one is;
+therefore $r$ is smallest at this point and nowhere else. The common value is
+\[
+  1 - \frac{2\lambda_n}{\lambda_1 + \lambda_n}
+  = \frac{\lambda_1 - \lambda_n}{\lambda_1 + \lambda_n}
+  = \frac{\kappa - 1}{\kappa + 1} ,
+\]
+after division of the numerator and of the denominator by $\lambda_n$.
 \end{proof}
 
+\Needspace{30\baselineskip}
 \begin{example}[The zig-zag and its cure]\label{spectral-svd:ex:zigzag}
 Let $L(x) = x_1^2 + 4x_2^2$ on $\R^2$, so $H = \diag(2, 8)$ and
 $x^* = 0$. For the dot product, $S = H$ has eigenvalues $8$ and $2$ and
@@ -638,13 +949,15 @@ $\kappa = 4$. Gradient descent converges for $\eta < \frac14$; the best
 step is $\eta = 0.2$, with rate $\frac35$. At that step each iteration
 multiplies $x_1$ by $1 - 0.4 = 0.6$ and $x_2$ by $1 - 1.6 = -0.6$: the
 iterates cross the valley at every step
-(\cref{spectral-svd:fig:zigzag}). For the inner product $M = H$, the
+(\cref{spectral-svd:fig:zigzag}).
+
+For the inner product with Gram matrix $M = H$, the
 operator is $S = M^{-1}H = \id$, $\kappa = 1$, and with $\eta = 1$ the
 update $x - M^{-1}Hx = 0$ reaches the minimum in one step. This is
 Newton's method (\cref{ch:gradient-hessian}).
 \end{example}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.7]
   \foreach \c in {0.5,1.5,3.5,6.5}
@@ -669,19 +982,57 @@ step.}
 \label{spectral-svd:fig:zigzag}
 \end{figure}
 
+\Needspace{17\baselineskip}
+\Cref{spectral-svd:fig:rate} draws the rate $r(\eta)$ for the eigenvalues
+$\lambda_1 = 8$ and $\lambda_n = 2$ of \cref{spectral-svd:ex:zigzag}. A small step is slow in the
+direction of $\lambda_n$, a large one overshoots in the direction of
+$\lambda_1$; the best step balances the two.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, x=26cm, y=2.3cm]
+  % |1 - 8 eta|, |1 - 2 eta| and their maximum; crossing at eta = 0.2
+  \draw[->, gray] (-0.01,0) -- (0.325,0) node[right] {$\eta$};
+  \draw[->, gray] (0,-0.1) -- (0,1.55);
+  \draw[bookpitfall!30, line width=4pt] (0,1) -- (0.2,0.6) -- (0.3,1.4);
+  \draw[bookaccent, thick] (0,1) -- (0.3,0.4)
+    node[right] {$\abs{1 - \eta\lambda_n}$};
+  \draw[bookdef, thick] (0,1) -- (0.125,0) -- (0.3,1.4)
+    node[right] {$\abs{1 - \eta\lambda_1}$};
+  \draw[gray, dashed] (0,1) node[left, black] {$1$} -- (0.31,1);
+  \draw[densely dotted] (0.2,0) -- (0.2,0.6);
+  \draw[densely dotted] (0,0.6) node[left] {$0.6$} -- (0.2,0.6);
+  \draw[densely dotted] (0.25,0) -- (0.25,1);
+  \fill (0.2,0.6) circle (1.6pt);
+  \node[below] at (0.125,0) {$\frac1{\lambda_1}$};
+  \node[below] at (0.194,0) {$\frac2{\lambda_1 + \lambda_n}$};
+  \node[below] at (0.25,0) {$\frac2{\lambda_1}$};
+\end{tikzpicture}
+\caption{The factors $\abs{1 - \eta\lambda_1}$ (green) and
+$\abs{1 - \eta\lambda_n}$ (blue) of \cref{spectral-svd:thm:gd} for
+$\lambda_1 = 8$ and $\lambda_n = 2$. Their maximum $r(\eta)$ (thick, light
+red) is below $1$ exactly for $0 < \eta < 2/\lambda_1 = 0.25$ and is smallest,
+equal to $0.6$, at $\eta = 2/(\lambda_1 + \lambda_n) = 0.2$ (black dot).}
+\label{spectral-svd:fig:rate}
+\end{figure}
+
 \begin{mlthread}[Machine learning: conditioning is relative to a metric]
 \Cref{spectral-svd:thm:gd} is the model for the behaviour of gradient
-descent near a minimum. Two remarks follow from the fact that the
-$\lambda_i$ are the eigenvalues of $M^{-1}H$, not of $H$ alone.
+descent near a minimum. Its $\lambda_i$ are the eigenvalues of $M^{-1}H$, not
+of $H$ alone.
 \begin{itemize}
-  \item With the best step size, the number of steps that guarantees a fixed
-        factor grows like $\kappa$: with $r = (\kappa - 1)/(\kappa + 1)$,
-        $r^k\leq\varepsilon$ requires
-        $k\approx\frac\kappa2\log\frac1\varepsilon$ for large $\kappa$, where
-        $\log$ is the natural logarithm
-        (since $\log\frac1r = \log\frac{1 + 1/\kappa}{1 - 1/\kappa}
-        \approx\frac2\kappa$, and $r^k\leq\varepsilon$ means
-        $k\log\frac1r\geq\log\frac1\varepsilon$).
+  \item \emph{The number of steps grows like $\kappa$.} With the best step
+        size, the error is divided by $1/\varepsilon$ when
+        $r^k\leq\varepsilon$, with $r = (\kappa - 1)/(\kappa + 1)$. Taking
+        natural logarithms ($\log$), this means
+        $k\log\frac1r\geq\log\frac1\varepsilon$. For large $\kappa$,
+        \[
+          \log\frac1r = \log\frac{1 + 1/\kappa}{1 - 1/\kappa}
+          \approx\frac2\kappa ,
+          \qquad\text{so}\qquad
+          k\approx\frac\kappa2\log\frac1\varepsilon .
+        \]
+  \item \emph{Units change $\kappa$.}
         Re-expressing one feature in a unit $100$ times smaller
         multiplies one diagonal entry of $H$ by $10^4$
         (\cref{duality:ex:feature}) and can multiply $\kappa$ by $10^4$.
@@ -697,9 +1048,11 @@ one inner product may diverge for another.
 
 \section{The singular value decomposition}\label{spectral-svd:sec:svd}
 
-A self-adjoint operator maps a space to itself. A general linear map
-$A:V\to W$ goes between two different spaces and has no eigenvectors. With
-inner products on both spaces it has the next best thing.
+A self-adjoint operator maps a space to itself. For a linear map $A:V\to W$
+between two different spaces the equation $Av = \lambda v$ has no meaning,
+since $Av$ and $v$ do not lie in the same space. With inner products on both
+spaces there is a substitute: an orthonormal basis of $V$ that $A$ sends to
+\emph{orthogonal} vectors of $W$.
 
 \begin{theorem}[Singular value decomposition]\label{spectral-svd:thm:svd}
 Let $A:V\to W$ be a linear map of rank $r$ between inner product spaces of
@@ -717,31 +1070,44 @@ of $\adj AA$, counted with multiplicity.
 \end{theorem}
 
 \begin{proof}
-\leavevmode
+The relations of the statement imply $\adj AAv_i = \sigma_i\adj Aw_i
+= \sigma_i^2v_i$ for $i\leq r$, so the $v_i$ must be eigenvectors of
+$\adj AA$. We start from there.
 \begin{enumerate}
   \item \emph{The operator $\adj AA$.} By
-        \cref{inner-products:prop:rules}, $\adj AA$ is self-adjoint with
+        \cref{inner-products:prop:rules},
+        $\adj{(\adj AA)} = \adj A\,\adj{(\adj A)} = \adj AA$: this operator
+        of $V$ is self-adjoint, with
         $\inner v{\adj AAv} = \norm{Av}^2\geq0$ and
         $\ker\adj AA = \ker A$. By the spectral theorem there is an
         orthonormal basis $(v_i)$ of $V$ with $\adj AAv_i = \lambda_iv_i$,
         $\lambda_1\geq\dots\geq\lambda_n$, and $\lambda_i =
-        \inner{v_i}{\adj AAv_i}\geq0$.
+        \inner{v_i}{\adj AAv_i} = \norm{Av_i}^2\geq0$.
   \item \emph{Exactly $r$ of them are positive.} The $v_i$ with
         $\lambda_i = 0$ span $\ker\adj AA = \ker A$ (a vector
         $\sum_ic_iv_i$ is in the kernel if and only if $c_i\lambda_i = 0$
         for all $i$), so there are $n - \dim\ker A = r$ positive
         $\lambda_i$, by rank--nullity.
   \item \emph{The vectors $w_i$.} Put $\sigma_i = \sqrt{\lambda_i}$ and,
-        for $i\leq r$, $w_i = Av_i/\sigma_i$. These are orthonormal:
-        $\inner{Av_i}{Av_j} = \inner{v_i}{\adj AAv_j}
-        = \lambda_j\delta_{ij}$. Complete them into an orthonormal basis
+        for $i\leq r$, $w_i = Av_i/\sigma_i$. These vectors are orthonormal:
+        \[
+          \inner{Av_i}{Av_j} = \inner{v_i}{\adj AAv_j}
+          = \lambda_j\inner{v_i}{v_j} = \lambda_j\delta_{ij} ,
+          \qquad\text{so}\qquad
+          \inner{w_i}{w_j} = \frac{\lambda_j\delta_{ij}}{\sigma_i\sigma_j}
+          = \delta_{ij} .
+        \]
+        Complete them into an orthonormal basis
         of $W$ (apply \cref{inner-products:thm:gs} to them followed by a
         basis of $W$, discarding the vectors that depend on the previous
         ones).
   \item \emph{The relations.} For $i\leq r$,
-        $\adj Aw_i = \adj AAv_i/\sigma_i = \sigma_iv_i$. For $i > r$,
-        $Av_i = 0$ because $\norm{Av_i}^2 = \lambda_i = 0$, and $w_i$ is
-        orthogonal to $\Span(w_1,\dots,w_r) = \im A$, so
+        $Av_i = \sigma_iw_i$ by the definition of $w_i$, and
+        $\adj Aw_i = \adj AAv_i/\sigma_i = \lambda_iv_i/\sigma_i
+        = \sigma_iv_i$. For $i > r$,
+        $Av_i = 0$ because $\norm{Av_i}^2 = \lambda_i = 0$. So $\im A$ is
+        spanned by $Av_1,\dots,Av_r$, that is, by $w_1,\dots,w_r$. For
+        $i > r$, $w_i$ is orthogonal to these vectors, so
         $w_i\in(\im A)^\perp = \ker\adj A$
         (\cref{inner-products:thm:four}).
   \item \emph{The $\sigma_i$ are determined.} Given any bases and numbers
@@ -753,28 +1119,37 @@ of $\adj AA$, counted with multiplicity.
 \end{enumerate}
 \end{proof}
 
-In other words $Av = \sum_{i\leq r}\sigma_i\inner{v_i}v\,w_i$: in the two
-orthonormal bases the matrix of $A$ is diagonal, with the $\sigma_i$
-followed by zeros. For matrices and dot products this is the factorization
+Applying $A$ to $v = \sum_i\inner{v_i}v\,v_i$ gives the useful form of the
+theorem,
+\begin{equation}\label{spectral-svd:eq:svd-sum}
+  Av = \sum_{i\leq r}\sigma_i\inner{v_i}v\,w_i .
+\end{equation}
+In the two orthonormal bases the matrix $\Sigma$ of $A$, with $m$ rows and $n$
+columns, is diagonal: the $\sigma_i$ followed by zeros.
+
+For matrices and dot products this is the factorization
 $A = U\Sigma V^\top$, where the columns of $U$ are those of the $w_i$ and the
 columns of $V$ those of the $v_i$, so that $U^\top U = I$ and
-$V^\top V = I$.
+$V^\top V = I$. As \eqref{spectral-svd:eq:svd-sum} reads
+$A = \sum_{i\leq r}\sigma_iw_iv_i^\top$, only the first $r$ columns of $U$ and
+of $V$ matter for the product.
 
 There are exactly $r$ singular values here, all positive, and none if
 $A = 0$. Many texts, among them the companion book \linalgbook{}, count $n$ of
 them and put $\sigma_k = 0$ for $k > r$; this will be done below where it is
 convenient, and then it is said.
 
+\Needspace{27\baselineskip}
 \begin{intuition}
 Every linear map between inner product spaces does the same thing: it
-takes an orthonormal frame of the source, stretches its axes by the
+takes an orthonormal basis of the source, stretches its vectors by the
 factors $\sigma_i$ (crushing $n - r$ of them to zero), and lays the result
-along an orthonormal frame of the target. The unit ball goes to an
-ellipsoid with semi-axes $\sigma_iw_i$
+along an orthonormal basis of the target. The unit ball goes to an
+ellipsoid of $\im A$ with semi-axes $\sigma_iw_i$, $i\leq r$
 (\cref{spectral-svd:fig:svd}).
 \end{intuition}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.5]
   \begin{scope}
@@ -802,12 +1177,36 @@ ellipsoid with semi-axes $\sigma_iw_i$
 \caption{The singular value decomposition of
 $A = \begin{bsmallmatrix}3 & 0\\4 & 5\end{bsmallmatrix}$ for the dot
 products. The orthonormal vectors $v_1$ (green) and $v_2$ (red) are sent to
-the orthogonal vectors $\sigma_1w_1$ (green) and $\sigma_2w_2$ (red), with $\sigma_1 = 3\sqrt5$ and
+the orthogonal vectors $\sigma_1w_1$ (green) and $\sigma_2w_2$ (red), with
+$\sigma_1 = 3\sqrt5$ and
 $\sigma_2 = \sqrt5$, and the unit circle to an ellipse with these
 semi-axes (\cref{spectral-svd:exr:5}). Both pictures are at the same
 scale; the dashed circle on the right is the unit circle of the target.}
 \label{spectral-svd:fig:svd}
 \end{figure}
+
+\begin{example}[A map from the plane to space]\label{spectral-svd:ex:svd-32}
+Let $A:\R^2\to\R^3$, $A(x, y) = (x + y, y, x)$, with the dot products. We
+follow the proof. First
+\[
+  A = \begin{bmatrix}1 & 1\\0 & 1\\1 & 0\end{bmatrix} ,
+  \qquad
+  A^\top A = \begin{bmatrix}2 & 1\\1 & 2\end{bmatrix} ,
+\]
+the matrix of \cref{spectral-svd:ex:spectral}: its eigenvalues are $3$ and
+$1$, with $v_1 = \frac1{\sqrt2}(1, 1)$ and $v_2 = \frac1{\sqrt2}(-1, 1)$. So
+$\sigma_1 = \sqrt3$, $\sigma_2 = 1$ and $r = 2$. Then
+\[
+  w_1 = \frac{Av_1}{\sqrt3} = \tfrac1{\sqrt6}(2, 1, 1) ,
+  \qquad
+  w_2 = \frac{Av_2}1 = \tfrac1{\sqrt2}(0, 1, -1) .
+\]
+These two unit vectors are orthogonal. They span the plane $\im A$, and
+$w_3 = \frac1{\sqrt3}(1, -1, -1)$, orthogonal to both, completes the basis of
+$\R^3$. As the theorem says, $\adj Aw_3 = 0$: the matrix of $\adj A$ is
+$A^\top$, and the components of $\adj Aw_3$ are
+$\frac1{\sqrt3}(1 + 0 - 1) = 0$ and $\frac1{\sqrt3}(1 - 1 + 0) = 0$.
+\end{example}
 
 \begin{corollary}[What the singular values tell]\label{spectral-svd:cor:svd}
 With the notation of \cref{spectral-svd:thm:svd}:
@@ -829,17 +1228,24 @@ With the notation of \cref{spectral-svd:thm:svd}:
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item $A$ sends $v_i$ to $\sigma_iw_i\neq0$ for $i\leq r$
-        and to $0$ for $i > r$, so $\ker A$ is spanned by the $v_i$ with
-        $i > r$ and $\im A$ by the $w_i$ with $i\leq r$; the same holds
-        for $\adj A$, which sends $w_i$ to $\sigma_iv_i$.
+  \item By \eqref{spectral-svd:eq:svd-sum}, $Av = 0$ if and only if
+        $\sigma_i\inner{v_i}v = 0$, that is, $\inner{v_i}v = 0$, for every
+        $i\leq r$: these $v$ form the span of the $v_i$ with $i > r$. The
+        image of $A$ is spanned by the vectors $Av_i$, that is, by the
+        $\sigma_iw_i$ with $i\leq r$. The map $\adj A$ sends $w_i$ to
+        $\sigma_iv_i$ for $i\leq r$ and to $0$ for $i > r$, so its kernel and
+        its image are found in the same way, with the $v_i$ and the $w_i$
+        exchanged.
   \item For $v = \sum_ic_iv_i$, $Av = \sum_{i\leq r}\sigma_i
-        c_iw_i$, so $\norm{Av}^2 = \sum_{i\leq r}\sigma_i^2c_i^2\leq
-        \sigma_1^2\sum_ic_i^2 = \sigma_1^2\norm v^2$, with equality at
-        $v_1$.
-  \item $A^{-1}w_i = v_i/\sigma_i$, which is a singular value
-        decomposition of $A^{-1}$ with the singular values $1/\sigma_i$, in
-        the opposite order.
+        c_iw_i$, so
+        \[
+          \norm{Av}^2 = \sum_{i\leq r}\sigma_i^2c_i^2\leq
+          \sigma_1^2\sum_ic_i^2 = \sigma_1^2\norm v^2 ,
+        \]
+        with equality at $v_1$.
+  \item Here $r = n = m$, and $A^{-1}w_i = v_i/\sigma_i$. This is a singular
+        value decomposition of $A^{-1}$, with the singular values
+        $1/\sigma_i$ and the bases numbered in the opposite order.
         The largest is $1/\sigma_n$, and (2) for $A^{-1}$ gives the norm.
   \item $\adj Aw_i = \sigma_iv_i$ is a singular value
         decomposition of $\adj A$ with the same $\sigma_i$. \qedhere
@@ -848,14 +1254,28 @@ With the notation of \cref{spectral-svd:thm:svd}:
 
 \begin{example}[Condition number of a diagonal matrix]
 \label{spectral-svd:ex:svd}
-For $A = \diag(100, 1)$, $\sigma_1 = 100$, $\sigma_2 = 1$, $\norm A =
-100$ and the condition number is $100$: a relative error of $1\%$ in $b$
-along $w_2$ can become a relative error of $100\%$ in the solution of
-$Ax = b$ when $b$ points along $w_1$. Indeed, $b = (100, 0)$ gives
-$x = (1, 0)$; the perturbed $\tilde b = (100, 1)$, with
-$\norm{\tilde b - b}/\norm b = 1/100$, gives $\tilde x = (1, 1)$, with
-$\norm{\tilde x - x}/\norm x = 1$.
+For $A = \diag(100, 1)$ on $\R^2$ with the dot product, $v_i = w_i = e_i$ are
+the standard basis vectors, $\sigma_1 = 100$ and $\sigma_2 = 1$. So
+$\norm A = 100$, and the condition number is $100$.
+
+This number says how much the relative error of $b$ can grow in the solution
+of $Ax = b$. If $A\tilde x = \tilde b$ as well, then
+$\tilde x - x = A^{-1}(\tilde b - b)$ and $\norm b\leq\norm A\norm x$, so for
+$b\neq0$
+\[
+  \frac{\norm{\tilde x - x}}{\norm x}
+  \leq\norm A\norm{A^{-1}}\,\frac{\norm{\tilde b - b}}{\norm b} .
+\]
+Here is a case of equality. For $b = (100, 0)$ the solution is $x = (1, 0)$. The perturbed
+$\tilde b = (100, 1)$, with $\norm{\tilde b - b}/\norm b = 1/100$, gives
+$\tilde x = (1, 1)$, with $\norm{\tilde x - x}/\norm x = 1$: an error of
+$1\%$ along $w_2$ has become an error of $100\%$.
 \end{example}
+
+How much do the singular values change when $A$ is perturbed, and how close to
+$A$ can a map of small rank be? Both questions compare two maps $A$ and $B$
+whose singular vectors may have nothing in common. The answer comes from a
+description of $\sigma_k$ without singular vectors.
 
 \begin{proposition}[Min--max for singular values]
 \label{spectral-svd:prop:minmax-sv}
@@ -873,33 +1293,47 @@ Consequently, for two maps $A, B:V\to W$,
 \end{proposition}
 
 \begin{proof}
-\leavevmode
-\begin{enumerate}
-  \item \emph{The formula.} It is \cref{spectral-svd:thm:minmax} for the
-        operator $\adj AA$, whose eigenvalues are the $\sigma_k^2$:
-        indeed $\inner v{\adj AAv} = \norm{Av}^2$, and the square root is
-        increasing, so it can be taken inside the max and min.
-  \item \emph{Part (1).} For unit $v$, $\norm{Av}\leq\norm{Bv} + \norm{(A -
-        B)v}\leq\norm{Bv} + \norm{A - B}$. Taking the minimum over $U$ and
-        then the maximum over $U$ gives $\sigma_k(A)\leq\sigma_k(B) +
-        \norm{A - B}$; exchange $A$ and $B$.
-  \item \emph{Part (2), a good subspace for $A - B$.} If $k + j > n$ then
-        $\sigma_{k+j}(A) = 0$ and there is nothing to prove. Otherwise,
-        by the second formula, let $U$ be a subspace of dimension $n - k
-        + 1$ on which $\norm{(A - B)v}\leq\sigma_k(A - B)$ for unit $v$.
-  \item \emph{Part (2), removing $B$.} $\ker B$ has dimension at least
-        $n - j$, so $U_1 = U\cap\ker B$ has dimension at least $(n - k + 1)
-        - j\geq1$, and $Av = (A - B)v$ for $v\in U_1$. A subspace
-        $U_2\subset U_1$ of dimension $n - (k + j) + 1$ then has
-        $\norm{Av}\leq\sigma_k(A - B)$ for its unit vectors, and by the second formula $\sigma_{k+j}(A)$ is
-        at most this maximum. \qedhere
-\end{enumerate}
+\emph{The formula.} It is \cref{spectral-svd:thm:minmax} for the operator
+$\adj AA$, whose eigenvalues are $\sigma_1^2\geq\dots\geq\sigma_n^2$
+(\cref{spectral-svd:thm:svd}, with $\sigma_k = 0$ for $k > r$). Indeed
+$\inner v{\adj AAv} = \norm{Av}^2$, and the square root is increasing, so it
+can be taken inside the maximum and the minimum.
+
+\emph{Part (1).} For unit $v$,
+$\norm{Av}\leq\norm{Bv} + \norm{(A - B)v}\leq\norm{Bv} + \norm{A - B}$. This
+holds for the smallest values on the unit vectors of a subspace $U$, and then
+for the largest of these over all $U$ of dimension $k$:
+$\sigma_k(A)\leq\sigma_k(B) + \norm{A - B}$. Exchanging $A$ and $B$ gives
+$\sigma_k(B)\leq\sigma_k(A) + \norm{A - B}$.
+
+\emph{Part (2), a good subspace for $A - B$.} If $k + j > n$ then
+$\sigma_{k+j}(A) = 0$ and there is nothing to prove. Let $k + j\leq n$. By the
+second formula for $A - B$, there is a subspace $U$ of dimension $n - k + 1$
+with
+\[
+  \norm{(A - B)v}\leq\sigma_k(A - B) \qquad\text{for all unit } v\in U .
+\]
+
+\emph{Part (2), removing $B$.} Since $B$ has rank at most $j$,
+$\dim\ker B\geq n - j$. Let $U_1 = U\cap\ker B$. Then
+\[
+  \dim U_1\geq\dim U + \dim\ker B - n\geq(n - k + 1) + (n - j) - n
+  = n - (k + j) + 1\geq1 ,
+\]
+and $Av = (A - B)v$ for $v\in U_1$. Choose a subspace $U_2\subset U_1$ of
+dimension exactly $n - (k + j) + 1$. For its unit vectors,
+$\norm{Av} = \norm{(A - B)v}\leq\sigma_k(A - B)$. By the second formula for
+$A$, with $k + j$ in place of $k$, $\sigma_{k+j}(A)$ is at most the largest
+value of $\norm{Av}$ on the unit vectors of $U_2$; therefore
+$\sigma_{k+j}(A)\leq\sigma_k(A - B)$.
 \end{proof}
 
 \begin{example}[Singular values move little]\label{spectral-svd:ex:minmax-sv}
 For $A = \diag(3, 1)$ and $B = \begin{bsmallmatrix}3 & 0.1\\ 0 &
 1\end{bsmallmatrix}$, $\norm{A - B} = 0.1$, so by (1) the singular
-values of $B$ lie in $[2.9, 3.1]$ and $[0.9, 1.1]$. By (2) with $j = k = 1$,
+values of $B$ lie in $[2.9, 3.1]$ and $[0.9, 1.1]$.
+
+By (2) with $j = k = 1$,
 $1 = \sigma_2(A)\leq\sigma_1(A - C) = \norm{A - C}$ for \emph{every} map $C$
 of rank at most $1$: none is closer to $A$ than $1$, and $C = \diag(3, 0)$ is
 at distance exactly $1$. This is the statement behind
@@ -908,9 +1342,11 @@ at distance exactly $1$. This is the statement behind
 
 \subsection{Pseudo-inverse and least squares}
 
-When $A$ is not invertible, $Ax = b$ may have no solution, or many.
-The singular value decomposition says what can be done: invert $A$ on
-the directions it does not kill, and ignore the others.
+When $A$ is not invertible, $Ax = b$ may have no solution, or many. In
+\cref{ch:inner-products} the least-squares solutions replaced the missing
+ones, and one of them, the closest to a given point, was singled out. The
+singular value decomposition gives this solution by a formula, linear in $b$:
+invert $A$ on the directions that it does not kill, and ignore the others.
 
 \begin{definition}[Pseudo-inverse]\label{spectral-svd:def:pinv}
 The \emph{pseudo-inverse} of $A:V\to W$ is the linear map $A^+:W\to V$
@@ -928,28 +1364,86 @@ $A^+ = (\adj AA)^{-1}\adj A$.
 \end{proposition}
 
 \begin{proof}
-Let $x = A^+b = \sum_{i\leq r}\sigma_i^{-1}\inner{w_i}b\,v_i$. Then
-$Ax = \sum_{i\leq r}\inner{w_i}b\,w_i$ is the orthogonal projection of $b$
-on $\im A$ (\cref{inner-products:thm:projection}), so $x$ is a
-least-squares solution (\cref{inner-products:thm:ls}). It belongs to
-$\Span(v_1,\dots,v_r) = \im\adj A$, so by
-\cref{inner-products:thm:min-norm} with $x_0 = 0$ it is the solution
-closest to $0$. Since the least-squares solution of smallest norm is a
-single point (\cref{inner-products:thm:min-norm}), $A^+b$ is determined by
-$A$, $b$ and the two inner products, whatever the bases. If $A$ is
-injective, $r = n$ and
-$(\adj AA)^{-1}\adj Aw_i = \sigma_i(\adj AA)^{-1}v_i = v_i/\sigma_i$ for
-$i\leq n$, and $0$ for $i > n$.
+\emph{Least squares.} Expanding $b$ in the basis $(w_i)$, put
+\[
+  x = A^+b = \sum_{i\leq r}\sigma_i^{-1}\inner{w_i}b\,v_i ,
+  \qquad\text{so that}\qquad
+  Ax = \sum_{i\leq r}\inner{w_i}b\,w_i .
+\]
+Since $(w_1,\dots,w_r)$ is an orthonormal basis of $\im A$, $Ax$ is the
+orthogonal projection of $b$ on $\im A$ (\cref{inner-products:thm:projection}),
+the point of $\im A$ closest to $b$: $x$ is a least-squares solution.
+
+\emph{Smallest norm.} The vector $x$ belongs to
+$\Span(v_1,\dots,v_r) = \im\adj A$ (\cref{spectral-svd:cor:svd}~(1)). By
+\cref{inner-products:thm:min-norm} with $x_0 = 0$, the only least-squares
+solution in $\im\adj A$ is the one closest to $0$; therefore $x$ is the
+least-squares solution of smallest norm.
+
+\emph{Independence of the bases.} This solution is a single point
+(\cref{inner-products:thm:min-norm}), which depends only on $A$, $b$ and the
+two inner products. So $A^+b$ does not depend on the bases.
+
+\emph{Injective $A$.} Then $r = n$ and $\adj AA$ is invertible. For
+$i\leq n$, $(\adj AA)^{-1}\adj Aw_i = \sigma_i(\adj AA)^{-1}v_i
+= \sigma_iv_i/\sigma_i^2 = v_i/\sigma_i$, and for $i > n$, $\adj Aw_i = 0$. So
+$(\adj AA)^{-1}\adj A$ and $A^+$ agree on the basis $(w_i)$: they are equal.
 \end{proof}
 
+\Needspace{27\baselineskip}
 \begin{example}[A rank-one matrix]\label{spectral-svd:ex:pinv}
-For $A = \begin{bsmallmatrix}1 & 1\\ 1 & 1\end{bsmallmatrix}$, $\sigma_1 =
-2$ with $v_1 = w_1 = \frac1{\sqrt2}(1, 1)$, and $r = 1$. For $b = (1,
-3)$, $A^+b = \frac12\inner{w_1}bv_1 = \frac12\cdot\frac4{\sqrt2}\cdot
-\frac1{\sqrt2}(1, 1) = (1, 1)$. Then $Ax = (2, 2)$, the projection of
-$b$ on $\im A$, and among all $x$ with $x_1 + x_2 = 2$, the one of
-smallest norm is $(1, 1)$.
+Let $A = \begin{bsmallmatrix}1 & 1\\ 1 & 1\end{bsmallmatrix}$ on $\R^2$ with
+the dot products and $b = (1, 3)$. The system $Ax = b$ asks for
+$x_1 + x_2 = 1$ and $x_1 + x_2 = 3$: it has no solution. Here $r = 1$,
+$\sigma_1 = 2$ and $v_1 = w_1 = \frac1{\sqrt2}(1, 1)$, so
+\[
+  A^+b = \frac1{\sigma_1}\inner{w_1}b\,v_1
+  = \frac12\cdot\frac4{\sqrt2}\cdot\frac1{\sqrt2}(1, 1) = (1, 1) .
+\]
+Then $A(1, 1) = (2, 2)$, the projection of $b$ on $\im A$. The least-squares
+solutions are all the $x$ with $x_1 + x_2 = 2$, and the one of smallest norm
+is $(1, 1)$ (\cref{spectral-svd:fig:pinv}).
 \end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.95, baseline=(current bounding
+  box.center)]
+  % source: solutions x1 + x2 = 2, im A* = span (1,1), A+b = (1,1)
+  \draw[->, gray] (-1.3,0) -- (3.3,0) node[right] {$x_1$};
+  \draw[->, gray] (0,-1.3) -- (0,3.4) node[above] {$x_2$};
+  \draw[bookaccent, thick] (-1.1,-1.1) -- (2.6,2.6)
+    node[right] {$\im\adj A$};
+  \draw[bookpitfall, thick] (-1.1,3.1) -- (3.1,-1.1);
+  \node[bookpitfall, anchor=west] at (2.95,-0.75) {$x_1 + x_2 = 2$};
+  \draw[->, very thick, bookdef] (0,0) -- (1,1);
+  \draw (1.14,0.86) -- (1.28,1) -- (1.14,1.14);
+  \fill (1,1) circle (1.8pt);
+  \node[anchor=west] at (1.3,0.98) {$A^+b$};
+  \fill (0,0) circle (1.4pt);
+\end{tikzpicture}%
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.95, baseline=(current bounding
+  box.center)]
+  % target: im A = span (1,1), b = (1,3), projection (2,2)
+  \draw[->, gray] (-1.3,0) -- (3.3,0);
+  \draw[->, gray] (0,-1.3) -- (0,3.4);
+  \draw[bookaccent, thick] (-1.1,-1.1) -- (2.8,2.8)
+    node[right] {$\im A$};
+  \draw[bookpitfall, thick, dashed] (1,3) -- (2,2);
+  \draw (1.86,1.86) -- (1.72,2) -- (1.86,2.14);
+  \fill (1,3) circle (1.8pt) node[above right] {$b = (1, 3)$};
+  \fill (2,2) circle (1.8pt);
+  \node[anchor=north west] at (2,1.98) {$AA^+b = (2, 2)$};
+  \fill (0,0) circle (1.4pt);
+\end{tikzpicture}
+\caption{The pseudo-inverse of \cref{spectral-svd:ex:pinv}. Right: $b$ is not
+in $\im A$ (blue line), and the closest point of $\im A$ is $(2, 2)$. Left:
+the least-squares solutions, sent by $A$ to $(2, 2)$, form the red line. The
+smallest one, $A^+b = (1, 1)$ (green arrow), is the point of the red line on
+$\im\adj A$ (blue line).}
+\label{spectral-svd:fig:pinv}
+\end{figure}
 
 In general the pseudo-inverse depends on both inner products. That of $W$
 decides which points are least-squares solutions, unless $A$ is surjective:
@@ -959,13 +1453,20 @@ the smallest, unless $A$ is injective: then there is only one.
 ``Smallest norm'' means closest to the zero vector of $V$: on an affine
 parameter space it depends on the origin as well (\cref{ch:affine-spaces}).
 
+Gradient descent for the loss $x\mapsto\frac12\norm{Ax - b}^2$ is the
+iteration $x_{k+1} = x_k - \eta\,\adj A(Ax_k - b)$. The operator $\adj AA$ of
+this quadratic loss has the eigenvalue $0$ when $A$ is not injective, and
+\cref{spectral-svd:thm:gd} does not apply as it stands. The next proposition
+shows that the kernel does no harm.
+
 \begin{proposition}[Gradient descent for least squares]
 \label{spectral-svd:prop:ls-gd}
-Let $A\neq0$. The iteration $x_{k+1} = x_k - \eta\,\adj A(Ax_k - b)$
-converges to a
-least-squares solution for every
-$x_0$ if and only if $0 < \eta < 2/\sigma_1^2$. Its limit is the
-least-squares solution $x^\infty$ closest to $x_0$, and
+Let $A:V\to W$ be a linear map of rank $r$ with singular values
+$\sigma_1\geq\dots\geq\sigma_r > 0$, $A\neq0$, and let $b\in W$. The iteration
+$x_{k+1} = x_k - \eta\,\adj A(Ax_k - b)$ converges to a least-squares
+solution for every $x_0\in V$ if and only if $0 < \eta < 2/\sigma_1^2$. In
+that case its limit is the least-squares solution $x^\infty$ closest to
+$x_0$, and
 \[
   \norm{x_k - x^\infty}\leq
   \max\bigl(\abs{1 - \eta\sigma_1^2}, \abs{1 - \eta\sigma_r^2}\bigr)^k
@@ -974,34 +1475,61 @@ least-squares solution $x^\infty$ closest to $x_0$, and
 \end{proposition}
 
 \begin{proof}
-Let $x^\infty$ be the solution closest to $x_0$
-(\cref{inner-products:thm:min-norm}) and
-$\epsilon_k = x_k - x^\infty$ the error, as in
-\cref{spectral-svd:thm:gd}. Since $\adj A(Ax^\infty - b) = 0$,
+Let $x^\infty$ be the least-squares solution closest to $x_0$
+(\cref{inner-products:thm:min-norm}) and $\epsilon_k = x_k - x^\infty$ the
+error.
+
+\emph{Step 1: the error is multiplied by a fixed operator.} The normal
+equations (\cref{inner-products:thm:ls}) say that
+$\adj A(Ax^\infty - b) = 0$. So
 \[
   \epsilon_{k+1} = x_k - x^\infty - \eta\,\adj A\bigl(Ax_k - b\bigr)
   + \eta\,\adj A\bigl(Ax^\infty - b\bigr)
   = (\id - \eta\adj AA)\epsilon_k .
 \]
-All iterates and $x^\infty$ lie in $x_0 + \im\adj A$ (each step adds an
-element of $\im\adj A$, and $x^\infty\in x_0 + \im\adj A$ by
-\cref{inner-products:thm:min-norm}), so
-$\epsilon_k\in\im\adj A = \Span(v_1,\dots,v_r)$, where
-$\adj AA$ has the eigenvalues $\sigma_1^2\geq\dots\geq\sigma_r^2 > 0$
-($r\geq1$ since $A\neq0$). By \cref{spectral-svd:thm:gd}, applied to the
-restriction of $\adj AA$ to that subspace, $\epsilon_k\to0$ for every
-$\epsilon_0\in\im\adj A$ if and only if $0 < \eta < 2/\sigma_1^2$, with the
-stated bound. Every $\epsilon\in\im\adj A$ occurs as $\epsilon_0$: for
-$x_0 = A^+b + \epsilon$ the closest solution is $A^+b$, since
-$A^+b\in\im\adj A$ is the solution closest to $0$ and
-$x_0 - A^+b\in\im\adj A$ (\cref{inner-products:thm:min-norm}).
-Finally, if $x_k$ converges to some $x$, then $x$ lies in the closed set
-$x_0 + \im\adj A$ (\cref{norms-banach:cor:subspace-closed}) and, by
-continuity, $\adj A(Ax - b) = 0$; so $x$ is a least-squares solution in
-$x_0 + \im\adj A$, that is, $x = x^\infty$
-(\cref{inner-products:thm:min-norm}). So convergence to a least-squares
-solution means $\epsilon_k\to0$.
+
+\emph{Step 2: the error stays in $\im\adj A$.} The difference
+$x^\infty - x_0$ is in $\im\adj A$ by \cref{inner-products:thm:min-norm}, and
+each step adds to $x_k$ an element of $\im\adj A$. So
+$\epsilon_k\in\im\adj A = \Span(v_1,\dots,v_r)$ for all $k$. On this subspace
+the operator $\adj AA$ has the eigenvalues
+$\sigma_1^2\geq\dots\geq\sigma_r^2 > 0$, with $r\geq1$ since $A\neq0$.
+
+\emph{Step 3: convergence for $0 < \eta < 2/\sigma_1^2$.} By Steps 1 and 2 the
+errors are those of \cref{spectral-svd:thm:gd} for the inner product space
+$\im\adj A$ and the restriction of $\adj AA$ to it, which is self-adjoint and
+positive definite. That theorem gives the stated bound for every $\eta$, and
+$\epsilon_k\to0$ for $0 < \eta < 2/\sigma_1^2$; therefore
+$x_k\to x^\infty$.
+
+\emph{Step 4: no other step size will do.} Suppose that, for some $\eta$, the
+iterates converge to a least-squares solution $x$ for every $x_0$. By Step~2
+they lie in the set $x_0 + \im\adj A$, which is closed
+(\cref{norms-banach:cor:subspace-closed}), so $x$ lies in it too. The only
+least-squares solution in this set is $x^\infty$
+(\cref{inner-products:thm:min-norm}); hence $x = x^\infty$ and
+$\epsilon_k\to0$.
+
+Every $\epsilon\in\im\adj A$ occurs as an initial error: start from
+$x_0 = A^+b + \epsilon$. Indeed $A^+b$ is then a least-squares solution in
+$x_0 + \im\adj A$, so $x^\infty = A^+b$ and $\epsilon_0 = \epsilon$. So
+$\epsilon_k\to0$ for every $\epsilon_0\in\im\adj A$, and by
+\cref{spectral-svd:thm:gd}~(1), $0 < \eta < 2/\sigma_1^2$.
 \end{proof}
+
+\begin{example}[Two starting points]\label{spectral-svd:ex:ls-gd}
+For $A$ and $b$ of \cref{spectral-svd:ex:pinv}, $\sigma_1 = 2$ and the
+iteration converges for $0 < \eta < \frac12$. Since $r = 1$, the choice
+$\eta = 1/\sigma_1^2 = \frac14$ gives the rate $0$: one step is enough. With
+\[
+  \adj A(Ax - b) = \bigl(2x_1 + 2x_2 - 4,\ 2x_1 + 2x_2 - 4\bigr) ,
+\]
+the start $x_0 = (0, 0)$ goes to
+$(0, 0) - \frac14(-4, -4) = (1, 1) = A^+b$, and the start
+$x_0 = (1, -1)$ goes to $(1, -1) - \frac14(-4, -4) = (2, 0)$. Both limits are
+on the red line of \cref{spectral-svd:fig:pinv}. The second one keeps the
+component $(1, -1)$ of the start along $\ker A$, which no step changes.
+\end{example}
 
 This settles the question left open in \cref{ch:inner-products}: with a
 step size between $0$ and $2/\sigma_1^2$, gradient descent on a
@@ -1009,15 +1537,17 @@ least-squares problem converges to the least-squares solution closest to its
 starting point. When the problem is underdetermined and $b\in\im A$, this
 limit interpolates the data. The rate involves only $\sigma_1$ and the
 smallest \emph{non-zero} singular value $\sigma_r$: the directions of
-$\ker A$, along which the iterates do not move, do not slow it down.
+$\ker A$, along which the iterates do not move, do not slow the convergence
+down.
 
 \section{Low-rank approximation}\label{spectral-svd:sec:low-rank}
 
 Compressing a matrix, denoising data, or reducing the dimension of a
 data set all ask for the matrix of small rank closest to a given one.
-To say ``closest'' one needs a distance between matrices; the operator
-norm is one, and the next one comes from an inner product on the space of
-linear maps. The same map of rank $k$ will be a best approximation for both.
+To say ``closest'' one needs a distance between matrices. The operator norm
+gives one. A second one comes from an inner product on the space of linear
+maps, which we define first. The same map of rank $k$ will be a best
+approximation for both.
 
 \begin{proposition}[Hilbert--Schmidt norm]\label{spectral-svd:prop:hs}
 Let $V$, $W$ be finite-dimensional inner product spaces.
@@ -1038,10 +1568,13 @@ Let $V$, $W$ be finite-dimensional inner product spaces.
   \sum_i\norm{Ae_i}^2 = \sum_{i,j}\inner{f_j}{Ae_i}^2
   = \sum_{i,j}\inner{\adj Af_j}{e_i}^2 = \sum_j\norm{\adj Af_j}^2 ,
 \]
-and the last expression does not involve $(e_i)$. For the basis $(v_i)$ of
-\cref{spectral-svd:thm:svd}, the sum is
+and the last expression does not involve $(e_i)$: the first one is the same
+for every orthonormal basis $(e_i)$. For the basis $(v_i)$ of
+\cref{spectral-svd:thm:svd} the sum is
 $\sum_i\norm{Av_i}^2 = \sum_{i\leq r}\sigma_i^2$. By the second expression it
-is the sum of the squares of the entries $\inner{f_j}{Ae_i}$ of the matrix.
+is the sum of the squares of the entries $\inner{f_j}{Ae_i}$ of the matrix of
+$A$ in the bases $(e_i)$ and $(f_j)$.
+
 (2) The form is bilinear and symmetric, $\inner AA = 0$ forces $Ae_i = 0$
 for all $i$, hence $A = 0$, and it does not depend on the basis, since
 $\inner AB = \frac12\bigl(\sum_i\norm{(A + B)e_i}^2 - \sum_i\norm{Ae_i}^2
@@ -1056,8 +1589,17 @@ For $A:V\to W$ and an orthonormal basis $(e_i)$ of $V$,
 \]
 which does not depend on the basis (\cref{spectral-svd:prop:hs}); in
 orthonormal bases it is the \emph{Frobenius norm} of the matrix. By its
-definition, $\norm\cdot_{\mathrm{HS}}$ is the norm of the inner product of \cref{spectral-svd:prop:hs}~(2).
+definition, $\norm\cdot_{\mathrm{HS}}$ is the norm of the inner product of
+\cref{spectral-svd:prop:hs}~(2).
 \end{definition}
+
+For the map of \cref{spectral-svd:ex:svd-32}, four entries of the matrix are
+$1$ and two are $0$, so $\norm A_{\mathrm{HS}}^2 = 4$; and
+$\sigma_1^2 + \sigma_2^2 = 3 + 1 = 4$.
+
+Which map of rank $k$ is closest to $A$? The sum
+$Av = \sum_i\sigma_i\inner{v_i}v\,w_i$ of \eqref{spectral-svd:eq:svd-sum}
+suggests a candidate: keep the $k$ terms with the largest $\sigma_i$.
 
 \begin{theorem}[Eckart--Young--Mirsky]\label{spectral-svd:thm:eckart-young}
 Let $A:V\to W$ have the singular value decomposition of
@@ -1075,22 +1617,49 @@ Then $A_k$ has rank $k$, and for every $B:V\to W$ of rank at most $k$,
 \end{theorem}
 
 \begin{proof}
-$A_k$ sends $v_i$ to $\sigma_iw_i\neq0$ for $i\leq k$ and to $0$ for
-$i > k$, so its image is $\Span(w_1,\dots,w_k)$, of dimension $k$: the
-rank of $A_k$ is $k$. The difference
-$A - A_k$ sends $v_i$ to $0$ for $i\leq k$ and for $i > r$, and to
-$\sigma_iw_i$ for $k < i\leq r$: its singular values are
+\emph{Step 1: the rank of $A_k$ and the two equalities.} The map $A_k$ sends
+$v_i$ to $\sigma_iw_i\neq0$ for $i\leq k$ and to $0$ for $i > k$, so its image
+is $\Span(w_1,\dots,w_k)$, of dimension $k$.
+
+The difference $A - A_k$ sends $v_i$ to $0$ for $i\leq k$ and for $i > r$, and
+to $\sigma_iw_i$ for $k < i\leq r$: its singular values are
 $\sigma_{k+1},\dots,\sigma_r$. Hence, by \cref{spectral-svd:cor:svd}~(2),
 $\norm{A - A_k} = \sigma_{k+1}$, the largest of them, and by
 \cref{spectral-svd:prop:hs}~(1),
-$\norm{A - A_k}_{\mathrm{HS}}^2 = \sum_{i > k}\sigma_i^2$: these are the
-two equalities. Let $B$ have rank at most $k$. By
-\cref{spectral-svd:prop:minmax-sv}(2) with $j = k$,
-$\sigma_{i+k}(A)\leq\sigma_i(A - B)$ for $i = 1,\dots,n$. For $i = 1$ this is
-$\sigma_{k+1}\leq\norm{A - B}$. Summing the squares over $i$,
-$\sum_{i > k}\sigma_i^2\leq\sum_i\sigma_i(A - B)^2
-= \norm{A - B}_{\mathrm{HS}}^2$.
+$\norm{A - A_k}_{\mathrm{HS}}^2 = \sum_{i > k}\sigma_i^2$.
+
+\emph{Step 2: the two inequalities.} Let $B$ have rank at most $k$, and write
+$\sigma_i$ for $\sigma_i(A)$, with $\sigma_i = 0$ for $i > r$. By
+\cref{spectral-svd:prop:minmax-sv}~(2) with $j = k$,
+\[
+  \sigma_{i+k}\leq\sigma_i(A - B) \qquad\text{for } i = 1,\dots,n .
+\]
+For $i = 1$ this is $\sigma_{k+1}\leq\norm{A - B}$. Summing the squares over
+$i$,
+\[
+  \sum_{i > k}\sigma_i^2\leq\sum_i\sigma_i(A - B)^2
+  = \norm{A - B}_{\mathrm{HS}}^2 .\qedhere
+\]
 \end{proof}
+
+\begin{example}[The best approximation of rank one]
+\label{spectral-svd:ex:eckart-young}
+For the map $A$ of \cref{spectral-svd:ex:svd-32}, $\sigma_1 = \sqrt3$,
+$w_1 = \frac1{\sqrt6}(2, 1, 1)$ and $v_1 = \frac1{\sqrt2}(1, 1)$, so the matrix
+of $A_1$ is
+\[
+  \sigma_1w_1v_1^\top
+  = \frac{\sqrt3}{\sqrt6\sqrt2}
+    \begin{bmatrix}2\\1\\1\end{bmatrix}\begin{bmatrix}1 & 1\end{bmatrix}
+  = \begin{bmatrix}1 & 1\\\frac12 & \frac12\\\frac12 & \frac12\end{bmatrix} ,
+  \qquad
+  A - A_1 = \begin{bmatrix}0 & 0\\-\frac12 & \frac12\\\frac12 & -\frac12
+  \end{bmatrix} .
+\]
+Only $\sigma_2 = 1$ is dropped, so both errors are $1$; and indeed
+$\norm{A - A_1}_{\mathrm{HS}}^2 = 4\cdot\frac14 = 1$. No map of rank at most
+one is closer to $A$.
+\end{example}
 
 For $k\geq r$ there is nothing to approximate: $A$ itself has rank at most
 $k$. The theorem does not say that $A_k$ is the only best approximation. For
@@ -1106,12 +1675,20 @@ was dropped, or the root of the sum of squares of all those dropped,
 depending on the norm.
 \end{intuition}
 
+The theorem also answers a question about data. Points of a space of large
+dimension often lie close to a subspace of small dimension; which subspace of
+dimension $k$ is closest to them, on average? Here $\Pi_U$ is the orthogonal
+projection on $U$ (\cref{inner-products:thm:projection}), so
+$\norm{u - \Pi_Uu}$ is the distance from $u$ to $U$.
+
 \begin{proposition}[Principal component analysis]
 \label{spectral-svd:prop:pca}
 Let $u_1,\dots,u_N$ be vectors of an inner product space $V$ (data points
 minus their mean), and
 \[
   C = \frac1N\sum_ju_j\inner{u_j}\cdot ,
+  \qquad\text{that is,}\qquad
+  Cv = \frac1N\sum_j\inner{u_j}v\,u_j ,
 \]
 the \emph{covariance operator}. It is self-adjoint and positive
 semidefinite. Let $(e_1,\dots,e_n)$ be an orthonormal basis of eigenvectors
@@ -1123,21 +1700,30 @@ $\lambda_{k+1} + \dots + \lambda_n$.
 \end{proposition}
 
 \begin{proof}
+The data form a linear map $D$; projecting the data on $U$ replaces $D$ by a
+map of rank at most $k$, and \cref{spectral-svd:thm:eckart-young} bounds the
+error from below.
+
 \emph{Step 1: the data as a linear map.} Let $D:\R^N\to V$ be the linear map
 that sends the $j$th standard basis vector to $u_j/\sqrt N$, where
-$\R^N$ has the dot product. Then $\adj Dv$ has the components
-$\inner{u_j}v/\sqrt N$, and $D\adj D = C$. So $C$ is self-adjoint, and
+$\R^N$ has the dot product. The $j$th component of $\adj Dv$ is its dot product
+with the $j$th standard basis vector, that is, $\inner{u_j}v/\sqrt N$, by the
+definition of the adjoint. Applying $D$, we find
+$D\adj Dv = \sum_j\frac1{\sqrt N}\inner{u_j}v\,\frac{u_j}{\sqrt N} = Cv$. So $C$ is self-adjoint, and
 $\inner v{Cv} = \norm{\adj Dv}^2\geq0$: $C$ is positive semidefinite.
 
 Let $r$ be the rank of $D$ and $\sigma_1\geq\dots\geq\sigma_r > 0$ its
 singular values. They are also those of $\adj D$
 (\cref{spectral-svd:cor:svd}~(4)), so by \cref{spectral-svd:thm:svd} applied
-to $\adj D$ the eigenvalues of $C = D\adj D$ are $\lambda_i = \sigma_i^2$ for
-$i\leq r$ and $\lambda_i = 0$ for $i > r$.
+to $\adj D$ the eigenvalues of $C = D\adj D = \adj{(\adj D)}\adj D$ are
+$\lambda_i = \sigma_i^2$ for $i\leq r$ and $\lambda_i = 0$ for $i > r$.
 
-\emph{Step 2: a lower bound.} For a subspace
-$U$ of dimension $k$, $\Pi_UD$ has rank at most $k$, and
-$\frac1N\sum_j\norm{u_j - \Pi_Uu_j}^2 = \norm{D - \Pi_UD}_{\mathrm{HS}}^2$
+\emph{Step 2: a lower bound.} Let $U$ be a subspace of dimension $k$. The map
+$\Pi_UD$ has rank at most $k$, and sends the $j$th standard basis vector to
+$\Pi_Uu_j/\sqrt N$, so
+\[
+  \frac1N\sum_j\norm{u_j - \Pi_Uu_j}^2 = \norm{D - \Pi_UD}_{\mathrm{HS}}^2
+\]
 (\cref{spectral-svd:def:hs}, with the standard basis of $\R^N$). If $k < r$,
 this is at least $\sum_{i > k}\sigma_i^2 = \sum_{i > k}\lambda_i$, by
 \cref{spectral-svd:thm:eckart-young}. If $k\geq r$, then
@@ -1154,6 +1740,35 @@ $u_j - \Pi_Uu_j = \sum_{i > k}\inner{e_i}{u_j}e_i$
 because $\inner{e_i}{Ce_i} = \frac1N\sum_j\inner{e_i}{u_j}\inner{u_j}{e_i}$.
 \end{proof}
 
+\begin{mlthread}[Machine learning: principal components and low-rank
+updates]
+\begin{itemize}
+  \item \emph{PCA depends on the inner product.} In coordinates,
+        $C$ has the matrix $\hat CM$, where
+        $\hat C = \frac1N\sum_j[u_j][u_j]^\top$ is the usual covariance
+        array. The array $\hat C$ transforms like a map $V^*\to V$
+        (\cref{duality:prop:three}): it has no eigenvectors of its own.
+        Diagonalizing $\hat C$ is PCA for the dot product of the
+        coordinates; standardizing the features first is PCA for
+        $M = \diag(1/s_i^2)$, where $s_i$ is the standard deviation of the
+        $i$th feature. Changing the unit of one feature changes in general
+        the principal components (\cref{spectral-svd:exr:8}).
+  \item \emph{Low-rank adaptation.} A weight matrix of size $m\times n$
+        has $mn$ entries; a matrix of rank $k$ can be stored as a product
+        of an $m\times k$ and a $k\times n$ matrix, with $k(m + n)$
+        entries. Low-rank adaptation (Hu et al., 2022) fine-tunes a model
+        by learning updates of this form.
+        \Cref{spectral-svd:thm:eckart-young} gives the smallest error of
+        any such compression of a given update.
+  \item \emph{Stability.} By \cref{spectral-svd:prop:minmax-sv}(1),
+        singular values are Lipschitz functions of the map, with constant
+        $1$: a small perturbation of a matrix moves each singular value
+        by at most its spectral norm. Singular \emph{vectors} have no
+        such stability when singular values are close.
+\end{itemize}
+\end{mlthread}
+
+\Needspace{32\baselineskip}
 \begin{example*}[Principal components of six points]\pagelabel{spectral-svd:exs:pca}
 The six centred data points
 $(-1.4, -1.2)$, $(-0.9, -0.2)$, $(-0.3, -0.6)$, $(0.2, 0.5)$, $(0.7, 0.1)$
@@ -1167,7 +1782,9 @@ matrix
 with eigenvalues $\lambda_1\approx1.6487$ and $\lambda_2\approx0.0746$ (their
 sum is the trace $\approx1.7233$, their product the determinant
 $\approx0.1230$) and
-first eigenvector $e_1\approx(0.786, 0.618)$. The line $U = \R e_1$ is the
+first eigenvector $e_1\approx(0.786, 0.618)$.
+
+The line $U = \R e_1$ is the
 line through the mean closest to the data: the mean squared distance to
 $U$ is $\lambda_2\approx0.0746$, against $1.7233$ for the mean squared
 distance to the mean itself, so $U$ carries
@@ -1201,34 +1818,6 @@ lengths of the red segments.}
 \label{spectral-svd:fig:pca}
 \end{figure}
 
-\begin{mlthread}[Machine learning: principal components and low-rank
-updates]
-\begin{itemize}
-  \item \emph{PCA depends on the inner product.} In coordinates,
-        $C$ has the matrix $\hat CM$, where
-        $\hat C = \frac1N\sum_j[u_j][u_j]^\top$ is the usual covariance
-        array. The array $\hat C$ transforms like a map $V^*\to V$
-        (\cref{duality:prop:three}): it has no eigenvectors of its own.
-        Diagonalizing $\hat C$ is PCA for the dot product of the
-        coordinates; standardizing the features first is PCA for
-        $M = \diag(1/s_i^2)$, where $s_i$ is the standard deviation of the
-        $i$th feature. Changing the unit of one feature changes in general
-        the principal components (\cref{spectral-svd:exr:8}).
-  \item \emph{Low-rank adaptation.} A weight matrix of size $m\times n$
-        has $mn$ entries; a matrix of rank $k$ can be stored as a product
-        of an $m\times k$ and a $k\times n$ matrix, with $k(m + n)$
-        entries. Low-rank adaptation (Hu et al., 2022) fine-tunes a model
-        by learning updates of this form.
-        \Cref{spectral-svd:thm:eckart-young} gives the smallest error of
-        any such compression of a given update.
-  \item \emph{Stability.} By \cref{spectral-svd:prop:minmax-sv}(1),
-        singular values are Lipschitz functions of the map, with constant
-        $1$: a small perturbation of a matrix moves each singular value
-        by at most its spectral norm. Singular \emph{vectors} have no
-        such stability when singular values are close.
-\end{itemize}
-\end{mlthread}
-
 \section{Positions from distances, and the best rotation}
 \label{spectral-svd:sec:distances}
 
@@ -1237,17 +1826,27 @@ decompositions of this chapter. The first shows what a configuration
 retains when every frame is forgotten; the second finds the isometry
 that best matches two configurations.
 
+\subsection{Points from their distances}
+
+Suppose that only the mutual distances of $N$ points are known. Can the points
+be found again, and to what extent? The idea is to pass from distances to
+inner products, which give a symmetric positive semidefinite matrix, and to
+diagonalize this matrix.
+
 Let $p_1,\dots,p_N$ be points of a Euclidean affine space
-(\cref{inner-products:def:euclidean}) and
-\[
-  D_{ij} = \norm{p_i - p_j}^2
-\]
-the matrix of their squared distances. Let
-$c = \frac1N\sum_ip_i$ be their centroid, a barycentre, defined without
-an origin (\cref{ch:affine-spaces}), $v_i = p_i - c$, and
-$B_{ij} = \inner{v_i}{v_j}$ the Gram matrix of the centred
-configuration. Write $\mathbf 1$ for the column of $N$ ones and
-$J = I - \frac1N\mathbf 1\mathbf 1^\top$.
+(\cref{inner-products:def:euclidean}). We use the following notation.
+\begin{itemize}
+  \item $D$ is the matrix of the squared distances,
+        $D_{ij} = \norm{p_i - p_j}^2$.
+  \item $c = \frac1N\sum_ip_i$ is the centroid of the points, a barycentre,
+        defined without an origin (\cref{ch:affine-spaces}).
+  \item $v_i = p_i - c$ are the vectors from the centroid to the points, and
+        $B$ is their matrix of inner products, $B_{ij} = \inner{v_i}{v_j}$,
+        the Gram matrix of the centred configuration.
+  \item $\mathbf 1$ is the column of $N$ ones, and
+        $J = I - \frac1N\mathbf 1\mathbf 1^\top$. Multiplying a column by $J$
+        subtracts from each entry the mean of the entries.
+\end{itemize}
 
 \begin{proposition}[Distances determine a configuration]
 \label{spectral-svd:prop:distances}
@@ -1276,53 +1875,100 @@ $J = I - \frac1N\mathbf 1\mathbf 1^\top$.
 \end{proposition}
 
 \begin{proof}
-(1) With $b_i = \norm{v_i}^2$,
-$D_{ij} = \norm{v_i - v_j}^2 = b_i + b_j - 2B_{ij}$, that is,
-$D = b\mathbf 1^\top + \mathbf 1b^\top - 2B$. Now
+(1) With $b_i = \norm{v_i}^2$ and $b$ the column of these numbers,
+\[
+  D_{ij} = \norm{v_i - v_j}^2 = b_i + b_j - 2B_{ij} ,
+  \qquad\text{that is,}\qquad
+  D = b\mathbf 1^\top + \mathbf 1b^\top - 2B .
+\]
+
+Multiplication by $J$ on both sides removes the first two terms. Indeed
 $J\mathbf 1 = \mathbf 1 - \frac1N\mathbf 1(\mathbf 1^\top\mathbf 1)
 = \mathbf 1 - \mathbf 1 = 0$, and $J$ is symmetric, so
 $\mathbf 1^\top J = 0$ as well; hence
 $J(b\mathbf 1^\top)J = Jb(\mathbf 1^\top J) = 0$ and
-$J(\mathbf 1b^\top)J = (J\mathbf 1)b^\top J = 0$. Moreover
-$B\mathbf 1 = 0$, because
+$J(\mathbf 1b^\top)J = (J\mathbf 1)b^\top J = 0$.
+
+It does not change the third. We have $B\mathbf 1 = 0$, because
 $(B\mathbf 1)_i = \sum_j\inner{v_i}{v_j} = \inner{v_i}{\sum_jv_j}$ and
-$\sum_jv_j = \sum_jp_j - Nc = 0$; so
+$\sum_jv_j = \sum_j(p_j - c) = 0$ by the definition of the centroid. So
 $BJ = B - \frac1N(B\mathbf 1)\mathbf 1^\top = B$ and, transposing,
 $JB = B$.
+
 Therefore $JDJ = -2JBJ = -2B$.
 
 (2) By (1) the two centred configurations have the same Gram matrix
-$B$. For coefficients $a_i$,
-$\norm{\sum_ia_iv_i}^2 = a^\top Ba = \norm{\sum_ia_i\tilde v_i}^2$. So the map
-$Q:\sum_ia_iv_i\mapsto\sum_ia_i\tilde v_i$ is well defined: if two
+$B$. For coefficients $\xi_i$,
+\[
+  \Bigl\|\sum_i\xi_iv_i\Bigr\|^2 = \sum_{i,j}\xi_i\xi_jB_{ij}
+  = \Bigl\|\sum_i\xi_i\tilde v_i\Bigr\|^2 .
+\]
+So the map $Q:\sum_i\xi_iv_i\mapsto\sum_i\xi_i\tilde v_i$ is well defined: if two
 combinations of the $v_i$ are equal, their difference vanishes, and is sent
 to a vector of norm $0$. The map $Q$ is linear, preserves norms, is onto the
 span of the $\tilde v_i$, and sends $v_i$ to $\tilde v_i$, that is,
 $\tilde p_i - \tilde c = Q(p_i - c)$.
 
-(3) If $D$ comes from points of a space of dimension $k$, then
-$-\frac12JDJ = B$ is a Gram matrix: $a^\top Ba = \norm{\sum_ia_iv_i}^2
-\geq0$, and its rank is the dimension of $\Span(v_i)$, at most $k$.
-Indeed $Ba = 0$ if and only if $\sum_ia_iv_i = 0$ (if $Ba = 0$ then
-$a^\top Ba = 0$; conversely $(Ba)_j = \inner{v_j}{\sum_ia_iv_i}$), so
-$\ker B$ is the kernel of $a\mapsto\sum_ia_iv_i$, whose image is
-$\Span(v_i)$; rank--nullity gives the claim. Conversely let
-$B = -\frac12JDJ$ be positive semidefinite of rank at most $k$. By
-the spectral theorem $B$ has exactly $\ell = \operatorname{rank}B\leq k$
-non-zero eigenvalues, all positive, so
-$B = \sum_{a\leq\ell}\lambda_au_au_a^\top$ as in the
-statement, and for the points $x_i$ of the statement
-$\inner{x_i}{x_j} = \sum_{a\leq\ell}\lambda_a(u_a)_i(u_a)_j = B_{ij}$.
-With the standard basis vectors $e_i$ of $\R^N$,
-$J(e_i - e_j) = e_i - e_j$, because the entries of $e_i - e_j$ have the sum
-$0$; so
+(3) \emph{The condition is necessary.} If $D$ comes from points of a space of
+dimension $k$, then $-\frac12JDJ = B$ by (1). For a column $\xi$ of $N$ numbers,
+$\xi^\top B\xi = \norm{\sum_i\xi_iv_i}^2\geq0$, so $B$ is positive semidefinite.
+
+The rank of $B$ is the dimension of $\Span(v_1,\dots,v_N)$, at most $k$. To
+see it, compare $B$ with the linear map $\xi\mapsto\sum_i\xi_iv_i$ from $\R^N$ to
+the span. If $\sum_i\xi_iv_i = 0$, then $B\xi = 0$, since
+$(B\xi)_j = \inner{v_j}{\sum_i\xi_iv_i}$. If $B\xi = 0$, then
+$\norm{\sum_i\xi_iv_i}^2 = \xi^\top B\xi = 0$. So the two maps have the same kernel,
+and by rank--nullity the same rank.
+
+\emph{The condition is sufficient.} Let $B = -\frac12JDJ$ be positive
+semidefinite of rank $\ell\leq k$. By the spectral theorem $B$ has exactly
+$\ell$ non-zero eigenvalues, all positive, so
+$B = \sum_{a\leq\ell}\lambda_au_au_a^\top$ as in the statement. For the points
+$x_i$ of the statement,
 \[
-  \norm{x_i - x_j}^2 = (e_i - e_j)^\top B\,(e_i - e_j)
-  = -\tfrac12(e_i - e_j)^\top D\,(e_i - e_j)
-  = -\tfrac12(D_{ii} + D_{jj} - 2D_{ij}) = D_{ij} ,
+  \inner{x_i}{x_j} = \sum_{a\leq\ell}\lambda_a(u_a)_i(u_a)_j = B_{ij} .
 \]
+
+It remains to compute their distances. Let $e_i$ be the standard basis vectors
+of $\R^N$. The entries of $e_i - e_j$ have the sum $0$, so
+$J(e_i - e_j) = e_i - e_j$, and
+\begin{align*}
+  \norm{x_i - x_j}^2 &= B_{ii} + B_{jj} - 2B_{ij}
+  = (e_i - e_j)^\top B\,(e_i - e_j) \\
+  &= -\tfrac12(e_i - e_j)^\top D\,(e_i - e_j)
+  = -\tfrac12(D_{ii} + D_{jj} - 2D_{ij}) = D_{ij} ,
+\end{align*}
 because $D$ is symmetric with zero diagonal.
 \end{proof}
+
+\begin{example}[Three points of a line]\label{spectral-svd:ex:line}
+Three points have the squared distances
+$D_{12} = 1$, $D_{13} = 9$ and $D_{23} = 4$. We follow part~(3) of
+\cref{spectral-svd:prop:distances}. The products with $J$ subtract the means
+of the rows and of the columns, so
+\[
+  -2B_{ij} = D_{ij} - \bar D_i - \bar D_j + \bar D ,
+\]
+with the means $\bar D_1 = \frac{10}3$, $\bar D_2 = \frac53$,
+$\bar D_3 = \frac{13}3$ of the rows (equal to those of the columns) and the
+mean $\bar D = \frac{28}9$ of all the entries. For instance
+$-2B_{11} = 0 - \frac{20}3 + \frac{28}9 = -\frac{32}9$. The result is
+\[
+  D = \begin{bmatrix}0 & 1 & 9\\1 & 0 & 4\\9 & 4 & 0\end{bmatrix} ,
+  \qquad
+  B = \frac19\begin{bmatrix}16 & 4 & -20\\4 & 1 & -5\\-20 & -5 & 25
+  \end{bmatrix}
+  = \frac19\begin{bmatrix}-4\\-1\\5\end{bmatrix}
+    \begin{bmatrix}-4 & -1 & 5\end{bmatrix} .
+\]
+The rank is $1$: a line is enough. With the unit vector
+$u_1 = \frac1{\sqrt{42}}(-4, -1, 5)$, $B = \lambda_1u_1u_1^\top$ for
+$\lambda_1 = \frac{42}9$, and $x_i = \sqrt{\lambda_1}\,(u_1)_i$ gives
+$x_1 = -\frac43$, $x_2 = -\frac13$, $x_3 = \frac53$. The mutual distances are
+$1$, $3$ and $2$, as wanted: these are the points $0$, $1$, $3$ of the line,
+moved so that their centroid is $0$. The choice $-u_1$ gives the mirror image,
+which the distances cannot distinguish.
+\end{example}
 
 \begin{keyidea}
 The matrix of distances passes the origin test and more: it is
@@ -1332,11 +1978,14 @@ its distances; coordinates are one way of writing them down, and (3)
 produces such coordinates from the spectral theorem.
 \end{keyidea}
 
-For the second problem, let $(x_i)$ and $(y_i)$ be two families of $N$
-vectors of an inner product space $V$, for instance two centred
-configurations. We look for the orthogonal operator $Q$ of $V$, one that
-preserves the inner product, $\inner{Qu}{Qv} = \inner uv$ for all $u$ and
-$v$, that brings the first as close as possible to the second.
+\subsection{The best isometry between two configurations}
+
+For the second problem, let $x_1,\dots,x_N$ and $y_1,\dots,y_N$ be two families
+of vectors of an inner product space $V$, for instance two centred
+configurations. An operator $Q$ of $V$ is \emph{orthogonal} if it preserves the
+inner product, $\inner{Qu}{Qv} = \inner uv$ for all $u$ and $v$. We look for
+the orthogonal operator that brings the first family as close as possible to
+the second.
 
 \begin{proposition}[Orthogonal Procrustes problem]
 \label{spectral-svd:prop:procrustes}
@@ -1349,11 +1998,17 @@ $V\neq\{0\}$, it is the only minimizer if and only if $K$ is invertible.
 \end{proposition}
 
 \begin{proof}
-For orthogonal $Q$,
-$\sum_i\norm{Qx_i - y_i}^2 = \sum_i\norm{x_i}^2 + \sum_i\norm{y_i}^2
-- 2\sum_i\inner{Qx_i}{y_i}$, so one must maximize
-$\sum_i\inner{Qx_i}{y_i}$. Expanding $x_i$ in the orthonormal basis
-$(v_a)$,
+\emph{Step 1: a sum to maximize.} For orthogonal $Q$, $\norm{Qx_i} = \norm{x_i}$
+and
+\[
+  \sum_i\norm{Qx_i - y_i}^2 = \sum_i\norm{x_i}^2 + \sum_i\norm{y_i}^2
+  - 2\sum_i\inner{Qx_i}{y_i} .
+\]
+Only the last sum depends on $Q$: one must maximize
+$\sum_i\inner{Qx_i}{y_i}$.
+
+\emph{Step 2: an upper bound.} Expanding $x_i = \sum_a\inner{x_i}{v_a}v_a$ in
+the orthonormal basis $(v_a)$,
 \[
   \sum_i\inner{Qx_i}{y_i}
   = \sum_a\Bigl\langle Qv_a, \sum_i\inner{x_i}{v_a}y_i\Bigr\rangle
@@ -1366,33 +2021,99 @@ vectors. As the $\sigma_a$ are positive, equality holds if and only if
 $\inner{Qv_a}{w_a} = 1$ for all $a\leq r$, that is, $Qv_a = w_a$ for all
 $a\leq r$, because $\norm{Qv_a - w_a}^2 = 2 - 2\inner{Qv_a}{w_a}$.
 
-The operator of the statement is orthogonal, as it maps an orthonormal
+\emph{Step 3: the bound is attained.} The operator of the statement is
+orthogonal, as it maps an orthonormal
 basis to an orthonormal basis: in such bases, inner products are dot
 products of the components (\cref{inner-products:prop:onb}), and $Q$ does
-not change components. So it is a minimizer.
+not change components. It satisfies the condition of Step~2; therefore it is
+a minimizer.
 
-If $r = n$, that is, $K$ is invertible, the condition $Qv_a = w_a$ for all
+\emph{Step 4: uniqueness.} If $r = n$, that is, $K$ is invertible, the condition $Qv_a = w_a$ for all
 $a\leq r$ determines $Q$: there is no other minimizer. If $r < n$, the
 operator with $v_a\mapsto w_a$ for $a < n$ and $v_n\mapsto-w_n$ is orthogonal
 too and satisfies the condition: it is a second minimizer.
 \end{proof}
 
-In matrices, for the dot product, let the $i$th rows of $X$ and $Y$ contain
-the components of $x_i$ and of $y_i$: if $Y^\top X = W\Sigma\,V^\top$ is a singular value decomposition,
-then $Q = WV^\top$, and the largest value of
-$\sum_i\inner{Qx_i}{y_i}$ is the sum of the singular values. When a
-translation is allowed as well, the best one matches the centroids
-(\cref{spectral-svd:exr:10}): with $z_i = Qx_i - y_i$ and their mean
-$\bar z$, $\sum_i\norm{z_i + t}^2 = \sum_i\norm{z_i - \bar z}^2
-+ N\norm{\bar z + t}^2$, smallest for $t = -\bar z$. When $Q$ must be a rotation
-and
+\paragraph{In matrices.} For the dot product, let the $i$th rows of $X$ and $Y$
+contain the components of $x_i$ and of $y_i$. Then $K$ has the matrix
+$Y^\top X$. If $Y^\top X = W\Sigma V^\top$ is a singular value decomposition,
+then $Q = WV^\top = \sum_aw_av_a^\top$, and the largest value of $\sum_i\inner{Qx_i}{y_i}$ is the
+sum of the singular values.
+
+\paragraph{With a translation.} When a translation is allowed as well, the best
+one matches the centroids (\cref{spectral-svd:exr:10}). Put
+$z_i = Qx_i - y_i$, with the mean $\bar z$. For every vector $t$,
+\[
+  \sum_i\norm{z_i + t}^2 = \sum_i\norm{z_i - \bar z}^2
+  + N\norm{\bar z + t}^2 ,
+\]
+which is smallest for $t = -\bar z$.
+
+\paragraph{With a rotation.} When $Q$ must be a rotation and
 $\det(WV^\top) = -1$, one changes the sign of the last column of $W$, the one
-that belongs to the smallest singular value;
-that this is optimal among rotations is quoted without proof from
+that belongs to the smallest singular value. That this is optimal among
+rotations is quoted without proof from
 W.~Kabsch, \emph{Acta Crystallographica} A32 (1976), 922--923, and A34
 (1978), 827--828, for the space of dimension $3$, and from S.~Umeyama,
 \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence} 13
 (1991), 376--380, for every dimension.
+
+\Needspace{30\baselineskip}
+\begin{example}[Two pairs of vectors]\label{spectral-svd:ex:procrustes}
+On $\R^2$ with the dot product, let $x_1 = (5, 0)$, $x_2 = (0, 5)$,
+$y_1 = (3, 4)$ and $y_2 = (0, 5)$. Then
+$Kv = \inner{x_1}vy_1 + \inner{x_2}vy_2$ has the matrix
+\[
+  \begin{bmatrix}3\\4\end{bmatrix}\begin{bmatrix}5 & 0\end{bmatrix}
+  + \begin{bmatrix}0\\5\end{bmatrix}\begin{bmatrix}0 & 5\end{bmatrix}
+  = 5\begin{bmatrix}3 & 0\\4 & 5\end{bmatrix} ,
+\]
+five times the matrix of \cref{spectral-svd:fig:svd}. The factor $5$
+multiplies the singular values and changes neither the $v_a$ nor the $w_a$,
+which are $v_1 = \frac1{\sqrt2}(1, 1)$, $v_2 = \frac1{\sqrt2}(1, -1)$,
+$w_1 = \frac1{\sqrt{10}}(1, 3)$ and $w_2 = \frac1{\sqrt{10}}(3, -1)$. The best
+$Q$ has the matrix
+\[
+  w_1v_1^\top + w_2v_2^\top
+  = \frac1{\sqrt{20}}\begin{bmatrix}1 & 1\\3 & 3\end{bmatrix}
+  + \frac1{\sqrt{20}}\begin{bmatrix}3 & -3\\-1 & 1\end{bmatrix}
+  = \frac1{\sqrt5}\begin{bmatrix}2 & -1\\1 & 2\end{bmatrix} ,
+\]
+the rotation by the angle $\theta$ with $\cos\theta = 2/\sqrt5$ and
+$\sin\theta = 1/\sqrt5$, about $26.6^\circ$. No isometry sends both $x_i$
+exactly to $y_i$, because $x_1$ and $x_2$ are orthogonal and $y_1$ and $y_2$
+are not. The best one shares the misfit equally between the two pairs
+(\cref{spectral-svd:fig:procrustes}).
+\end{example}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.62]
+  % Qx_1 = (2 sqrt5, sqrt5), Qx_2 = (-sqrt5, 2 sqrt5)
+  \draw[gray!60] (5,0) arc[start angle=0, end angle=135, radius=5];
+  \draw[->, thick, bookaccent] (0,0) -- (5,0) node[right] {$x_1$};
+  \draw[->, thick, bookaccent] (0,0) -- (0,5) node[above right] {$x_2 = y_2$};
+  \draw[->, thick, bookpitfall, dashed] (0,0) -- (3,4)
+    node[above right] {$y_1$};
+  \draw[->, thick, bookpitfall, dashed] (0,0) -- (0,5);
+  \draw[->, very thick, bookdef] (0,0) -- ({2*sqrt(5)},{sqrt(5)})
+    node[right] {$Qx_1$};
+  \draw[->, very thick, bookdef] (0,0) -- ({-sqrt(5)},{2*sqrt(5)})
+    node[above left] {$Qx_2$};
+  \draw (1.3,0) arc[start angle=0, end angle=26.565, radius=1.3];
+  \node at (13.3:1.7) {$\theta$};
+  \draw (0,1.3) arc[start angle=90, end angle=116.565, radius=1.3];
+  \node at (103.3:1.75) {$\theta$};
+  \fill (0,0) circle (2.2pt);
+\end{tikzpicture}
+\caption{The Procrustes problem of \cref{spectral-svd:ex:procrustes}. The best
+isometry $Q$ turns the vectors $x_1$ and $x_2$ (blue) by $\theta\approx
+26.6^\circ$ to $Qx_1$ and $Qx_2$ (green). The targets are $y_1$ and $y_2 = x_2$
+(red, dashed). The angle from $Qx_1$ to $y_1$ and the angle from $y_2$ to
+$Qx_2$ are both equal to $\theta$. All the vectors have length $5$ (grey
+arc).}
+\label{spectral-svd:fig:procrustes}
+\end{figure}
 
 \begin{mlthread}[Machine learning: embeddings and alignment]
 \begin{itemize}
@@ -1400,9 +2121,9 @@ W.~Kabsch, \emph{Acta Crystallographica} A32 (1976), 922--923, and A34
         between $N$ items, with squares $D_{ij}$, (3) of
         \cref{spectral-svd:prop:distances} suggests how to place the items in
         $\R^k$: keep the $k$ largest eigenvalues of $-\frac12JDJ$, or fewer
-        if fewer are positive. When the dissimilarities are Euclidean distances this is principal
-        component analysis started from the distances instead of the
-        coordinates.
+        if fewer are positive. When the dissimilarities are Euclidean
+        distances this is principal component analysis started from the
+        distances instead of the coordinates.
   \item \emph{Aligning embeddings.} Two embeddings of the same items
         trained separately, say word vectors for two languages or two
         runs of the same model, are comparable at best up to an
@@ -1421,7 +2142,9 @@ This chapter closes Part~I. The setting is now complete: an affine space
 of points, its space of displacements $V$, the dual $V^*$ where
 variations of functions live, an inner product that connects the two and
 gives symmetric bilinear forms their eigenvalues, and a topology that in
-finite dimension depends on none of these choices. Part~II is calculus:
+finite dimension depends on none of these choices.
+
+Part~II is calculus:
 \cref{ch:differential} defines the differential of a map between affine
 spaces as a linear map between their directions,
 \cref{ch:chain-rule-autodiff} follows it through compositions, and
@@ -1432,11 +2155,15 @@ as the second-order approximation of a general loss.
 prove the law of inertia in \S2.7 of \emph{Advanced Calculus}
 (Theorems~7.1 and~7.2; they call signature the integer $p - m$). Their
 proof of the spectral theorem (\S5.3, Theorem~3.1) maximizes
-$\inner{T\xi}\xi$ on the unit sphere, as here. Hubbard and Hubbard treat
+$\inner{T\xi}\xi$ on the unit sphere, as here.
+
+Hubbard and Hubbard treat
 quadratic forms and their signature in \S3.5 (Theorem~3.5.3 and
 Definition~3.5.4), state the spectral theorem as Theorem~3.7.15, and
 derive the singular value decomposition from it in \S3.8 (Theorem~3.8.1),
-with principal components as an application. The approximation theorem is
+with principal components as an application.
+
+The approximation theorem is
 due to C.~Eckart and G.~Young (1936) for the Hilbert--Schmidt norm and to
 L.~Mirsky (1960) for a wider class of norms. Low-rank adaptation:
 E.~Hu et al., LoRA: Low-rank adaptation of large language models, ICLR,
@@ -1460,8 +2187,9 @@ claims of this chapter with PyTorch.
         eigenvectors. The eigenvalues depend on the inner product; their
         signs give the signature.
   \item Courant--Fischer: $\lambda_k$ is the largest, over the subspaces of
-        dimension $k$, of the minima of $\inner v{Sv}$ on their unit vectors. The norm of a self-adjoint
-        operator is its largest $\abs{\lambda_i}$.
+        dimension $k$, of the minima of $\inner v{Sv}$ on their unit
+        vectors. The norm of a self-adjoint operator is its largest
+        $\abs{\lambda_i}$.
   \item Gradient descent on a positive definite quadratic converges from
         every start if and only if $0 < \eta < 2/\lambda_1$, at best at the rate
         $(\kappa - 1)/(\kappa + 1)$, where $\kappa$ is the condition
@@ -1474,6 +2202,9 @@ claims of this chapter with PyTorch.
   \item Eckart--Young--Mirsky: truncating the SVD gives a best
         approximation of rank at most $k$. PCA is the case of the data map,
         and depends on the inner product.
+  \item Distances determine points up to an isometry. The orthogonal
+        operator that best brings the $x_i$ onto the $y_i$ comes from the SVD
+        of $\sum_iy_i\inner{x_i}\cdot$.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1483,6 +2214,8 @@ claims of this chapter with PyTorch.
 \begin{exercise}\label{spectral-svd:exr:1}
 Find the signature of the quadratic form
 $q(x) = x_1x_2 + x_2x_3 + x_1x_3$ on $\R^3$ by completing squares.
+\hint{there is no square to complete; begin with the substitution of
+\cref{spectral-svd:ex:squares} for $x_1$ and $x_2$.}
 \solutionlink{spectral-svd:exr:1}
 \end{exercise}
 
@@ -1511,6 +2244,8 @@ For $L(x) = x_1^2 + 4x_2^2$ and the dot product
 (\cref{spectral-svd:ex:zigzag}), how many steps of gradient descent with
 the best step size guarantee that the error is divided by $10^6$? What
 happens with $\eta = 0.25$, and with $\eta = 0.3$?
+\hint{for the last two questions, find the factor that multiplies each
+coordinate at each step.}
 \solutionlink{spectral-svd:exr:4}
 \end{exercise}
 
@@ -1520,6 +2255,7 @@ $A = \begin{bsmallmatrix}3 & 0\\4 & 5\end{bsmallmatrix}$ for the dot
 products: the $\sigma_i$, $v_i$ and $w_i$. Give its spectral norm, its
 condition number, the best approximation $A_1$ of rank $1$, and the errors
 $\norm{A - A_1}$ and $\norm{A - A_1}_{\mathrm{HS}}$.
+\hint{follow \cref{spectral-svd:ex:svd-32,spectral-svd:ex:eckart-young}.}
 \solutionlink{spectral-svd:exr:5}
 \end{exercise}
 
@@ -1527,6 +2263,8 @@ $\norm{A - A_1}$ and $\norm{A - A_1}_{\mathrm{HS}}$.
 Compute the pseudo-inverse of $A = [1\ \ 1]:\R^2\to\R$ for the dot product
 on $\R^2$ and for $M = \diag(1, 4)$ on $\R^2$ (with the usual product on
 $\R$). Relate the two results to \cref{inner-products:exr:8}.
+\hint{$A$ is surjective, so $A^+b$ is the solution of $Ax = b$ of smallest
+norm; look for it in $\im\adj A$.}
 \solutionlink{spectral-svd:exr:6}
 \end{exercise}
 
@@ -1553,6 +2291,7 @@ $\hat C = \begin{bsmallmatrix}1 & 0.5\\0.5 & 1\end{bsmallmatrix}$.
   \item Show that (2) is PCA in the original coordinates for the inner
         product $M = \diag(100, 1)$.
 \end{enumerate}
+\hint{for (3), write the dot product of the new coordinates in the old ones.}
 \solutionlink{spectral-svd:exr:8}
 \end{exercise}
 
