@@ -6,11 +6,12 @@
 
 \begin{chapterintro}
 The set of straight lines of the plane, the set of angles, the set of
-Gaussian distributions, the set of functions that a network can compute:
-none of these comes inside an affine space. Each can still be described,
+Gaussian distributions: none of these is given as a subset of a
+finite-dimensional affine space. Each can still be described,
 piece by piece, by $d$ real coordinates, and two descriptions of the same
-piece are related by a diffeomorphism. This is all that
-\cref{ch:submanifolds} really used, and it is taken here as the
+piece are related by a diffeomorphism. This is what remains of
+\cref{ch:submanifolds} when the ambient space is forgotten, and it is
+taken here as the
 definition. The price is that a point can no longer be moved by a vector
 and that velocities can no longer be computed by subtracting points. What
 survives is the tangent space at each point, now a vector space attached
@@ -34,7 +35,7 @@ covectors. You will learn
 \prerequisites{\cref{ch:duality}, \cref{ch:chain-rule-autodiff},
 \cref{ch:inverse-implicit} and \cref{ch:submanifolds}. From this chapter
 on, \emph{smooth} means infinitely differentiable; all manifolds, maps
-and curves are smooth.}
+and curves are smooth, and so are both a diffeomorphism and its inverse.}
 \end{chapterintro}
 
 \section{Charts and atlases}\label{tangent-bundles:sec:charts}
@@ -47,12 +48,14 @@ needs no ambient space.
 \begin{definition}[Chart, atlas]\label{tangent-bundles:def:atlas}
 Let $M$ be a set. A \emph{chart} of dimension $d$ on $M$ is a pair
 $(U, \varphi)$ where $U\subset M$ and $\varphi:U\to\R^d$ is injective
-with an open image. Two charts $(U, \varphi)$ and $(U', \varphi')$ are
-\emph{compatible} if $\varphi(U\cap U')$ and $\varphi'(U\cap U')$ are
+with an open image. Two charts $(U, \varphi)$ and $(\tilde U, \tilde\varphi)$
+are
+\emph{compatible} if $\varphi(U\cap \tilde U)$ and $\tilde\varphi(U\cap \tilde
+U)$ are
 open and the \emph{transition map}
 \[
-  \tau = \varphi'\circ\varphi^{-1} :
-  \varphi(U\cap U')\to\varphi'(U\cap U')
+  \tau = \tilde\varphi\circ\varphi^{-1} :
+  \varphi(U\cap \tilde U)\to\tilde\varphi(U\cap \tilde U)
 \]
 is a diffeomorphism. An \emph{atlas} is a set of pairwise compatible
 charts whose domains cover $M$.
@@ -60,7 +63,7 @@ charts whose domains cover $M$.
 
 The components $x_1,\dots,x_d$ of $\varphi$ are functions on $U$, the
 \emph{coordinates} of the chart; one writes $\varphi = (x_1,\dots,x_d)$.
-The transition map expresses the coordinates $x'$ of one chart in terms
+The transition map expresses the coordinates $\tilde x$ of one chart in terms
 of the coordinates $x$ of the other (\cref{tangent-bundles:fig:charts}).
 
 \begin{figure}[ht]
@@ -75,7 +78,7 @@ of the coordinates $x$ of the other (\cref{tangent-bundles:fig:charts}).
   \draw[bookpitfall, thick] (0.9,0.1) ellipse [x radius=1.6, y radius=1.0];
   \node at (-2.5,1.35) {$M$};
   \node[bookdef] at (-1.6,0.1) {$U$};
-  \node[bookpitfall] at (1.95,0.1) {$U'$};
+  \node[bookpitfall] at (1.95,0.1) {$\tilde U$};
   \node[circle, fill, inner sep=1.2pt] at (0.15,0.25) {};
   \node[right] at (0.15,0.25) {$p$};
   % images
@@ -90,19 +93,19 @@ of the coordinates $x$ of the other (\cref{tangent-bundles:fig:charts}).
     \draw[bookpitfall, thick] (0,0) rectangle (2.8,1.8);
     \fill[bookaccent!18] (0.02,0.02) rectangle (1.3,1.78);
     \node[circle, fill, inner sep=1.2pt] at (0.7,0.8) {};
-    \node[below] at (0.7,0.8) {$x'$};
-    \node[bookpitfall, below] at (1.8,0) {$\varphi'(U')\subset\R^d$};
+    \node[below] at (0.7,0.8) {$\tilde x$};
+    \node[bookpitfall, below] at (1.8,0) {$\tilde\varphi(\tilde U)\subset\R^d$};
   \end{scope}
   \draw[->, thick, bookdef] (-1.5,-0.95) -- (-2.9,-2.3);
   \node[bookdef, left] at (-2.25,-1.6) {$\varphi$};
   \draw[->, thick, bookpitfall] (1.8,-0.95) -- (3.2,-2.3);
-  \node[bookpitfall, right] at (2.55,-1.6) {$\varphi'$};
+  \node[bookpitfall, right] at (2.55,-1.6) {$\tilde\varphi$};
   \draw[->, thick] (-1.6,-3.3) -- (1.6,-3.3);
-  \node[above] at (0,-3.3) {$\tau = \varphi'\circ\varphi^{-1}$};
+  \node[above] at (0,-3.3) {$\tau = \tilde\varphi\circ\varphi^{-1}$};
 \end{tikzpicture}
-\caption{Two charts on a set $M$. On the overlap $U\cap U'$ (shaded) a
+\caption{Two charts on a set $M$. On the overlap $U\cap \tilde U$ (shaded) a
 point $p$ has two sets of coordinates, $x = \varphi(p)$ and
-$x' = \varphi'(p) = \tau(x)$.}
+$\tilde x = \tilde\varphi(p) = \tau(x)$.}
 \label{tangent-bundles:fig:charts}
 \end{figure}
 
@@ -128,15 +131,16 @@ Let $(U, \varphi)$ be a chart. For a family of subsets $W_i$ of $M$,
 the first equality holds for any map, the second because $\varphi$ is
 injective. If the $W_i$ are open, the right-hand sides are a union and
 a finite intersection of open subsets of $\R^d$, which are open: this is
-the first claim. The domain $U'$ of a
-chart is open because $\varphi(U'\cap U)$ is open for every chart
+the first claim. The domain $\tilde U$ of a
+chart is open because $\varphi(\tilde U\cap U)$ is open for every chart
 $(U, \varphi)$, by
 compatibility. Let $W\subset U$. If $W$ is open then
 $\varphi(W) = \varphi(W\cap U)$ is
 open, by definition. Conversely, if $\varphi(W)$ is open, then for any
-chart $(U', \varphi')$, with transition map
-$\tau = \varphi'\circ\varphi^{-1}$, the set
-$\varphi'(W\cap U') = \tau\bigl(\varphi(W)\cap\varphi(U\cap U')\bigr)$
+chart $(\tilde U, \tilde\varphi)$, with transition map
+$\tau = \tilde\varphi\circ\varphi^{-1}$, the set
+$\tilde\varphi(W\cap \tilde U) = \tau\bigl(\varphi(W)\cap\varphi(U\cap \tilde
+U)\bigr)$
 is the image of an open set by a diffeomorphism, hence open; therefore
 $W$ is open.
 \end{proof}
@@ -163,9 +167,14 @@ Let $M$ be a manifold with atlas $\mathcal A$.
   \item Two charts that are compatible with every chart of $\mathcal A$
         are compatible with each other.
   \item Adding to $\mathcal A$ charts compatible with all of its charts
-        changes neither the open sets nor the smooth maps
-        (\cref{tangent-bundles:def:smooth} below). In particular two
-        atlases whose union is an atlas define the same manifold.
+        gives an atlas, and changes neither the open sets nor the smooth
+        maps (\cref{tangent-bundles:def:smooth} below).
+  \item Let $\mathcal B$ be a second atlas of $M$ such that
+        $\mathcal A\cup\mathcal B$ is an atlas. Then $\mathcal B$ has the
+        same open sets and the same smooth maps as $\mathcal A$, and
+        satisfies conditions (1) and (2) of
+        \cref{tangent-bundles:def:manifold}. The two atlases are said to
+        define the same manifold.
 \end{enumerate}
 \end{proposition}
 
@@ -185,18 +194,53 @@ Let $M$ be a manifold with atlas $\mathcal A$.
         (\varphi\circ\varphi_1^{-1})$, a diffeomorphism. These sets cover
         $\varphi_1(U_1\cap U_2)$, which is therefore open, and the
         transition map is a diffeomorphism near each point, and
-        bijective; so it is a diffeomorphism.
-  \item If $W$ is open for $\mathcal A$ and $(U', \varphi')$ is a
-        compatible chart, then
-        $\varphi'(W\cap U') = \bigcup_U\tau_U\bigl(\varphi(W\cap U)\cap
-        \varphi(U\cap U')\bigr)$, the union over the charts
+        bijective; so it is a diffeomorphism. Exchanging the two charts,
+        $\varphi_2(U_1\cap U_2)$ is open too.
+  \item By (1), the added charts are also compatible with each other: the
+        larger set of charts is an atlas. A set that is open for the
+        larger atlas is open for $\mathcal A$, because the condition is
+        then required of fewer charts.
+
+        Conversely, if $W$ is open for $\mathcal A$ and
+        $(\tilde U, \tilde\varphi)$ is an added chart, then
+        \[
+          \tilde\varphi(W\cap\tilde U)
+          = \bigcup_U\tau_U\bigl(\varphi(W\cap U)\cap
+          \varphi(U\cap\tilde U)\bigr) ,
+        \]
+        the union over the charts
         $(U, \varphi)$ of $\mathcal A$ with transition maps
-        $\tau_U = \varphi'\circ\varphi^{-1}$, is open: the added chart
-        sees the same open sets. A local representative in an added chart
+        $\tau_U = \tilde\varphi\circ\varphi^{-1}$. This is a union of
+        images of open sets by diffeomorphisms, hence open: $W$ is open
+        for the larger atlas.
+
+        A local representative in an added chart
         is, near each point, a local representative in a chart of
         $\mathcal A$ composed with transition maps, which are
-        diffeomorphisms; so it is smooth exactly when the old ones
-        are. \qedhere
+        diffeomorphisms; so it is smooth if the old ones
+        are.
+  \item The atlas $\mathcal A\cup\mathcal B$ is obtained by adding charts
+        to $\mathcal A$, and also by adding charts to $\mathcal B$. By
+        (2), the three atlases have the same open sets and the same smooth
+        maps; since condition (1) of \cref{tangent-bundles:def:manifold}
+        speaks of open sets only, it holds for $\mathcal B$.
+
+        For condition (2), let $(U_k, \varphi_k)$, $k = 1, 2,\dots$, be
+        countably many charts of $\mathcal A$ that cover $M$. For each $k$
+        consider the balls $B\subset\varphi_k(U_k)$ with rational centre
+        and rational radius such that $\varphi_k^{-1}(B)$ is contained in
+        the domain of a chart of $\mathcal B$, and choose one such chart
+        for each of them. Since the rational balls are countably many,
+        countably many charts of $\mathcal B$ are chosen.
+
+        They cover $M$. Indeed let $p\in M$; it lies in some $U_k$ and in
+        the domain $W$ of a chart of $\mathcal B$. The set
+        $\varphi_k(U_k\cap W)$ is open and contains $\varphi_k(p)$, so it
+        contains a rational ball $B$ around $\varphi_k(p)$ (not
+        necessarily centred there). Then
+        $p\in\varphi_k^{-1}(B)\subset W$, so $B$ is one of the balls
+        considered, and $p$ is in the domain of the chart chosen for $B$.
+        \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -215,8 +259,15 @@ $0_1$ contains $\varphi_1^{-1}\bigl((-\varepsilon, \varepsilon)\bigr)$
 for some $\varepsilon > 0$, hence all the points $x\neq0$ with
 $\abs x < \varepsilon$, and so does an open set that contains $0_2$:
 the two origins have no disjoint open neighbourhoods, and the sequence
-$\frac1n$ converges to both. The second condition will be needed to
-integrate (\cref{ch:change-of-variables}).
+$\frac1n$ converges to both.
+
+The second condition excludes sets with too many separate pieces. On the
+set $\R$, take one chart $\{x\}\to\R^0$ for each $x\in\R$. These charts
+form an atlas of dimension $0$, for which every subset is open; so the
+Hausdorff property holds, but countably many of these charts cover only a
+countable subset of $\R$. The second condition will be needed to
+integrate over a manifold, by adding the contributions of countably many
+charts (\cref{ch:stokes}).
 
 \begin{figure}[ht]
 \centering
@@ -246,32 +297,36 @@ $0_1$ and to $0_2$.}
 \begin{proposition}[Submanifolds are manifolds]
 \label{tangent-bundles:prop:submanifold}
 Let $M$ be a smooth submanifold of dimension $d$ of an affine space
-$\Aff$. The inverses $\varphi = \psi^{-1}$ of its parametrizations
+$\Aff$ of finite dimension. The inverses $\varphi = \psi^{-1}$ of its
+parametrizations
 (\cref{submanifolds:thm:four}\,(d)) form an atlas which makes $M$ a
 manifold of dimension $d$, whose open sets are the sets $M\cap O$ with
 $O$ open in $\Aff$.
 \end{proposition}
 
 \begin{proof}
-\emph{Step 1: compatible charts.} The charts are compatible by
-\cref{submanifolds:cor:transition}.
+\emph{Step 1: compatible charts.} Each $\varphi = \psi^{-1}$ is injective
+with the open image $\Omega$, the charts are compatible by
+\cref{submanifolds:cor:transition}, and they cover $M$ by
+\cref{submanifolds:thm:four}.
 
 \emph{Step 2: the topology is that of $\Aff$.} If
 $\psi:\Omega\to M\cap U$ is a parametrization and $O$ is open in $\Aff$,
 then $\varphi(M\cap O\cap U) = \psi^{-1}(O)$ is open; so the sets
 $M\cap O$ are open, and $M$ is Hausdorff because $\Aff$ is: two distinct
-points of $M$ are the centres of disjoint open balls $B$, $B'$ of
-$\Aff$, and $M\cap B$, $M\cap B'$ are disjoint open neighbourhoods of
+points of $M$ are the centres of disjoint open balls $B_1$, $B_2$ of
+$\Aff$, and $M\cap B_1$, $M\cap B_2$ are disjoint open neighbourhoods of
 them in $M$. Conversely, let $W\subset M$ be open for the atlas, let
 $p\in W$, and let $\varphi = \psi^{-1}$ be a chart around $p$, with
-domain $M\cap U$. The set $\varphi(W\cap U)$ is open in $\R^d$. By the
+domain $M\cap U$. The set $\varphi(W\cap U)$ is open in $\R^d$, by
+definition. By the
 proof of \cref{submanifolds:prop:charts}, there are an open set
-$U'\ni p$ of $\Aff$, contained in $U$, and a continuous map
-$\tilde\varphi = \mathrm{pr}_1\circ\Xi:U'\to\R^d$ equal to $\varphi$ on
-$M\cap U'$. The set $\tilde\varphi^{-1}\bigl(\varphi(W\cap U)\bigr)$ is
+$O_1\ni p$ of $\Aff$, contained in $U$, and a continuous map
+$\kappa = \mathrm{pr}_1\circ\Xi:O_1\to\R^d$ equal to $\varphi$ on
+$M\cap O_1$. The set $\kappa^{-1}\bigl(\varphi(W\cap U)\bigr)$ is
 open in $\Aff$ and contains $p$, so it contains a ball $B$ centred at
 $p$. For $x\in M\cap B$,
-$\varphi(x) = \tilde\varphi(x)\in\varphi(W\cap U)$, and since $\varphi$
+$\varphi(x) = \kappa(x)\in\varphi(W\cap U)$, and since $\varphi$
 is injective, $x\in W$. Hence $M\cap B\subset W$, and $W$ is the
 intersection of $M$ with the union of these balls, one for each of its
 points.
@@ -292,7 +347,7 @@ charts cover $M$, because every point of $M$ is in one of the $B_k$.
 A frame $(o; e_1,\dots,e_n)$ of an affine space $\Aff$ gives a single
 chart defined on all of $\Aff$, the affine coordinates. Two frames give
 compatible charts, and the transition map is affine,
-$x' = P^{-1}x + c$ (\cref{duality:prop:vector-change}). An affine space
+$\tilde x = P^{-1}x + c$ (\cref{duality:prop:vector-change}). An affine space
 is thus a manifold with a privileged family of global charts whose
 transition maps are affine. An open subset of $\Aff$ is a manifold with
 the same charts, restricted.
@@ -309,7 +364,7 @@ the same charts, restricted.
   \node[bookdef, font=\small, anchor=north west] at (0.04,0.98)
     {$b = 1$};
   \node[bookpitfall, font=\small, anchor=south east] at (-0.56,0.03)
-    {$b' = -\frac12$};
+    {$\tilde b = -\frac12$};
   \draw[thin] (0.2,1.4) -- (0.5,1.4) -- (0.5,2.0);
   \node[font=\small, anchor=north] at (0.35,1.38) {$1$};
   \node[font=\small, anchor=west] at (0.53,1.7) {$a = 2$};
@@ -320,36 +375,38 @@ the same charts, restricted.
 (blue), and its coordinates in the two charts. First chart: the slope
 $a = 2$ (rise for a run of $1$, thin triangle) and the intercept $b = 1$
 on the $y$-axis (green dot). Second chart: the same line read as
-$x = \frac12y - \frac12$ has $a' = \frac12$ and meets the $x$-axis at
-$b' = -\frac12$ (red dot).}
+$x = \frac12y - \frac12$ has $\tilde a = \frac12$ and meets the $x$-axis at
+$\tilde b = -\frac12$ (red dot).}
 \label{tangent-bundles:fig:lines}
 \end{figure}
 
 \begin{example}[The lines of the plane]\label{tangent-bundles:ex:lines}
 Let $\mathcal L$ be the set of straight lines of $\R^2$. A non-vertical
 line is $y = ax + b$ for a unique $(a, b)$; a non-horizontal line is
-$x = a'y + b'$ for a unique $(a', b')$. This gives two charts,
+$x = \tilde ay + \tilde b$ for a unique $(\tilde a, \tilde b)$. This gives two
+charts,
 $\varphi_1 = (a, b)$ on the set $U_1$ of non-vertical lines and
-$\varphi_2 = (a', b')$ on the set $U_2$ of non-horizontal lines, each
+$\varphi_2 = (\tilde a, \tilde b)$ on the set $U_2$ of non-horizontal lines,
+each
 with image $\R^2$. A line in $U_1\cap U_2$ has $a\neq0$, and
 $y = ax + b$ reads $x = y/a - b/a$:
 \[
   \tau(a, b) = \Bigl(\frac1a,\ -\frac ba\Bigr) ,
 \]
-a diffeomorphism of $\{a\neq0\}$ onto $\{a'\neq0\}$, equal to its own
+a diffeomorphism of $\{a\neq0\}$ onto $\{\tilde a\neq0\}$, equal to its own
 inverse. For instance the line $y = 2x + 1$ has the coordinates
 $(a, b) = (2, 1)$ in the first chart; solving for $x$ gives
 $x = \frac12y - \frac12$, so its coordinates in the second chart are
-$(a', b') = (\frac12, -\frac12) = \tau(2, 1)$
+$(\tilde a, \tilde b) = (\frac12, -\frac12) = \tau(2, 1)$
 (\cref{tangent-bundles:fig:lines}). The two charts form an atlas, and
 $\mathcal L$ is a manifold of
 dimension $2$. For the Hausdorff property: two distinct lines that are
 both in $U_1$, or both in $U_2$, have distinct coordinates in that chart
 and are separated by the preimages of two disjoint balls. The remaining
-case is a vertical line $\ell$ and a horizontal line $\ell'$. The set
-$\{\abs{a'} < 1\}$ of $U_2$ is an open neighbourhood of $\ell$, the set
-$\{\abs a < 1\}$ of $U_1$ is one of $\ell'$, and a line in both would have
-$\abs a < 1$ and $\abs{a'} = 1/\abs a < 1$. The slope and intercept of a
+case is a vertical line $\ell_1$ and a horizontal line $\ell_2$. The set
+$\{\abs{\tilde a} < 1\}$ of $U_2$ is an open neighbourhood of $\ell_1$, the set
+$\{\abs a < 1\}$ of $U_1$ is one of $\ell_2$, and a line in both would have
+$\abs a < 1$ and $\abs{\tilde a} = 1/\abs a < 1$. The slope and intercept of a
 regression
 line are the coordinates of the first chart; no single chart covers all
 lines.
@@ -379,11 +436,11 @@ charts.
 
 \begin{pitfall}[The same set can carry incompatible charts]
 On the set $\R$, the chart $\varphi(x) = x$ and the chart
-$\varphi'(x) = x^3$ are each an atlas, but they are not compatible:
-$\varphi\circ\varphi'^{-1}(u) = u^{1/3}$ is not differentiable at $0$. A
+$\tilde\varphi(x) = x^3$ are each an atlas, but they are not compatible:
+$\varphi\circ\tilde\varphi^{-1}(u) = u^{1/3}$ is not differentiable at $0$. A
 manifold is a set \emph{with} an atlas. In the first, the function
 $f(x) = x$ is smooth and has no critical point. In the second,
-$f\circ\varphi'^{-1}(u) = u^{1/3}$: the same function is not even
+$f\circ\tilde\varphi^{-1}(u) = u^{1/3}$: the same function is not even
 differentiable. A change of parameters that is not a diffeomorphism
 changes the calculus.
 \end{pitfall}
@@ -412,20 +469,25 @@ curve is a smooth map from an open interval into $M$.
   \item Compositions of smooth maps are smooth.
   \item An open subset $O$ of a manifold is a manifold, with the charts
         restricted to $O$.
-  \item For submanifolds $M\subset\Aff$ and $N\subset\Bff$, with the
-        atlases of \cref{tangent-bundles:prop:submanifold}, a map
-        $F:M\to N$ is smooth if and only if it is of class $C^\infty$ as
-        a map into $\Bff$ in the sense of \cref{submanifolds:def:c1}.
+  \item Let $N$ be a submanifold of an affine space $\Bff$, with the
+        atlas of \cref{tangent-bundles:prop:submanifold}. A map $F$ from a
+        manifold $M$ to $N$ is smooth if and only if it is smooth as a map
+        from $M$ to $\Bff$. If $M$ is a submanifold of an affine space
+        too, this holds if and only if $F$ is of class $C^\infty$ in the
+        sense of \cref{submanifolds:def:c1}, read with $C^\infty$ in place
+        of $C^1$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item For other charts $\varphi'$ of $M$ and $\chi'$ of $N$, near each
+  \item For other charts $\tilde\varphi$ of $M$ and $\tilde\chi$ of $N$, near
+        each
         point
-        $\chi'\circ F\circ\varphi'^{-1} = (\chi'\circ\chi^{-1})\circ
-        (\chi\circ F\circ\varphi^{-1})\circ(\varphi\circ\varphi'^{-1})$,
+        $\tilde\chi\circ F\circ\tilde\varphi^{-1} =
+        (\tilde\chi\circ\chi^{-1})\circ
+        (\chi\circ F\circ\varphi^{-1})\circ(\varphi\circ\tilde\varphi^{-1})$,
         on an open set because $F$ is continuous; transition maps are
         diffeomorphisms.
   \item For $F:M\to N$ and $G:N\to P$, and charts $\varphi$ at $p$,
@@ -436,15 +498,26 @@ curve is a smooth map from an open interval into $M$.
   \item The restricted charts have open images
         (\cref{tangent-bundles:prop:topology}) and are compatible, and
         the Hausdorff property and the countable cover pass to $O$.
-  \item A chart of $N$ is $\chi = \psi^{-1}$ for a parametrization
-        $\psi$, and $\chi$ is the restriction to $N$ of a smooth map
+  \item The open sets of $N$ are the sets $N\cap O$ with $O$ open in
+        $\Bff$, and $F^{-1}(N\cap O) = F^{-1}(O)$: so $F$ is continuous
+        into $N$ if and only if it is continuous into $\Bff$.
+
+        A chart of $N$ is $\chi = \psi^{-1}$ for a parametrization
+        $\psi$, and near each point $\chi$ is the restriction to $N$ of a
+        smooth map
         $\mathrm{pr}_1\circ\Xi$ defined on an open set of $\Bff$ (proof of
-        \cref{submanifolds:prop:charts}). So $\chi\circ F\circ\varphi^{-1}$
+        \cref{submanifolds:prop:charts}). So, for a chart $\varphi$ of
+        $M$, $\chi\circ F\circ\varphi^{-1}$
         is smooth when $F\circ\varphi^{-1}$ is, and conversely
-        $F\circ\varphi^{-1} = \psi\circ(\chi\circ F\circ\varphi^{-1})$.
-        By \cref{submanifolds:prop:charts}, applied to all orders,
-        $F\circ\varphi^{-1} = F\circ\psi_M$ is smooth for the
-        parametrizations $\psi_M$ of $M$ exactly when $F$ is of class
+        $F\circ\varphi^{-1} = \psi\circ(\chi\circ F\circ\varphi^{-1})$ is
+        smooth when $\chi\circ F\circ\varphi^{-1}$ is. This is the first
+        claim.
+
+        If $M$ is a submanifold, $\varphi^{-1}$ is a parametrization
+        $\psi_M$ of $M$. By \cref{submanifolds:prop:charts}, whose proof
+        gives a local extension of class $C^\infty$ when all the maps are
+        smooth, $F\circ\psi_M$ is smooth for all these parametrizations
+        if and only if $F$ is of class
         $C^\infty$ into $\Bff$. \qedhere
 \end{enumerate}
 \end{proof}
@@ -472,12 +545,13 @@ Let $p\in M$ and let $c$, $\tilde c$ be curves with $c(0) = \tilde c(0)
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{Two charts.} Let $(U', \varphi')$ be another chart around
-        $p$ and $\tau = \varphi'\circ\varphi^{-1}$ the transition map,
-        a diffeomorphism. Near $t = 0$, $\varphi'\circ c = \tau\circ
+  \item \emph{Two charts.} Let $(\tilde U, \tilde\varphi)$ be another chart
+        around
+        $p$ and $\tau = \tilde\varphi\circ\varphi^{-1}$ the transition map,
+        a diffeomorphism. Near $t = 0$, $\tilde\varphi\circ c = \tau\circ
         (\varphi\circ c)$, so by the chain rule in $\R^d$
         \[
-          (\varphi'\circ c)'(0)
+          (\tilde\varphi\circ c)'(0)
           = D\tau\bigl(\varphi(p)\bigr)\,(\varphi\circ c)'(0) ,
         \]
         and the same for $\tilde c$. Applying the linear map
@@ -506,7 +580,8 @@ of classes is the \emph{tangent space} $T_pM$.
           c'(0)\mapsto(\varphi\circ c)'(0) ,
         \]
         is a bijection, and for two charts
-        $\theta_{\varphi'} = D\tau\bigl(\varphi(p)\bigr)\circ\theta_\varphi$.
+        $\theta_{\tilde\varphi} =
+        D\tau\bigl(\varphi(p)\bigr)\circ\theta_\varphi$.
   \item There is a unique structure of vector space on $T_pM$ for which
         every $\theta_\varphi$ is linear. Its dimension is $d$.
 \end{enumerate}
@@ -524,16 +599,16 @@ of classes is the \emph{tangent space} $T_pM$.
         since $\varphi(U)$ is open, has $(\varphi\circ c)'(0) = a$.
   \item \emph{Two charts.} The computation in step~1 of the proof of
         \cref{tangent-bundles:lem:tangency} reads
-        $\theta_{\varphi'}(c'(0)) = D\tau(\varphi(p))\,\theta_\varphi
+        $\theta_{\tilde\varphi}(c'(0)) = D\tau(\varphi(p))\,\theta_\varphi
         (c'(0))$ for every class: this is the formula of (1).
   \item \emph{(2), existence.} Define $v + w = \theta_\varphi^{-1}
         (\theta_\varphi v + \theta_\varphi w)$ and $sv = \theta_\varphi^{-1}
         (s\,\theta_\varphi v)$. These operations satisfy the axioms
         because those of $\R^d$ do, and $\theta_\varphi$ is then a linear
         bijection, so $\dim T_pM = d$.
-  \item \emph{(2), the other charts.} By step~3, $\theta_{\varphi'} =
+  \item \emph{(2), the other charts.} By step~3, $\theta_{\tilde\varphi} =
         D\tau(\varphi(p))\circ\theta_\varphi$, a composition of linear
-        maps: $\theta_{\varphi'}$ is linear for the same operations.
+        maps: $\theta_{\tilde\varphi}$ is linear for the same operations.
   \item \emph{(2), uniqueness.} If $\theta_\varphi$ is linear for some
         operations, then $v + w = \theta_\varphi^{-1}(\theta_\varphi v +
         \theta_\varphi w)$ and $sv = \theta_\varphi^{-1}(s\,\theta_\varphi
@@ -543,8 +618,8 @@ of classes is the \emph{tangent space} $T_pM$.
 
 \begin{intuition}
 A tangent vector is what all curves that leave $p$ ``in the same
-direction at the same speed'' have in common. A chart turns it into a
-column of $d$ numbers; another chart turns it into another column, and
+direction at the same speed'' have in common. A chart gives it a
+column of $d$ numbers; another chart gives it another column, and
 the two columns are related by the Jacobian matrix of the change of
 coordinates (\cref{tangent-bundles:fig:tangent}).
 \end{intuition}
@@ -595,8 +670,10 @@ $\partial_i|_p = \theta_\varphi^{-1}(e_i)$, also written
 $\frac{\partial}{\partial x_i}\big|_p$, form the \emph{coordinate basis}
 of $T_pM$. The vector $\partial_i|_p$ is the velocity of the curve along
 which $x_i$ increases at unit speed and the other coordinates stay
-fixed. The \emph{components} of $v\in T_pM$ in the chart are the entries
-of the column $[v] = \theta_\varphi(v)$: $v = \sum_iv_i\,\partial_i|_p$.
+fixed. The \emph{components} of $v\in T_pM$ in the chart are the numbers
+$v_1,\dots,v_d$ with $v = \sum_iv_i\,\partial_i|_p$, that is,
+$(v_1,\dots,v_d) = \theta_\varphi(v)$; the column of these numbers is
+written $[v]$.
 \end{definition}
 
 \begin{proposition}[Tangent spaces of submanifolds and of affine spaces]
@@ -612,11 +689,20 @@ $T_pM$ is identified with the same vector space $V$.
 \end{proposition}
 
 \begin{proof}
-A curve in $M$ is $c = \psi\circ(\varphi\circ c)$ near $0$, so its
-velocity in $V$ is $D\psi(t)\,\theta_\varphi(c'(0))$. It depends only on
-the class of $c$, and the map is $D\psi(t)\circ\theta_\varphi$: linear,
-injective, with image $\im D\psi(t) = T_pM$
+Let $c$ be a curve in $M$ with $c(0) = p$. Near $0$,
+$c = \psi\circ(\varphi\circ c)$, so its
+velocity in $V$ is $D\psi(t)\,\theta_\varphi(c'(0))$, where $c'(0)$ is the
+class of $c$. This velocity depends only on
+the class of $c$, and the map of the statement is
+$D\psi(t)\circ\theta_\varphi$: it is linear,
+injective because $\theta_\varphi$ and $D\psi(t)$ are, and its image is
+$\im D\psi(t) = T_pM$
 (\cref{submanifolds:thm:tangent}).
+
+It sends $\partial_i|_p = \theta_\varphi^{-1}(e_i)$ to
+$D\psi(t)e_i = \partial_i\psi(t)$. If $M$ is an open subset of $\Aff$,
+every $v\in V$ is the velocity at $0$ of the curve $s\mapsto p + sv$, which
+stays in $M$ for small $s$; hence the subspace $T_pM$ of $V$ is $V$.
 \end{proof}
 
 \begin{keyidea}
@@ -644,8 +730,9 @@ c_1)'(0) = (F\circ c_2)'(0)$.
 
 \begin{proof}
 Let $\varphi$ be a chart around $p$ and $\chi$ a chart around $F(p)$, and
-let $\hat F = \chi\circ F\circ\varphi^{-1}$, a smooth map between open
-subsets of $\R^d$ and $\R^e$. Near $t = 0$, $\chi\circ F\circ c_k =
+let $\hat F = \chi\circ F\circ\varphi^{-1}$, a smooth map from an open
+subset of $\R^d$ into $\R^e$, where $e = \dim N$. Near $t = 0$, $\chi\circ
+F\circ c_k =
 \hat F\circ(\varphi\circ c_k)$, so by the chain rule in $\R^d$
 \[
   (\chi\circ F\circ c_k)'(0) = D\hat F(\varphi(p))\,(\varphi\circ c_k)'(0)
@@ -706,8 +793,12 @@ $D(G\circ F)(p) = DG\bigl(F(p)\bigr)\circ DF(p)$.
 \begin{example}[The squaring map of the circle]
 \label{tangent-bundles:ex:differential}
 Let $F:S^1\to S^1$ send the point of angle $\theta$ to the point of
-angle $2\theta$. In the angle chart, the local representative is
-$\theta\mapsto2\theta$, with Jacobian $2$: $DF(p)$ sends $\partial_\theta
+angle $2\theta$. Take the angle as coordinate, in an interval of length
+$2\pi$ around the point considered. Two such charts differ by a multiple
+of $2\pi$ near each point, so they have the same coordinate vector
+$\partial_\theta$. The local representative of $F$ is
+$\theta\mapsto2\theta$ up to a multiple of $2\pi$, with derivative $2$:
+$DF(p)$ sends $\partial_\theta
 |_p$ to $2\,\partial_\theta|_{F(p)}$. Composing $F$ with itself gives the
 angle $4\theta$ and the factor $2\cdot2 = 4$, as the chain rule says.
 \end{example}
@@ -725,9 +816,13 @@ $W$.
 \end{theorem}
 
 \begin{proof}
-The local representative $\chi\circ F\circ\varphi^{-1}$ has an invertible
-differential at $\varphi(p)$, so it is a diffeomorphism between open
-subsets of $\R^d$, with a smooth inverse
+Since $DF(p)$ is invertible, $M$ and $N$ have the same dimension $d$. The
+local representative
+$\hat F = \chi\circ F\circ\varphi^{-1}$ has an invertible
+differential at $\varphi(p)$ (\cref{tangent-bundles:prop:differential}),
+so it is a diffeomorphism from an open
+neighbourhood of $\varphi(p)$ onto an open neighbourhood of
+$\chi(F(p))$, with a smooth inverse
 (\cref{inverse-implicit:thm:inverse,inverse-implicit:prop:ck}).
 Compose with the charts, which are diffeomorphisms onto their images,
 these being open subsets of $\R^d$, hence manifolds
@@ -739,15 +834,16 @@ The map $F[x] = (\cos2\pi x, \sin2\pi x)$ from $\R/\Z$ to the unit circle
 $S^1\subset\R^2$ is well defined and bijective. It is smooth: its local
 representatives $x\mapsto(\cos2\pi x, \sin2\pi x)$ in the charts of
 \cref{tangent-bundles:ex:circle} are smooth into $\R^2$, and
-\cref{tangent-bundles:lem:smooth}~(4) applies. In the charts of
-\cref{tangent-bundles:ex:circle} and with the velocity in $\R^2$, its
+\cref{tangent-bundles:lem:smooth}~(4) applies. In the same charts
+and with the velocity in $\R^2$, its
 differential sends $\partial_x$ to
 $2\pi(-\sin2\pi x, \cos2\pi x)\neq0$, so it is invertible at every point
 (a non-zero linear map between spaces of dimension $1$). By
 \cref{tangent-bundles:thm:inverse}, $F$ is then a diffeomorphism
 near each point; so the inverse of the bijection $F$ is smooth near each
 point of $S^1$, hence smooth, and $F$ is a diffeomorphism. The
-abstract circle and the embedded circle are the same manifold; the first
+abstract circle and the embedded circle are two descriptions of the same
+manifold; the first
 description has no ambient space and its transition maps are
 translations.
 \end{example}
@@ -811,19 +907,21 @@ components of the covector $\dd f(p)$, as in
 \cref{differential:prop:components}.
 
 \begin{theorem}[Change of chart]\label{tangent-bundles:thm:change}
-Let $x$ and $x'$ be the coordinates of two charts around $p$, and let
-$J = \bigl[\partial x'_i/\partial x_j\bigr]$ be the Jacobian matrix of
+Let $x$ and $\tilde x$ be the coordinates of two charts around $p$, and let
+$J = \bigl[\partial \tilde x_i/\partial x_j\bigr]$ be the Jacobian matrix of
 the transition map at $\varphi(p)$. For $v\in T_pM$ and
 $\alpha\in T_p^*M$,
 \[
-  [v]' = J\,[v] , \qquad [\alpha]' = [\alpha]\,J^{-1} ,
+  [v]_{\tilde x} = J\,[v] , \qquad [\alpha]_{\tilde x} = [\alpha]\,J^{-1} ,
 \]
-and the number $\alpha(v) = [\alpha][v] = [\alpha]'[v]'$ does not depend
+and the number $\alpha(v) = [\alpha][v] = [\alpha]_{\tilde x}[v]_{\tilde x}$
+does not depend
 on the chart. The bases are related by
 \[
-  \partial'_j = \sum_i\frac{\partial x_i}{\partial x'_j}\,\partial_i ,
+  \tilde\partial_j = \sum_i\frac{\partial x_i}{\partial \tilde x_j}\,\partial_i
+  ,
   \qquad
-  \dd x'_i = \sum_j\frac{\partial x'_i}{\partial x_j}\,\dd x_j .
+  \dd \tilde x_i = \sum_j\frac{\partial \tilde x_i}{\partial x_j}\,\dd x_j .
 \]
 \end{theorem}
 
@@ -831,46 +929,54 @@ on the chart. The bases are related by
 \leavevmode
 \begin{enumerate}
   \item \emph{Vectors.} By \cref{tangent-bundles:thm:tangent},
-        $[v]' = \theta_{\varphi'}(v)
-        = D\tau(\varphi(p))\,\theta_\varphi(v) = J[v]$.
-  \item \emph{The new basis vectors.} By definition
-        $[\partial'_j]' = e_j$, so by step~1 the column of $\partial'_j$
-        in the chart $x$ is $[\partial'_j] = J^{-1}e_j$, the $j$th
-        column of $J^{-1}$. Now $J^{-1}$ is the Jacobian matrix of the
-        inverse transition map $\tau^{-1}:x'\mapsto x$ at $\varphi'(p)$
+        $\theta_{\tilde\varphi}(v)
+        = D\tau(\varphi(p))\,\theta_\varphi(v)$. The columns of the two
+        sides are $[v]_{\tilde x}$ and $J[v]$; hence
+        $[v]_{\tilde x} = J[v]$.
+  \item \emph{The new basis vectors.} The column
+        $[\tilde\partial_j]_{\tilde x}$ has $1$ in the place $j$ and zeros
+        elsewhere, and by step~1 the column of $\tilde\partial_j$
+        in the chart $x$ is
+        $[\tilde\partial_j] = J^{-1}[\tilde\partial_j]_{\tilde x}$: it is
+        the $j$th column of $J^{-1}$. Now $J^{-1}$ is the Jacobian matrix of the
+        inverse transition map $\tau^{-1}:\tilde x\mapsto x$ at
+        $\tilde\varphi(p)$
         (\cref{inverse-implicit:thm:inverse}), whose entries are
-        $\partial x_i/\partial x'_j$. Hence
-        $\partial'_j = \sum_i(\partial x_i/\partial x'_j)\,\partial_i$.
+        $\partial x_i/\partial \tilde x_j$. Hence
+        $\tilde\partial_j = \sum_i(\partial x_i/\partial \tilde
+        x_j)\,\partial_i$.
         In the words of \cref{ch:duality}, $P = J^{-1}$ is the change of
-        basis matrix from $(\partial_i)$ to $(\partial'_j)$, and step~1
-        is the rule $[v]' = P^{-1}[v]$ of
+        basis matrix from $(\partial_i)$ to $(\tilde\partial_j)$, and step~1
+        is the rule $[v]_{\tilde x} = P^{-1}[v]$ of
         \cref{duality:prop:vector-change}.
   \item \emph{Covectors.} The components of a covector are its values on
         the basis vectors, so by step~2
-        $[\alpha]'_j = \alpha(\partial'_j)
+        $([\alpha]_{\tilde x})_j = \alpha(\tilde\partial_j)
         = \sum_i\alpha(\partial_i)(J^{-1})_{ij}$, that is,
-        $[\alpha]' = [\alpha]J^{-1}$
+        $[\alpha]_{\tilde x} = [\alpha]J^{-1}$
         (this is \cref{duality:prop:covector-change} with
         $P = J^{-1}$). Then
-        $[\alpha]'[v]' = [\alpha]J^{-1}J[v] = [\alpha][v]$.
-  \item \emph{The new basis covectors.} The row of $\dd x'_i$ in the
-        chart $x'$ is $e_i^\top$; by step~3, read from right to left,
-        its row in the chart $x$ is $e_i^\top J$, the $i$th row of $J$:
-        $\dd x'_i = \sum_jJ_{ij}\,\dd x_j
-        = \sum_j(\partial x'_i/\partial x_j)\,\dd x_j$. \qedhere
+        $[\alpha]_{\tilde x}[v]_{\tilde x} = [\alpha]J^{-1}J[v] = [\alpha][v]$.
+  \item \emph{The new basis covectors.} The row of $\dd \tilde x_i$ in the
+        chart $\tilde x$ has $1$ in the place $i$ and zeros elsewhere. By
+        step~3, $[\alpha] = [\alpha]_{\tilde x}J$ for every covector
+        $\alpha$; for $\alpha = \dd\tilde x_i$ this is the $i$th row of $J$:
+        $\dd \tilde x_i = \sum_jJ_{ij}\,\dd x_j
+        = \sum_j(\partial \tilde x_i/\partial x_j)\,\dd x_j$. \qedhere
 \end{enumerate}
 \end{proof}
 
 \Needspace{14\baselineskip}
-\Cref{tangent-bundles:tab:change} collects the rules of the
-proposition.
+\Cref{tangent-bundles:tab:change} collects the rules of the theorem, with
+those for the Hessian and for an inner product, which are proved after
+\cref{tangent-bundles:ex:hessian}.
 
 \begin{table}[H]
 \centering
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
-Object at $p$ & In the chart $x$ & In the chart $x' = \tau(x)$ \\
+Object at $p$ & In the chart $x$ & In the chart $\tilde x = \tau(x)$ \\
 \midrule
 tangent vector $v$ & column $[v]$ & $J[v]$ \\
 cotangent vector $\alpha$, e.g.\ $\dd f(p)$ & row $[\alpha]$
@@ -882,7 +988,7 @@ inner product on $T_pM$ (\cref{ch:riemannian-optimization}) & $G$
 \bottomrule
 \end{tabular}
 \caption{How components change with the chart; $J$ is the Jacobian matrix
-of $x\mapsto x'$. Compare with \cref{duality:tab:tests}, where the change
+of $x\mapsto \tilde x$. Compare with \cref{duality:tab:tests}, where the change
 was linear and $J = P^{-1}$ was constant.}
 \label{tangent-bundles:tab:change}
 \end{table}
@@ -903,25 +1009,16 @@ $\dd y$:
   \dd y &= \sin\theta\,\dd r + r\cos\theta\,\dd\theta .
 \end{align*}
 (Here the polar chart plays the role of $x$ and the Cartesian chart that
-of $x'$ in \cref{tangent-bundles:thm:change}, and the formulas for the
-bases are those of the theorem with the two charts exchanged.) Measured
+of $\tilde x$ in \cref{tangent-bundles:thm:change}. The formulas for
+$\dd x$ and $\dd y$ are those of the theorem as they stand; those for
+$\partial_r$ and $\partial_\theta$ are those of the theorem with the two
+charts exchanged.) Measured
 with the dot product of the Cartesian chart, $\partial_r$ has length
 $1$ everywhere, while $\partial_\theta$ has length $r$: a coordinate
 basis is not made of unit vectors
 (\cref{tangent-bundles:fig:polar}).
 
-For $f = x$, the row of partial derivatives in the polar chart is
-$[\cos\theta\ \ {-r\sin\theta}]$. The vector $\partial_x$ has the polar
-components $J^{-1}e_1 = (\cos\theta, -\frac1r\sin\theta)$, since
-$J^{-1} = \frac1r\begin{bsmallmatrix}r\cos\theta & r\sin\theta\\
--\sin\theta & \cos\theta\end{bsmallmatrix}$. Row and column
-agree only where $r = 1$ or $\sin\theta = 0$: in the polar chart the
-transposed row of partial derivatives is not the vector $\partial_x$,
-although it is in the Cartesian chart. At $r = 2$, $\theta = \pi/2$, for
-instance, the row is $[0\ \ {-2}]$ and the column is that of $(0, -\frac12)$.
-\end{example}
-
-\begin{figure}[ht]
+\begin{keeptogether}
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.45]
   \draw[->, gray] (-0.6,0) -- (3.1,0) node[right, black] {$x$};
@@ -947,7 +1044,7 @@ instance, the row is $[0\ \ {-2}]$ and the column is that of $(0, -\frac12)$.
   \node[gray, font=\small, anchor=north] at (1,-0.02) {$r = 1$};
   \node[gray, font=\small, anchor=north] at (2,-0.02) {$r = 2$};
 \end{tikzpicture}
-\caption{The coordinate basis of the polar chart at the point
+\captionof{figure}{The coordinate basis of the polar chart at the point
 $r = 1$, $\theta = 60^\circ$ and at the point $r = 2$,
 $\theta = 20^\circ$, drawn in the Cartesian chart. The dashed grey
 curves are the coordinate curves: the circles $r = 1$ and $r = 2$ and
@@ -956,7 +1053,20 @@ $\partial_r$ (green) is the velocity along a ray and has length $1$ at
 both points; the vector $\partial_\theta$ (red) is the velocity along a
 circle and has length $r$: $1$ at the first point, $2$ at the second.}
 \label{tangent-bundles:fig:polar}
-\end{figure}
+\end{keeptogether}
+
+For $f = x$, the row of partial derivatives in the polar chart is
+$[\cos\theta\ \ {-r\sin\theta}]$. The vector $\partial_x$ has the polar
+components $J^{-1}e_1 = (\cos\theta, -\frac1r\sin\theta)$, since
+$J^{-1} = \frac1r\begin{bsmallmatrix}r\cos\theta & r\sin\theta\\
+-\sin\theta & \cos\theta\end{bsmallmatrix}$. Row and column
+have the same entries only where $r = 1$ or $\sin\theta = 0$: at the
+other points, the
+row of partial derivatives in the polar chart, read as a column, is not
+the column of the vector $\partial_x$,
+although it is in the Cartesian chart. At $r = 2$, $\theta = \pi/2$, for
+instance, the row is $[0\ \ {-2}]$ and the column is that of $(0, -\frac12)$.
+\end{example}
 
 \begin{pitfall}[There is no gradient yet]
 A manifold has differentials, which are covectors. To turn $\dd f(p)$
@@ -996,7 +1106,8 @@ $\dd f(p) = 0$. There is a unique symmetric bilinear form $H_pf$ on
 $T_pM$ such that
 \[
   H_pf(v, v) = (f\circ c)''(0)
-  \qquad\text{for every curve $c$ with $c'(0) = v$.}
+  \qquad\text{for every $v\in T_pM$ and every curve $c$ with
+  $c(0) = p$, $c'(0) = v$.}
 \]
 In a chart, its matrix is the matrix of second partial derivatives of
 $f\circ\varphi^{-1}$ at $\varphi(p)$. Its signature does not depend on
@@ -1004,49 +1115,75 @@ the chart.
 \end{proposition}
 
 \begin{proof}
-Let $g = f\circ\varphi^{-1}$, $x = \varphi(p)$ and
-$\gamma = \varphi\circ c$. Differentiating
+Let $(U, \varphi)$ be a chart around $p$,
+$g = f\circ\varphi^{-1}$, $x = \varphi(p)$ and, for a curve $c$ with
+$c(0) = p$ and $c'(0) = v$, $\gamma = \varphi\circ c$. Differentiating
 $(g\circ\gamma)'(t) = Dg(\gamma(t))\gamma'(t)$ once more,
 \[
   (f\circ c)''(0) = D^2g(x)\bigl(\gamma'(0), \gamma'(0)\bigr)
   + Dg(x)\,\gamma''(0) ,
 \]
-and $Dg(x) = 0$ because $p$ is critical. So $(f\circ c)''(0)$ depends
-only on $\gamma'(0) = \theta_\varphi(v)$, and it is the value at $[v]$ of
-the quadratic form with matrix $[D^2g(x)]$. The left-hand side does not
-mention the chart, and a quadratic form determines its symmetric bilinear
-form. The signature is defined by \cref{spectral-svd:thm:sylvester}.
+and $Dg(x) = 0$ because $p$ is critical. Since
+$\gamma'(0) = \theta_\varphi(v)$,
+\[
+  (f\circ c)''(0) = D^2g(x)\bigl(\theta_\varphi(v), \theta_\varphi(v)\bigr) .
+\]
+
+\emph{Existence.} Put
+$H_pf(v, w) = D^2g(x)\bigl(\theta_\varphi(v), \theta_\varphi(w)\bigr)$. It
+is bilinear because $\theta_\varphi$ is linear, symmetric because $g$ is
+of class $C^2$ (\cref{gradient-hessian:thm:schwarz}), and has the
+required property. Since $\theta_\varphi(\partial_i|_p) = e_i$, its matrix
+in the coordinate basis has the entries
+$D^2g(x)(e_i, e_j) = \partial_i\partial_jg(x)$.
+
+\emph{Uniqueness.} Every $v\in T_pM$ is the class of a curve, so the
+property fixes the quadratic form $v\mapsto H_pf(v, v)$, which determines
+its symmetric bilinear form. The left-hand side $(f\circ c)''(0)$ does not
+mention the chart: all charts give the same form $H_pf$, whose signature
+is that of \cref{spectral-svd:def:signature}.
 \end{proof}
 
 \begin{example}[Height on the sphere]\label{tangent-bundles:ex:hessian}
-Let $f(x, y, z) = z$ on the unit sphere. At the north pole, a critical
-point, use the chart $(x, y)$, in which $f = \sqrt{1 - x^2 - y^2} = 1 -
-\frac12(x^2 + y^2) + \dots$: the Hessian is $-I$, of signature $(0, 2)$,
-a maximum. Along the great circle $c(t) = (\sin t, 0, \cos t)$, $(f\circ
+Let $f(x, y, z) = z$ on the unit sphere. Near the north pole use the
+chart $(x, y)$, in which $f = \sqrt{1 - x^2 - y^2} = 1 -
+\frac12(x^2 + y^2) + \dots$, where the dots are terms of degree at least
+$4$. The first partial derivatives vanish at $(0, 0)$, so the pole is a
+critical point; the matrix of the Hessian is $-I$, of signature $(0, 2)$,
+and the pole is a maximum. Along the great circle $c(t) = (\sin t, 0, \cos t)$,
+$(f\circ
 c)''(0) = -1 = H_pf(v, v)$ for $v = c'(0)$ of length $1$.
 \end{example}
 
-The matrices $H$ and $H'$ of $H_pf$ in two charts are related by the
+The matrices $H$ and $\tilde H$ of $H_pf$ in two charts are related by the
 rule announced in \cref{tangent-bundles:tab:change}. For every
-$v\in T_pM$, with $[v]' = J[v]$,
+$v\in T_pM$, with $[v]_{\tilde x} = J[v]$,
 \[
-  [v]^\top H[v] = H_pf(v, v) = [v]'^\top H'[v]'
-  = [v]^\top\bigl(J^\top H'J\bigr)[v] ,
+  [v]^\top H[v] = H_pf(v, v) = [v]_{\tilde x}^\top \tilde H[v]_{\tilde x}
+  = [v]^\top\bigl(J^\top \tilde HJ\bigr)[v] ,
 \]
 and two symmetric matrices with the same quadratic form are equal; so
-$H = J^\top H'J$, that is, $H' = J^{-\top}HJ^{-1}$. The same computation
+$H = J^\top \tilde HJ$, that is, $\tilde H = J^{-\top}HJ^{-1}$. The same
+computation
 applies to any symmetric bilinear form on $T_pM$, in particular to an
 inner product, with its Gram matrix $G$ in place of $H$.
 
-At a point that is not critical, the term $Dg(x)\gamma''(0)$ remains, and
-$\gamma''(0)$ can be changed at will by changing the chart: the matrix of
-second partial derivatives is then not the matrix of any bilinear form on
-$T_pM$ (\cref{tangent-bundles:exr:8}~(2) gives an example where it is
-zero in one chart and not in another). Whether a critical point is a
+At a point that is not critical, the term $Dg(x)\gamma''(0)$ remains: two
+curves with the same velocity $v$ and different $\gamma''(0)$ can give
+different values of $(f\circ c)''(0)$. The matrices of
+second partial derivatives in the different charts are then not the
+matrices of one bilinear form on
+$T_pM$ (\cref{tangent-bundles:exr:8}~(2) gives an example where the
+matrix is zero in one chart and not in another).
+
+Whether a critical point is a
 non-degenerate minimum, a saddle,
-or degenerate, is a property of $f$; the \emph{eigenvalues} of the matrix
-$H$ are not, since $J^{-\top}HJ^{-1}$ has in general other eigenvalues;
-they are the same for every $H$ only if $J$ is orthogonal.
+or degenerate, is a property of $f$. The \emph{eigenvalues} of the matrix
+$H$ are not, since $J^{-\top}HJ^{-1}$ has in general other eigenvalues.
+They are the same for every symmetric $H$ if and only if $J$ is
+orthogonal: for $H = I$, a symmetric matrix $J^{-\top}J^{-1}$ with the
+only eigenvalue $1$ is $I$, that is, $J^\top J = I$; conversely, if
+$J^{-1} = J^\top$, then $J^{-\top}HJ^{-1} = JHJ^{-1}$ is similar to $H$.
 
 \section{Bundles and fields}\label{tangent-bundles:sec:bundles}
 
@@ -1071,23 +1208,40 @@ dimension $2d$. Each chart $(U, \varphi)$ of $M$ gives the chart
 \]
 and the transition maps are
 $(x, a)\mapsto\bigl(\tau(x), D\tau(x)a\bigr)$. The same holds for $T^*M$,
-with the transition maps
-$(x, a)\mapsto\bigl(\tau(x), a\circ D\tau(x)^{-1}\bigr)$.
+with the charts that send $(p, \alpha)$ to $\varphi(p)$ and the $d$
+components of $\alpha$, and the transition maps
+$(x, a)\mapsto\bigl(\tau(x), a\circ D\tau(x)^{-1}\bigr)$, where the $d$
+numbers $a$ are read as a covector of $\R^d$.
 \end{theorem}
 
 \begin{proof}
-$T\varphi$ is a bijection onto the open set $\varphi(U)\times\R^d$ of
+\emph{Charts.} $T\varphi$ is a bijection onto the open set
+$\varphi(U)\times\R^d$ of
 $\R^{2d}$ by \cref{tangent-bundles:thm:tangent}, which also gives the
 transition maps. They are smooth, because $\tau$ is, with inverses of the
 same form, and the images of the overlaps
-$\varphi(U\cap U')\times\R^d$ are open. Countably many of these charts
-cover $TM$. The projection $\pi$ is continuous, since
-$T\varphi(\pi^{-1}(W)\cap\pi^{-1}(U)) = \varphi(W\cap U)\times\R^d$. Two
+$\varphi(U\cap \tilde U)\times\R^d$ are open. The domains $\pi^{-1}(U)$
+of countably many of these charts cover $TM$, because countably many
+domains $U$ cover $M$.
+
+\emph{Hausdorff property.} The preimage $\pi^{-1}(W)$ of an open set $W$
+of $M$ is open, since
+$T\varphi(\pi^{-1}(W)\cap\pi^{-1}(U)) = \varphi(W\cap U)\times\R^d$ is
+open for every chart. So two
 points of $TM$ over distinct points of $M$ are separated by the preimages
-of disjoint open sets of $M$; two points over the same point lie in one
-set $\pi^{-1}(U)$, which is homeomorphic to an open set of $\R^{2d}$. For
-$T^*M$, use the components of covectors and
-\cref{tangent-bundles:thm:change}.
+of disjoint open sets of $M$. Two points over the same point lie in one
+set $\pi^{-1}(U)$, and are separated by the preimages by $T\varphi$ of two
+disjoint balls contained in $\varphi(U)\times\R^d$.
+
+\emph{Cotangent bundle.} For $\alpha\in T_p^*M$ the $d$ numbers
+$\alpha(\partial_i|_p)$ can be chosen freely, so the map of the statement
+is a bijection from the set of pairs $(p, \alpha)$ with $p\in U$ onto
+$\varphi(U)\times\R^d$. By \cref{tangent-bundles:thm:change}
+the row of components is multiplied by $J^{-1}$, where
+$J = [D\tau(x)]$; this is the transition map of the statement. It is
+smooth because $D\tau(x)^{-1}$ is the differential of the smooth map
+$\tau^{-1}$ at $\tau(x)$, and its inverse has the same form. The two
+other parts of the proof apply without change.
 \end{proof}
 
 The differential of a smooth map $F$ is then a smooth map
@@ -1111,7 +1265,8 @@ and calls the functions $X_i$, $\alpha_i$ on the chart domain the
 Smoothness means that the component functions $X_i$, $\alpha_i$ are
 smooth: in the charts $\varphi$ of $M$ and $T\varphi$ of $TM$, the local
 representative of $X$ is $x\mapsto(x, X_1,\dots,X_d)$, with the $X_i$ read
-in the chart, and likewise for $\alpha$ in the charts of $T^*M$.
+in the chart, as functions of $x$, and likewise for $\alpha$ in the charts
+of $T^*M$.
 
 The differential $\dd f:p\mapsto\dd f(p)$ of a smooth function is a
 covector field, with components $\partial f/\partial x_i$. A covector
@@ -1130,36 +1285,53 @@ smooth function $g$ on $N$.
 \end{proposition}
 
 \begin{proof}
-In charts, with $\hat F$ the local representative, the row of components
-of $F^*\beta$ at $x$ is $[\beta(\hat F(x))]\,[D\hat F(x)]$, a smooth
-function of $x$. The second claim is the chain rule.
+The linear form $(F^*\beta)(p)$ is in $T_p^*M$, because $DF(p)$ maps
+$T_pM$ into $T_{F(p)}N$. In charts, with $\hat F$ the local
+representative, the row of components
+of $F^*\beta$ at the point of coordinates $x$ is
+$b(\hat F(x))\,[D\hat F(x)]$, where $b(y)$ is the row of components of
+$\beta$ at the point of coordinates $y$: a smooth
+function of $x$. The second claim is the chain rule:
+$\dd g(F(p))\circ DF(p) = \dd(g\circ F)(p)$.
 \end{proof}
 
 \begin{pitfall}[Vector fields cannot be pushed forward]
 Covector fields pull back along any smooth map. Vector fields do not
-push forward: for $F(t) = t^2$ on $\R$ and $X = \partial_t$, the point
+push forward along a map in general: for $F(t) = t^2$ on $\R$ and
+$X = \partial_t$, the point
 $1 = F(1) = F(-1)$ would receive both $DF(1)\partial_t = 2\partial_t$ and
-$DF(-1)\partial_t = -2\partial_t$, and the points $s < 0$ nothing. A
-vector field is pushed forward only by a diffeomorphism. This is why the
-differential of the loss, a covector field, travels backwards through
-every layer of a network, whatever the layer.
+$DF(-1)\partial_t = -2\partial_t$, and the points $s < 0$ nothing.
+
+A diffeomorphism $F$ pushes every vector field $X$ forward, to
+$q\mapsto DF(F^{-1}(q))\,X(F^{-1}(q))$. Another map may do so for
+particular fields: $[x]\mapsto[2x]$ on $\R/\Z$ sends $\partial_x$ to
+$2\,\partial_x$ at every point (\cref{tangent-bundles:exr:6}).
+
+This is why it is the
+differential of the loss, a covector field, that travels backwards through
+every layer of a network, whatever the (smooth) layer.
 \end{pitfall}
 
 \begin{example}[Flat, but not affine]\label{tangent-bundles:ex:flat}
 On the circle $\R/\Z$ the transition maps are translations, with
-Jacobian matrix $1$. So the coordinate vector $\partial_x$ is the same in
+derivative $1$. So the coordinate vector $\partial_x$ is the same in
 both charts: it is a vector field defined on the whole circle, without
 zero, and $(p, a\,\partial_x)\mapsto(p, a)$ identifies $T(\R/\Z)$ with
 the product $(\R/\Z)\times\R$. All tangent spaces are identified with
 $\R$, as on an affine line, and $[x] + v = [x + v]$ moves every point by
 a displacement $v$. Yet $\R/\Z$ is not an affine space: the displacement
 from $[x]$ to $[y]$ is defined only up to an integer
-(\cref{affine-spaces:exr:7}), and no chart covers it. The same holds for
-the torus $\R^d/\Z^d$ (\cref{tangent-bundles:fig:flat}). On the sphere
+(\cref{affine-spaces:exr:7}), and no chart covers it: the circle is
+compact, and a non-empty open subset of $\R$ is not. The same holds for
+the torus $\R^d/\Z^d$ (\cref{tangent-bundles:fig:flat}).
+
+On the sphere
 $S^2$, by contrast, every vector field vanishes somewhere, a theorem of
 topology that we do not prove (the hairy ball theorem; Milnor,
-\emph{Topology from the Differentiable Viewpoint}); its tangent bundle is not a
-product.
+\emph{Topology from the Differentiable Viewpoint}). So there is no
+diffeomorphism from $TS^2$ onto $S^2\times\R^2$ that maps each $T_pS^2$
+linearly onto $\{p\}\times\R^2$: the vectors sent to $(p, (1, 0))$ would
+form a vector field without zero.
 \end{example}
 
 \begin{figure}[ht]
@@ -1206,22 +1378,25 @@ translations.}
 
 \begin{mlthread}[Machine learning: reparametrizing a model]
 The Gaussian distributions on $\R$ form a manifold of dimension $2$. The
-pairs $(\mu, \sigma)$, $(\mu, \ln\sigma)$ and $(\mu, \sigma^2)$ are three
-global charts on it, related by diffeomorphisms; a loss $L$ is a function
+pairs $(\mu, \sigma)$, $(\mu, \log\sigma)$ and $(\mu, \sigma^2)$ are three
+global charts on it, related by diffeomorphisms between
+$\R\times(0, \infty)$ and their images; a smooth loss $L$ is a function
 on the manifold and $\dd L$ a covector field.
 \begin{itemize}
   \item \emph{One covector, three rows.} At the same distribution the
         three charts give three rows of partial derivatives, related by
-        $[\dd L]' = [\dd L]J^{-1}$. For the passage to
-        $s = \ln\sigma$: $\partial L/\partial s
+        $[\dd L]_{\tilde x} = [\dd L]J^{-1}$. For the passage to
+        $s = \log\sigma$: $\partial L/\partial s
         = \sigma\,\partial L/\partial\sigma$.
   \item \emph{Three gradient steps.} Gradient descent in a chart reads
-        the row as a column. A step in the chart $x'$ is the
+        the row as a column. A step in the chart $\tilde x$ is the
         displacement
-        $\Delta x' = -\eta[\dd L]'^\top = -\eta J^{-\top}[\dd L]^\top$
-        of the coordinates $x'$ (transpose $[\dd L]' = [\dd L]J^{-1}$).
-        The coordinates $x = \tau^{-1}(x')$ then move by
-        $\Delta x = J^{-1}\Delta x' + o(\eta)$. So the step is, to first
+        $\Delta \tilde x = -\eta[\dd L]_{\tilde x}^\top = -\eta J^{-\top}[\dd
+        L]^\top$
+        of the coordinates $\tilde x$ (transpose $[\dd L]_{\tilde x} = [\dd
+        L]J^{-1}$).
+        The coordinates $x = \tau^{-1}(\tilde x)$ then move by
+        $\Delta x = J^{-1}\Delta \tilde x + o(\eta)$. So the step is, to first
         order in $\eta$ and seen from the chart $x$,
         the step
         \[
@@ -1231,10 +1406,11 @@ on the manifold and $\dd L$ a covector field.
         Changing the chart preconditions the step by $(J^\top J)^{-1}$:
         each chart silently chooses the inner product with Gram matrix
         $J^\top J$ (\cref{tangent-bundles:fig:steps}). For the passage
-        from $(\mu, \sigma)$ to $(\mu, \ln\sigma)$,
+        from $(\mu, \sigma)$ to $(\mu, \log\sigma)$,
         $J = \diag(1, 1/\sigma)$ and
-        $(J^\top J)^{-1} = \diag(1, \sigma^2)$: training in
-        $\ln\sigma$ multiplies the step on $\sigma$ by $\sigma^2$.
+        $(J^\top J)^{-1} = \diag(1, \sigma^2)$: to first order, a gradient
+        step in
+        $\log\sigma$ multiplies the step on $\sigma$ by $\sigma^2$.
   \item \emph{What does not depend on the chart.} The critical points of
         $L$, and at each of them the signature of the Hessian
         (\cref{tangent-bundles:prop:hessian}). The eigenvalues of the
@@ -1242,9 +1418,10 @@ on the manifold and $\dd L$ a covector field.
         ``flat'', change with the chart.
   \item \emph{Maps that are not charts.} Writing a weight as $w = u^3$,
         or a matrix as $W = BA$, is not a change of chart: the map from
-        the new parameters is not a diffeomorphism. It creates critical
-        points, $u = 0$ or $B = 0$, $A = 0$, that the loss does not
-        have.
+        the new parameters is not a diffeomorphism. Its differential is
+        zero at $u = 0$, or at $(B, A) = (0, 0)$, so these points are
+        critical for the new loss, even when the loss, as a function of
+        $w$ or of $W$, has no critical point at $0$.
 \end{itemize}
 \end{mlthread}
 
@@ -1270,7 +1447,7 @@ on the manifold and $\dd L$ a covector field.
   \node[right] at (1.03,2.02) {$(1, 2)$};
   \node[gray, above] at (0.6,2.03) {chart $(\mu, \sigma^2)$};
   \node[bookaccent, left] at (0.67,1.66) {chart $(\mu, \sigma)$};
-  \node[bookpitfall, right] at (0.84,1.35) {chart $(\mu, \ln\sigma)$};
+  \node[bookpitfall, right] at (0.84,1.35) {chart $(\mu, \log\sigma)$};
 \end{tikzpicture}
 \caption{One gradient step with the same step size $\eta = 1.2$ from the
 same Gaussian distribution $(\mu, \sigma) = (1, 2)$, for the same loss
@@ -1284,28 +1461,33 @@ The covector $\dd L$ is the same; the three steps differ
 \begin{mlthread}[Machine learning: symmetries and quotients]
 Different parameters often give the same model.
 \begin{itemize}
-  \item \emph{Examples.} A line $\alpha x + \beta y + \gamma = 0$ is
+  \item \emph{Examples.} A line $\alpha x + \beta y + \gamma = 0$, with
+        $(\alpha, \beta)\neq(0, 0)$, is
         unchanged when $(\alpha, \beta, \gamma)$ is multiplied by
         $c\neq0$: the manifold $\mathcal L$ of
         \cref{tangent-bundles:ex:lines} is the set of classes of
         parameters, and the map from parameters to lines is a submersion
-        (\cref{tangent-bundles:exr:3}). In a network with a positively
-        homogeneous activation, multiplying the weights into a hidden
-        unit by $c > 0$ and those out of it by $1/c$ changes nothing;
+        (\cref{tangent-bundles:exr:3}). In a network with an activation
+        $\rho$ such that $\rho(cz) = c\rho(z)$ for $c > 0$, as the ReLU,
+        multiplying the weights and the bias into a hidden
+        unit by $c > 0$ and the weights out of it by $1/c$ changes nothing;
         neither does permuting hidden units, nor replacing $(B, A)$ by
         $(BG^{-1}, GA)$ in a product $BA$.
   \item \emph{The differential of an invariant loss vanishes along the
-        symmetry.} If $L(g\cdot\theta) = L(\theta)$ for a family of
-        transformations $g_c$ depending smoothly on a parameter $c$,
-        the velocity $\xi$ of the curve $c\mapsto g_c\cdot\theta$, taken
-        where $g_c$ is the identity, satisfies $\dd L(\theta)\xi = 0$.
+        symmetry.} Let $g_c$ be transformations of the parameters that
+        depend smoothly on a real number $c$, with
+        $L(g_c(\theta)) = L(\theta)$ for all $c$ and $\theta$. The
+        velocity $\xi$ of the curve $c\mapsto g_c(\theta)$, taken
+        where $g_c$ is the identity, satisfies $\dd L(\theta)\xi = 0$,
+        the derivative of a constant.
         For $L(w_1, w_2) = \ell(w_2w_1)$ with two scalar weights and the
         scaling $(cw_1, w_2/c)$, $\xi = (w_1, -w_2)$ and
         \[
           w_1\,\frac{\partial L}{\partial w_1}
           = w_2\,\frac{\partial L}{\partial w_2} .
         \]
-        Along the gradient flow $\dot w = -[\dd L]^\top$ this gives
+        Along the gradient flow
+        $\dot w_i = -\partial L/\partial w_i$ this gives
         $\frac{\dd}{\dd t}(w_1^2 - w_2^2)
         = 2w_1\dot w_1 - 2w_2\dot w_2
         = -2\bigl(w_1\,\partial L/\partial w_1
@@ -1313,22 +1495,31 @@ Different parameters often give the same model.
         squared weights is conserved, and a gradient step of size $\eta$
         changes it by a term of order $\eta^2$ only
         (\cref{tangent-bundles:exr:9}).
-  \item \emph{The Hessian is degenerate along the symmetry.} At a
-        minimum, $H(\xi, \cdot) = 0$ for these directions $\xi$: the
-        minima of the loss are not isolated in parameter space.
-  \item \emph{The quotient.} The set of models is the set of classes of
-        parameters. A general theorem, which we do not prove, makes it
-        a manifold when the group of symmetries acts freely (only the
+  \item \emph{The Hessian is degenerate along the symmetry.} Let $\theta$
+        be a minimum where $\xi\neq0$. All the points $g_c(\theta)$ are
+        minima too, with the same value of $L$, so $\theta$ is not an
+        isolated minimum. Moreover $\dd L(g_c(\theta)) = 0$ for all $c$;
+        the derivative of this identity where $g_c$ is the identity is
+        $H(\xi, \cdot) = 0$.
+  \item \emph{The quotient.} The set of classes of parameters under the
+        symmetries is the \emph{quotient}. If two parameters give the
+        same model only when a symmetry relates them, the quotient is the
+        set of models. A general theorem, which we do not prove (Boumal,
+        Theorem~9.18), makes it
+        a manifold when the symmetries form a Lie group (a group that is
+        a manifold with smooth operations) that acts smoothly, freely
+        (only the
         identity fixes a point) and properly. At parameters with extra
-        symmetry, such as two identical hidden units, the quotient is
-        singular.
+        symmetry, such as two identical hidden units, the action is not
+        free and the quotient can be singular.
 \end{itemize}
 \end{mlthread}
 
 \section{Where the chapter leads}\label{tangent-bundles:sec:outlook}
 
-A manifold has tangent vectors, covectors, differentials, and a Hessian
-at critical points. It has no gradient, no steepest direction, no notion
+A manifold has tangent vectors, covectors, and its functions have
+differentials, with a Hessian at their critical points. It has no gradient, no
+steepest direction, no notion
 of a small step, and no way to move a point along a tangent vector.
 \Cref{ch:riemannian-optimization} adds an inner product on each tangent
 space, which gives gradients and lengths, and retractions, which replace
@@ -1354,6 +1545,10 @@ atlases (Definitions~8.1 to 8.3), the atlas topology (Definition~8.17),
 manifolds (Definition~8.21), tangent vectors as classes of curves
 (Definition~8.33, Theorem~8.34), differentials (Definition~8.37) and the
 tangent bundle (Theorem~8.43); his Chapter~9 treats quotient manifolds.
+Many books, among them the companion \diffgeobook{}, define a manifold as
+a topological space and ask for a countable base of the topology in place
+of condition (2) of \cref{tangent-bundles:def:manifold}; the two
+conditions are equivalent for a set with an atlas.
 The conservation of the difference of squared norms between layers is
 studied in S.~S.~Du, W.~Hu and J.~D.~Lee, Algorithmic regularization in
 learning deep homogeneous models, NeurIPS, 2018; the dependence of
@@ -1366,7 +1561,8 @@ with PyTorch in \notebook{13-tangent-bundles.ipynb}.
 \begin{chaptersummary}
 \begin{itemize}
   \item A manifold is a set with an atlas: charts into $\R^d$ whose
-        transition maps are diffeomorphisms. Submanifolds, affine spaces,
+        transition maps are diffeomorphisms, with the Hausdorff property
+        and a countable cover by charts. Submanifolds, affine spaces,
         the lines of the plane and $\R/\Z$ are examples.
   \item A tangent vector at $p$ is a class of curves with the same
         velocity in a chart. $T_pM$ is a vector space of dimension $d$,
@@ -1377,13 +1573,14 @@ with PyTorch in \notebook{13-tangent-bundles.ipynb}.
         representative. The differential $\dd f(p)$ of a function is a
         cotangent vector, whose components are the partial derivatives.
   \item Under a change of chart with Jacobian matrix $J$: columns
-        $[v]' = J[v]$, rows $[\alpha]' = [\alpha]J^{-1}$, and at a
-        critical point $H' = J^{-\top}HJ^{-1}$.
+        $[v]_{\tilde x} = J[v]$, rows $[\alpha]_{\tilde x} = [\alpha]J^{-1}$,
+        and at a
+        critical point $\tilde H = J^{-\top}HJ^{-1}$.
   \item $TM$ and $T^*M$ are manifolds of dimension $2d$. Covector fields
         pull back along any smooth map; vector fields do not push
-        forward.
+        forward along every smooth map.
   \item Gradient descent in a chart depends on the chart; critical points
-        and the signature of the Hessian do not.
+        and the signature of the Hessian at them do not.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1424,11 +1621,11 @@ $\alpha(v) = 1$ in both charts.
 \end{exercise}
 
 \begin{exercise}\label{tangent-bundles:exr:5}
-Let $L(\mu, \sigma) = \ln\sigma + \dfrac{1 + \mu^2}{2\sigma^2}$, the loss
+Let $L(\mu, \sigma) = \log\sigma + \dfrac{1 + \mu^2}{2\sigma^2}$, the loss
 of \cref{tangent-bundles:fig:steps}.
 \begin{enumerate}
   \item Compute the components of $\dd L$ at $(\mu, \sigma) = (1, 2)$ in
-        the charts $(\mu, \sigma)$, $(\mu, s)$ with $s = \ln\sigma$, and
+        the charts $(\mu, \sigma)$, $(\mu, s)$ with $s = \log\sigma$, and
         $(\mu, v)$ with $v = \sigma^2$.
   \item Compute the point reached by one gradient step with $\eta = 1.2$
         in each chart, expressed in $(\mu, \sigma)$.
@@ -1463,7 +1660,7 @@ $(u, v) = (x + y + y^2, y)$.
 \begin{enumerate}
   \item For $f = x^2 - y^2$, which is critical at the origin, compute
         the matrices of second partial derivatives at the origin in both
-        charts, check that $H' = J^{-\top}HJ^{-1}$, and compare the
+        charts, check that $\tilde H = J^{-\top}HJ^{-1}$, and compare the
         eigenvalues and the signatures.
   \item For $f = x$, compute the two matrices of second partial
         derivatives at the origin. Why is this not a contradiction?
