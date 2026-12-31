@@ -63,11 +63,11 @@ on $\mathcal Y$ with a positive mass function or density
 $y\mapsto\rho(y; p)$, depending smoothly on $p$. The
 \emph{log-likelihood} of the outcome $y$ is the function
 $\ell_y(p) = \log\rho(y; p)$ on $M$, and the \emph{expectation} at $p$ of
-a function $h$ on $\mathcal Y$ is
+a function $T$ on $\mathcal Y$ is
 \[
-  \mathbb E_p[h] = \sum_{y\in\mathcal Y}\rho(y; p)\,h(y)
+  \mathbb E_p[T] = \sum_{y\in\mathcal Y}\rho(y; p)\,T(y)
   \qquad\text{or}\qquad
-  \mathbb E_p[h] = \int_{\mathcal Y}\rho(y; p)\,h(y)\,\dd y .
+  \mathbb E_p[T] = \int_{\mathcal Y}\rho(y; p)\,T(y)\,\dd y .
 \]
 \end{definition}
 
@@ -89,7 +89,7 @@ chart we write $\rho(y; \theta)$, $\ell_y(\theta)$ and $\mathbb E_\theta$
 for the density, the log-likelihood and the expectation at the point with
 coordinates $\theta$.
 
-\begin{example}\label{natural-gradient:ex:models}
+\begin{example}[Three statistical models]\label{natural-gradient:ex:models}
 \begin{enumerate}
   \item \emph{Categorical distributions.} $\mathcal Y = \{1,\dots,n\}$
         and $M$ is the open simplex $\Delta^\circ$
@@ -226,7 +226,8 @@ For the coin with $\theta = \frac14$ there is one parameter, and the scores of
   = 4 + \tfrac43 = \tfrac{16}3 .
 \]
 
-\begin{theorem}\label{natural-gradient:thm:fisher}
+\begin{theorem}[Properties of the Fisher information]
+\label{natural-gradient:thm:fisher}
 \begin{enumerate}
   \item $g_p$ is symmetric and positive semidefinite. It is positive
         definite if and only if no non-zero $v\in T_pM$ has
@@ -638,7 +639,7 @@ distributions $p$ and $q$ that are not close be compared, still without a
 chart? One can compare the log-likelihoods they give to the same outcomes,
 averaged under the first.
 
-\begin{definition}\label{natural-gradient:def:kl}
+\begin{definition}[Kullback--Leibler divergence]\label{natural-gradient:def:kl}
 The \emph{Kullback--Leibler divergence} from $p$ to $q$ in $M$ is
 \[
   D(p\,\|\,q) = \mathbb E_p\bigl[\ell_y(p) - \ell_y(q)\bigr]
@@ -657,7 +658,7 @@ the expected negative log-likelihood, called the \emph{cross-entropy}, and the
 second does not depend on the model: decreasing the cross-entropy is
 decreasing $D(p\,\|\,q)$.
 
-\begin{proposition}\label{natural-gradient:prop:kl}
+\begin{proposition}[Sign of the divergence]\label{natural-gradient:prop:kl}
 $D(p\,\|\,q)\geq0$, with equality if and only if $p$ and $q$ define the
 same distribution.
 \end{proposition}
@@ -860,8 +861,8 @@ Fisher matrix is larger.
 
 \begin{keyidea}
 Among nearby distributions, those at a given small divergence
-$\epsilon$ from $p$ form, to second order, the sphere
-$\{h : h^\top F(\theta)h = 2\epsilon\}$ of the Fisher metric.
+$\varepsilon$ from $p$ form, to second order, the sphere
+$\{h : h^\top F(\theta)h = 2\varepsilon\}$ of the Fisher metric.
 
 The divergence compares distributions, so it cannot depend on the
 parametrization, and neither can its Hessian.
@@ -955,12 +956,12 @@ Fisher length is bounded.
 
 \begin{proposition}[Steepest descent for the divergence]
 \label{natural-gradient:prop:steepest}
-Let $F(\theta)$ be positive definite, $\epsilon > 0$ and
+Let $F(\theta)$ be positive definite, $\varepsilon > 0$ and
 $\dd L(\theta)\neq0$. Among the displacements $h$ with
-$\frac12h^\top F(\theta)h\leq\epsilon$,
+$\frac12h^\top F(\theta)h\leq\varepsilon$,
 the linearized loss $[\dd L]h$ is smallest for exactly one:
 \[
-  h = -\sqrt{\frac{2\epsilon}{[\dd L]F^{-1}[\dd L]^\top}}\;
+  h = -\sqrt{\frac{2\varepsilon}{[\dd L]F^{-1}[\dd L]^\top}}\;
       F^{-1}[\dd L]^\top .
 \]
 \end{proposition}
@@ -969,25 +970,26 @@ the linearized loss $[\dd L]h$ is smallest for exactly one:
 The idea is to write the loss and the constraint with one inner product, and to
 use the Cauchy--Schwarz inequality.
 
-Let $\inner h k_F = h^\top Fk$, and let $g = F^{-1}[\dd L]^\top$ be the column
+Let $\inner h k_F = h^\top Fk$, and let $u = F^{-1}[\dd L]^\top$ be the column
 of the natural gradient. Since $F$ is symmetric,
 \[
-  \inner gh_F = [\dd L]F^{-1}Fh = [\dd L]h , \qquad
-  \norm g_F^2 = [\dd L]F^{-1}FF^{-1}[\dd L]^\top
+  \inner uh_F = [\dd L]F^{-1}Fh = [\dd L]h , \qquad
+  \norm u_F^2 = [\dd L]F^{-1}FF^{-1}[\dd L]^\top
   = [\dd L]F^{-1}[\dd L]^\top ,
 \]
-and $\norm g_F > 0$, because $F^{-1}$ is positive definite and $\dd L\neq0$.
-The constraint $\frac12h^\top Fh\leq\epsilon$ says
-$\norm h_F\leq\sqrt{2\epsilon}$.
+and $\norm u_F > 0$, because $F^{-1}$ is positive definite and $\dd L\neq0$.
+The constraint $\frac12h^\top Fh\leq\varepsilon$ says
+$\norm h_F\leq\sqrt{2\varepsilon}$.
 
 By the Cauchy--Schwarz inequality (\cref{inner-products:thm:cs}),
 \[
-  [\dd L]h = \inner gh_F\geq-\norm g_F\norm h_F
-  \geq-\sqrt{2\epsilon}\,\norm g_F .
+  [\dd L]h = \inner uh_F\geq-\norm u_F\norm h_F
+  \geq-\sqrt{2\varepsilon}\,\norm u_F .
 \]
 The first inequality is an equality exactly when $h$ is a non-positive multiple
-of $g$, the second exactly when $\norm h_F = \sqrt{2\epsilon}$. Both hold for
-one vector only, $h = -\sqrt{2\epsilon}\,g/\norm g_F$, which is the stated one.
+of $u$, the second exactly when $\norm h_F = \sqrt{2\varepsilon}$. Both hold for
+one vector only, $h = -\sqrt{2\varepsilon}\,u/\norm u_F$, which is the stated
+one.
 \end{proof}
 
 \begin{example}[One parameter]\label{natural-gradient:ex:steepest}
@@ -1007,7 +1009,7 @@ with $[\dd L] = [\,\frac14\ \ \frac14\,]$ there. The gradient of the chart is
 $(\frac14, \frac14)$, along $(1, 1)$. The natural gradient is
 $(4\cdot\frac14, 2\cdot\frac14) = (1, \frac12)$.
 
-For $\epsilon = 0.08$ the allowed displacements fill the ellipse
+For $\varepsilon = 0.08$ the allowed displacements fill the ellipse
 $\frac14h_1^2 + \frac12h_2^2\leq0.16$ of
 \cref{natural-gradient:fig:steepest}. Here
 $[\dd L]F^{-1}[\dd L]^\top = \frac14 + \frac18 = \frac38$, so the natural step
@@ -1051,10 +1053,10 @@ chart (grey arrow), ends on a line where the loss is higher.}
 
 By \cref{natural-gradient:thm:kl}, $\frac12h^\top F(\theta)h$ is the
 divergence between the old and the new distribution, up to terms of higher
-order in $h$. So for a small $\epsilon$ the step of
+order in $h$. So for a small $\varepsilon$ the step of
 \cref{natural-gradient:prop:steepest} is, to leading order, the one that
 decreases the loss most among those that change the \emph{model} by a
-divergence of at most $\epsilon$: a limit on how much the predictions
+divergence of at most $\varepsilon$: a limit on how much the predictions
 may change, not on how much the parameters may change.
 
 \Needspace{26\baselineskip}
@@ -1129,19 +1131,19 @@ and only if $J^\top J = I$.
 \begin{proof}
 We write the two new points in the same chart $\tilde\theta$ and compare them.
 
-\emph{Natural gradient.} Let $g = F^{-1}[\dd L]^\top$ be the column of the
-natural gradient in the chart $\theta$, so that $\theta^+ = \theta - \eta g$.
+\emph{Natural gradient.} Let $u = F^{-1}[\dd L]^\top$ be the column of the
+natural gradient in the chart $\theta$, so that $\theta^+ = \theta - \eta u$.
 The step computed in the chart $\tilde\theta$ starts from $\tau(\theta)$ and
-uses the column $\tilde F^{-1}[\dd L]_{\tilde\theta}^\top$, which is $Jg$ by
-\cref{riemannian-optimization:prop:gradient}\,(1):
+uses the column $\tilde F^{-1}[\dd L]_{\tilde\theta}^\top$, which is $Ju$ by
+\cref{riemannian-optimization:prop:gradient}~(1):
 \[
-  \tilde\theta^+ = \tau(\theta) - \eta Jg .
+  \tilde\theta^+ = \tau(\theta) - \eta Ju .
 \]
 On the other hand, Taylor's formula for $\tau$ at $\theta$, whose
 differential has the matrix $J$, gives
 \[
-  \tau(\theta^+) = \tau(\theta - \eta g)
-  = \tau(\theta) - \eta Jg + O(\eta^2) .
+  \tau(\theta^+) = \tau(\theta - \eta u)
+  = \tau(\theta) - \eta Ju + O(\eta^2) .
 \]
 Subtracting, $\tau(\theta^+) - \tilde\theta^+ = O(\eta^2)$.
 
@@ -1215,10 +1217,11 @@ $\theta$, the \emph{natural parameters}, which is defined on all of $M$ and
 whose image is a non-empty open convex subset of $\R^d$, in which
 \[
   \rho(y; \theta)
-  = h(y)\exp\bigl(\theta^\top T(y) - A(\theta)\bigr)
+  = \rho_0(y)\exp\bigl(\theta^\top T(y) - A(\theta)\bigr)
 \]
 for a function $T:\mathcal Y\to\R^d$, the \emph{sufficient statistic},
-and a positive function $h$. The function $A$, determined by the
+and a positive function $\rho_0$ on $\mathcal Y$. The function $A$, determined
+by the
 condition that the total mass is $1$, is the \emph{log-partition
 function}.
 \end{definition}
@@ -1230,18 +1233,18 @@ family, take the logarithm of the density and look for this product.
 \begin{example}[Three exponential families]
 \label{natural-gradient:ex:three-families}
 \begin{enumerate}
-  \item \emph{Bernoulli.} Let $\pi$ be the probability of the outcome $1$, and
+  \item \emph{Bernoulli.} Let $p_1$ be the probability of the outcome $1$, and
         let $T(y) = 1$ if $y = 1$ and $0$ if $y = 2$. Then
         \[
-          \rho(y) = \pi^{T(y)}(1 - \pi)^{1 - T(y)}
-          = \exp\Bigl(T(y)\log\frac\pi{1 - \pi} + \log(1 - \pi)\Bigr) .
+          \rho(y) = p_1^{T(y)}(1 - p_1)^{1 - T(y)}
+          = \exp\Bigl(T(y)\log\frac{p_1}{1 - p_1} + \log(1 - p_1)\Bigr) .
         \]
         The natural parameter is the logit
-        $\theta = \log\frac\pi{1 - \pi}$, which takes all the values of $\R$,
-        and $h = 1$. Since $\pi = e^\theta/(1 + e^\theta)$ and
-        $1 - \pi = 1/(1 + e^\theta)$,
+        $\theta = \log\frac{p_1}{1 - p_1}$, which takes all the values of $\R$,
+        and $\rho_0 = 1$. Since $p_1 = e^\theta/(1 + e^\theta)$ and
+        $1 - p_1 = 1/(1 + e^\theta)$,
         \[
-          A(\theta) = -\log(1 - \pi) = \log(1 + e^\theta) .
+          A(\theta) = -\log(1 - p_1) = \log(1 + e^\theta) .
         \]
   \item \emph{Categorical}, with $n$ outcomes. The natural parameters are the
         logits $\theta_i = \log(p_i/p_n)$, $i < n$, with $T_i(y) = 1$ if
@@ -1261,7 +1264,7 @@ family, take the logarithm of the density and look for this product.
         \]
         The natural parameter is $\theta = \mu/\sigma^2$, with $T(y) = y$ and
         $A(\theta) = \mu^2/(2\sigma^2) = \sigma^2\theta^2/2$; the factors
-        without $\mu$ form $h(y)$.
+        without $\mu$ form $\rho_0(y)$.
 \end{enumerate}
 \end{example}
 
@@ -1276,8 +1279,9 @@ definite at every point of $U$. Then the image $\dd\psi(U)$ is open in $V^*$,
 and $\dd\psi:U\to\dd\psi(U)$ is a smooth bijection with a smooth inverse.
 \end{lemma}
 
-In one variable the lemma is familiar: $\psi'' > 0$ makes $\psi'$ increasing,
-hence injective, and its image is an open interval. The image need not be the
+In one variable the lemma is familiar: $\psi'' > 0$ makes $\psi'$ strictly
+increasing, hence injective, and its image is an open interval. The image need
+not be the
 whole dual space: for $\psi(a) = e^a$ on $\R$ it is $(0, \infty)$.
 
 \begin{proof}
@@ -1340,7 +1344,8 @@ for exponential families}, p.~\pageref{lebesgue-integral:par:expfam}),
 and $A$
 is of class $C^\infty$.
 
-\emph{(1).} Here $\ell_y(\theta) = \theta^\top T(y) - A(\theta) + \log h(y)$,
+\emph{(1).} Here $\ell_y(\theta) = \theta^\top T(y) - A(\theta) +
+\log\rho_0(y)$,
 so
 \[
   \partial_i\ell_y(\theta) = T_i(y) - \partial_iA(\theta) .
@@ -1353,11 +1358,11 @@ Fisher matrix reads
 $F = \mathbb E_\theta\bigl[(T - \mu)(T - \mu)^\top\bigr]$.
 
 The second derivatives of $\ell_y$ are those of $-A$, which do not depend on
-$y$, so $F = [D^2A]$ by \cref{natural-gradient:thm:fisher}\,(3). Since $F$ is
+$y$, so $F = [D^2A]$ by \cref{natural-gradient:thm:fisher}~(3). Since $F$ is
 positive semidefinite, $A$ is convex on its convex domain
 (\cref{gradient-hessian:thm:convex}).
 
-\emph{(2).} The terms $\log h(y)$ cancel, and
+\emph{(2).} The terms $\log\rho_0(y)$ cancel, and
 \[
   \mathbb E_\theta[\ell_y(\theta) - \ell_y(\vartheta)]
   = (\theta - \vartheta)^\top\mathbb E_\theta[T] - A(\theta) + A(\vartheta)
@@ -1372,7 +1377,7 @@ $\psi = A$, the map $\theta\mapsto\mu$ is a diffeomorphism onto an open
 subset of $\R^d$: it is a chart of $M$. Its Jacobian matrix is
 $J = [D^2A] = F$, which is symmetric.
 
-By \cref{natural-gradient:thm:fisher}\,(2) the Fisher matrix in the chart
+By \cref{natural-gradient:thm:fisher}~(2) the Fisher matrix in the chart
 $\mu$ is $J^{-\top}FJ^{-1} = F^{-1}FF^{-1} = F^{-1}$.
 
 By \cref{tangent-bundles:thm:change},
@@ -1507,7 +1512,7 @@ The average over the $N$ inputs is $F(\theta)$.
 \emph{The second derivatives of $L$.} The term of $L$ with the index $n$ is
 $\Psi_n\bigl(f(x_n; \theta)\bigr)$ with
 \[
-  \Psi_n(z) = A(z) - z^\top T(y_n) - \log h(y_n) , \qquad
+  \Psi_n(z) = A(z) - z^\top T(y_n) - \log\rho_0(y_n) , \qquad
   \partial_k\Psi_n = \partial_kA - T_k(y_n) , \qquad
   [D^2\Psi_n] = [D^2A] .
 \]
@@ -1688,7 +1693,7 @@ $U = (0, \infty)$ let $\psi(a) = \frac12a^2$, $L(a) = a$, $a_k = 1$ and
 $\eta = 2$. The image of $\psi'(a) = a$ is $(0, \infty)$, and
 $\psi'(1) - 2L'(1) = 1 - 2 = -1$ is not in it. The function to minimize,
 $(a - 1) + \frac14(a - 1)^2$, has the derivative $\frac12(a + 1) > 0$: it is
-increasing and has no minimum on $(0, \infty)$.
+strictly increasing and has no minimum on $(0, \infty)$.
 
 \begin{example}[Two potentials]\label{natural-gradient:ex:mirror}
 \begin{enumerate}
@@ -1761,7 +1766,7 @@ it:
 This is the \emph{exponentiated gradient}, or multiplicative weights, update.
 
 \emph{It is the minimizer.} The function minimized is convex and the constraint
-affine, so a point that satisfies the Lagrange condition is a global minimum
+affine, so a point that satisfies the Lagrange condition is a global minimizer
 (\cref{constrained-optimization:thm:convex}). It is the only one, since every
 minimizer satisfies the Lagrange condition and this condition has one solution
 only.
@@ -1945,9 +1950,9 @@ For matrices $V$ and $Z$ of the size of $W$,
 the Fisher form of this layer is
 \[
   \mathbb E\bigl[(\delta^\top Va)(\delta^\top Za)\bigr]
-  \approx\tr\bigl(V^\top\,\Gamma\,Z\,\mathcal A\bigr) ,
+  \approx\tr\bigl(V^\top\,\Gamma\,Z\,C\bigr) ,
   \qquad
-  \mathcal A = \mathbb E[aa^\top],\quad
+  C = \mathbb E[aa^\top],\quad
   \Gamma = \mathbb E[\delta\delta^\top] ,
 \]
 where the expectation is over the inputs of the network and over outputs
@@ -1963,10 +1968,10 @@ The approximation replaces each $\mathbb E[\delta_i\delta_k\,a_la_j]$ by
 $\mathbb E[\delta_i\delta_k]\,\mathbb E[a_la_j]$. There is equality if $a$ and
 $\delta$ are independent.
 
-When $\Gamma$ and $\mathcal A$ are invertible, the natural gradient $X$ for
-the approximate form solves $\Gamma X\mathcal A = [\partial L/\partial W]$:
+When $\Gamma$ and $C$ are invertible, the natural gradient $X$ for
+the approximate form solves $\Gamma XC = [\partial L/\partial W]$:
 \[
-  X = \Gamma^{-1}\,[\partial L/\partial W]\,\mathcal A^{-1} .
+  X = \Gamma^{-1}\,[\partial L/\partial W]\,C^{-1} .
 \]
 Two matrices of the sizes of the output and of the input are inverted,
 instead of one of the size of their product: for a layer with $1000$ inputs and
