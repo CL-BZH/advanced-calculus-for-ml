@@ -561,10 +561,8 @@ $\det Dg$ in place of its absolute value.
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[>=Stealth,
-    declare function={
-      nn(\x) = exp(-\x*\x/2)/sqrt(2*pi);
-      lnn(\y) = exp(-ln(\y)*ln(\y)/2)/(\y*sqrt(2*pi));}]
+\begin{tikzpicture}[>=Stealth, baseline,
+    declare function={nn(\x) = exp(-\x*\x/2)/sqrt(2*pi);}]
   \begin{scope}[xscale=1.15, yscale=5.2]
     \fill[bookaccent!30] plot[domain=-0.5:0.5, samples=30]
       ({\x}, {nn(\x)}) -- (0.5,0) -- (-0.5,0) -- cycle;
@@ -576,9 +574,13 @@ $\det Dg$ in place of its absolute value.
     \node[below] at (0,-0.012) {\small$0$};
     \node[below left=0pt and -4pt] at (-0.5,-0.012) {\small$-\frac12$};
     \node[below right=0pt and -4pt] at (0.5,-0.012) {\small$\frac12$};
-    \node[bookdef] at (1.6,0.33) {$p$};
+    \node[bookdef] at (1.27,0.27) {$p$};
   \end{scope}
-  \begin{scope}[xshift=5.4cm, xscale=1.15, yscale=5.2]
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, baseline,
+    declare function={
+      lnn(\y) = exp(-ln(\y)*ln(\y)/2)/(\y*sqrt(2*pi));}]
+  \begin{scope}[xscale=1.15, yscale=5.2]
     \fill[bookaccent!30] plot[domain=0.6065:1.6487, samples=40]
       ({\x}, {lnn(\x)}) -- (1.6487,0) -- (0.6065,0) -- cycle;
     \draw[->] (-0.1,0) -- (4.6,0) node[right] {$y$};
@@ -586,17 +588,19 @@ $\det Dg$ in place of its absolute value.
       plot ({\x}, {lnn(\x)});
     \draw[densely dotted] (1,0) -- (1,0.399);
     \draw[densely dotted] (0.3679,0) -- (0.3679,0.658);
-    \foreach \t in {0.3679,0.6065,1,1.6487} \draw (\t,0) -- (\t,-0.012);
+    \foreach \t in {0.3679,1} \draw (\t,0) -- (\t,-0.012);
+    \foreach \t in {0.6065,1.6487} \draw (\t,0) -- (\t,-0.085);
     \node[below] at (1,-0.012) {\small$1$};
     \node[below left=0pt and -6pt] at (0.3679,-0.012) {\small$e^{-1}$};
-    \node[below] at (1.6487,-0.012) {\small$e^{1/2}$};
-    \node[bookpitfall] at (2.0,0.3) {$q$};
+    \node[below] at (0.6065,-0.085) {\small$e^{-1/2}$};
+    \node[below] at (1.6487,-0.085) {\small$e^{1/2}$};
+    \node[bookpitfall] at (1.82,0.275) {$q$};
   \end{scope}
 \end{tikzpicture}
 \caption{A standard Gaussian density $p$ and the density
 $q(y) = p(\log y)/y$ of its push-forward by $y = e^x$, drawn at the same
 scale. The two shaded areas are equal: they are the probability of
-$[-\frac12, \frac12]$ and of its image. The heights are not: the mode of
+$[-\frac12, \frac12]$ and of its image $[e^{-1/2}, e^{1/2}]$. The heights are not: the mode of
 $p$ is at $x = 0$, the mode of $q$ at $y = e^{-1}$, not at $e^0 = 1$.}
 \label{change-of-variables:fig:density}
 \end{figure}
@@ -679,7 +683,7 @@ matrix of $D\psi(u)$, are a basis of the tangent space at $\psi(u)$, with \emph{
   g_{ij} = \partial_i\psi\cdot\partial_j\psi .
 \]
 \noindent\begin{minipage}{\linewidth}
-By \cref{measures:prop:affine}, in the tangent space the unit cube of
+By \cref{measures:prop:affine}~(4), in the tangent space the unit cube of
 these coordinates has the $k$-dimensional volume $\sqrt{\det G(u)}$. So the
 piece of $M$ that is the image of a small cell $\dd u$ of $\Omega$ should
 have a volume of about $\sqrt{\det G(u)}\,\dd u$
@@ -706,16 +710,18 @@ have a volume of about $\sqrt{\det G(u)}\,\dd u$
       .. controls (0.9,2.1) and (0.5,1.2) .. (0.2,0.5);
     \coordinate (p) at (2.6,1.75);
     \path[fill=bookaccent!45, draw=bookaccent, thick]
-      (p) .. controls (3.0,1.82) and (3.4,1.82) .. (3.85,1.7)
+      (p) .. controls (3.05,1.83) and (3.4,1.82) .. (3.85,1.7)
       .. controls (4.0,2.0) and (4.1,2.25) .. (4.2,2.5)
       .. controls (3.75,2.62) and (3.3,2.64) .. (2.9,2.58)
-      .. controls (2.8,2.3) and (2.7,2.0) .. (p);
-    \draw[->, bookpitfall, very thick] (p) -- (4.05,1.95)
+      .. controls (2.82,2.35) and (2.71,2.07) .. (p);
+    % the edges of the cell start at p in the directions of the two arrows
+    \draw[->, bookpitfall, very thick] (p) -- (3.95,1.99)
       node[below right=-1pt] {$\partial_1\psi\,\dd u_1$};
-    \draw[->, bookpitfall, very thick] (p) -- (2.95,2.85)
-      node[above left=-2pt] {$\partial_2\psi\,\dd u_2$};
-    \draw[bookpitfall, densely dashed] (4.05,1.95) -- (4.4,3.05)
-      -- (2.95,2.85);
+    \draw[->, bookpitfall, very thick] (p) -- (2.93,2.71);
+    \node[bookpitfall, left=1pt] at (2.8,2.35)
+      {$\partial_2\psi\,\dd u_2$};
+    \draw[bookpitfall, densely dashed] (3.95,1.99) -- (4.28,2.95)
+      -- (2.93,2.71);
     \fill (p) circle (1.3pt) node[below] {$\psi(u)$};
     \node[gray] at (5.6,2.6) {$M$};
   \end{scope}
@@ -1283,7 +1289,7 @@ The law of the next pose is the push-forward $\psi_\#(\rho\lambda^2)$.
         map $\psi$ is a parametrization of $H$: the third coordinate of
         $\psi(d, \phi)$ gives $\phi$, and then $d = x\cos\phi +
         y\sin\phi$, so $\psi$ is injective with a continuous inverse;
-its partial derivatives
+        its partial derivatives
         $\partial_d\psi = (\cos\phi, \sin\phi, 0)$ and
         $\partial_\phi\psi = (-d\sin\phi, d\cos\phi, 1)$ are orthogonal,
         with $G = \diag(1, 1 + d^2)$. By
