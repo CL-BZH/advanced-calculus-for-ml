@@ -12,16 +12,17 @@ Sums, series, averages over a data set and integrals over $\R^n$ become
 one and the same operation, for different measures. What the
 construction buys is a calculus of limits: three theorems that say when
 the integral of a limit is the limit of the integrals. They in turn
-justify the operation that Part~III used on trust and that every
-gradient-based method relies on, the exchange of a derivative and an
+justify the operation that Part~III used on trust and that stochastic
+gradient methods rely on, the exchange of a derivative and an
 expectation. You will learn
 \begin{itemize}
   \item the integral of simple, non-negative and integrable functions,
         and what ``almost everywhere'' means;
   \item the monotone convergence theorem, Fatou's lemma and the dominated
-        convergence theorem, with the three ways in which mass can be
+        convergence theorem, with three ways in which mass can be
         lost in a limit;
-  \item why nothing is lost with respect to the Riemann integral;
+  \item why the new integral agrees with the Riemann integral of a
+        continuous function on a bounded interval;
   \item when an integral may be differentiated under the integral sign;
   \item how to integrate against a push-forward measure;
   \item the two standard estimators of the gradient of an expectation,
@@ -74,8 +75,8 @@ contributes nothing.
         sums never meet.
   \item \emph{Overlapping sets.} The function
         $t = 1_{[0, 2)} + 1_{[1, 3)}$ is written with sets that overlap.
-        Its distinct values are $1$ on $[0, 1)\cup[2, 3)$ and $2$ on
-        $[1, 2)$, so the definition gives
+        Its distinct values are $1$ on $[0, 1)\cup[2, 3)$, $2$ on
+        $[1, 2)$ and $0$ elsewhere, so the definition gives
         $\int t\,\dd\lambda = 1\cdot2 + 2\cdot1 = 4$, which is also
         $\lambda([0, 2)) + \lambda([1, 3))$. The next lemma shows that
         this always works.
@@ -327,8 +328,8 @@ point, since a real $x$ satisfies $x < n$ for $n$ large, while
 This is the pitfall \emph{Finiteness matters from above}
 (p.~\pageref{measures:box:finiteness}) again: continuity
 of a measure from above needs a set of finite measure. For a decreasing
-sequence the limit passes under the integral when
-$\int f_1\,\dd\mu < \infty$, by the dominated convergence theorem
+sequence of functions with values in $[0, \infty)$ the limit passes under the
+integral when $\int f_1\,\dd\mu < \infty$, by the dominated convergence theorem
 (\cref{lebesgue-integral:thm:dct}, with $g = f_1$).
 \end{pitfall}
 
@@ -399,9 +400,9 @@ is changed.
 Let $f:X\to[0, \infty]$ be measurable.
 \begin{enumerate}
   \item If $\mu_1, \mu_2, \dots$ are finitely or countably many measures
-        on $\mathcal M$ and $c_k\geq0$, then for
-        $\nu = \sum_kc_k\mu_k$, $\int f\,\dd\nu = \sum_kc_k\int f\,
-        \dd\mu_k$.
+        on $\mathcal M$ and $c_k\geq0$, then
+        $\nu = \sum_kc_k\mu_k$ is a measure on $\mathcal M$, and
+        $\int f\,\dd\nu = \sum_kc_k\int f\,\dd\mu_k$.
   \item If $\nu$ and $\rho$ are measures on $\mathcal M$ with
         $\nu(A)\leq\rho(A)$ for every $A\in\mathcal M$, then
         $\int f\,\dd\nu\leq\int f\,\dd\rho$.
@@ -413,20 +414,14 @@ Let $f:X\to[0, \infty]$ be measurable.
 \begin{proof}
 Let $s_n\uparrow f$ be the simple functions of
 \cref{lebesgue-integral:lem:dyadic}, and $s = \sum_ia_i1_{A_i}$ a simple
-function.
+function. Steps~1 to~4 prove~(1).
 \begin{enumerate}
-  \item \emph{Simple functions.} $\nu$ is a measure
-        (\cref{measures:ex:measures}), and
-        $\int s\,\dd\nu = \sum_ia_i\sum_kc_k\mu_k(A_i)
-        = \sum_kc_k\sum_ia_i\mu_k(A_i) = \sum_kc_k\int s\,\dd\mu_k$:
-        the sum over $i$ is finite, so it may be taken inside the series.
-  \item \emph{Passing to the limit.} By monotone convergence,
-        $\int s_n\,\dd\nu\to\int f\,\dd\nu$ and
-        $b_{n,k} = c_k\int s_n\,\dd\mu_k$ increases to
-        $b_k = c_k\int f\,\dd\mu_k$ for each $k$. It remains to see
-        that $\sum_kb_{n,k}\to\sum_kb_k$ as $n\to\infty$. The sums
-        $\sum_kb_{n,k}$ increase with $n$, so they have a limit
-        $L\in[0, \infty]$. On the one hand $b_{n,k}\leq b_k$, so
+  \item \emph{A fact on series.} For each $k$, let
+        $b_{1,k}\leq b_{2,k}\leq\cdots$ be numbers in $[0, \infty]$ with
+        limit $b_k$. Then $\sum_kb_{n,k}\to\sum_kb_k$ as $n\to\infty$.
+
+        Indeed, the sums $\sum_kb_{n,k}$ increase with $n$, so they have a
+        limit $L\in[0, \infty]$. On the one hand $b_{n,k}\leq b_k$, so
         $\sum_kb_{n,k}\leq\sum_kb_k$ for every $n$, and
         $L\leq\sum_kb_k$. On the other hand, for each fixed $K$,
         \[
@@ -435,9 +430,33 @@ function.
         \]
         a finite sum of limits, so $L\geq\sum_{k\leq K}b_k$ for every
         $K$; letting $K\to\infty$, $L\geq\sum_kb_k$. Hence
-        $L = \sum_kb_k$, and by step~1 applied to each $s_n$,
-        $\int f\,\dd\nu = \lim_n\int s_n\,\dd\nu = \lim_n\sum_kb_{n,k}
-        = \sum_kc_k\int f\,\dd\mu_k$. This proves~(1).
+        $L = \sum_kb_k$.
+  \item \emph{$\nu$ is a measure.} First, $\nu(\emptyset) = 0$. Let $A_1,
+        A_2, \dots$ be pairwise disjoint sets of $\mathcal M$, with union
+        $A$, and let
+        $B_n = A_1\cup\dots\cup A_n$. A finite sum of series with
+        non-negative terms is the series of the sums, so
+        \[
+          \sum_{j\leq n}\nu(A_j) = \sum_kc_k\sum_{j\leq n}\mu_k(A_j)
+          = \sum_kc_k\mu_k(B_n) .
+        \]
+        For each $k$, $c_k\mu_k(B_n)$ increases to $c_k\mu_k(A)$ by the
+        continuity of measures (\cref{measures:thm:continuity}). By step~1
+        the right-hand side tends to $\sum_kc_k\mu_k(A) = \nu(A)$ as
+        $n\to\infty$; therefore $\sum_j\nu(A_j) = \nu(A)$.
+  \item \emph{Simple functions.} We have
+        $\int s\,\dd\nu = \sum_ia_i\sum_kc_k\mu_k(A_i)
+        = \sum_kc_k\sum_ia_i\mu_k(A_i) = \sum_kc_k\int s\,\dd\mu_k$:
+        the sum over $i$ is finite, so it may be taken inside the series.
+  \item \emph{Passing to the limit.} By monotone convergence,
+        $\int s_n\,\dd\nu\to\int f\,\dd\nu$, and
+        $b_{n,k} = c_k\int s_n\,\dd\mu_k$ increases to
+        $b_k = c_k\int f\,\dd\mu_k$ for each $k$. By step~3 applied to each
+        $s_n$, and by step~1,
+        \[
+          \int f\,\dd\nu = \lim_n\int s_n\,\dd\nu = \lim_n\sum_kb_{n,k}
+          = \sum_kb_k = \sum_kc_k\int f\,\dd\mu_k .
+        \]
   \item \emph{Comparison.} $\int s\,\dd\nu = \sum_ia_i\nu(A_i)\leq
         \sum_ia_i\rho(A_i) = \int s\,\dd\rho$. Taking the supremum over
         simple $s\leq f$ (\cref{lebesgue-integral:def:positive}) gives~(2).
@@ -464,7 +483,7 @@ function.
         $\hat P_N = \frac1N\sum_i\delta_{x_i}$,
         $\int f\,\dd\hat P_N = \frac1N\sum_if(x_i)$, by~(1) and
         \cref{lebesgue-integral:lem:measures}~(1): the average over the
-        data set. Training on a sample is integrating against
+        data set. The training loss is an integral against
         $\hat P_N$.
   \item \emph{Counting measure.} On $\mathbb N$ the counting
         measure is $\mu = \sum_n\delta_n$, since both give to a set its
@@ -583,14 +602,24 @@ function $f1_A$ is integrable too, since $\abs{f1_A}\leq\abs f$, and, as
 for non-negative functions, one writes
 $\int_Af\,\dd\mu = \int f1_A\,\dd\mu$.
 
-\paragraph{Integrable functions for a combination of measures.}%
-\pagelabel{lebesgue-integral:par:combination}
-For a combination $\nu = \sum_kc_k\mu_k$ of measures as in
-\cref{lebesgue-integral:lem:measures}~(1), a $\nu$-integrable $f$ is
-$\mu_k$-integrable for every $k$ with $c_k > 0$, since
-$c_k\int\abs f\,\dd\mu_k\leq\int\abs f\,\dd\nu$. Applying~(1) of the
-lemma to $f^+$ and to $f^-$ and subtracting the two convergent series
-gives $\int f\,\dd\nu = \sum_{c_k > 0}c_k\int f\,\dd\mu_k$.
+\begin{corollary}[Integrable functions for a combination of measures]
+\pagelabel{lebesgue-integral:par:combination}%
+\label{lebesgue-integral:cor:combination}
+Let $\nu = \sum_kc_k\mu_k$ with finitely or countably many measures $\mu_k$ on
+$\mathcal M$ and $c_k\geq0$, and let $f:X\to\R$ be $\nu$-integrable. Then $f$
+is $\mu_k$-integrable for every $k$ with $c_k > 0$, and
+\[
+  \int f\,\dd\nu = \sum_{c_k > 0}c_k\int f\,\dd\mu_k .
+\]
+\end{corollary}
+
+\begin{proof}
+By \cref{lebesgue-integral:lem:measures}~(1) applied to $\abs f$,
+$c_k\int\abs f\,\dd\mu_k\leq\int\abs f\,\dd\nu < \infty$ for every $k$, so $f$
+is $\mu_k$-integrable when $c_k > 0$. Apply~(1) of the lemma to $f^+$ and to
+$f^-$: this gives two series with finite sums $\int f^+\,\dd\nu$ and
+$\int f^-\,\dd\nu$, and their difference is the formula.
+\end{proof}
 
 \begin{example}[Integrable or not]\label{lebesgue-integral:ex:integrable}
 \leavevmode
@@ -599,10 +628,12 @@ gives $\int f\,\dd\nu = \sum_{c_k > 0}c_k\int f\,\dd\mu_k$.
         elsewhere), $f^+ = x$ on $[0, 1]$ and $f^- = -x$ on $[-1, 0]$,
         each with integral $\frac12$ (\cref{lebesgue-integral:thm:riemann}).
         So $f$ is integrable and $\int f = \frac12 - \frac12 = 0$.
-  \item \emph{The Cauchy density.} $f(x) = 1/(1 + x^2)$ on $\R$ is
+  \item \emph{The Cauchy density, up to a factor.} $f(x) = 1/(1 + x^2)$ on
+        $\R$ is
         integrable: by \cref{lebesgue-integral:thm:riemann} and monotone
         convergence,
-        $\int f\,\dd\lambda = \lim_b[\arctan x]_{-b}^b = \pi$.
+        $\int f\,\dd\lambda = \lim_b[\arctan x]_{-b}^b = \pi$. So
+        $\frac1\pi f$ is a probability density, the Cauchy density.
   \item \emph{Not integrable.} $f(x) = x$ on $\R$ has
         $\int f^+ = \int f^- = \infty$: the two areas are infinite and
         their difference has no meaning, although the function is odd.
@@ -655,14 +686,16 @@ finite-dimensional space, $Af$ is integrable and $\int Af = A\int f$.
 \end{proposition}
 
 \begin{proof}
-Let $f_i$ be the components of $f$ in a basis $(e_i)$ and $f'_j$ those
-in a basis $(e'_j)$, with $e_i = \sum_jP_{ji}e'_j$. Then
-$f = \sum_if_ie_i = \sum_j\bigl(\sum_iP_{ji}f_i\bigr)e'_j$, so
-$f'_j = \sum_iP_{ji}f_i$, a linear combination of integrable functions,
+Let $f_i$ be the components of $f$ in a basis $(e_i)$ and $\tilde f_j$ those
+in a basis $(\tilde e_j)$, with $e_i = \sum_jR_{ji}\tilde e_j$. Then
+$f = \sum_if_ie_i = \sum_j\bigl(\sum_iR_{ji}f_i\bigr)\tilde e_j$, so
+$\tilde f_j = \sum_iR_{ji}f_i$, a linear combination of integrable functions,
 integrable by \cref{lebesgue-integral:thm:linear}, with
-$\int f'_j = \sum_iP_{ji}\int f_i$. These are the components in
-$(e'_j)$ of $\sum_i(\int f_i)e_i$, the integral computed in the first
-basis. For $A$, the components of $Af$ in a basis of $W$ are linear
+$\int\tilde f_j = \sum_iR_{ji}\int f_i$. These are the components in
+$(\tilde e_j)$ of $\sum_i(\int f_i)e_i$, the integral computed in the first
+basis.
+
+For $A$, the components of $Af$ in a basis of $W$ are linear
 combinations of the $f_i$, with the coefficients of the matrix of $A$;
 the same computation gives $\int Af = A\int f$.
 \end{proof}
@@ -675,13 +708,15 @@ $\int f\,\dd\mu$ is given that value in $[-\infty, \infty]$; $f$ is
 integrable exactly when the value is finite, so this extends
 \cref{lebesgue-integral:def:integrable} and agrees with
 \cref{lebesgue-integral:def:positive} for $f\geq0$. Only
-$\infty - \infty$ is excluded, and only linearity is lost: if
+$\infty - \infty$ is excluded.
+
+Additivity can fail, since $\int f + \int g$ may be of the form
+$\infty - \infty$. The order survives: if
 $f\leq g$ and both integrals are defined in this sense, then
 $f^+\leq g^+$ and $f^-\geq g^-$ give
-$\int f\,\dd\mu\leq\int g\,\dd\mu$, so the monotonicity of
-\cref{lebesgue-integral:thm:linear} survives. Every later statement
-about integrals that is proved for the positive and the negative part
-separately holds in this sense as well. This is the sense in
+$\int f\,\dd\mu\leq\int g\,\dd\mu$. The transfer theorem
+(\cref{lebesgue-integral:thm:transfer}), which is proved for $g^+$ and $g^-$
+separately, holds in this sense as well. This is the sense in
 which $\E[\phi(Z)]$ is read in \cref{lp-spaces:thm:jensen} and
 $\int\phi(f)\,\dd P$ in \cref{lp-spaces:def:kl}.
 \end{remark}
@@ -735,8 +770,9 @@ $\int g\,\dd\mu = \int f\,\dd\mu$.
 \end{example}
 
 \begin{keyidea}
-The integral does not see null sets. A function may be changed, or left
-undefined, on a null set without affecting anything. The function equal
+The integral does not see null sets. A function may be changed on a null set,
+as long as it stays measurable, without changing its integral; a function
+defined only outside a null set is given the value $0$ there. The function equal
 to $1$ on the rationals has integral $0$ for Lebesgue measure, like the
 zero function. In probability, ``almost everywhere'' reads ``almost
 surely''.
@@ -810,7 +846,7 @@ and
         and $\tilde f_n\to\tilde f$ and $\abs{\tilde f_n}\leq\tilde g$
         at \emph{every} point: outside $N$ nothing has changed, and on
         $N$ all these functions are $0$. Moreover $\tilde g$ is
-        integrable, since $0\leq\tilde g\leq g$. Suppose the theorem
+        integrable, since $\abs{\tilde g}\leq\abs g$. Suppose the theorem
         proved for $\tilde f_n$, $\tilde f$, $\tilde g$. Then
         $\tilde f$ and the $\tilde f_n$ are integrable; $f = \tilde f$
         and $f_n = \tilde f_n$ almost everywhere, so $f$ and the $f_n$
@@ -976,8 +1012,8 @@ and $\sum_k\frac1{(k+1)2^k} < \infty$, so the corollary applies:
   \int_0^1\frac{\dd x}{1 - x/2} = \sum_{k\geq0}\frac1{(k + 1)2^k}
   = 2\sum_{m\geq1}\frac1{m2^m} .
 \]
-The left side is $[-2\ln(1 - x/2)]_0^1 = 2\ln2$. This gives the value
-$\sum_{m\geq1}\frac1{m2^m} = \ln2$, without any estimate of the
+The left side is $[-2\log(1 - x/2)]_0^1 = 2\log2$. This gives the value
+$\sum_{m\geq1}\frac1{m2^m} = \log2$, without any estimate of the
 remainder of the series.
 \end{example}
 
@@ -1037,8 +1073,9 @@ Let $f$ be continuous on $[a, b]$.
 \end{enumerate}
 \end{proof}
 
-So every integral computed in a first course keeps its value, and the
-fundamental theorem of calculus remains the way to compute. The theorem
+So the integral of a continuous function on a bounded interval keeps the value
+computed in a first course, and the
+fundamental theorem of calculus remains the way to compute it. The theorem
 extends to bounded functions with finitely many discontinuities (between
 two consecutive discontinuities $c < d$, apply it on
 $[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$: dominated
@@ -1217,8 +1254,8 @@ $\dd F(\theta) = \int\dd_\theta f(x, \theta)\,\dd\mu(x)$.
         $x$, $\theta\mapsto f(x, \theta)$ is $C^1$ on the convex set $B$
         with $\norm{\dd_\theta f(x, \theta)}\leq g(x)$. By the mean value
         inequality (\cref{contractions-newton:cor:mvi}),
-        $\abs{f(x, \theta) - f(x, \theta')}\leq g(x)\norm{\theta -
-        \theta'}$ for all $\theta, \theta'\in B$.
+        $\abs{f(x, \theta_1) - f(x, \theta_2)}\leq g(x)\norm{\theta_1 -
+        \theta_2}$ for all $\theta_1, \theta_2\in B$.
   \item \emph{Differentiability.} So the hypotheses of
         \cref{lebesgue-integral:thm:differentiation} hold at every
         $\theta_0\in B$ (with $B$ in place of $U$), and
@@ -1343,9 +1380,9 @@ parameter, as here, often after introducing a parameter that was not in
 the integral, is known as \emph{Feynman's trick}
 (\cref{lebesgue-integral:exr:10} invents one). The informal versions
 leave out the domination hypothesis of \cref{lebesgue-integral:cor:c1},
-which is exactly what makes the trick legitimate. Its best-known
+which is what justifies the exchange here. A famous
 instance, $\int_0^\infty\frac{\sin x}x\,\dd x = \frac\pi2$, lies outside
-the theorem: that function is not integrable on $[0, \infty)$
+the corollary: that function is not integrable on $[0, \infty)$
 (``The Lebesgue integral is an absolute integral'',
 p.~\pageref{lebesgue-integral:pit:sinc}), and the computation needs
 an extra passage to the limit.
@@ -1457,7 +1494,8 @@ $\partial^\alpha Z_f(\theta) = \int f\,T^\alpha\,h\,e^{\theta^\top T}\,
 For an exponential family
 $\rho(y; \theta) = h(y)\exp(\theta^\top T(y) - A(\theta))$
 (\cref{natural-gradient:def:expfam}), the lemma with $f = 1$ shows that
-$A = \ln Z_1$ is of class $C^\infty$, and with the bound $G_\alpha$ of
+$A = \log Z_1$ is of class $C^\infty$, where $Z_1 = e^A > 0$ since the
+densities have total mass $1$. And with the bound $G_\alpha$ of
 its proof the partial derivatives of $\rho$ of order at most $2$, sums of
 products of powers of the $T_i$, derivatives of $A$ (bounded near
 $\theta_0$) and $\rho$, are bounded near each $\theta_0$ by an
@@ -1515,12 +1553,13 @@ The formula is proved for more and more general $g$.
         so
         $\E[Z] = \frac1{36}(2 + 6 + 12 + 20 + 30 + 42 + 40 + 36 + 30
         + 22 + 12) = \frac{252}{36} = 7$.
-  \item \emph{Sampling.} For $U$ uniform on $[0, 1)$ and $Z = -\ln(1 -
-        U)$ exponential (\cref{measures:ex:inverse}),
-        $\E[g(Z)] = \int_0^1g(-\ln(1 - u))\,\dd u$: an expectation under
+  \item \emph{Sampling.} For $U$ uniform on $[0, 1)$ and
+        $Z = -\log(1 - U)$ exponential (\cref{measures:ex:inverse}),
+        $\E[g(Z)] = \int_0^1g(-\log(1 - u))\,\dd u$ for $g\geq0$ or
+        $g(Z)$ integrable: an expectation under
         the exponential law computed as an integral over $[0, 1)$, which
         is what a Monte Carlo average of $g(Z_i)$, with
-        $Z_i = -\ln(1 - U_i)$, approximates.
+        $Z_i = -\log(1 - U_i)$, approximates.
 \end{enumerate}
 \end{example}
 
@@ -1552,9 +1591,12 @@ They correspond to two ways of placing $\theta$ inside the integral.
         $z = \mu + \sigma\varepsilon$ with $\varepsilon$ standard
         Gaussian. By \cref{lebesgue-integral:thm:transfer},
         $L(\theta) = \int\ell(g_\theta(\varepsilon))\,\dd\pi(\varepsilon)$:
-        the measure no longer depends on $\theta$. If
+        the measure no longer depends on $\theta$. Suppose that
         $\theta\mapsto\ell(g_\theta(\varepsilon))$ satisfies the
-        hypotheses of \cref{lebesgue-integral:thm:differentiation},
+        hypotheses of \cref{lebesgue-integral:thm:differentiation}, and that,
+        for almost every $\varepsilon$,
+        $\theta\mapsto g_\theta(\varepsilon)$ is differentiable and $\ell$ is
+        differentiable at $g_\theta(\varepsilon)$. Then, by the chain rule,
         \[
           \dd L(\theta) = \E_{\varepsilon\sim\pi}
           \bigl[\dd\ell\bigl(g_\theta(\varepsilon)\bigr)
@@ -1570,16 +1612,22 @@ They correspond to two ways of placing $\theta$ inside the integral.
         \[
           \dd L(\theta) = \int\ell(z)\,\dd_\theta\rho(z; \theta)\,\dd\nu(z)
           = \E_{z\sim P_\theta}
-          \bigl[\ell(z)\;\dd_\theta\ln\rho(z; \theta)\bigr] ,
+          \bigl[\ell(z)\;\dd_\theta\log\rho(z; \theta)\bigr] ,
         \]
         the loss weighted by the score of
-        \cref{natural-gradient:def:score}. With $\ell = 1$ this is the
+        \cref{natural-gradient:def:score}. The points $z$ with
+        $\rho(z; \theta) = 0$, where the score is not defined, contribute
+        nothing to either integral: such a $\theta$ is a minimum of the
+        non-negative function $\rho(z; \cdot)$, so
+        $\dd_\theta\rho(z; \theta) = 0$.
+
+        With $\ell = 1$ this is the
         statement that the score has mean zero.
   \item \begin{minipage}[t]{\linewidth}
         \emph{Which one.} The first needs $\ell$ to be differentiable
-        along the sampling path; the second needs nothing of $\ell$ but
-        integrability, and applies to discrete $z$, where $\nu$ is a
-        counting measure. For $\ell(z) = 1_{\{z > 0\}}$ the first formula
+        along the sampling path; the second needs no regularity of $\ell$,
+        only the domination above, and applies to discrete $z$, where $\nu$
+        is a counting measure. For $\ell(z) = 1_{\{z > 0\}}$ the first formula
         returns $0$, which is wrong: this is the pitfall \emph{A
         derivative that vanishes almost everywhere}
         (p.~\pageref{lebesgue-integral:box:derivative})
@@ -1632,19 +1680,28 @@ $\dd R(\theta) = \E[\dd_\theta\ell(x, \theta)]$.
   \item For the population risk,
         \cref{lebesgue-integral:thm:differentiation} asks for a bound
         of Lipschitz type in $\theta$, with an integrable constant. It
-        holds, near any $\theta_0$, for smooth networks and losses when
-        the data are bounded, or have enough finite moments.
+        holds near any $\theta_0$ when the data are bounded and $\ell$ is of
+        class $C^1$ in $(x, \theta)$: then $\dd_\theta\ell$ is bounded for
+        $x$ in a closed ball and $\theta$ in a closed ball around
+        $\theta_0$. For unbounded data the growth of
+        $\dd_\theta\ell(x, \theta)$ in $x$ matters: if it is at most
+        polynomial, uniformly for $\theta$ near $\theta_0$, enough finite
+        moments of $P$ give the bound.
   \item With ReLU activations, $\theta\mapsto\ell(x, \theta)$ is still
-        locally Lipschitz but not differentiable everywhere. The
+        locally Lipschitz, for a smooth loss, but not differentiable
+        everywhere. The
         theorem only needs differentiability at $\theta_0$ for almost
         every $x$, which holds when the examples that sit exactly on a
-        kink form a null set, as they do, for all but exceptional
-        $\theta_0$, if $P$ has a density.
+        kink form a null set. For one hidden layer, the kink of the
+        $j$-th unit is the hyperplane $\{x : w_j\cdot x + b_j = 0\}$ when
+        $w_j\neq0$. It is a null set for Lebesgue measure
+        (\cref{measures:cor:hyperplane}), hence for $P$ if $P$ has a
+        density.
   \item With hard thresholds, sampling of discrete variables or
-        quantization, that bound fails and so does the
-        exchange: the gradient of the expected loss is not the expected
-        gradient, which is $0$. Hence the score-function estimator, or
-        smooth relaxations.
+        quantization, that bound can fail, and the exchange with it: when
+        the loss is piecewise constant in $\theta$, the expected
+        gradient is $0$, and the gradient of the expected loss is in general
+        not. Hence the score-function estimator, or smooth relaxations.
 \end{itemize}
 \end{mlthread}
 
@@ -1669,14 +1726,18 @@ one; see M.~Capi\'nski and E.~Kopp, \emph{Measure, Integral and
 Probability}, 2nd ed., Springer, 2004, Chapter~4, where it is carried
 out for Lebesgue measure on the line: monotone convergence is their
 Theorem~4.8, dominated convergence Theorem~4.18, and the relation to
-the Riemann integral Theorem~4.23. The reparametrization estimator is
-due to
+the Riemann integral Theorem~4.23.
+
+Both estimators come from the simulation literature. The reparametrization
+estimator became standard in deep learning with
 D.~P.~Kingma and M.~Welling, Auto-encoding variational Bayes, ICLR,
 2014, and D.~J.~Rezende, S.~Mohamed and D.~Wierstra, Stochastic
 backpropagation and approximate inference in deep generative models,
 ICML, 2014; the
-score-function estimator to R.~J.~Williams, \emph{Machine Learning},
-1992. A survey: S.~Mohamed, M.~Rosca, M.~Figurnov and A.~Mnih, Monte
+score-function estimator is the REINFORCE algorithm of R.~J.~Williams,
+\emph{Machine Learning},
+1992. A survey, with their history: S.~Mohamed, M.~Rosca, M.~Figurnov and
+A.~Mnih, Monte
 Carlo gradient estimation in machine learning, \emph{Journal of Machine
 Learning Research}, 2020.
 
@@ -1696,7 +1757,7 @@ with PyTorch in \notebook{17-lebesgue-integral.ipynb}.
         $\int\liminf f_n\leq\liminf\int f_n$. Dominated convergence:
         $f_n\to f$ almost everywhere and $\abs{f_n}\leq g$ integrable
         imply $\int f_n\to\int f$.
-  \item The integral of a continuous function on an interval is its
+  \item The integral of a continuous function on $[a, b]$ is its
         Riemann integral.
   \item $\dd\int f(x, \theta)\,\dd\mu = \int\dd_\theta f(x, \theta)\,\dd\mu$
         at $\theta_0$ when
@@ -1794,16 +1855,16 @@ $\varphi(\mu) = e^{-\mu^2/2}/\sqrt{2\pi}$.
 \begin{exercise}\label{lebesgue-integral:exr:10}
 Feynman's trick, with a parameter that has to be introduced.
 \begin{enumerate}
-  \item Show that $x\mapsto(x - 1)/\ln x$ extends to a continuous
+  \item Show that $x\mapsto(x - 1)/\log x$ extends to a continuous
         function on $[0, 1]$, so that
-        $J = \int_0^1\frac{x - 1}{\ln x}\,\dd x$ is defined.
+        $J = \int_0^1\frac{x - 1}{\log x}\,\dd x$ is defined.
   \item For $t > -1$ put
-        $I(t) = \int_0^1\frac{x^t - 1}{\ln x}\,\dd x$. Show that the
+        $I(t) = \int_0^1\frac{x^t - 1}{\log x}\,\dd x$. Show that the
         integrand is integrable, and that $I$ is of class $C^1$ on
         $(-1, \infty)$ with $I'(t) = 1/(1 + t)$. Which integrable
         function dominates the derivative of the integrand for $t$ in
         $[t_0 - \delta, t_0 + \delta]$?
-  \item Deduce that $I(t) = \ln(1 + t)$, and $J = \ln2$.
+  \item Deduce that $I(t) = \log(1 + t)$, and $J = \log2$.
 \end{enumerate}
 \solutionlink{lebesgue-integral:exr:10}
 \end{exercise}

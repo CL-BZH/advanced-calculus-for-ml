@@ -49,8 +49,8 @@ c\int s$, by the continuity of measures.
 
 \begin{essex}[3]{Sums are integrals}{lebesgue-integral:ex:sums}
 $\int f\dd\delta_a=f(a)$; for an empirical measure $\int f\dd\hat
-P_N=\frac1N\sum_if(z_i)$, the average over the data set: training on a sample
-is integrating against $\hat P_N$. For measurable $f\ge0$ and a sum of
+P_N=\frac1N\sum_if(z_i)$, the average over the data set: the training loss is
+an integral against $\hat P_N$. For measurable $f\ge0$ and a sum of
 finitely or countably many measures $\nu=\sum_kc_k\mu_k$ on the same
 $\sigma$-algebra, with $c_k\ge0$, $\int f\dd\nu=\sum_kc_k\int
 f\dd\mu_k$ (\bk{lebesgue-integral:lem:measures}).
@@ -59,8 +59,8 @@ f\dd\mu_k$ (\bk{lebesgue-integral:lem:measures}).
 \begin{essthm}[3]{Markov's inequality}{lebesgue-integral:prop:markov}
 On a measure space $(X,\mathcal M,\mu)$, for measurable
 $f\colon X\to[0,\infty]$ and $c>0$,
-$\mu\{f\ge c\}\le\frac1c\int f\dd\mu$. Hence $\int f\dd\mu=0$ iff $f=0$
-almost everywhere (outside a null set, \bk{lebesgue-integral:def:ae}), and
+$\mu\{f\ge c\}\le\frac1c\int f\dd\mu$. Hence $\int f\dd\mu=0$ if and only if
+$f=0$ almost everywhere (outside a null set, \bk{lebesgue-integral:def:ae}), and
 $\int f\dd\mu<\infty$ implies $f<\infty$ almost everywhere.
 \end{essthm}
 
@@ -70,7 +70,8 @@ integrable if $\int\abs f\dd\mu<\infty$,
 and then $\int f=\int f^+-\int f^-$; a vector-valued function is
 integrable if its components are. Integrable functions form a vector space
 on which the integral is linear and monotone, with
-$\abs{\int f}\le\int\abs f$ (\bk{lebesgue-integral:thm:linear}). If $g=f$
+$\abs{\int f}\le\int\abs f$ (\bk{lebesgue-integral:thm:linear}). If $g$ is
+measurable and $g=f$
 almost everywhere, $g$ is integrable with the same integral
 (\bk{lebesgue-integral:prop:ae}).
 \end{essdef}
@@ -154,32 +155,38 @@ f(x,\theta)\dd\mu(x)$ (\bk{lebesgue-integral:cor:c1}).
 If $\int h\,e^{\theta^\top T}\dd\nu<\infty$ for every $\theta$ in an open set
 $\Theta\subset\R^d$ and $f$ is bounded measurable, then
 $Z_f(\theta)=\int f\,h\,e^{\theta^\top T}\dd\nu$ is $C^\infty$ on $\Theta$, with
-$\partial^\alpha Z_f=\int f\,T^\alpha h\,e^{\theta^\top T}\dd\nu$: near
-$\theta_0$, $\abs{T^\alpha}e^{\theta^\top T}$ is bounded by finitely many
-exponentials $e^{\theta'^\top T}$ with $\theta'\in\Theta$. So exponential
+$\partial^\alpha Z_f=\int f\,T^\alpha h\,e^{\theta^\top T}\dd\nu$; here
+$h\ge0$ and $T$, with values in $\R^d$, are measurable. The reason: for
+$\theta$ near
+$\theta_0$, $\abs{T^\alpha}e^{\theta^\top T}$ is bounded by a constant times a
+finite sum of
+exponentials $e^{\eta^\top T}$ with $\eta\in\Theta$. So exponential
 families satisfy the assumptions of \bk{lebesgue-integral:rem:regular}.
 \end{essthm}
 
 \begin{essthm}[3]{Transfer}{lebesgue-integral:thm:transfer}
 For a measure $\mu$ on $X$, a measurable $f\colon X\to Y$ and a measurable
 $g\colon Y\to[0,\infty]$,
-$\int_Yg\dd(f_\#\mu)=\int_Xg\circ f\dd\mu$; a real $g$ is integrable for
-$f_\#\mu$ iff $g\circ f$ is for $\mu$, and the formula holds. So
-$\mathbb E[g(Z)]=\int g\dd P_Z$.
+$\int_Yg\dd(f_\#\mu)=\int_Xg\circ f\dd\mu$; a real measurable $g$ is
+integrable for
+$f_\#\mu$ if and only if $g\circ f$ is for $\mu$, and the formula then holds.
+So $\mathbb E[g(Z)]=\int g\dd P_Z$ for a random variable $Z$ of law $P_Z$.
 \end{essthm}
 
 \begin{essex}[3]{Two estimators of a gradient}{lebesgue-integral:par:estimators}
 For $L(\theta)=\mathbb E_{z\sim P_\theta}[\ell(z)]$: if
 $P_\theta=(g_\theta)_\#\pi$ for a fixed $\pi$ (reparametrization) and
 $\theta\mapsto\ell(g_\theta(\varepsilon))$ satisfies the hypotheses of
-\bk{lebesgue-integral:thm:differentiation}, transfer and differentiation give
+\bk{lebesgue-integral:thm:differentiation}, with $\ell$ and
+$\theta\mapsto g_\theta(\varepsilon)$ differentiable at the points used,
+transfer, differentiation and the chain rule give
 $\dd L(\theta)=\mathbb E_\varepsilon[\dd\ell(g_\theta(\varepsilon))\circ
 D_\theta g_\theta(\varepsilon)]$; if $P_\theta$ has density $\rho$ with
 respect to a fixed $\nu$ (score function) and $\ell\,\dd_\theta\rho$ is
 dominated as in \bk{lebesgue-integral:cor:c1}, $\dd L(\theta)=\mathbb E_{z\sim
-P_\theta}[\ell(z)\dd_\theta\ln\rho(z;\theta)]$. The first needs $\ell$
-differentiable along the path; the second needs nothing of $\ell$ but
-integrability (\exr{lebesgue-integral:exr:8}, \exr{lebesgue-integral:exr:9}).
+P_\theta}[\ell(z)\dd_\theta\log\rho(z;\theta)]$. The first needs $\ell$
+differentiable along the path; the second needs no regularity of $\ell$, only
+the domination (\exr{lebesgue-integral:exr:8}, \exr{lebesgue-integral:exr:9}).
 \end{essex}
 
 \begin{esspitfall}
@@ -228,6 +235,6 @@ integrability (\exr{lebesgue-integral:exr:8}, \exr{lebesgue-integral:exr:9}).
         reparametrization formula gives $0$ instead of $\varphi(\mu)$,
         while the score-function formula is correct (\stars{2}).
   \item \exr{lebesgue-integral:exr:10}: Feynman's trick gives
-        $\int_0^1\frac{x-1}{\ln x}\dd x=\ln2$ (\stars{2}).
+        $\int_0^1\frac{x-1}{\log x}\dd x=\log2$ (\stars{2}).
 \end{tight}
 \end{essexercises}
