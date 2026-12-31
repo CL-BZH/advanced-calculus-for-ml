@@ -9,12 +9,15 @@ The integral of \cref{ch:lebesgue-integral} lives on $\R^n$. To
 integrate on a manifold one works in charts, and the result must not
 depend on the charts. The change of variables theorem says which
 objects have this property: those that pick up the factor
-$\abs{\det}$ of the Jacobian matrix, called densities. On an oriented
-manifold the forms of top degree are densities, and for them there is
-one more theorem, due to Stokes in its general form: the integral of
-$\dd\omega$ over a domain is the integral of $\omega$ over its
-boundary. It contains the fundamental theorem of calculus and all the
-integral theorems of vector calculus. You will learn
+$\abs{\det}$ of the Jacobian matrix, called densities.
+
+On an oriented manifold the forms of top degree are densities, and for
+them there is one more theorem, which bears the name of Stokes: the
+integral of $\dd\omega$ over a domain is the integral of $\omega$ over
+the boundary of the domain. This theorem contains the fundamental theorem
+of calculus and the integral theorems of vector calculus.
+
+You will learn
 \begin{itemize}
   \item what an orientation of a manifold is, and that it may not exist;
   \item densities, their integral, and the volume of a Riemannian
@@ -92,6 +95,55 @@ the sign of $\det J$.
 \end{enumerate}
 \end{proof}
 
+\begin{example}[Two atlases of the circle]\label{stokes:ex:circle-atlas}
+Cover the unit circle $S^1$ by the chart $\theta\in(0, 2\pi)$, the angle
+on the circle without the point $(1, 0)$, and the chart
+$\tilde\theta\in(-\pi, \pi)$, the angle on the circle without $(-1, 0)$.
+On the upper half of the circle $\tilde\theta = \theta$, on the lower
+half $\tilde\theta = \theta - 2\pi$. The transition map has the
+derivative $1$, so this atlas defines an orientation: the
+velocity $(-\sin\theta, \cos\theta)$, which turns counterclockwise, is
+positive (\cref{stokes:fig:circle-atlas}, left).
+
+Now replace the second chart by $-\tilde\theta$. The transition map is
+$\theta\mapsto-\theta$ or $\theta\mapsto2\pi-\theta$, with the derivative
+$-1$: the two charts disagree wherever they
+overlap (\cref{stokes:fig:circle-atlas}, right). This atlas defines no
+orientation, although the circle has one: one bad atlas does not show
+that a manifold is not orientable.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.02]
+  \draw[gray] (0,0) circle (1);
+  \foreach \t in {35,80,125,170,215,260,305}
+    \draw[->, very thick, bookaccent] (\t:1) -- ++({\t+90}:0.5);
+  \foreach \t in {-140,-95,-50,-5,40,85,130}
+    \draw[->, very thick, bookdef] (\t:1.32) -- ++({\t+90}:0.5);
+  \fill (1,0) circle (1.3pt);
+  \node[bookaccent] at (0,0.3) {\small chart $\theta$};
+  \node[bookdef] at (0,-0.2) {\small chart $\tilde\theta$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.02]
+  \draw[gray] (0,0) circle (1);
+  \foreach \t in {35,80,125,170,215,260,305}
+    \draw[->, very thick, bookaccent] (\t:1) -- ++({\t+90}:0.5);
+  \foreach \t in {-130,-85,-40,5,50,95,140}
+    \draw[->, very thick, bookdef] (\t:1.32) -- ++({\t-90}:0.5);
+  \fill (1,0) circle (1.3pt);
+  \node[bookaccent] at (0,0.3) {\small chart $\theta$};
+  \node[bookdef] at (0,-0.2) {\small chart $-\tilde\theta$};
+\end{tikzpicture}
+\caption{The coordinate vectors of two charts of the circle (grey): those of
+the first chart in blue, those of the second in green, drawn
+slightly outside the circle to be seen apart. The dot is the point $(1, 0)$.
+Left: the two charts agree. Right: they are opposite.}
+\label{stokes:fig:circle-atlas}
+\end{figure}
+
+An orientation can also be given without charts, by a form.
+
 \begin{proposition}[Orientation by a form]\label{stokes:prop:form}
 Let $n\geq1$. If an $n$-form $\mu$ on $M$ vanishes at no point, the
 bases on which $\mu$ is positive define an orientation of $M$.
@@ -115,7 +167,7 @@ bases on which $\mu$ is positive define an orientation of $M$.
 \end{enumerate}
 \end{proof}
 
-\begin{example}\label{stokes:ex:orientations}
+\begin{example}[Affine spaces and hypersurfaces]\label{stokes:ex:orientations}
 \begin{enumerate}
   \item An open subset of an oriented affine space is oriented by the
         affine charts of the positive frames; $\R^n$ is oriented by its
@@ -123,32 +175,43 @@ bases on which $\mu$ is positive define an orientation of $M$.
   \item \emph{Hypersurfaces.} Let $\Aff$ be an oriented Euclidean
         affine space of dimension $n\geq2$ and $M = \{g = 0\}$, a manifold
         of dimension $n - 1$, where $\dd g\neq0$ at the
-        points of $M$. The gradient $\nabla g$ is not tangent to $M$,
+        points of $M$.
+
+        The gradient $\nabla g$ is not tangent to $M$,
         since $\dd g(\nabla g) = \norm{\nabla g}^2 > 0$. So for a basis
-        $(v_2,\dots,v_n)$ of $T_pM$ the number
-        $\operatorname{vol}(\nabla g, v_2,\dots,v_n)$ is not $0$: the
-        restriction to $M$ of $i_{\nabla g}\operatorname{vol}$ vanishes
-        nowhere and orients $M$. A basis of $T_pM$ is positive when it
+        $(v_2,\dots,v_n)$ of $T_pM$ the vectors $\nabla g(p), v_2,\dots,v_n$
+        form a basis of the whole space, and
+        \[
+          \operatorname{vol}(\nabla g(p), v_2,\dots,v_n)\neq0 .
+        \]
+        In other words, the
+        restriction to $M$ of the form $i_{\nabla g}\operatorname{vol}$
+        vanishes nowhere; therefore, by \cref{stokes:prop:form}, this form
+        orients $M$. A basis of $T_pM$ is positive when it
         is positive after the normal vector $\nabla g(p)$ is put in
-        front. The sphere $\norm x^2 = 1$ is oriented in this way by
-        its outward normal.
-  \item \emph{The M\"obius band} is the quotient of the strip
-        $S = \R\times(-1, 1)$ by $(s, t)\sim(s + 1, -t)$, with the
-        charts given by the pieces $(a, a + 1)\times(-1, 1)$ of the
-        strip. It is not orientable. An orientation would lift to an
-        orientation of $S$ (the charts are local inverses of the
-        quotient map). Its sign with respect to the canonical orientation
-        is locally constant, since in a positive chart the Jacobian
-        determinant of the change to the canonical coordinates is
-        continuous and does not vanish; hence it is constant along every
-        segment, by the intermediate value theorem, and so constant on
-        the convex set $S$. It would also be preserved by the gluing map
-        $(s, t)\mapsto(s + 1, -t)$, whose determinant is $-1$: a
-        contradiction (\cref{stokes:fig:moebius}).
+        front.
+  \item \emph{The circle and the sphere} are oriented in this way by
+        $g(x) = \norm x^2 - 1$, whose gradient $2(x - 0)$ points outwards.
+        On the circle, for $p = (x, y)$ and a tangent vector
+        $v = (v_1, v_2)$,
+        \[
+          \operatorname{vol}(\nabla g(p), v)
+          = \det\begin{bmatrix}2x & v_1\\ 2y & v_2\end{bmatrix}
+          = 2(xv_2 - yv_1) .
+        \]
+        At $p = (1, 0)$ the vector $v = (0, 1)$ gives $2 > 0$: the circle is
+        oriented counterclockwise. On the sphere of $\R^3$, at the north pole
+        $p = (0, 0, 1)$, the basis $(e_1, e_2)$ of the tangent plane is
+        positive, because $\operatorname{vol}(2e_3, e_1, e_2) = 2 > 0$.
 \end{enumerate}
 \end{example}
 
-\begin{figure}[ht]
+\Needspace{17\baselineskip}
+There are manifolds without any orientation. The standard one is made of a
+strip of paper whose ends are glued after half a turn
+(\cref{stokes:fig:moebius}).
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.0]
   \foreach \sh/\dir/\lab in {0/1/cylinder, 10.7/-1/M\"obius band} {
@@ -181,46 +244,51 @@ left of the picture: no choice of positive bases is continuous.}
 \label{stokes:fig:moebius}
 \end{figure}
 
+\begin{example}[The M\"obius band]\label{stokes:ex:moebius}
+The \emph{M\"obius band} $M$ is the quotient of the strip
+$S = \R\times(-1, 1)$ by $(s, t)\sim(s + 1, -t)$, with the charts given by
+the pieces $(a, a + 1)\times(-1, 1)$ of the strip. We show that $M$ is not
+orientable. Suppose that $M$ has an orientation, and let
+$\pi:S\to M$ be the quotient map.
+\begin{enumerate}
+  \item \emph{The strip receives an orientation.} Near each point of $S$ the
+        map $\pi$ is the inverse of a chart of $M$, so $D\pi(q)$ is
+        invertible. Declare a basis of $T_qS$ positive when $D\pi(q)$ maps it
+        to a positive basis of $T_{\pi(q)}M$.
+  \item \emph{This orientation is the canonical one at every point of $S$, or
+        the opposite one at every point.} Near each point of $S$, a positive
+        chart of $M$ composed with $\pi$ is a positive chart of $S$. The
+        Jacobian determinant of the change from this chart to the canonical
+        coordinates $(s, t)$ is continuous and does not vanish, so it keeps
+        its sign near the point. The comparison with the canonical
+        orientation is thus locally constant. By the intermediate value
+        theorem it is constant along every segment, and any two points of the
+        convex set $S$ are joined by a segment.
+  \item \emph{The gluing map contradicts this.} The map
+        $\gamma(s, t) = (s + 1, -t)$ satisfies $\pi\circ\gamma = \pi$, so
+        $D\gamma$ maps positive bases to positive bases. But the
+        determinant of $D\gamma$ is $-1$, so by step~2 the map $\gamma$
+        sends positive bases to negative ones: a contradiction. Therefore the
+        M\"obius band is not orientable.
+\end{enumerate}
+\end{example}
+
 \section{Densities}\label{stokes:sec:densities}
 
 A function on $M$ cannot be integrated by integrating its expression in
-a chart: the result changes with the chart, by the change of variables
-theorem. The objects that can be integrated carry the compensating
-factor.
+a chart: the result changes with the chart. Take the constant function $1$
+on the interval $M = (0, 1)$. In the chart $x$ it is integrated over
+$(0, 1)$, and the result is $1$. In the chart $y = 2x$ it is integrated over
+$(0, 2)$, and the result is $2$.
 
-Covers of $M$ by open sets will be reduced to countable or finite
-ones by the following lemma. \pagelabel{stokes:par:compact}A subset
-$K$ of $M$ is \emph{compact} if
-every sequence of points of $K$ has a subsequence that converges to a
-point of $K$.
-
-\begin{lemma}[Extracting covers]\label{stokes:lem:cover}
-Let $\mathcal W$ be a family of open subsets of $M$ whose union
-contains a set $A$. Then countably many members of $\mathcal W$ cover
-$A$, and finitely many if $A$ is compact.
-\end{lemma}
-
-\begin{proof}
-\emph{Step 1: a countable subcover.} Take a countable atlas
-$(U_i, \varphi_i)$ and let $\mathcal B$ be the
-countable family of the sets $\varphi_i^{-1}(B)$, for $B$ an open ball
-with rational centre and radius contained in $\varphi_i(U_i)$. Every
-open set $W$ is a union of members of $\mathcal B$: if $p\in W\cap U_i$,
-the open set $\varphi_i(W\cap U_i)$ contains such a ball around
-$\varphi_i(p)$. The members of $\mathcal B$ that lie in some member of
-$\mathcal W$ therefore cover $A$; choosing for each of them one member
-of $\mathcal W$ that contains it gives a countable subfamily
-$W_1, W_2,\dots$ covering $A$.
-
-\emph{Step 2: a finite subcover for compact $A$.} Let $A$ be compact and
-suppose that no
-$W_1\cup\dots\cup W_N$ contains $A$. Choose
-$a_N\in A\setminus(W_1\cup\dots\cup W_N)$. A subsequence converges to
-some $a\in A$, which lies in some $W_m$. Since $W_m$ is open, it
-contains the terms of the subsequence from some rank on, hence $a_N$ for
-some $N\geq m$. But $a_N$ was chosen outside $W_1\cup\dots\cup W_N$,
-which contains $W_m$: a contradiction.
-\end{proof}
+The change of variables theorem tells what is missing. Since
+\[
+  \int_0^1h(x)\,\dd x = \int_0^2h(y/2)\,\tfrac12\,\dd y ,
+\]
+the expression in the chart $y$ must be multiplied by $\frac12$. The objects
+that can be integrated over a manifold carry this compensating factor with
+them: they have one expression in each chart, and the expressions are related
+by the factor $\abs\det$.
 
 \begin{definition}[Density]\label{stokes:def:density}
 A \emph{density} $\rho$ on $M$ assigns to each chart $(U, \varphi)$ a
@@ -234,6 +302,76 @@ It is continuous, smooth or non-negative if the functions
 $\rho_\varphi$ are.
 \end{definition}
 
+\begin{example}[The rule in two cases]\label{stokes:ex:rule}
+\begin{enumerate}
+  \item On $M = (0, 1)$ let $\varphi = x$ and $\tilde\varphi = y = 2x$. The
+        transition map is $\tau(x) = 2x$, with $\abs{\tau'} = 2$. The
+        functions $\rho_\varphi = 1$ and $\rho_{\tilde\varphi} = \frac12$
+        satisfy the rule, since $1 = \frac12\cdot2$. Both charts give the
+        same integral:
+        \[
+          \int_0^1 1\,\dd x = 1 = \int_0^2\tfrac12\,\dd y .
+        \]
+  \item On the plane without the half-line $\{(x, 0) : x\leq0\}$, let
+        $\varphi = (r, \theta)$ be the polar chart and
+        $\tilde\varphi = (x, y)$ the Cartesian one. The transition map
+        $\tau(r, \theta) = (r\cos\theta, r\sin\theta)$ has the determinant
+        $r > 0$. So the density equal to $1$ in the Cartesian chart is $r$
+        in the polar chart: this is the factor of
+        $r\,\dd r\,\dd\theta$.
+\end{enumerate}
+\end{example}
+
+To give a density, must one give a function for every chart? One atlas is
+enough. To prove this and the results that follow, we need to extract from a
+cover of $M$ by open sets a countable one, or a finite one.
+
+\pagelabel{stokes:par:compact}A subset
+$K$ of $M$ is \emph{compact} if
+every sequence of points of $K$ has a subsequence that converges to a
+point of $K$.
+
+\begin{lemma}[Extracting covers]\label{stokes:lem:cover}
+Let $\mathcal W$ be a family of open subsets of $M$ whose union
+contains a set $A$. Then countably many members of $\mathcal W$ cover
+$A$, and finitely many if $A$ is compact.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: countably many small sets.} Take a countable atlas
+$(U_i, \varphi_i)$. Let $\mathcal B$ be the
+family of the sets $\varphi_i^{-1}(B)$, for $B$ an open ball
+with rational centre and radius contained in $\varphi_i(U_i)$. This family
+is countable.
+
+For every open set $W$ and every $p\in W$ there is a member of $\mathcal B$
+that contains $p$ and is contained in $W$. Indeed, let $U_i$ contain $p$; the
+open set $\varphi_i(W\cap U_i)$ contains a ball $B$ with rational centre and
+radius to which $\varphi_i(p)$ belongs, and
+$p\in\varphi_i^{-1}(B)\subset W$.
+
+\emph{Step 2: a countable subcover.} Consider the members of $\mathcal B$
+that lie in some member of $\mathcal W$. By step~1 they cover $A$. For each
+of them choose one member of $\mathcal W$ that contains it. The members of
+$\mathcal W$ so chosen are countably many, $W_1, W_2,\dots$, and they cover
+$A$.
+
+\emph{Step 3: a finite subcover for compact $A$.} Let $A$ be compact and
+suppose that no
+$W_1\cup\dots\cup W_N$ contains $A$. For each $N$ choose
+$a_N\in A\setminus(W_1\cup\dots\cup W_N)$. By compactness a subsequence
+converges to some $a\in A$, and $a$ lies in some $W_m$.
+
+Since $W_m$ is open, it
+contains the terms of the subsequence from some rank on, hence $a_N$ for
+some $N\geq m$. But $a_N$ was chosen outside $W_1\cup\dots\cup W_N$,
+which contains $W_m$: a contradiction.
+\end{proof}
+
+Compactness is needed for a finite subcover: the intervals $(1/k, 1)$,
+$k\geq2$, cover $(0, 1)$, but finitely many of them cover only
+$(1/N, 1)$, where $N$ is the largest of their indices $k$.
+
 \begin{lemma}[A density from one atlas]\label{stokes:lem:one-atlas}
 Let $(U_i, \varphi_i)$ be an atlas of $M$ and $\rho_i$ Borel functions
 on $\varphi_i(U_i)$ satisfying \eqref{stokes:eq:density} on the
@@ -246,17 +384,25 @@ is a density, the only one with $\rho_{\varphi_i} = \rho_i$.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{Agreement on overlaps.} On $\varphi(U\cap U_i\cap U_j)$,
+  \item \emph{Agreement on overlaps.} Where $U$ meets both $U_i$ and $U_j$,
+        there are two formulas for $\rho_\varphi$, and we must see that they
+        agree. On $\varphi(U\cap U_i\cap U_j)$ we have
         $\tau_j = \tau_{ij}\circ\tau_i$ with $\tau_{ij} =
         \varphi_j\circ\varphi_i^{-1}$, so by the chain rule
-        $\abs{\det D\tau_j} = (\abs{\det D\tau_{ij}}\circ\tau_i)\,
-        \abs{\det D\tau_i}$, and with \eqref{stokes:eq:density} for
-        $\rho_i$ and $\rho_j$,
-        $(\rho_j\circ\tau_j)\abs{\det D\tau_j} = \bigl((\rho_j\circ
-        \tau_{ij})\abs{\det D\tau_{ij}}\bigr)\circ\tau_i\,
-        \abs{\det D\tau_i} = (\rho_i\circ\tau_i)\abs{\det D\tau_i}$.
-        So $\rho_\varphi$ is well defined; for $\varphi = \varphi_i$ it
-        is $\rho_i$.
+        \[
+          \abs{\det D\tau_j} = (\abs{\det D\tau_{ij}}\circ\tau_i)\,
+          \abs{\det D\tau_i} .
+        \]
+        The hypothesis \eqref{stokes:eq:density} for $\rho_i$ and $\rho_j$
+        says that $(\rho_j\circ\tau_{ij})\abs{\det D\tau_{ij}} = \rho_i$. So
+        \[
+          (\rho_j\circ\tau_j)\,\abs{\det D\tau_j}
+          = \bigl((\rho_j\circ\tau_{ij})\abs{\det D\tau_{ij}}\bigr)
+            \circ\tau_i\;\abs{\det D\tau_i}
+          = (\rho_i\circ\tau_i)\,\abs{\det D\tau_i} .
+        \]
+        Thus $\rho_\varphi$ is well defined. For $\varphi = \varphi_i$ the
+        map $\tau_i$ is the identity, and $\rho_\varphi$ is $\rho_i$.
   \item \emph{Borel.} Countably many of the $U_i$ cover $M$
         (\cref{stokes:lem:cover}), so $\rho_\varphi$ is glued
         from countably many Borel functions on the open sets
@@ -285,12 +431,20 @@ So it is enough to give the functions $\rho_\varphi$ for the charts of
 one atlas, with \eqref{stokes:eq:density} on the overlaps.
 
 Call a function $h:M\to\R$ \emph{Borel} if $h\circ\varphi^{-1}$ is a
-Borel function for every chart $\varphi$. Densities are added, and
-multiplied by Borel functions,
-$(h\rho)_\varphi = (h\circ\varphi^{-1})\rho_\varphi$; and $\abs\rho$,
-with $\abs\rho_\varphi = \abs{\rho_\varphi}$, is a density. In each case
-\eqref{stokes:eq:density} is multiplied by a common factor, added, or
-taken in absolute value.
+Borel function for every chart $\varphi$. Three operations on densities will
+be used, all defined chart by chart:
+\[
+  (\rho + \sigma)_\varphi = \rho_\varphi + \sigma_\varphi , \qquad
+  (h\rho)_\varphi = (h\circ\varphi^{-1})\,\rho_\varphi , \qquad
+  \abs\rho_\varphi = \abs{\rho_\varphi} ,
+\]
+for densities $\rho$, $\sigma$ and a Borel function $h$. The results are
+densities: \eqref{stokes:eq:density} is added, multiplied by the common
+factor $h\circ\varphi^{-1} = (h\circ\tilde\varphi^{-1})\circ\tau$, or taken
+in absolute value.
+
+Where do densities come from? A metric gives one, and so does a form of top
+degree.
 
 \begin{proposition}[Two sources of densities]\label{stokes:prop:densities}
 \leavevmode
@@ -350,17 +504,55 @@ taken in absolute value.
 \end{enumerate}
 \end{proof}
 
+\begin{example}[The plane and the sphere]\label{stokes:ex:volumes}
+\begin{enumerate}
+  \item On the plane with the dot product, in polar coordinates, the
+        coordinate vectors $\partial_r = (\cos\theta, \sin\theta)$ and
+        $\partial_\theta = (-r\sin\theta, r\cos\theta)$ are orthogonal, of
+        norms $1$ and $r$. So $G = \diag(1, r^2)$ and $\sqrt{\det G} = r$.
+        The form $\dd x\wedge\dd y$ gives the same density, since
+        $\dd x\wedge\dd y = r\,\dd r\wedge\dd\theta$
+        (\cref{differential-forms:ex:polar}). Both are the density of
+        \cref{stokes:ex:rule}~(2).
+  \item On the unit sphere of $\R^3$, take the angle
+        $\theta\in(0, \pi)$ from the north pole and the longitude
+        $\phi\in(0, 2\pi)$:
+        \[
+          \psi(\theta, \phi)
+          = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta) .
+        \]
+        The coordinate vectors
+        \[
+          \partial_\theta\psi = (\cos\theta\cos\phi, \cos\theta\sin\phi,
+          -\sin\theta) , \qquad
+          \partial_\phi\psi = (-\sin\theta\sin\phi, \sin\theta\cos\phi, 0)
+        \]
+        are orthogonal, of norms $1$ and $\sin\theta$. So
+        $G = \diag(1, \sin^2\theta)$, and the volume density is
+        $\sin\theta$ in this chart: a parallel is shorter near the poles.
+\end{enumerate}
+\end{example}
+
+\paragraph{The integral.} In one chart, a density is integrated by
+integrating $\rho_\varphi$. When several charts are needed they overlap, and
+what lies in an overlap must be counted once. So we cut $M$ into disjoint
+pieces, each inside one chart.
+
 A subset $B$ of $M$ is \emph{Borel} if $\varphi(B\cap U)$ is a Borel
 subset of $\R^n$ for every chart, and \emph{null} if these sets are
 Lebesgue null. Both conditions need only be checked on a countable
 atlas, because transition maps are diffeomorphisms
-(\cref{change-of-variables:cor:sets}). Let now $(U_i, \varphi_i)$,
+(\cref{change-of-variables:cor:sets}).
+
+Let now $(U_i, \varphi_i)$,
 $i = 1, 2,\dots$, be a countable atlas
 (\cref{tangent-bundles:def:manifold}) and cut $M$ into the disjoint
 Borel pieces
 \[
   E_1 = U_1 , \qquad E_i = U_i\setminus(U_1\cup\dots\cup U_{i-1}) .
 \]
+The piece $E_i$ contains the points whose first chart in the list is
+$\varphi_i$.
 
 \begin{theorem}[Integral of a density]\label{stokes:thm:density}
 Let $\rho\geq0$ be a density and $B\subset M$ a Borel set. The number
@@ -402,12 +594,23 @@ Borel sets of $M$, for which null sets have measure $0$.
           = \int_{\varphi_i(A)}\rho_{\varphi_i}\,\dd\lambda .
         \]
   \item \emph{Independence of the atlas.} By steps~1 and~2, the number
-        computed with the first atlas is $\sum_i\sum_k\int_{\tilde\varphi_k
-        (B\cap E_i\cap \tilde E_k)}\rho_{\tilde\varphi_k}\,\dd\lambda$. The terms are
-        non-negative, so the two sums can be exchanged, and the same
-        steps with the roles of the atlases exchanged show that the
-        result is the number computed with the second atlas. A
-        reordering of an atlas is another atlas.
+        computed with the first atlas is
+        \[
+          \sum_i\sum_k\int_{\tilde\varphi_k(B\cap E_i\cap \tilde E_k)}
+          \rho_{\tilde\varphi_k}\,\dd\lambda
+          = \sum_k\sum_i\int_{\tilde\varphi_k(B\cap E_i\cap \tilde E_k)}
+          \rho_{\tilde\varphi_k}\,\dd\lambda ,
+        \]
+        the two sums being exchanged because the terms are non-negative. For
+        fixed $k$, the sets $B\cap E_i\cap\tilde E_k$, $i = 1, 2,\dots$, are
+        disjoint with union $B\cap\tilde E_k$. So, as in step~1, the inner sum
+        on the right is
+        $\int_{\tilde\varphi_k(B\cap\tilde E_k)}\rho_{\tilde\varphi_k}\,
+        \dd\lambda$, and the whole is the number computed with the second
+        atlas.
+
+        A reordering of an atlas is another atlas, so the ordering does not
+        matter either.
   \item \emph{One chart.} If $B\subset U$ for a chart $\varphi$, put
         this chart first in an atlas: then $E_1 = U\supset B$, the other
         pieces do not meet $B$, and the sum has one term.
@@ -421,12 +624,76 @@ Borel sets of $M$, for which null sets have measure $0$.
 \end{enumerate}
 \end{proof}
 
+\Needspace{27\baselineskip}
+\begin{example}[An interval with two charts]\label{stokes:ex:interval}
+Let $M = (0, 3)$, with the chart $x$ on $U_1 = (0, 2)$ and the chart
+$y = 2x$ on $U_2 = (1, 3)$ (\cref{stokes:fig:interval}). Let $\rho$ be the
+density equal to $1$ in the first chart and to $\frac12$ in the second, as in
+\cref{stokes:ex:rule}~(1).
+
+The two domains overlap on $(1, 2)$. The pieces are $E_1 = (0, 2)$ and
+$E_2 = (1, 3)\setminus(0, 2) = [2, 3)$, which the second chart maps to
+$[4, 6)$. So
+\[
+  \int_M\rho = \int_0^21\,\dd x + \int_4^6\tfrac12\,\dd y = 2 + 1 = 3 ,
+\]
+the length of $M$. With the charts in the other order, the pieces are
+$E_1 = (1, 3)$, mapped to $(2, 6)$, and $E_2 = (0, 1]$:
+\[
+  \int_M\rho = \int_2^6\tfrac12\,\dd y + \int_0^11\,\dd x = 2 + 1 = 3 .
+\]
+Without cutting, the two charts would give
+$\int_0^21\,\dd x + \int_2^6\frac12\,\dd y = 4$: the overlap would be
+counted twice.
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.7, baseline=0pt]
+  \draw[thick] (0,0) -- (3,0);
+  \foreach \x in {0,1,2,3}
+    \draw (\x,0.06) -- (\x,-0.06) node[below] {\small $\x$};
+  \node[right] at (3.15,0) {$M$};
+  \draw[line width=3pt, bookaccent] (0,0.3) -- (2,0.3)
+    node[midway, above=1pt] {\small $E_1 = U_1$};
+  \draw[bookdef, thick, dashed] (1,-0.5) -- (2,-0.5);
+  \draw[line width=3pt, bookdef] (2,-0.5) -- (3,-0.5)
+    node[midway, below=1pt] {\small $E_2$};
+  \node[bookdef] at (1.5,-0.67) {\small $U_2$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.7, baseline=0pt]
+  \begin{scope}[shift={(5.2,0.5)}]
+    \draw[->] (-0.2,0) -- (2.6,0) node[right] {\small $x$};
+    \draw[line width=3pt, bookaccent] (0,0) -- (2,0);
+    \node[below] at (0,-0.03) {\small $0$};
+    \node[below] at (2,-0.03) {\small $2$};
+    \node[bookaccent, above] at (1,0.04) {\small $\rho_{\varphi_1} = 1$};
+  \end{scope}
+  \begin{scope}[shift={(4.55,-0.7)}]
+    \draw[->] (0.6,0) -- (3.25,0) node[right] {\small $y$};
+    \draw[line width=3pt, bookdef] (2,0) -- (3,0);
+    \draw[thick, bookdef, dashed] (1,0.06) -- (2,0.06);
+    \node[below] at (1,-0.03) {\small $2$};
+    \node[below] at (2,-0.03) {\small $4$};
+    \node[below] at (3,-0.03) {\small $6$};
+    \node[bookdef, above] at (2.5,0.04) {\small $\rho_{\varphi_2} = \frac12$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The manifold $M = (0, 3)$ of \cref{stokes:ex:interval}, left, and its
+two charts, right (the axis of $y = 2x$ is drawn at half the scale of the axis
+of $x$). The piece $E_1$ (blue) is measured in the first chart, the piece $E_2$
+(green) in the second. The part of $U_2$ that is already in $U_1$ (green,
+dashed) is not counted again.}
+\label{stokes:fig:interval}
+\end{figure}
+
 \begin{example}[Length of a circle with two charts]
 \label{stokes:ex:circle}
-On the unit circle $S^1\subset\R^2$ with the induced metric, the angle
-charts $\varphi_1$, inverse of $\theta\mapsto(\cos\theta, \sin\theta)$
-on $(0, 2\pi)$, and $\varphi_2$, the same on $(-\pi, \pi)$, form an
-atlas. In each, $G = \norm{(-\sin\theta, \cos\theta)}^2 = 1$, so the
+On the unit circle $S^1\subset\R^2$ with the induced metric, take the angle
+charts of \cref{stokes:ex:circle-atlas}: $\varphi_1 = \theta$, with values in
+$(0, 2\pi)$, and $\varphi_2 = \tilde\theta$, with values in $(-\pi, \pi)$. In
+each, the coordinate vector is $(-\sin\theta, \cos\theta)$, of norm $1$, so
+$G = 1$ and the
 volume density has $\rho_\varphi = 1$. The pieces are $E_1 = S^1
 \setminus\{(1, 0)\}$ and $E_2 = \{(1, 0)\}$, and
 \[
@@ -437,13 +704,15 @@ With the atlas in the other order, $E_1 = S^1\setminus\{(-1, 0)\}$ and
 the result is again $2\pi$.
 \end{example}
 
-A density $\rho$ is \emph{integrable on} a Borel set $B$ if
+\paragraph{Densities of any sign.} The positive and negative parts
+$\rho^\pm$ of a density $\rho$ are taken in each chart; the rule
+\eqref{stokes:eq:density} respects them, since $\abs{\det D\tau} > 0$. The
+density $\rho$ is \emph{integrable on} a Borel set $B$ if
 $\int_B\abs\rho < \infty$, and \emph{integrable} if it is integrable on
 $M$; then
-$\int_B\rho = \int_B\rho^+ - \int_B\rho^-$,
-with $\rho^\pm$ the positive and negative parts, taken in each chart
-(the rule \eqref{stokes:eq:density} respects them, since
-$\abs{\det D\tau} > 0$).
+\[
+  \int_B\rho = \int_B\rho^+ - \int_B\rho^- .
+\]
 
 \begin{proposition}[Linearity]\label{stokes:prop:linear}
 If $\rho$ and $\sigma$ are integrable densities and $c\in\R$, then
@@ -453,43 +722,103 @@ $\int_Bc\rho = c\int_B\rho$.
 \end{proposition}
 
 \begin{proof}
-With the pieces of \cref{stokes:thm:density}, write
-$I_i(\rho) = \int_{\varphi_i(B\cap E_i)}\rho_{\varphi_i}\,\dd\lambda$. Since
-$\sum_i\int_{\varphi_i(E_i)}\abs{\rho_{\varphi_i}} = \int_M\abs\rho < \infty$,
+The linearity is that of the Lebesgue integral on each piece; we must see that
+the pieces can be added. With the pieces of \cref{stokes:thm:density}, write
+\[
+  I_i(\rho) = \int_{\varphi_i(B\cap E_i)}\rho_{\varphi_i}\,\dd\lambda .
+\]
+\emph{Step 1: $\int_B\rho = \sum_iI_i(\rho)$ for an integrable $\rho$.} Since
+$\sum_i\int_{\varphi_i(E_i)}\abs{\rho_{\varphi_i}}\,\dd\lambda
+= \int_M\abs\rho < \infty$,
 each $\rho_{\varphi_i}$ is integrable on $\varphi_i(B\cap E_i)$, and the
-series of $I_i(\rho^+)$ and of $I_i(\rho^-)$ converge; subtracting them
-term by term, $\int_B\rho = \sum_iI_i(\rho)$, an absolutely convergent
-series. The same holds for $\sigma$. Now
-$\abs{\rho + \sigma}\leq\abs\rho + \abs{\sigma}$ chartwise, so
-$\rho + \sigma$ is integrable by \cref{stokes:thm:density} and the
-linearity of the Lebesgue integral for non-negative functions, and
-$c\rho$ is integrable since $\abs{c\rho} = \abs c\,\abs\rho$. Finally,
-$I_i(\rho + \sigma) = I_i(\rho) + I_i(\sigma)$,
-$I_i(c\rho) = cI_i(\rho)$ by linearity of the Lebesgue integral. Summing
-the convergent series gives the claim.
+series of $I_i(\rho^+)$ and of $I_i(\rho^-)$ converge. Subtracting them
+term by term gives $\int_B\rho = \sum_iI_i(\rho)$, a convergent series.
+
+\emph{Step 2: $\rho + \sigma$ and $c\rho$ are integrable.} In each chart
+$\abs{\rho + \sigma}\leq\abs\rho + \abs{\sigma}$. The linearity of the
+Lebesgue integral of non-negative functions on each piece gives
+\[
+  \int_M\abs{\rho + \sigma}\leq\int_M\abs\rho + \int_M\abs\sigma < \infty ,
+  \qquad
+  \int_M\abs{c\rho} = \abs c\int_M\abs\rho < \infty .
+\]
+\emph{Step 3: linearity.} By linearity of the Lebesgue integral,
+$I_i(\rho + \sigma) = I_i(\rho) + I_i(\sigma)$ and
+$I_i(c\rho) = cI_i(\rho)$. Summing these convergent series over $i$, by
+step~1 for the four densities $\rho$, $\sigma$, $\rho + \sigma$ and $c\rho$,
+gives the claim.
 \end{proof}
 
-A Borel function $h$ is integrated \emph{against} a density: when
-$\rho\geq0$, $\int_Mh\,\rho$ is the integral of $h$ for the measure
-$B\mapsto\int_B\rho$ of \cref{stokes:thm:density}. For the indicator of
-$B$ this is the definition of the measure. A Borel function $h\geq0$ is
-the sum of a series of non-negative multiples of indicators, and series
-of non-negative functions are integrated term by term
-(\cref{lebesgue-integral:cor:additive}). For $h$ with
-$\int_M\abs h\,\rho < \infty$, subtract the results for $h^+$ and $h^-$.
+A density $\rho\geq0$ defines a measure on $M$, and a measure integrates
+functions. This gives nothing new: to integrate a function for this measure is
+to integrate the density multiplied by the function.
+
+\begin{proposition}[Integrating a function against a density]
+\label{stokes:prop:against}
+Let $\rho\geq0$ be a density on $M$, $\lambda_\rho$ the measure
+$B\mapsto\int_B\rho$ of \cref{stokes:thm:density}, and $h:M\to\R$ a Borel
+function.
+\begin{enumerate}
+  \item If $h\geq0$, then
+        $\int_Mh\,\rho = \int_Mh\,\dd\lambda_\rho$, a number in $[0, \infty]$.
+  \item If $\int_M\abs h\,\rho < \infty$, then $h\rho$ is integrable on
+        $M$, $h$ is integrable for $\lambda_\rho$, and the same equality
+        holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Indicators.} For $h = 1_B$, the density $1_B\rho$ is $\rho_{\varphi_i}$
+on $\varphi_i(B\cap E_i)$ and $0$ on the rest of $\varphi_i(E_i)$. So
+$\int_M1_B\,\rho = \int_B\rho = \lambda_\rho(B)$, which is the integral of
+$1_B$ for $\lambda_\rho$.
+
+\emph{(1).} A Borel function $h\geq0$ is the limit of an increasing sequence
+of simple functions $s_k$, by \cref{lebesgue-integral:lem:dyadic}; hence $h$
+is the sum of the simple functions $s_1$, $s_2 - s_1$, $s_3 - s_2$,
+\dots, that is, a series $h = \sum_jc_j1_{B_j}$ with $c_j\geq0$ and Borel sets
+$B_j$. On both sides of the claim a series of non-negative functions is
+integrated term by term (\cref{lebesgue-integral:cor:additive}), and the
+claim holds for each term.
+
+\emph{(2).} The hypothesis says that $\abs{h\rho} = \abs h\rho$ has a finite
+integral, and by (1) applied to $\abs h$ that $h$ is integrable for
+$\lambda_\rho$. Subtract the equalities (1) for $h^+$ and $h^-$.
+\end{proof}
 
 On a Riemannian manifold, the measure of the
 volume density is the \emph{Riemannian volume}
 $\operatorname{vol}_M$, and $\int_Mh\,\dd\!\operatorname{vol}_M$ is the
 integral of the function $h$. No orientation has been used.
 
+\begin{example}[The mean of $z^2$ on the sphere]\label{stokes:ex:mean}
+In the chart of \cref{stokes:ex:volumes}~(2) the volume density of the unit
+sphere is $\sin\theta$. This chart omits the half-circle of the sphere that
+joins the poles through the point $(1, 0, 0)$. The half-circle is a null set:
+in the stereographic charts it lies on a line. So one integral is enough:
+\begin{align*}
+  \operatorname{vol}(S^2)
+  &= \int_0^{2\pi}\!\!\int_0^\pi\sin\theta\,\dd\theta\,\dd\phi
+   = 2\pi\cdot2 = 4\pi , \\
+  \int_{S^2}z^2\,\dd\!\operatorname{vol}
+  &= \int_0^{2\pi}\!\!\int_0^\pi\cos^2\theta\,\sin\theta\,\dd\theta\,\dd\phi
+   = 2\pi\cdot\tfrac23 = \tfrac{4\pi}3 .
+\end{align*}
+The mean of $z^2$ is $\frac{4\pi}3/4\pi = \frac13$. This is what symmetry
+predicts: $x^2$, $y^2$ and $z^2$ have the same mean, and their sum is $1$.
+\end{example}
+
 \begin{keyidea}
 On $\R^n$ a function and a density look the same, because Lebesgue
 measure is there to turn one into the other. On a manifold there is no
-preferred measure. A probability distribution given by a density is
+preferred measure.
+
+A probability distribution that has a density is therefore
 given by a density in the sense of \cref{stokes:def:density}, or by a
-function \emph{times a chosen reference density}; changing the
-reference changes the function. A Riemannian metric provides a
+function \emph{times a chosen reference density}. Changing the
+reference changes the function.
+
+A Riemannian metric provides a
 reference, an inner product on each tangent space being enough to
 measure volumes (\cref{multilinear-algebra:tab:structure}).
 \end{keyidea}
@@ -514,10 +843,24 @@ if it is integrable on $M$; then
 
 So if $B$ lies in the domain of a positive chart $(U, x)$ and
 $\omega = f\,\dd x_1\wedge\dots\wedge\dd x_n$, then
-$\int_B\omega = \int_{x(B)}f\,\dd\lambda$, where $f$ is read in the
+\[
+  \int_B\omega = \int_{x(B)}f\,\dd\lambda ,
+\]
+where $f$ is read in the
 chart: erase the wedges. In a \emph{negative} chart, one whose
 coordinate basis is negative at every point, a minus sign appears; and
 reversing the orientation of $M$ changes the sign of every integral.
+
+For instance, on the unit square $B = [0, 1]^2$ of $\R^2$ with its canonical
+orientation,
+\[
+  \int_B\dd x\wedge\dd y = 1 , \qquad
+  \int_B\dd y\wedge\dd x = -1 , \qquad
+  \int_Bx\,\dd x\wedge\dd y = \int_0^1\!\!\int_0^1x\,\dd x\,\dd y
+  = \tfrac12 .
+\]
+The order of the wedges matters, whereas the area $\dd x\,\dd y$ of Fubini's
+theorem has no order.
 
 \begin{proposition}[Computing integrals]\label{stokes:prop:computing}
 Let $M$ be oriented and $\omega$ an integrable $n$-form.
@@ -541,25 +884,40 @@ Let $M$ be oriented and $\omega$ an integrable $n$-form.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} If $\varphi$ is a positive chart of $M$, then
-        $\varphi\circ F$ is a chart of $N$ (on $F^{-1}$ of its domain),
+  \item Every chart of $M$ is transported to $N$ by $F$, and the two
+        integrals are then computed by the same formula.
+
+        Let $\varphi$ be a positive chart of $M$. Then
+        $\varphi\circ F$ is a chart of $N$ (on $F^{-1}$ of the domain of
+        $\varphi$),
         and it is positive: $DF$ maps its coordinate basis to that of
         $\varphi$, which is positive, and $F$ preserves orientation.
+
         Write $\omega = f\,\dd x_1\wedge\dots\wedge\dd x_n$ in the chart
-        $x = \varphi$. Then $F^*\omega = (f\circ F)\,\dd(x_1\circ F)
-        \wedge\dots\wedge\dd(x_n\circ F)$
-        (\cref{differential-forms:prop:pullback}): in the chart $x\circ
-        F$ the component of $F^*\omega$ is $f$, read in the same open set
-        of $\R^n$. The pieces of an atlas of $M$ give the pieces
-        $F^{-1}(E_i)$ of an atlas of $N$, and the two sums of
+        $x = \varphi$. By \cref{differential-forms:prop:pullback},
+        \[
+          F^*\omega = (f\circ F)\,\dd(x_1\circ F)
+          \wedge\dots\wedge\dd(x_n\circ F) .
+        \]
+        So the component of $F^*\omega$ in the chart $x\circ F$ is
+        $f\circ F$. Read in the chart, it is
+        $f\circ F\circ(\varphi\circ F)^{-1} = f\circ\varphi^{-1}$: the same
+        function on the same open set of $\R^n$ as for $\omega$ in the chart
+        $\varphi$.
+
+        The pieces $E_i$ of an atlas of $M$ give the pieces
+        $F^{-1}(E_i)$ of an atlas of $N$. Therefore the two sums of
         \cref{stokes:thm:density} have the same terms.
-  \item \emph{(2).} Put the chart $\psi^{-1}$ first in a countable atlas
-        of positive charts (countably many positive charts cover $M$, by
-        \cref{stokes:lem:cover}). Then $E_1 = \psi(\Omega)$ and the other
+  \item Countably many positive charts cover $M$, by
+        \cref{stokes:lem:cover}. Put the chart $\psi^{-1}$ first and then
+        these charts: this is a countable atlas of positive charts. Its first
+        piece is $E_1 = \psi(\Omega)$. The other
         pieces lie in the null set $M\setminus\psi(\Omega)$, so they
-        contribute $0$. The component of $\omega$ in the chart
-        $\psi^{-1}$, whose coordinate vectors are the
-        $\partial_j\psi(t)$, is $g$, so the first term is
+        contribute $0$.
+
+        The coordinate vectors of the chart $\psi^{-1}$ are the
+        $\partial_j\psi(t)$. So the component of $\omega$ in this chart is
+        $g$, and the first term is
         $\int_\Omega g\,\dd\lambda$. \qedhere
 \end{enumerate}
 \end{proof}
@@ -568,40 +926,124 @@ Let $M$ be oriented and $\omega$ an integrable $n$-form.
 \label{stokes:ex:computing}
 Orient $S^1$ by the chart $\theta$ of \cref{stokes:ex:circle}, that is,
 counterclockwise. The parametrization $\psi(\theta) = (\cos\theta,
-\sin\theta)$ on $(0, 2\pi)$ misses one point, a null set. The angle
-form $\omega = (x\,\dd y - y\,\dd x)/(x^2 + y^2)$ lives on
-$\R^2\setminus\{0\}$; on $S^1$ we integrate its pull-back
+\sin\theta)$ on $(0, 2\pi)$ misses one point, a null set.
+
+The angle form $\omega = (x\,\dd y - y\,\dd x)/(x^2 + y^2)$ lives on
+$\R^2\setminus\{0\}$. On $S^1$ we integrate its pull-back
 $\iota^*\omega$ by the inclusion $\iota:S^1\to\R^2\setminus\{0\}$, a
 $1$-form on $S^1$ (\cref{differential-forms:def:pullback}). Since
-$D\iota$ maps a tangent vector to itself,
-$g(\theta) = (\iota^*\omega)(\psi(\theta))(\psi'(\theta))
-= \omega(\psi(\theta))(\psi'(\theta)) = \cos^2\theta + \sin^2\theta = 1$,
-so $\int_{S^1}\iota^*\omega = 2\pi$, written $\int_{S^1}\omega$ below. With the
+$D\iota$ maps a tangent vector to itself, and
+$\psi'(\theta) = (-\sin\theta, \cos\theta)$,
+\begin{align*}
+  g(\theta) &= (\iota^*\omega)(\psi(\theta))(\psi'(\theta))
+  = \omega(\psi(\theta))(\psi'(\theta)) \\
+  &= \cos\theta\cdot\cos\theta - \sin\theta\cdot(-\sin\theta) = 1 .
+\end{align*}
+So $\int_{S^1}\iota^*\omega = \int_0^{2\pi}1\,\dd\theta = 2\pi$. This
+integral is written $\int_{S^1}\omega$ below. With the
 opposite orientation the integral is $-2\pi$.
 \end{example}
 
 A parametrization that misses a null set is thus enough to compute an
 integral: the sphere without a meridian, a torus without two circles.
 
-\paragraph{Forms of any degree.} A $k$-form $\omega$ on a manifold $N$
-is integrated over an oriented manifold $S$ of dimension $k$ that is
-mapped into $N$ by a smooth map $\iota$, for instance the inclusion of
-a submanifold:
+\paragraph{Forms of any degree.} On a manifold $N$ of any dimension, a
+$k$-form can be integrated over the oriented manifolds of dimension $k$ that
+lie in $N$: curves for $k = 1$, surfaces for $k = 2$. More generally, let $S$
+be an oriented manifold of dimension $k$ and $\iota:S\to N$ a smooth map, for
+instance the inclusion of a submanifold. For a $k$-form $\omega$ on $N$, put
 \[
   \int_S\omega = \int_S\iota^*\omega ,
 \]
 when the $k$-form $\iota^*\omega$ is integrable on $S$.
 With a positive parametrization $\psi$ of $S$ as in
-\cref{stokes:prop:computing}, this is
+\cref{stokes:prop:computing}, and $S$ a submanifold of $N$, this is
 \[
   \int_S\omega = \int_\Omega\omega\bigl(\psi(t)\bigr)
   \bigl(\partial_1\psi(t),\dots,\partial_k\psi(t)\bigr)\,\dd t .
 \]
 For a curve $c:(a, b)\to N$ it is
 $\int_a^b\omega(c(t))(c'(t))\,\dd t$, the integral used in
-\cref{differential-forms:prop:circulation}. The form eats the small
-parallelepiped spanned by the velocities of the parametrization, and
-the results are added.
+\cref{differential-forms:prop:circulation}.
+
+\Needspace{34\baselineskip}
+In words: cut the domain of the parameters into small cells. Each cell is
+mapped to a small piece of $S$, close to the parallelepiped spanned by the
+velocities of the parametrization. The form measures this parallelepiped, and
+the results are added (\cref{stokes:fig:surface}).
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=3.3, baseline=0pt]
+  \foreach \i in {0,1,...,5} {
+    \draw[gray] (\i/5,0) -- (\i/5,1);
+    \draw[gray] (0,\i/5) -- (1,\i/5);
+  }
+  \fill[bookaccent!35] (0.6,0.4) rectangle (0.8,0.6);
+  \draw[->, very thick, bookpitfall] (0.6,0.4) -- (0.8,0.4);
+  \draw[->, very thick, bookdef] (0.6,0.4) -- (0.6,0.6);
+  \draw[->] (1,0) -- (1.18,0) node[right] {\small $s$};
+  \draw[->] (0,1) -- (0,1.15) node[left] {\small $t$};
+  \node[below] at (0,0) {\small $0$};
+  \node[below] at (1,0) {\small $1$};
+  \node[left] at (0,1) {\small $1$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=3.3, baseline=0pt,
+    x={(-0.62cm,-0.32cm)}, y={(0.9cm,-0.16cm)}, z={(0cm,0.95cm)}]
+  \draw[->] (0,0,0) -- (1.25,0,0) node[left] {\small $x$};
+  \draw[->] (0,0,0) -- (0,1.2,0) node[right] {\small $y$};
+  \draw[->] (0,0,0) -- (0,0,1.05) node[left] {\small $z$};
+  \draw[gray!70, dashed] (1,0,0) -- (1,1,0) -- (0,1,0);
+  \draw[gray!70, dashed] (1,1,0) -- (1,1,1);
+  \foreach \i in {0,1,...,5} {
+    \draw[gray] (\i/5,0,0) -- (\i/5,1,\i/5);
+    \draw[gray] (0,\i/5,0) -- (1,\i/5,\i/5);
+  }
+  \fill[bookaccent!35] (0.6,0.4,0.24) -- (0.8,0.4,0.32)
+    -- (0.8,0.6,0.48) -- (0.6,0.6,0.36) -- cycle;
+  \draw[->, very thick, bookpitfall] (0.6,0.4,0.24) -- (0.8,0.4,0.32);
+  \draw[->, very thick, bookdef] (0.6,0.4,0.24) -- (0.6,0.6,0.36);
+  \node[right] at (1,1,1) {\small $S$};
+\end{tikzpicture}
+\caption{The surface $S$ of \cref{stokes:ex:saddle}, parametrized by
+$\psi(s, t) = (s, t, st)$. Left: the domain of the parameters, cut into cells
+of side $h = 0.2$. Right: the images of the cells. The shaded cell at
+$(s, t) = (0.6, 0.4)$ is spanned by $h\,\partial_s$ (red) and $h\,\partial_t$
+(green); its image is spanned, up to a smaller error, by $h\,\partial_s\psi$
+and $h\,\partial_t\psi$. A $2$-form gives one number to each cell of $S$.}
+\label{stokes:fig:surface}
+\end{figure}
+
+\begin{example}[Three forms on one surface]\label{stokes:ex:saddle}
+Let $S\subset\R^3$ be the surface $z = xy$ over the open unit square, with the
+parametrization $\psi(s, t) = (s, t, st)$ on $\Omega = (0, 1)^2$, declared
+positive. Its velocities are
+\[
+  \partial_s\psi = (1, 0, t) , \qquad \partial_t\psi = (0, 1, s) .
+\]
+\begin{itemize}
+  \item For $\omega = \dd x\wedge\dd y$,
+        $\omega(\partial_s\psi, \partial_t\psi) = 1\cdot1 - 0\cdot0 = 1$ and
+        $\int_S\omega = 1$. This form measures the shadow of $S$ on the
+        horizontal plane, here the unit square.
+  \item For $\omega = z\,\dd x\wedge\dd y$ the value at $\psi(s, t)$ is $st$,
+        and
+        \[
+          \int_S\omega = \int_0^1\!\!\int_0^1st\,\dd s\,\dd t = \tfrac14 ,
+        \]
+        the volume under the surface.
+  \item For $\omega = x\,\dd y\wedge\dd z$,
+        $(\dd y\wedge\dd z)(\partial_s\psi, \partial_t\psi)
+        = 0\cdot s - t\cdot1 = -t$ and $x = s$ at $\psi(s, t)$, so
+        \[
+          \int_S\omega = \int_0^1\!\!\int_0^1-st\,\dd s\,\dd t
+          = -\tfrac14 .
+        \]
+\end{itemize}
+If $S$ is given the other orientation, the three integrals are
+$-1$, $-\frac14$ and $\frac14$. No metric was used: the area of $S$ would
+need one.
+\end{example}
 
 \section{Domains with boundary}\label{stokes:sec:boundary}
 
@@ -610,6 +1052,11 @@ its edge, as $\int_a^bf' = f(b) - f(a)$ does for an interval. The
 regions must have an edge that is itself a manifold, one dimension
 lower. In a chart, the model is the half-space $\{x_1\leq0\}$, whose
 edge is the hyperplane $\{x_1 = 0\}$.
+
+For the interval $D = [a, b]$ in $M = \R$, for instance, the coordinate
+$x_1 = x - b$ near $b$ describes $D$ as $\{x_1\leq0\}$. Near $a$ the
+coordinate $x_1 = a - x$ does it. Far from the two ends nothing is to be said:
+a point either has a neighbourhood inside $D$ or one outside $D$.
 
 \begin{definition}[Domain with smooth boundary]\label{stokes:def:domain}
 A subset $D$ of $M$ is a \emph{domain with smooth boundary} if every
@@ -623,14 +1070,26 @@ The \emph{boundary} $\partial D$ is the set of points of the third
 kind. Charts of these three kinds are called \emph{adapted} to $D$.
 \end{definition}
 
-A point of the third kind has points of $D$ and points outside $D$
-arbitrarily close to it, so the three kinds exclude one another. The
-set $D$ is closed, and it is Borel, since countably many adapted charts
-cover $M$ (\cref{stokes:lem:cover}). In an adapted chart of kind
-(iii), $\partial D\cap U = \{x_1 = 0\}$: the points of $U$ with
-$x_1 < 0$ form an open set contained in $D$, those with $x_1 > 0$ an open
-set that does not meet $D$. The boundary can be empty: $D = M$ and
-$D = \emptyset$ are domains with smooth boundary.
+Some first consequences:
+\begin{itemize}
+  \item A point of the third kind has points of $D$ and points outside $D$
+        arbitrarily close to it, so the three kinds exclude one another.
+  \item In an adapted chart of kind
+        (iii), $\partial D\cap U = \{x_1 = 0\}$: the points of $U$ with
+        $x_1 < 0$ form an open set contained in $D$, those with $x_1 > 0$ an
+        open set that does not meet $D$.
+  \item The set $D$ is closed: a point outside $D$ is of kind (ii), so the
+        complement of $D$ is the union of the domains of
+        the charts of kind (ii), which are open. A closed set is Borel: its
+        trace on the
+        domain $U$ of a chart $\varphi$ is mapped by $\varphi$ to the
+        complement of an open set in $\varphi(U)$.
+  \item The boundary can be empty: $D = M$ and
+        $D = \emptyset$ are domains with smooth boundary.
+\end{itemize}
+
+In practice a domain is given by an inequality $g\leq0$, and its boundary by
+the equation $g = 0$. The next result says when this works.
 
 \begin{proposition}[Sublevel sets]\label{stokes:prop:sublevel}
 Let $g:M\to\R$ be smooth with $\dd g(p)\neq0$ whenever $g(p) = 0$. Then
@@ -663,8 +1122,78 @@ $\partial D = \{g = 0\}$.
 \end{enumerate}
 \end{proof}
 
-For instance the closed ball $\{\norm x^2 - 1\leq0\}$ of a Euclidean
-space is one, with boundary the sphere.
+\Needspace{26\baselineskip}
+\begin{example}[Domains, and a corner]\label{stokes:ex:domains}
+\begin{enumerate}
+  \item The closed ball $\{\norm x^2 - 1\leq0\}$ of a Euclidean space is a
+        domain with smooth boundary, and its boundary is the sphere: the
+        differential of $g(x) = \norm x^2 - 1$ is $v\mapsto2\inner xv$,
+        which is not $0$ where $\norm x = 1$.
+  \item The ring $\{1\leq\norm x\leq2\}$ of the plane is one too. It is
+        $\{g\leq0\}$ for
+        \[
+          g(x) = (\norm x^2 - 1)(\norm x^2 - 4) , \qquad
+          \dd g(x)v = (2\norm x^2 - 5)\cdot2\inner xv ,
+        \]
+        and the factor $2\norm x^2 - 5$ is $-3$ on the inner circle and $3$
+        on the outer one. The boundary consists of the two circles.
+  \item The quarter plane $D = \{x\leq0,\ y\leq0\}$ is \emph{not} a domain
+        with smooth boundary. Suppose that the corner $0$ has a chart
+        $(U, x_1, x_2)$ of kind (iii), and put $h = x_1$, a smooth function
+        with $\dd h(0)\neq0$.
+
+        A point of $U$ where $h < 0$ has a neighbourhood inside $D$, and a
+        point where $h > 0$ has a neighbourhood that does not meet $D$. The
+        points of the two edges $\{(x, 0) : x\leq0\}$ and
+        $\{(0, y) : y\leq0\}$ have neither. So $h = 0$ on both edges, near
+        $0$. Hence both partial
+        derivatives of $h$ at $0$ are $0$, and
+        $\dd h(0) = 0$: a contradiction
+        (\cref{stokes:fig:corner}).
+\end{enumerate}
+\end{example}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \fill[bookintuition!16] (0,0) circle (1.5);
+  \draw[bookaccent, very thick] (0,0) circle (1.5);
+  \fill (-0.45,0.2) circle (1.4pt);
+  \draw[bookdef, dashed, thick] (-0.45,0.2) circle (0.55);
+  \node[bookdef] at (-0.45,-0.55) {\small (i)};
+  \fill (2.35,1.2) circle (1.4pt);
+  \draw[bookdef, dashed, thick] (2.35,1.2) circle (0.4);
+  \node[bookdef] at (3.05,1.2) {\small (ii)};
+  \fill (0:1.5) circle (1.4pt);
+  \draw[bookdef, dashed, thick] (0:1.5) circle (0.5);
+  \node[bookdef] at (2.35,-0.1) {\small (iii)};
+  \node at (-0.4,1.05) {$D$};
+  \node[bookaccent] at (-1.55,1.15) {$\partial D$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \fill[bookintuition!16] (-1.9,-1.9) rectangle (0,0);
+  \draw[bookaccent, very thick] (-1.9,0) -- (0,0) -- (0,-1.9);
+  \fill[bookpitfall] (0,0) circle (1.8pt);
+  \draw[bookpitfall, dashed, thick] (0,0) circle (0.6);
+  \node[bookpitfall] at (1.2,0.6) {\small no chart};
+  \node at (-1.1,-1.1) {$D$};
+  \node[bookaccent, above] at (-1.3,0.02) {\small $h = 0$};
+  \node[bookaccent, right] at (0.02,-1.3) {\small $h = 0$};
+\end{tikzpicture}
+\caption{Left: the disc, with a point of each of the three kinds of
+\cref{stokes:def:domain} and the domain of an adapted chart around it (green,
+dashed); the boundary (blue) consists of the points of kind (iii). Right: the
+quarter plane. At its corner (red) no chart is adapted: a function that is
+zero on both edges has the differential $0$ there.}
+\label{stokes:fig:corner}
+\end{figure}
+
+The hypothesis $\dd g\neq0$ on $\{g = 0\}$ cannot be dropped: for
+$g(x, y) = xy$, with $\dd g(0) = 0$, the set $\{g\leq0\}$ consists of two
+opposite quarter planes that touch at $0$. The hypothesis is not necessary,
+since it speaks of $g$ and not of the set only: $\{x^3\leq0\}$ is the half-line
+$\{x\leq0\}$ of $\R$, a domain with smooth boundary, although the differential
+of $x^3$ at $0$ is $0$.
 
 \begin{proposition}[The boundary]\label{stokes:prop:boundary}
 Let $D$ be a domain with smooth boundary in $M$.
@@ -689,14 +1218,16 @@ $\tilde x = \tau(x)$.
         $\{x_1 = 0\}$ and $D$ to $\{x_1\leq0\}$. So $\tau$ maps
         $\{x_1 = 0\}$ into $\{\tilde x_1 = 0\}$ and $\{x_1\leq0\}$ into
         $\{\tilde x_1\leq0\}$.
-  \item \emph{The first row of its Jacobian matrix.} At a point with
-        $x_1 = 0$, moving in the directions $x_2, \dots, x_n$ stays in
-        $\{x_1 = 0\}$, where $\tilde x_1 = 0$; so $\partial \tilde x_1/\partial x_j =
-        0$ for $j\geq2$. Moving in the direction $-x_1$ enters
-        $\{x_1 < 0\}$, where $\tilde x_1\leq0$; so the derivative of $\tilde x_1$ in
-        the direction $x_1$ is $\geq0$. It is not $0$, since $J$ is
-        invertible and its first row would otherwise be $0$. So the
-        first row of $J$ is $(c, 0, \dots, 0)$ with $c > 0$.
+  \item \emph{The first row of its Jacobian matrix $J$.} Take a point with
+        $x_1 = 0$. Moving in the directions $x_2, \dots, x_n$ stays in
+        $\{x_1 = 0\}$, where $\tilde x_1 = 0$; so
+        $\partial \tilde x_1/\partial x_j = 0$ for $j\geq2$.
+
+        Moving in the direction $-x_1$ enters
+        $\{x_1 < 0\}$, where $\tilde x_1\leq0$; so
+        $c = \partial\tilde x_1/\partial x_1\geq0$. And $c\neq0$, since the
+        first row of the invertible matrix $J$ is not $0$. So this row is
+        $[\,c\ \ 0\ \cdots\ 0\,]$ with $c > 0$.
   \item \emph{(2).} By step~2, $\dd \tilde x_1(p) = c\,\dd x_1(p)$ with
         $c > 0$: $\dd x_1(p)v$ and $\dd \tilde x_1(p)v$ have the same sign.
   \item \emph{The charts of $\partial D$.} In Leibniz's formula for
@@ -707,17 +1238,20 @@ $\tilde x = \tau(x)$.
           \det J = c\,\det J_\partial ,
         \end{equation}
         where $J_\partial$ is the Jacobian matrix of the restricted map
-        $(x_2,\dots,x_n)\mapsto(\tilde x_2,\dots,\tilde x_n)$ on $\{x_1 = 0\}$. So
-        $J_\partial$ is invertible. These restricted transition maps are
+        $(x_2,\dots,x_n)\mapsto(\tilde x_2,\dots,\tilde x_n)$ on
+        $\{x_1 = 0\}$. So $J_\partial$ is invertible. These restricted
+        transition maps are
         smooth, with smooth inverses (the restrictions of $\tau^{-1}$),
         between open subsets of $\R^{n-1}$: the charts of (1) form an
-        atlas. Their domains $U\cap\partial D$ are open in $\partial D$,
-        as traces of open sets of $M$. Two points of $\partial D$ are
-        separated by open sets of $M$, whose traces separate them in
-        $\partial D$; and the domains $U$ of the adapted charts of kind
-        (iii) are open sets of $M$ covering $\partial D$, so countably
-        many of them cover it (\cref{stokes:lem:cover}), and countably
-        many of these charts suffice. So $\partial D$ is a manifold.
+        atlas.
+  \item \emph{$\partial D$ is a manifold.} Two conditions of
+        \cref{tangent-bundles:def:manifold} remain. The domains
+        $U\cap\partial D$ of the charts are the traces on $\partial D$ of open
+        sets of $M$. Two points of $\partial D$ have disjoint open
+        neighbourhoods in $M$, whose traces are disjoint and open in
+        $\partial D$. And the domains $U$ of the adapted charts of kind (iii)
+        cover $\partial D$, so countably many of them cover $\partial D$, by
+        \cref{stokes:lem:cover}.
   \item \emph{The inclusion.} In the charts $x$ and $(x_2,\dots,x_n)$,
         $\iota$ reads $y\mapsto(0, y)$, which is smooth, with
         differential the inclusion of $\{0\}\times\R^{n-1} = \ker\dd x_1$.
@@ -750,6 +1284,32 @@ otherwise.
 
 In words: \emph{outward first}.
 
+\begin{example}[The two circles of a ring]\label{stokes:ex:ring}
+Let $D = \{1\leq\norm x\leq2\}$ in the oriented plane
+(\cref{stokes:ex:domains}~(2)).
+\begin{itemize}
+  \item At the point $(2, 0)$ of the outer circle, $\nu = (1, 0)$ is outward.
+        For $v = (0, 1)$,
+        \[
+          \det\begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix} = 1 > 0 :
+        \]
+        the vector $v$ is positive, and the outer circle is traversed
+        counterclockwise.
+  \item At the point $(1, 0)$ of the inner circle, the outward vector is
+        $\nu = (-1, 0)$, which points towards the hole. For $v = (0, 1)$,
+        \[
+          \det\begin{bmatrix}-1 & 0\\ 0 & 1\end{bmatrix} = -1 < 0 :
+        \]
+        the positive vectors are the multiples $cv$ with $c < 0$, and the
+        inner circle is traversed clockwise.
+\end{itemize}
+In both cases somebody who walks along the boundary has the ring on their
+left.
+\end{example}
+
+In the definition an outward vector $\nu$ was chosen. The choice does not
+matter:
+
 \begin{proposition}\label{stokes:prop:bdry-orientation}
 The positivity and the signs of \cref{stokes:def:bdry-orientation} do not
 depend on the outward vector $\nu$, and they are an orientation of
@@ -759,29 +1319,43 @@ $\partial D$.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{The choice of $\nu$.} For two outward vectors $\nu$ and
-        $\tilde\nu$ at $p$, in an adapted chart, $a = \dd x_1(\tilde\nu)/
-        \dd x_1(\nu) > 0$ and $w = \tilde\nu - a\nu$ is in
-        $\ker\dd x_1(p) = T_p\partial D$, the span of $v_2,\dots,v_n$ (it is
-        $0$ if $n = 1$). For
-        a non-zero $n$-form $\mu$ on $T_pM$, $\mu(w, v_2,\dots,v_n) = 0$ since $\mu$ is
-        alternating, so $\mu(\tilde\nu, v_2,\dots,v_n)
-        = a\,\mu(\nu, v_2,\dots,v_n)$ has the same sign.
+  \item \emph{The choice of $\nu$.} Let $\nu$ and
+        $\tilde\nu$ be two outward vectors at $p$. In an adapted chart put
+        \[
+          a = \frac{\dd x_1(p)\tilde\nu}{\dd x_1(p)\nu} > 0 , \qquad
+          w = \tilde\nu - a\nu .
+        \]
+        Then $\dd x_1(p)w = 0$, so $w$ is in
+        $\ker\dd x_1(p) = T_p\partial D$, the span of $v_2,\dots,v_n$ (and
+        $w = 0$ if $n = 1$). Let $n\geq2$ and let $\mu$ be
+        a non-zero $n$-form on $T_pM$. Since $\mu$ is
+        alternating, $\mu(w, v_2,\dots,v_n) = 0$. So
+        \[
+          \mu(\tilde\nu, v_2,\dots,v_n)
+          = a\,\mu(\nu, v_2,\dots,v_n)
+        \]
+        has the same sign as $\mu(\nu, v_2,\dots,v_n)$: the two bases of
+        $T_pM$ have the same orientation.
 
         For $n = 1$, $\tilde\nu = a\nu$ with $a > 0$, so the two outward
         vectors have the same sign, and a sign at each point is all that
         an orientation requires. From now on $n\geq2$.
-  \item \emph{An orientation.} By step~1 the positive bases of
-        $T_p\partial D$ form one of its two orientation classes: two
-        bases $(v_i)$ and $(\tilde v_i)$ of $T_p\partial D$ related by a matrix
-        $P$ give $(\nu, v_i)$ and $(\nu, \tilde v_i)$, related by
-        $\diag(1, P)$, of determinant $\det P$. Around
+  \item \emph{An orientation of each tangent space.} Two
+        bases $(v_i)$ and $(\tilde v_i)$ of $T_p\partial D$ related by a
+        matrix $P$ give the bases $(\nu, v_i)$ and $(\nu, \tilde v_i)$ of
+        $T_pM$, related by the matrix $\diag(1, P)$, whose determinant is
+        $\det P$. So the positive bases of $T_p\partial D$ form one of its two
+        orientation classes.
+  \item \emph{Positive charts.} Around
         $p\in\partial D$ take an adapted chart $(U, x)$ of kind (iii)
-        and a positive chart $(\tilde U, \tilde x)$ of $M$. The Jacobian determinant
-        of $\tilde x\circ x^{-1}$ is continuous and never $0$, so it has a
-        constant sign on a ball $B\subset x(U\cap\tilde U)$ around
-        $x(p)$; replacing $U$ by $x^{-1}(B)$ keeps the chart adapted of kind (iii). If
-        that sign is negative, replace $x_2$ by $-x_2$. Now $\partial_1$
+        and a positive chart $(\tilde U, \tilde x)$ of $M$. The Jacobian
+        determinant of $\tilde x\circ x^{-1}$ is continuous and never $0$, so
+        it has a constant sign on a ball $B\subset x(U\cap\tilde U)$ around
+        $x(p)$. Replacing $U$ by $x^{-1}(B)$ keeps the chart adapted of kind
+        (iii). If the sign is negative, replace $x_2$ by $-x_2$; this does
+        not change $x_1$.
+
+        Now $\partial_1$
         is outward and $(\partial_1,\dots,\partial_n)$ is positive on
         $U$, so $(\partial_2,\dots,\partial_n)$ is positive on
         $\partial D\cap U$: the chart $(x_2,\dots,x_n)$ of $\partial D$
@@ -791,7 +1365,7 @@ $\partial D$.
 
 \Needspace{18\baselineskip}
 For the ball this is the orientation of the sphere of
-\cref{stokes:ex:orientations}. For a domain of the oriented plane, the
+\cref{stokes:ex:orientations}~(3). For a domain of the oriented plane, the
 boundary is traversed with the domain on its left
 (\cref{stokes:fig:domain}).
 
@@ -841,12 +1415,20 @@ is a positive basis of the surface: outward first.}
 \label{stokes:fig:domain}
 \end{figure}
 
-To prove a statement about a form on a domain, one cuts the form into
-pieces, each of which lives in one adapted chart. Three lemmas prepare
+\paragraph{Cutting a form into pieces.} To prove a statement about a form
+$\omega$ on a domain, we shall cut the \emph{form} into
+pieces, each of which lives in one adapted chart. Cutting the domain would
+create new boundaries. Instead we write
+$\omega = \rho_1\omega + \dots + \rho_N\omega$ with smooth functions $\rho_j$
+of sum $1$, each equal to $0$ outside one chart.
+
+Three lemmas prepare
 this (compact subsets of $M$ are defined on
 p.~\pageref{stokes:par:compact}). The
-\emph{support} of a form is the smallest closed set outside which it
-vanishes.
+\emph{support} of a function or of a form is the smallest closed set outside
+which it vanishes. The first lemma gives smooth functions that are $0$ on one
+side of a point without being $0$ everywhere, which no polynomial does
+(\cref{stokes:fig:step}).
 
 \begin{lemma}[Smooth steps]\label{stokes:lem:step}
 \begin{enumerate}
@@ -860,15 +1442,68 @@ vanishes.
 \end{enumerate}
 \end{lemma}
 
-\begin{proof}
-(1) For $t > 0$, by induction, $h^{(k)}(t) = P_k(1/t)\,e^{-1/t}$ with
-$P_k$ a polynomial, since the derivative of $P(1/t)\,e^{-1/t}$ is
-$\bigl(P(1/t) - P'(1/t)\bigr)t^{-2}e^{-1/t}$. As $s^me^{-s}\to0$ when
-$s\to\infty$, both $h^{(k)}(t)$ and $h^{(k)}(t)/t$ tend to $0$ as
-$t\to0^+$. So, by induction on $k$, $h^{(k)}$ exists at $0$, equals
-$0$ there, and is continuous. (2) The denominator is positive: its
-first term is when $t < 1$, its second when $t > \frac12$. (3) is a
-composition of smooth maps.
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, xscale=1.75, yscale=2.6]
+  \draw[->] (-1.1,0) -- (2.45,0) node[below] {\small $t$};
+  \draw[->] (0,-0.08) -- (0,0.85);
+  \draw[bookaccent, very thick] (-1.1,0) -- (0,0) -- (0.03,0)
+    plot[domain=0.03:2.3, samples=120, smooth] (\x,{exp(-1/\x)});
+  \node[bookaccent] at (2.0,0.76) {\small $h$};
+  \draw (1,0.02) -- (1,-0.02) node[below] {\small $1$};
+  \draw (2,0.02) -- (2,-0.02) node[below] {\small $2$};
+  \draw[gray, dashed] (1,0) -- (1,0.3679) -- (0,0.3679)
+    node[left, black] {\small $e^{-1}$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, xscale=2.7, yscale=2.0]
+  \draw[->] (-0.35,0) -- (1.6,0) node[below] {\small $t$};
+  \draw[->] (0,-0.1) -- (0,1.25);
+  \draw[bookdef, very thick] (-0.35,1) -- (0.5,1) -- (0.53,1)
+    plot[domain=0.53:0.9, samples=100, smooth]
+      (\x,{1/(1+exp(1/(1-\x)-1/(\x-0.5)))})
+    -- (1,0) -- (1.5,0);
+  \node[bookdef] at (0.86,0.75) {\small $\theta$};
+  \node[anchor=south east, inner sep=2pt] at (0,1) {\small $1$};
+  \draw (0.5,0.025) -- (0.5,-0.025) node[below] {\small $\frac12$};
+  \draw (1,0.025) -- (1,-0.025) node[below] {\small $1$};
+\end{tikzpicture}
+\caption{The functions of \cref{stokes:lem:step}. Left: $h$ is $0$ for
+$t\leq0$ and positive for $t > 0$; all its derivatives at $0$ are $0$. Right:
+$\theta$ goes down from $1$ to $0$ between $\frac12$ and $1$.}
+\label{stokes:fig:step}
+\end{figure}
+
+\begin{proof}[Proof of \cref{stokes:lem:step}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{For $t > 0$.} We show by induction that
+        $h^{(k)}(t) = P_k(1/t)\,e^{-1/t}$ with
+        $P_k$ a polynomial. For $k = 0$, $P_0 = 1$. The derivative of
+        $P(1/t)\,e^{-1/t}$ is
+        \[
+          \bigl(P(1/t) - P'(1/t)\bigr)\,t^{-2}\,e^{-1/t} ,
+        \]
+        so $P_{k+1}(s) = s^2(P_k(s) - P_k'(s))$ is a polynomial.
+
+        \emph{At $t = 0$.} We show by induction that $h^{(k)}(0)$ exists and
+        is $0$. For $k = 0$ this is the definition of $h$. If
+        $h^{(k)}(0) = 0$, the difference quotient of $h^{(k)}$ at $0$ is $0$
+        for $t < 0$, and for $t > 0$, with $s = 1/t$,
+        \[
+          \frac{h^{(k)}(t) - h^{(k)}(0)}t = sP_k(s)\,e^{-s}\to0
+          \qquad\text{as }t\to0^+ ,
+        \]
+        because $s^me^{-s}\to0$ when $s\to\infty$ for every $m$. So
+        $h^{(k+1)}(0) = 0$. Therefore $h$ has derivatives of all orders on
+        $\R$, and $h$ is smooth.
+  \item The denominator is positive at every $t$: its
+        first term is positive when $t < 1$, its second when
+        $t > \frac12$. So $\theta$ is smooth, with values in $[0, 1]$. For
+        $t\leq\frac12$ the second term is $0$ and the quotient is $1$; for
+        $t\geq1$ the numerator is $0$.
+  \item The function $\beta$ is a composition of smooth maps, and
+        $1 - \sum_ix_i^2 > 0$ on the open unit ball only. \qedhere
+\end{enumerate}
 \end{proof}
 
 \begin{lemma}[Partition of unity on a compact set]
@@ -881,7 +1516,9 @@ $\rho_1 + \dots + \rho_N = 1$ on $K$.
 \end{lemma}
 
 \Needspace{17\baselineskip}
-\Cref{stokes:fig:pou} shows the construction of the proof on the line.
+The proof takes a small bump around each point of $K$, keeps finitely many of
+them, and divides them by their sum. \Cref{stokes:fig:pou} shows the
+construction on the line.
 
 \begin{figure}[H]
 \noindent
@@ -1441,38 +2078,58 @@ the dashed curve is hidden by a solid one where a single bump is not $0$.}
 \begin{proof}[Proof of \cref{stokes:lem:pou}]
 \leavevmode
 \begin{enumerate}
-    \item \emph{A bump at each point.} If $K = \emptyset$, the single
-        function $\rho_1 = 0$ will do; let $K\neq\emptyset$. For $p\in K$ choose a member $W$ of
+  \item \emph{A bump at each point.} If $K = \emptyset$, the single
+        function $\rho_1 = 0$ will do; let $K\neq\emptyset$. For $p\in K$
+        choose a member $W$ of
         $\mathcal W$ containing $p$, a chart $(U, \varphi)$ around $p$,
         and $r > 0$ such that the closed ball of centre $\varphi(p)$ and
-        radius $r$ lies in $\varphi(U\cap W)$. Define $b_p =
-        \beta\bigl((\varphi - \varphi(p))/r\bigr)$ on $U$ and $b_p = 0$
-        elsewhere.
-  \item \emph{It is smooth, with support in $W$.} The preimage $C$ of the
-        closed ball is compact (the image of a compact set by the
-        continuous map $\varphi^{-1}$), hence closed: a limit of points
-        of $C$ is the limit of a subsequence in $C$, and limits are
-        unique in $M$ by the Hausdorff property. So $b_p$ is smooth on
-        $M$, being smooth on $U$ and zero on the open set
-        $M\setminus C$; its support is in $C\subset W$, and $b_p > 0$ on
-        an open set $W_p\ni p$.
+        radius $r$ lies in $\varphi(U\cap W)$. With $\beta$ from
+        \cref{stokes:lem:step}, define
+        \[
+          b_p(q) = \beta\Bigl(\frac{\varphi(q) - \varphi(p)}r\Bigr)
+          \ \text{ for }q\in U , \qquad
+          b_p(q) = 0\ \text{ for }q\notin U .
+        \]
+        So $b_p > 0$ on an open set $W_p\ni p$, the preimage of the open
+        ball.
+  \item \emph{The bump is smooth on $M$, with compact support in $W$.} Let
+        $C\subset U$ be
+        the preimage of the closed ball. It is the image of a compact set by
+        the continuous map $\varphi^{-1}$, so $C$ is compact.
+
+        A compact subset $C$ of $M$ is closed: if a sequence of points of $C$
+        converges to $q\in M$, a subsequence converges to a point of $C$, and
+        this point is $q$, because limits are
+        unique in $M$ by the Hausdorff property.
+
+        So $M$ is the union of the two open sets $U$ and $M\setminus C$. On
+        the first $b_p$ is smooth, on the second it is $0$. Therefore $b_p$
+        is smooth on $M$, and its support is contained in $C\subset W$. The
+        support is compact, as a closed subset of $C$.
   \item \emph{Finitely many bumps.} By \cref{stokes:lem:cover} finitely
         many $W_p$ cover $K$; let $b_1,\dots,b_N$ be the corresponding
-        functions and $\sigma = b_1 + \dots + b_N$. It is positive on
-        $K$, and attains a smallest value $c > 0$ there: take a sequence
+        functions and $\sigma = b_1 + \dots + b_N$. At each point of $K$ one
+        of the $b_j$ is positive, so $\sigma > 0$ on $K$.
+
+        The function $\sigma$ has a smallest value $c > 0$ on $K$: take a
+        sequence
         in $K$ along which $\sigma$ tends to its infimum, and a
-        convergent subsequence (compactness of $K$); $\sigma$ is
-        continuous, so the infimum is the value at the limit, which is
-        in $K$.
-  \item \emph{Normalizing.} With $\theta$ from \cref{stokes:lem:step},
-        put
+        subsequence that converges to a point of $K$. Since $\sigma$ is
+        continuous, the infimum is the value of $\sigma$ at this point, which
+        is positive.
+  \item \emph{Normalizing.} The quotient $b_j/\sigma$ would do on $K$, but
+        $\sigma$ is $0$ far from $K$. We add to $\sigma$ a function that is
+        positive where $\sigma$ is small and $0$ on $K$. With $\theta$ from
+        \cref{stokes:lem:step}, put
         \[
           \rho_j = \frac{b_j}{\sigma + \theta(\sigma/c)} .
         \]
         The denominator is positive everywhere: where $\sigma > c/2$ its
-        first term is, and where $\sigma\leq c/2$, $\theta(\sigma/c) =
-        1$. So $\rho_j$ is smooth, with values in $[0, 1]$ and support
-        in that of $b_j$. On $K$, $\sigma\geq c$, so $\theta(\sigma/c)
+        first term is positive, and where $\sigma\leq c/2$ its second term is
+        $1$. So $\rho_j$ is smooth, and $0\leq\rho_j\leq1$, because
+        $0\leq b_j\leq\sigma$. The support of $\rho_j$ is that of $b_j$.
+
+        On $K$ we have $\sigma\geq c$, so $\theta(\sigma/c)
         = 0$ and $\sum_j\rho_j = \sigma/\sigma = 1$. \qedhere
 \end{enumerate}
 \end{proof}
@@ -1504,6 +2161,69 @@ $B$, so $\omega$ is integrable on $B$.
 
 \section{Stokes' theorem}\label{stokes:sec:stokes}
 
+Why should an integral over $D$ depend on the boundary only? On an interval,
+cut $[a, b]$ by the points $a = t_0 < t_1 < \dots < t_N = b$. Then
+\[
+  f(b) - f(a) = \sum_{i=1}^N\bigl(f(t_i) - f(t_{i-1})\bigr) ,
+\]
+because each interior value $f(t_i)$ occurs twice, with opposite signs. The
+terms are close to $f'(t_i)(t_i - t_{i-1})$, and their sum is close to
+$\int_a^bf'$.
+
+\Needspace{22\baselineskip}
+In the plane, cut a square into small cells and add the circulations of a
+$1$-form $\omega$ around all the cells. Each interior side is traversed twice,
+in opposite directions, so what remains is the circulation of $\omega$ around
+the square (\cref{stokes:fig:cancel}). The circulation around a cell is close
+to $\dd\omega$ on the cell, by \cref{differential-forms:prop:circulation}, and
+the sum of these numbers is close to $\int_D\dd\omega$.
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.25, baseline=0pt]
+  \draw[thick] (0,0) -- (4,0);
+  \foreach \x/\l in {0/{t_0},1/{t_1},2/{t_2},3/{t_3},4/{t_4}}
+    \draw (\x,0.09) -- (\x,-0.09) node[below] {\small $\l$};
+  \foreach \x in {0,1,2,3} {
+    \node[bookaccent, above] at (\x+0.8,0.08) {\small $+$};
+    \node[bookpitfall, above] at (\x+0.2,0.08) {\small $-$};
+  }
+  \node at (2,-0.85) {\small $4$ intervals};
+  \draw[thick] (0,1.6) -- (4,1.6);
+  \draw (0,1.69) -- (0,1.51) node[below] {\small $a$};
+  \draw (4,1.69) -- (4,1.51) node[below] {\small $b$};
+  \node[bookaccent, above] at (3.85,1.68) {\small $+$};
+  \node[bookpitfall, above] at (0.15,1.68) {\small $-$};
+  \node[above] at (2,1.65) {\small their sum};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.25, baseline=0pt]
+  \foreach \x in {0,1} \foreach \y in {0,1}
+    \draw[->, bookpitfall, thick, rounded corners=1pt]
+      (\x*1.2+0.14,\y*1.2+0.14) -- (\x*1.2+1.06,\y*1.2+0.14)
+      -- (\x*1.2+1.06,\y*1.2+1.06) -- (\x*1.2+0.14,\y*1.2+1.06)
+      -- (\x*1.2+0.14,\y*1.2+0.26);
+  \draw[gray] (0,0) grid[step=1.2] (2.4,2.4);
+  \begin{scope}[very thick, bookaccent,
+      decoration={markings, mark=at position 0.55 with {\arrow{Stealth}}}]
+    \draw[postaction={decorate}] (0,0) -- (2.4,0);
+    \draw[postaction={decorate}] (2.4,0) -- (2.4,2.4);
+    \draw[postaction={decorate}] (2.4,2.4) -- (0,2.4);
+    \draw[postaction={decorate}] (0,2.4) -- (0,0);
+  \end{scope}
+\end{tikzpicture}
+\caption{Why only the boundary remains. Left: the differences over four
+intervals (below) and their sum (above); at each interior point a $+$ (blue)
+meets a $-$ (red). Right: the circulations around four cells (red). Along an
+interior side the two neighbouring cells are traversed in opposite directions,
+and the sum of the four is the circulation around the square (blue).}
+\label{stokes:fig:cancel}
+\end{figure}
+
+This is a picture, not a proof: the errors must be controlled, and a domain
+with a curved boundary is not a union of small squares. The proof below takes
+another way. It cuts the form instead of the domain, and applies the
+fundamental theorem of calculus in charts.
+
 \begin{theorem}[Stokes]\label{stokes:thm:stokes}
 Let $M$ be an oriented manifold of dimension $n$, $D\subset M$ a domain
 with smooth boundary, and $\omega$ a smooth $(n - 1)$-form on $M$.
@@ -1519,107 +2239,187 @@ the points of $\partial D$, with their signs.
 \end{theorem}
 
 \begin{proof}
-\emph{The integrals are defined.} If $\omega$ has compact support $K$,
-$\dd\omega$ is a continuous $n$-form vanishing outside $K$, integrable
-on $M$ (\cref{stokes:lem:integrable}), hence on $D$.
+A partition of unity cuts $\omega$ into pieces with support in one adapted
+chart (Step~2). For one piece the theorem is a computation in $\R^n$, for each
+of the three kinds of charts (Steps~3 to~6). First we reduce the case of a
+compact $D$ to that of a form with compact support.
+
+\emph{Step 0: if $D$ is compact, we may assume that $\omega$ has compact
+support.} Let $\rho_1,\dots,\rho_N$ be the functions of
+\cref{stokes:lem:pou} for the compact set $K = D$ and any cover of it by
+domains of charts. The form
+\[
+  \tilde\omega = (\rho_1 + \dots + \rho_N)\,\omega
+\]
+has compact support, and $\tilde\omega = \omega$ on $D$. We claim that
+$\dd\tilde\omega = \dd\omega$ on $D$ as well. At a point of $D$ with a chart of
+kind (i) the two forms agree on an open set around the point, and so do their
+exterior derivatives. A point of $\partial D$ is a limit of such points, and
+$\dd\tilde\omega$ and $\dd\omega$ are continuous.
+
+So the two integrals of the theorem exist for $\omega$ if they exist for
+$\tilde\omega$, and they have the same values. From now on $\omega$ has a
+compact support $K$.
+
+\emph{Step 1: the integrals are defined.} The form
+$\dd\omega$ is a continuous $n$-form that vanishes outside $K$. By
+\cref{stokes:lem:integrable} it is integrable
+on $M$, hence on $D$.
 
 The set $\partial D$ is closed, since its complement is the union of the
 domains of the adapted charts of kinds (i) and (ii). So
-$K\cap\partial D$ is compact, and $\iota^*\omega$, a continuous
-$(n - 1)$-form on $\partial D$ vanishing outside $K\cap\partial D$, is
-integrable on $\partial D$ by the same lemma if $n\geq2$.
+$K\cap\partial D$ is compact. If $n\geq2$, the form $\iota^*\omega$ is a
+continuous
+$(n - 1)$-form on $\partial D$ that vanishes outside $K\cap\partial D$;
+therefore, by the same lemma, $\iota^*\omega$ is integrable on $\partial D$.
 
 If $n = 1$, every point of $\partial D$ has a neighbourhood in $M$ that
-contains no other point of $\partial D$, by the adapted chart; finitely
+contains no other point of $\partial D$: the domain of the adapted chart, in
+which $\partial D$ is $\{x_1 = 0\}$. Finitely
 many of these neighbourhoods cover $K\cap\partial D$
-(\cref{stokes:lem:cover}), which is therefore finite, and the sum of the
+(\cref{stokes:lem:cover}). So $K\cap\partial D$ is finite, and the sum of the
 statement has finitely many non-zero terms.
 
-If $D$ is compact, the form $\tilde\omega$ built below has compact
-support and agrees with $\omega$, and $\dd\tilde\omega$ with $\dd\omega$, on
-$D$, so the integrals are those of $\tilde\omega$.
+\emph{Step 2: reduction to one chart.} Let $\mathcal W$ be the family of the
+domains of the adapted charts that are positive or, in dimension $1$, positive
+or negative. These domains cover $M$. To see this, take an adapted chart
+around a point. Its coordinate basis keeps its sign on a smaller open set
+around the point. If $n\geq2$ and the sign is negative, replacing $x_2$ by
+$-x_2$ makes the chart positive, and the chart is still adapted.
 
-\emph{Reduction to one chart.} Let $K$ be the support of $\omega$, or
-$D$ if $D$ is compact, and $\mathcal W$ the family of the domains of
-the adapted charts that are positive or, in dimension $1$, negative.
-They cover $M$: an adapted chart has a constant sign on a smaller open
-set around a given point, and if $n\geq2$ a negative one becomes
-positive when $x_2$ is replaced by $-x_2$. With $\rho_j$ from
-\cref{stokes:lem:pou}, let
-$\tilde\omega = \sum_j\rho_j\omega$. In the first case $\tilde\omega = \omega$.
-In the second, $\tilde\omega = \omega$ on $D$; then
-$\dd\tilde\omega = \dd\omega$ at the points of $D$ that have a chart of kind
-(i), and by continuity at the points of $\partial D$, which are limits
-of such points. Both sides of the formula are thus the same for
-$\omega$ and $\tilde\omega$, and both are linear
-(\cref{stokes:prop:linear}). So we may assume that
-$\omega$ has compact support in the domain $U$ of an adapted chart
-$x$, positive if $n\geq2$. In this chart
+Let $\rho_1,\dots,\rho_N$ be the functions of \cref{stokes:lem:pou} for $K$ and
+$\mathcal W$. Since their sum is $1$ on $K$ and $\omega = 0$ outside $K$,
+\[
+  \omega = \rho_1\omega + \dots + \rho_N\omega .
+\]
+Both sides of the formula of the theorem are linear in $\omega$
+(\cref{stokes:prop:linear}), so it is enough to prove the formula for each
+$\rho_j\omega$. Therefore we may assume that
+$\omega$ has compact support in the domain $U$ of one adapted chart
+$x$, positive if $n\geq2$.
+
+In this chart, by \cref{differential-forms:lem:chart},
 \[
   \omega = \sum_{i=1}^nf_i\,
   \dd x_1\wedge\dots\wedge\widehat{\dd x_i}\wedge\dots\wedge\dd x_n ,
   \qquad
   \dd\omega = \sum_{i=1}^n(-1)^{i-1}\,\partial_if_i\;
-  \dd x_1\wedge\dots\wedge\dd x_n ,
+  \dd x_1\wedge\dots\wedge\dd x_n .
 \]
-where the $f_i$, read in the chart and extended by $0$ outside $x(U)$,
-are smooth functions on $\R^n$ that vanish outside a bounded set: they
-stay smooth because their support is a compact subset of $x(U)$.
+The hat marks a factor that is left out. The sign appears because, in
+$\dd f_i\wedge\dd x_1\wedge\dots\wedge\widehat{\dd x_i}\wedge\dots\wedge
+\dd x_n$, only the term $\partial_if_i\,\dd x_i$ of $\dd f_i$ survives, and
+moving $\dd x_i$ to its place takes $i - 1$ exchanges.
 
-\emph{Kind (ii).} Both sides are $0$.
+The functions $f_i$ are read in the chart and extended by $0$ outside $x(U)$.
+They are smooth on $\R^n$, because their support is a compact subset of
+$x(U)$, and they vanish outside a bounded set.
 
-\emph{Kind (i).} The right-hand side is $0$, since
-$U\cap\partial D = \emptyset$. The left-hand side is
-$\sum_i(-1)^{i-1}\int_{\R^n}\partial_if_i\,\dd\lambda$. By Fubini's
-theorem (\cref{fubini:thm:fubini}) integrate first in $x_i$: the inner
-integral $\int_\R\partial_if_i\,\dd x_i$ is $0$ by the fundamental
-theorem of calculus, because $f_i$ vanishes for $\abs{x_i}$ large.
+\emph{Step 3: kind (ii).} Here $U$ does not meet $D$, and both sides are $0$.
 
-\emph{Kind (iii), $n\geq2$.} The left-hand side is
-$\sum_i(-1)^{i-1}\int_{\{x_1\leq0\}}\partial_if_i\,\dd\lambda$. For
-$i\geq2$ the inner integral in $x_i$ over $\R$ is $0$ as before. For
-$i = 1$,
+\emph{Step 4: kind (i).} The right-hand side is $0$, since
+$U\cap\partial D = \emptyset$. The left-hand side is, up to the sign $-1$ if
+the chart is negative,
 \[
-  \int_{-\infty}^0\partial_1f_1(x_1, y)\,\dd x_1 = f_1(0, y) ,
-  \qquad y = (x_2,\dots,x_n) ,
+  \sum_{i=1}^n(-1)^{i-1}\int_{\R^n}\partial_if_i\,\dd\lambda .
 \]
-so the left-hand side is $\int_{\R^{n-1}}f_1(0, y)\,\dd y$. On the
-other side, $x_1\circ\iota = 0$ gives $\iota^*\dd x_1 = 0$, so
+By Fubini's
+theorem (\cref{fubini:thm:fubini}) we integrate the $i$-th term first in
+$x_i$. By the fundamental theorem of calculus the inner integral is
 \[
-  \iota^*\omega = f_1(0, \cdot)\;\dd x_2\wedge\dots\wedge\dd x_n ,
+  \int_\R\partial_if_i\,\dd x_i
+  = \lim_{R\to\infty}\Bigl[f_i\Bigr]_{x_i=-R}^{x_i=R} = 0 ,
 \]
-and $(x_2,\dots,x_n)$ is a positive chart of $\partial D$. The
-right-hand side is the same integral.
+because $f_i$ vanishes for $\abs{x_i}$ large. So the left-hand side is $0$.
 
-\emph{Kind (iii), $n = 1$.} Here $\omega = f$ is a function and
+\emph{Step 5: kind (iii), $n\geq2$.} The left-hand side is
+\[
+  \sum_{i=1}^n(-1)^{i-1}\int_{\{x_1\leq0\}}\partial_if_i\,\dd\lambda .
+\]
+For $i\geq2$ the variable $x_i$ runs over all of $\R$, and the inner integral
+in $x_i$ is $0$ as in Step~4. For
+$i = 1$, writing $y = (x_2,\dots,x_n)$,
+\[
+  \int_{-\infty}^0\partial_1f_1(x_1, y)\,\dd x_1
+  = f_1(0, y) - 0 .
+\]
+So the left-hand side is $\int_{\R^{n-1}}f_1(0, y)\,\dd y$.
+
+For the right-hand side, we restrict $\omega$ to $\partial D$. There
+$x_1\circ\iota = 0$, so $\iota^*\dd x_1 = \dd(x_1\circ\iota) = 0$, and all the
+terms of $\omega$ that contain $\dd x_1$ disappear. Only the term $i = 1$
+remains:
+\[
+  \iota^*\omega = f_1(0, \cdot)\;\dd x_2\wedge\dots\wedge\dd x_n .
+\]
+And $(x_2,\dots,x_n)$ is a positive chart of $\partial D$, since $\partial_1$
+is outward and $(\partial_1,\dots,\partial_n)$ is positive. Hence
+$\int_{\partial D}\omega = \int_{\R^{n-1}}f_1(0, y)\,\dd y$, which is the
+left-hand side.
+
+\emph{Step 6: kind (iii), $n = 1$.} Here $\omega = f$ is a function and
 $U\cap D = \{x\leq0\}$. If the chart is positive, the left-hand side is
 $\int_{-\infty}^0f'(x)\,\dd x = f(0)$, and the point has the sign $+1$
 because $\partial_x$ is outward and positive. If the chart is negative,
-the left-hand side is $-f(0)$ and the sign of the point is $-1$.
+the left-hand side is $-f(0)$ and the sign of the point is $-1$. In both cases
+the two sides are equal.
 \end{proof}
 
 \begin{intuition}
 In a chart the theorem is the fundamental theorem of calculus, applied
 in one direction at a time thanks to Fubini's theorem. The direction that
-crosses the boundary gives the boundary term; the others give $0$. The partition of unity does the bookkeeping that
-\cref{ch:differential-forms} described with small parallelograms: the
-contributions of the pieces of the boundary that lie inside the domain
-cancel, and those on $\partial D$ remain.
+crosses the boundary gives the boundary term; the others give $0$.
+
+The partition of unity replaces the small cells of \cref{stokes:fig:cancel}. A
+piece $\rho_j\omega$ fades to $0$ before the edge of its chart, so an edge
+inside the domain contributes nothing.
 \end{intuition}
+
+\begin{example}[Both sides computed]\label{stokes:ex:checks}
+\begin{enumerate}
+  \item \emph{Dimension 1.} Let $D = [1, 3]\subset\R$ and $\omega = x^2$. The
+        left-hand side is $\int_1^32x\,\dd x = 8$. The boundary consists of
+        the point $3$ with the sign $+1$ and the point $1$ with the sign $-1$,
+        so the right-hand side is $3^2 - 1^2 = 8$.
+  \item \emph{Dimension 2.} Let $D$ be the closed unit disc and
+        $\omega = x\,\dd y$. Then $\dd\omega = \dd x\wedge\dd y$, and
+        the left-hand side is the area $\pi$. The boundary is the circle,
+        traversed counterclockwise by $c(t) = (\cos t, \sin t)$, and the
+        right-hand side is
+        \[
+          \int_0^{2\pi}\omega(c(t))(c'(t))\,\dd t
+          = \int_0^{2\pi}\cos t\cdot\cos t\,\dd t = \pi .
+        \]
+  \item \emph{Two circles.} For the ring $D = \{1\leq\norm x\leq2\}$ and the
+        same form, the left-hand side is the area $4\pi - \pi = 3\pi$. On the
+        outer circle, $x\,\dd y$ gives
+        $\int_0^{2\pi}4\cos^2t\,\dd t = 4\pi$. The inner circle is traversed
+        clockwise (\cref{stokes:ex:ring}) and gives $-\pi$. The sum is
+        $3\pi$.
+\end{enumerate}
+\end{example}
 
 \begin{pitfall}[Without compactness the theorem fails]
 The hypothesis ``$\omega$ of compact support or $D$ compact'' cannot be
 dropped. Take $M = D = (0, 1)$, the open interval with its usual
 orientation, and the function $\omega = x$. Every point has a chart of
 kind (i), so $\partial D = \emptyset$ and the right-hand side is $0$;
-but $\int_D\dd\omega = \int_0^1\dd x = 1$. Here $D$ is not compact (no
-subsequence of $\frac1k$, $k\geq2$, converges to a point of $D$) and $\omega$ does not have
-compact support: the ``boundary values'' $1$ at the right end and $0$ at
+but $\int_D\dd\omega = \int_0^1\dd x = 1$.
+
+Here $D$ is not compact (no
+subsequence of $\frac1k$, $k\geq2$, converges to a point of $D$), and $\omega$
+does not have
+compact support. The ``boundary values'' $1$ at the right end and $0$ at
 the left end, which the fundamental theorem of calculus would use, are
-taken at points that are not in the manifold. In the proof, compactness
+taken at points that are not in the manifold.
+
+In the proof, compactness
 is what makes the partition of unity finite and each piece vanish near
 the edge of its chart.
 \end{pitfall}
+
+The theorem is used in three forms: on a manifold without boundary, for a
+product, and for a closed form.
 
 \begin{corollary}\label{stokes:cor:consequences}
 Let $M$ be oriented, of dimension $n\geq1$, and $D\subset M$ a domain
@@ -1644,10 +2444,10 @@ with smooth boundary.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} $D = M$ is a domain with smooth boundary (every
+  \item The set $D = M$ is a domain with smooth boundary (every
         point is of kind (i)), and $\partial M = \emptyset$, so the
         theorem gives $\int_M\dd\eta = \int_\emptyset\eta = 0$.
-    \item \emph{(2).} Apply the theorem to the $(n - 1)$-form $f\eta$:
+  \item Apply the theorem to the $(n - 1)$-form $f\eta$:
         $\int_{\partial D}f\eta = \int_D\dd(f\eta)$. By the product rule
         (\cref{differential-forms:thm:d}),
         \[
@@ -1657,21 +2457,35 @@ with smooth boundary.
         is integrable on $D$. If $D$ is compact, this is
         \cref{stokes:lem:integrable}.
 
-        Suppose that $f\eta$ has compact support $K$, and let
-        $p\notin K$. Near $p$, $f\eta = 0$. If $f(p)\neq0$, then
-        $f\neq0$ and hence $\eta = 0$ on an open set around $p$, so
-        $\dd\eta(p) = 0$. If $\eta(p)\neq0$, then $\eta\neq0$ and hence
-        $f = 0$ on an open set around $p$, so $\dd f(p) = 0$. In all
-        cases both $\dd f\wedge\eta$ and $f\,\dd\eta$ vanish at $p$. So
-        both vanish outside $K$, and they are integrable by
+        Suppose now that $f\eta$ has compact support $K$. We show that both
+        terms vanish at every point $p\notin K$. On an open set around $p$,
+        $f\eta = 0$.
+        \begin{itemize}
+          \item If $f(p)\neq0$, then
+                $f\neq0$ and hence $\eta = 0$ on an open set around $p$, so
+                $\eta(p) = 0$ and $\dd\eta(p) = 0$.
+          \item If $\eta(p)\neq0$, then $\eta\neq0$ and hence
+                $f = 0$ on an open set around $p$, so $f(p) = 0$ and
+                $\dd f(p) = 0$.
+          \item If $f(p) = 0$ and $\eta(p) = 0$, both products are $0$ at $p$.
+        \end{itemize}
+        So $\dd f\wedge\eta$ and $f\,\dd\eta$ vanish outside $K$, and they are
+        integrable by
         \cref{stokes:lem:integrable}.
 
         By linearity, $\int_{\partial D}f\eta = \int_D\dd f\wedge\eta
-        + \int_Df\,\dd\eta$; rearrange.
-  \item \emph{(3).} By the theorem, $\int_{\partial D}\omega = \int_D
+        + \int_Df\,\dd\eta$, which is the claim after rearranging.
+  \item By the theorem, $\int_{\partial D}\omega = \int_D
         \dd\omega$, and $\dd\omega = 0$. \qedhere
 \end{enumerate}
 \end{proof}
+
+For $M = \R$, $D = [a, b]$ and two functions $f$ and $\eta = g$, (2) is the
+integration by parts of the calculus of one variable:
+$\int_a^bf'g = \bigl[fg\bigr]_a^b - \int_a^bfg'$.
+
+In dimension $2$ the theorem says that a circulation around a curve is an
+integral over the region inside.
 
 \begin{example}[The plane]\label{stokes:ex:green}
 Let $D$ be a compact domain with smooth boundary in $\R^2$. For
@@ -1681,9 +2495,14 @@ $\omega = P\,\dd x + Q\,\dd y$, the theorem reads
   = \int_D\Bigl(\frac{\partial Q}{\partial x}
     - \frac{\partial P}{\partial y}\Bigr)\,\dd x\,\dd y ,
 \]
-Green's formula. With $\omega = \frac12(x\,\dd y - y\,\dd x)$, whose
+Green's formula.
+
+With $\omega = \frac12(x\,\dd y - y\,\dd x)$, whose
 exterior derivative is $\dd x\wedge\dd y$, the area of $D$ is the
-integral of $\omega$ along its boundary.
+integral of $\omega$ along its boundary. For the disc of radius $R$,
+$c(t) = (R\cos t, R\sin t)$ gives
+$\frac12\int_0^{2\pi}(R^2\cos^2t + R^2\sin^2t)\,\dd t = \pi R^2$: the area is
+known from measurements on the edge only.
 \end{example}
 
 \begin{example}[Sphere and ball]\label{stokes:ex:sphere}
@@ -1694,17 +2513,25 @@ $\dd\sigma = 3\mu$, and on the unit ball $B$
 \[
   \int_{S^2}\sigma = \int_B3\mu = 3\,\lambda(B) = 4\pi .
 \]
-Directly: $\psi(\theta, \phi)
-= (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$ on
-$(0, \pi)\times(0, 2\pi)$ misses a null set, and
-$\psi^*\sigma = \mu(\psi, \partial_\theta\psi, \partial_\phi\psi)\,
-\dd\theta\wedge\dd\phi = \sin\theta\,\dd\theta\wedge\dd\phi$. Indeed the
-coefficient of $\psi^*\sigma$ is its value
-$\sigma(\psi)(\partial_\theta\psi, \partial_\phi\psi)$ on the coordinate
-vectors (\cref{stokes:prop:computing}), which is
-$\mu(E(\psi), \partial_\theta\psi, \partial_\phi\psi)$ with
-$E(\psi) = \psi$: the determinant of the matrix whose columns are those
-of these three vectors. With
+
+\emph{The left-hand side directly.} Take the parametrization
+$\psi(\theta, \phi)
+= (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$ of
+\cref{stokes:ex:volumes}~(2), on
+$(0, \pi)\times(0, 2\pi)$, which misses a null set. By
+\cref{stokes:prop:computing}, the coefficient of $\psi^*\sigma$ is the value of
+$\sigma$ on the coordinate vectors. At the point $\psi$ the radial field is
+$E(\psi) = \psi$, so this value is
+\[
+  \sigma(\psi)(\partial_\theta\psi, \partial_\phi\psi)
+  = \mu(\psi, \partial_\theta\psi, \partial_\phi\psi)
+  = \det[\psi\ \ \partial_\theta\psi\ \ \partial_\phi\psi]
+  = \det[\partial_\theta\psi\ \ \partial_\phi\psi\ \ \psi] ,
+\]
+the determinant of the matrix whose columns are those of the three vectors; a
+cyclic permutation of the columns is two exchanges and changes nothing.
+By \cref{multilinear-algebra:prop:cross}~(1) this determinant is
+$\inner{\partial_\theta\psi\times\partial_\phi\psi}\psi$. With
 $\partial_\theta\psi = (\cos\theta\cos\phi, \cos\theta\sin\phi,
 -\sin\theta)$ and $\partial_\phi\psi = (-\sin\theta\sin\phi,
 \sin\theta\cos\phi, 0)$, the cross product is
@@ -1713,16 +2540,15 @@ $\partial_\theta\psi = (\cos\theta\cos\phi, \cos\theta\sin\phi,
   = \bigl(\sin^2\theta\cos\phi,\ \sin^2\theta\sin\phi,\
     \sin\theta\cos\theta\bigr) = \sin\theta\;\psi ,
 \]
-and $\det[\psi\ \partial_\theta\psi\ \partial_\phi\psi] =
-\det[\partial_\theta\psi\ \partial_\phi\psi\ \psi] =
-\inner{\partial_\theta\psi\times\partial_\phi\psi}\psi =
-\sin\theta\,\norm\psi^2 = \sin\theta$
-(\cref{multilinear-algebra:prop:cross}; a cyclic permutation of the
-columns is two exchanges). The
-coefficient is positive, so the chart is positive for the outward
-orientation, and $\int_0^{2\pi}\!\int_0^\pi\sin\theta\,\dd\theta\,
-\dd\phi = 4\pi$. 
+so the coefficient is $\sin\theta\,\norm\psi^2 = \sin\theta$. The coefficient
+is positive, so the chart is positive for the outward
+orientation, and
+\[
+  \int_{S^2}\sigma
+  = \int_0^{2\pi}\!\!\int_0^\pi\sin\theta\,\dd\theta\,\dd\phi = 4\pi .
+\]
 
+\emph{Meaning.}
 The restriction of $\sigma$ to the sphere is its area form: on a positive
 orthonormal basis $(v_2, v_3)$ of a tangent plane, at the point $p$,
 $\sigma(v_2, v_3) = \mu(p, v_2, v_3) = 1$, since $(p, v_2, v_3)$ is
@@ -1771,24 +2597,36 @@ also with the domain on its left: clockwise.}
 \begin{example}[Winding]\label{stokes:ex:winding}
 Let $\omega$ be the angle form of \cref{differential-forms:ex:angle}
 and $D$ a compact domain with smooth boundary in $\R^2$, with
-$0\notin\partial D$. If $0\notin D$, then $D$ is a domain in the
+$0\notin\partial D$.
+
+\emph{If $0\notin D$,} then $D$ is a domain in the
 punctured plane, where $\omega$ is closed, and
-$\int_{\partial D}\omega = 0$. If $0\in D$, then $0$ has a neighbourhood
-contained in $D$, and one can remove from $D$ an open disc centred at $0$
+$\int_{\partial D}\omega = 0$ by \cref{stokes:cor:consequences}~(3).
+
+\emph{If $0\in D$,} this argument fails, because $\omega$ is not defined on all
+of $D$. The point $0$ has a neighbourhood
+contained in $D$. Remove from $D$ an open disc centred at $0$, of radius
+$\epsilon$,
 whose closure lies in this neighbourhood. The result is a compact domain
 with smooth boundary in the punctured plane (near the circle it is
-$\{\epsilon^2 - \norm x^2\leq0\}$, \cref{stokes:prop:sublevel}), whose
-boundary is $\partial D$ together with a circle, on which
-the outward vectors of the domain point towards $0$: the circle is
-traversed clockwise (\cref{stokes:fig:winding}). The integral of
-$\omega$ over a circle centred at $0$ traversed counterclockwise is
-$2\pi$, whatever the radius $\epsilon$ (the computation of
+$\{\epsilon^2 - \norm x^2\leq0\}$, \cref{stokes:prop:sublevel}). Its
+boundary is $\partial D$ together with the circle of radius $\epsilon$, on
+which
+the outward vectors of the new domain point towards $0$: the circle is
+traversed clockwise, as in \cref{stokes:ex:ring}.
+
+The integral of
+$\omega$ over this circle, traversed counterclockwise, is
+$2\pi$ for every radius $\epsilon$: the computation of
 \cref{stokes:ex:computing} with $\psi(\theta) = (\epsilon\cos\theta,
-\epsilon\sin\theta)$ gives $g = \epsilon^2/\epsilon^2 = 1$), so the
+\epsilon\sin\theta)$ gives $g = \epsilon^2/\epsilon^2 = 1$. So the
 clockwise circle contributes $-2\pi$. By
 \cref{stokes:cor:consequences}~(3) the integral of the closed form
-$\omega$ over the whole boundary of the new domain is $0$: hence
-$\int_{\partial D}\omega - 2\pi = 0$. So
+$\omega$ over the whole boundary of the new domain is $0$:
+\[
+  \int_{\partial D}\omega - 2\pi = 0 .
+\]
+The two cases together:
 \[
   \frac1{2\pi}\int_{\partial D}\omega =
   \begin{cases}1 & \text{if }0\in D ,\\ 0 & \text{if }0\notin D .
@@ -1800,7 +2638,8 @@ contains the point where the closed form $\omega$ is not defined.
 
 \begin{remark}[Corners]\label{stokes:rem:corners}
 A square or a triangle in the plane, a cube in space, is not a domain
-with smooth boundary. The theorem
+with smooth boundary (\cref{stokes:ex:domains}~(3) for a right angle). The
+theorem
 holds for them as well, the integral over the boundary being taken over
 its smooth part: Loomis and Sternberg prove it for domains with
 ``almost regular'' boundary and Hubbard and Hubbard for
@@ -1816,97 +2655,28 @@ the calculus of this chapter exists on it in a finite form, where the
 theorems become statements of linear algebra.
 
 Let a graph have a finite set $N$ of nodes and a finite set $E$ of
-edges, each edge $e$ being directed from a node $e^-$ to another node
-$e^+$ (no edge joins a node to itself).
-The directions are a bookkeeping device, like an orientation. A
-\emph{$0$-cochain} is a function on $N$ and a \emph{$1$-cochain} a
+edges. Each edge $e$ is directed from a node $e^-$ to another node
+$e^+$ (no edge joins a node to itself). The directions are a bookkeeping
+device, like an orientation.
+
+A \emph{$0$-cochain} is a function on $N$ and a \emph{$1$-cochain} a
 function on $E$; they form the spaces $\R^N$ and $\R^E$. The
-\emph{differential} is
+\emph{differential} of a function $f$ on the nodes is its variation along each
+edge:
 \[
   \dd:\R^N\to\R^E , \qquad (\dd f)(e) = f(e^+) - f(e^-) .
 \]
-Its matrix, with one row per edge and one column per node, has $-1$ at
+The matrix of $\dd$, with one row per edge and one column per node, has $-1$ at
 the tail and $+1$ at the head of each edge: the \emph{incidence matrix}
-of the graph. A \emph{path} is a sequence of edges in which each one
-starts, after a possible reversal, where the previous one ends; the
-integral of a $1$-cochain $\alpha$ along it is the sum of its values on
-these edges, with a minus sign for the reversed ones. The path without
-edges, from a node to itself, is allowed. A path is
-\emph{closed} if it ends where it starts. Two nodes are in the same
-\emph{component} if a path joins them.
+of the graph.
 
-\begin{proposition}[Calculus on a graph]\label{stokes:prop:graph}
-Let the graph have $n$ nodes, $m$ edges and $c$ components.
-\begin{enumerate}
-  \item The integral of $\dd f$ along a path from $a$ to $b$ is
-        $f(b) - f(a)$.
-  \item $\dd f = 0$ if and only if $f$ is constant on each component.
-        So $\dd$ has rank $n - c$.
-  \item A $1$-cochain is of the form $\dd f$ if and only if its
-        integral along every closed path is $0$.
-  \item The dual operator $\dual\dd$ sends a covector $y$ on $\R^E$, a
-        row of numbers $y_e$, to the covector on $\R^N$ with components
-        \[
-          (\dual\dd y)_a = \sum_{e^+ = a}y_e - \sum_{e^- = a}y_e .
-        \]
-        Its kernel is the annihilator of $\im\dd$ and has dimension
-        $m - n + c$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-\leavevmode
-\begin{enumerate}
-  \item \emph{(1).} Along a path $a = a_0, a_1, \dots, a_r = b$, each
-        edge contributes $f(a_s) - f(a_{s-1})$, with the sign taking
-        care of reversed edges, and the sum telescopes.
-  \item \emph{(2).} If $f$ is constant on components, $\dd f(e) = 0$
-        since $e^\pm$ are in the same component. Conversely, if
-        $\dd f = 0$, (1) gives $f(b) = f(a)$ whenever a path joins $a$
-        and $b$. So the kernel consists of the functions constant on
-        each component, a space of dimension $c$, and the rank is
-        $n - c$ by the rank--nullity theorem.
-  \item \emph{(3), necessity.} If $\alpha = \dd f$, the integral along a
-        closed path from $a$ to $a$ is $f(a) - f(a) = 0$ by (1).
-  \item \emph{(3), sufficiency.} Choose a node $a_0$ in each component
-        and let $f(a)$ be the integral of $\alpha$ along a path from the
-        chosen node of the component of $a$ to $a$. Two such paths, one
-        followed by the other reversed, make a closed path, so they give
-        the same number: $f$ is well defined. For an edge $e$, a path to
-        $e^-$ followed by $e$ is a path to $e^+$, so $f(e^+) = f(e^-) +
-        \alpha(e)$, that is, $\dd f = \alpha$.
-  \item \emph{(4).} By definition $(\dual\dd y)(f) = y(\dd f) =
-        \sum_ey_e\bigl(f(e^+) - f(e^-)\bigr)$; collecting the coefficient
-        of each $f(a)$ gives the formula. The kernel of $\dual\dd$ is the
-        annihilator of $\im\dd$ (\cref{duality:thm:four}), of dimension
-        $m - (n - c)$ by \cref{duality:prop:annihilator}. \qedhere
-\end{enumerate}
-\end{proof}
-
-\begin{keyidea}
-Read a covector $y$ on $\R^E$ as a \emph{chain}: a combination of
-edges with coefficients, over which $1$-cochains are integrated,
-$\int_y\alpha = y(\alpha)$. A path is the chain whose coefficient on each edge is the
-number of times that the path follows the edge forwards minus the number of
-times that it follows the edge backwards. Then $\dual\dd y$ is the \emph{boundary} of the
-chain, a combination of nodes: for one edge, its head minus its tail.
-The definition of the dual operator,
+\Needspace{20\baselineskip}
+\Cref{stokes:fig:graph} shows a graph with four nodes and five edges. For the
+function $f = (1, 3, 0, 2)$ on its nodes, the values of $\dd f$ on the edges
+$e_1,\dots,e_5$ are
 \[
-  \int_y\dd f = (\dual\dd y)(f) = \int_{\partial y}f ,
+  \dd f = (3 - 1,\ 0 - 1,\ 0 - 3,\ 2 - 3,\ 2 - 0) = (2, -1, -3, -1, 2) .
 \]
-is Stokes' theorem. On a graph the theorem is not proved: the boundary
-is \emph{defined} as the dual of the differential.
-
-A chain without boundary is a \emph{cycle}. By (4), the space of cycles
-is the annihilator of $\im\dd$ and has dimension $m - n + c$. So the
-exact cochains, the elements of $\im\dd$, are those that integrate to $0$
-on all the cycles (\cref{duality:prop:annihilator}), and it is enough to
-test them on a basis of the space of cycles.
-\end{keyidea}
-
-\Needspace{17\baselineskip}
-\Cref{stokes:fig:graph} shows a graph with four nodes and five edges,
-its incidence matrix and two independent cycles.
 
 \begin{figure}[H]
 \centering
@@ -1934,39 +2704,164 @@ its incidence matrix and two independent cycles.
     0 & 0 & -1 & 1
   \end{bmatrix}$};
 \end{tikzpicture}
-\caption{A graph with $n = 4$ nodes, $m = 5$ edges and $c = 1$
-component, and its incidence matrix. The rank is $n - c = 3$. There are
-$m - n + c = 2$ independent cycles, for instance
-$e_1 + e_3 - e_2$ and $e_3 + e_5 - e_4$, drawn as the two loops.}
+\caption{A graph with four nodes and five edges, and its incidence matrix: the
+rows are those of $e_1,\dots,e_5$, the columns those of the nodes
+$1,\dots,4$. The two red loops show two closed paths: $e_1$, $e_3$, then $e_2$
+backwards, and $e_3$, $e_5$, then $e_4$ backwards.}
 \label{stokes:fig:graph}
 \end{figure}
 
-With the dot products of $\R^N$ and $\R^E$, the adjoint of $\dd$ has
-the matrix $[\dd]^\top$, and
-\[
-  L = \adj\dd\,\dd , \qquad
-  (Lf)(a) = \sum_{e\text{ at }a}\bigl(f(a) - f(\text{other end})\bigr) ,
-  \qquad
-  \inner f{Lf} = \sum_e\bigl(\dd f(e)\bigr)^2 ,
-\]
-is the \emph{Laplacian} of the graph. Its matrix is the degree matrix minus
-the adjacency matrix when no two edges join the same two nodes. The operator $L$ does not depend on the
-directions of the edges. Its kernel is the kernel of $\dd$: the number
-of components is the multiplicity of the eigenvalue $0$. 
+A \emph{path} is a sequence of edges in which each one
+starts, after a possible reversal, where the previous one ends. The path
+without edges, from a node to itself, is allowed. The
+\emph{integral} of a $1$-cochain $\alpha$ along a path is the sum of its values
+on the edges of the path, with a minus sign for the reversed ones.
 
-Assign to each wire of an electrical circuit its current, a covector $y$:
-the equation $\dual\dd y = 0$ is Kirchhoff's current law. Assign to each
+A path is
+\emph{closed} if it ends where it starts. Two nodes are in the same
+\emph{component} if a path joins them.
+
+In the example, the path $e_1$, $e_4$ from the node $1$ to the node $4$ gives
+the integral $2 - 1 = 1$ of $\dd f$, which is $f(4) - f(1) = 2 - 1$. The closed
+path $e_1$, $e_3$, $e_2$ backwards gives $2 - 3 + 1 = 0$. These are general
+facts.
+
+\begin{proposition}[Calculus on a graph]\label{stokes:prop:graph}
+Let the graph have $n$ nodes, $m$ edges and $c$ components.
+\begin{enumerate}
+  \item The integral of $\dd f$ along a path from $a$ to $b$ is
+        $f(b) - f(a)$.
+  \item $\dd f = 0$ if and only if $f$ is constant on each component.
+        So $\dd$ has rank $n - c$.
+  \item A $1$-cochain is of the form $\dd f$ if and only if its
+        integral along every closed path is $0$.
+  \item The dual operator $\dual\dd$ sends a covector $y$ on $\R^E$, a
+        row of numbers $y_e$, to the covector on $\R^N$ with components
+        \[
+          (\dual\dd y)_a = \sum_{e^+ = a}y_e - \sum_{e^- = a}y_e .
+        \]
+        Its kernel is the annihilator of $\im\dd$ and has dimension
+        $m - n + c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+  \item Let the path go through the nodes $a = a_0, a_1, \dots, a_r = b$. The
+        $s$-th edge contributes $f(a_s) - f(a_{s-1})$, also when it is
+        reversed: then $\dd f$ on this edge is $f(a_{s-1}) - f(a_s)$, and it
+        is counted with a minus sign. The sum telescopes to
+        $f(a_r) - f(a_0)$.
+  \item If $f$ is constant on each component, then $\dd f(e) = 0$ for every
+        edge, since $e^-$ and $e^+$ are in the same component. Conversely, if
+        $\dd f = 0$, (1) gives $f(b) = f(a)$ whenever a path joins $a$
+        and $b$.
+
+        So the kernel of $\dd$ consists of the functions constant on
+        each component, a space of dimension $c$. By the rank--nullity theorem
+        the rank of $\dd$ is $n - c$.
+  \item \emph{Necessity.} If $\alpha = \dd f$, the integral along a
+        closed path from $a$ to $a$ is $f(a) - f(a) = 0$ by (1).
+
+        \emph{Sufficiency.} We build $f$ by integrating $\alpha$. Choose a
+        node in each component,
+        and let $f(a)$ be the integral of $\alpha$ along a path from the
+        chosen node of the component of $a$ to $a$. This number does not
+        depend on the path: two such paths, one
+        followed by the other reversed, make a closed path, on which the
+        integral is $0$ by hypothesis.
+
+        For an edge $e$, a path to
+        $e^-$ followed by $e$ is a path to $e^+$. So $f(e^+) = f(e^-) +
+        \alpha(e)$, that is, $(\dd f)(e) = \alpha(e)$.
+  \item By the definition of the dual operator,
+        \[
+          (\dual\dd y)(f) = y(\dd f) =
+          \sum_{e\in E}y_e\bigl(f(e^+) - f(e^-)\bigr) .
+        \]
+        The number $f(a)$ occurs with the coefficient $y_e$ for each edge $e$
+        that arrives at $a$, and with $-y_e$ for each edge that leaves $a$:
+        this is the formula.
+
+        The kernel of $\dual\dd$ is the
+        annihilator of $\im\dd$ (\cref{duality:thm:four}), of dimension
+        $m - (n - c)$ by \cref{duality:prop:annihilator}. \qedhere
+\end{enumerate}
+\end{proof}
+
+For the graph of \cref{stokes:fig:graph}, $n = 4$, $m = 5$ and $c = 1$. So
+$\dd$ has the rank $3$, and the kernel of $\dual\dd$ has the dimension $2$.
+
+\begin{keyidea}
+Read a covector $y$ on $\R^E$ as a \emph{chain}: a combination of
+edges with coefficients, over which $1$-cochains are integrated,
+$\int_y\alpha = y(\alpha)$. A path is the chain whose coefficient on each edge
+is the
+number of times that the path follows the edge forwards minus the number of
+times that it follows the edge backwards.
+
+Then $\dual\dd y$ is the \emph{boundary} $\partial y$ of the
+chain, a combination of nodes: for one edge, its head minus its tail. For the
+path $e_1$, $e_4$ of \cref{stokes:fig:graph}, it is the node $4$ minus the node
+$1$: at the node $2$ the two terms cancel.
+The definition of the dual operator,
+\[
+  \int_y\dd f = (\dual\dd y)(f) = \int_{\partial y}f ,
+\]
+is Stokes' theorem. On a graph the theorem is not proved: the boundary
+is \emph{defined} as the dual of the differential.
+
+A chain without boundary is a \emph{cycle}. By (4), the space of cycles
+is the annihilator of $\im\dd$ and has dimension $m - n + c$. In the figure the
+two loops, $e_1 + e_3 - e_2$ and $e_3 + e_5 - e_4$, are a basis of it.
+
+So the
+exact cochains, the elements of $\im\dd$, are those that integrate to $0$
+on all the cycles (\cref{duality:prop:annihilator}), and it is enough to
+test them on a basis of the space of cycles.
+\end{keyidea}
+
+\paragraph{The Laplacian.} So far only the vector spaces $\R^N$ and $\R^E$ and
+their duals were used. Now take the dot products of $\R^N$ and $\R^E$. The
+adjoint of $\dd$ has the matrix $[\dd]^\top$, and the operator
+$L = \adj\dd\,\dd$ on $\R^N$ is the \emph{Laplacian} of the graph:
+\[
+  (Lf)(a) = \sum_{e\text{ at }a}\bigl(f(a) - f(\text{other end of }e)\bigr) ,
+  \qquad
+  \inner f{Lf} = \inner{\dd f}{\dd f} = \sum_{e\in E}\bigl(\dd f(e)\bigr)^2 .
+\]
+The first formula is that of (4) with $y = \dd f$: an edge that arrives at $a$
+gives $\dd f(e) = f(a) - f(e^-)$, and an edge that leaves $a$ gives
+$-\dd f(e) = f(a) - f(e^+)$.
+
+For $f = (1, 3, 0, 2)$ on the graph of \cref{stokes:fig:graph},
+$\inner f{Lf} = 4 + 1 + 9 + 1 + 4 = 19$, and at the node $1$, joined to the
+nodes $2$ and $3$, $(Lf)(1) = (1 - 3) + (1 - 0) = -1$.
+
+The operator $L$ does not depend on the
+directions of the edges. Its matrix is the degree matrix minus
+the adjacency matrix when no two edges join the same two nodes. Its kernel is
+the kernel of $\dd$, since $\inner f{Lf} = 0$ gives $\dd f = 0$; therefore the
+number
+of components is the multiplicity of the eigenvalue $0$.
+
+\paragraph{Electrical circuits.} Assign to each wire of a circuit its current,
+a covector $y$:
+the equation $\dual\dd y = 0$ is Kirchhoff's current law, ``what arrives at a
+node leaves it''. Assign to each
 wire its voltage, a $1$-cochain: Kirchhoff's voltage law says that the
-integral of this cochain along every closed path is $0$, and by (3) this
+integral of this cochain along every closed path is $0$. By (3) this
 means that the voltages are the differences of a potential on the nodes.
 
 \begin{mlthread}[Machine learning: learning on graphs]
 \begin{itemize}
   \item The quadratic form $\inner f{Lf}$ measures how much a function
         on the nodes varies along the edges. Penalizing it spreads
-        labels from the labelled nodes to the others, and one step of
-        gradient descent on $\frac12\inner f{Lf}$, whose gradient is $Lf$
-        since $L$ is symmetric, is $f\leftarrow f - \eta Lf$. At a node $a$ of
+        labels from the labelled nodes to the others.
+  \item The gradient of $\frac12\inner f{Lf}$ is $Lf$, since $L$ is
+        symmetric. So one step of gradient descent is
+        $f\leftarrow f - \eta Lf$. At a node $a$ of
         degree $d_a$, the new value is $(1 - \eta d_a)f(a)$ plus $\eta$
         times the sum of the values at the neighbours: a weighted average
         when $\eta d_a\leq1$. A normalized form of this step is the
@@ -1988,6 +2883,12 @@ means that the voltages are the differences of a potential on the nodes.
 \section{Integration by parts in machine learning}
 \label{stokes:sec:ml}
 
+For two functions on the line that vanish far away,
+$\int f'X\,\dd x = -\int fX'\,\dd x$: a derivative can be moved from one factor
+to the other. On $\R^n$ the second factor becomes a vector field, and Stokes'
+theorem gives the same rule. The rule is useful when the derivative of one
+factor is not known and that of the other is.
+
 On $\R^n$, let $\mu = \dd x_1\wedge\dots\wedge\dd x_n$ and, for a
 vector field $X = \sum_iX_i\,\partial_i$, let
 $\operatorname{div}X = \sum_i\partial_iX_i$.
@@ -2003,26 +2904,38 @@ such that $fX$ has compact support. Then
 \end{proposition}
 
 \begin{proof}
-Let $\eta = f\,i_X\mu$, an $(n - 1)$-form with compact support.
+Let $\eta = f\,i_X\mu$, an $(n - 1)$-form with compact support. We show that
+$\dd\eta$ is the integrand times $\mu$, and use $\int_{\R^n}\dd\eta = 0$.
 \begin{enumerate}
   \item \emph{The derivative of $i_X\mu$.} By (2) of
         \cref{differential-forms:prop:interior},
-        $i_X\mu = \sum_i(-1)^{i-1}X_i\,\dd x_1\wedge\dots\wedge
-        \widehat{\dd x_i}\wedge\dots\wedge\dd x_n$. In $\dd X_i\wedge
-        \dd x_1\wedge\dots\widehat{\dd x_i}\dots$ only the term
-        $\partial_iX_i\,\dd x_i$ of $\dd X_i$ survives, and bringing
-        $\dd x_i$ to its place costs $(-1)^{i-1}$. So
-        $\dd(i_X\mu) = \sum_i\partial_iX_i\,\mu = (\operatorname{div}X)
-        \,\mu$.
+        \[
+          i_X\mu = \sum_{i=1}^n(-1)^{i-1}X_i\,\dd x_1\wedge\dots\wedge
+          \widehat{\dd x_i}\wedge\dots\wedge\dd x_n .
+        \]
+        This is the form $\omega$ of Step~2 of the proof of
+        \cref{stokes:thm:stokes} with $f_i = (-1)^{i-1}X_i$. The formula for
+        $\dd\omega$ there gives
+        \[
+          \dd(i_X\mu)
+          = \sum_{i=1}^n(-1)^{i-1}(-1)^{i-1}\,\partial_iX_i\;\mu
+          = (\operatorname{div}X)\,\mu .
+        \]
   \item \emph{The product $\dd f\wedge i_X\mu$.} The $(n + 1)$-form
         $\dd f\wedge\mu$ is $0$. By (1) of the same proposition,
-        $0 = i_X(\dd f\wedge\mu) = \dd f(X)\,\mu - \dd f\wedge i_X\mu$,
+        \[
+          0 = i_X(\dd f\wedge\mu) = \dd f(X)\,\mu - \dd f\wedge i_X\mu ,
+        \]
         so $\dd f\wedge i_X\mu = \dd f(X)\,\mu$.
   \item \emph{Conclusion.} By the product rule for $\dd$ and steps~1
-        and~2, $\dd\eta = \dd f\wedge i_X\mu + f\,\dd(i_X\mu) =
-        \bigl(\dd f(X) + f\operatorname{div}X\bigr)\mu$, and
-        $\int_{\R^n}\dd\eta = 0$ by (1) of
-        \cref{stokes:cor:consequences}. With the standard orientation
+        and~2,
+        \[
+          \dd\eta = \dd f\wedge i_X\mu + f\,\dd(i_X\mu) =
+          \bigl(\dd f(X) + f\operatorname{div}X\bigr)\mu .
+        \]
+        By (1) of
+        \cref{stokes:cor:consequences}, $\int_{\R^n}\dd\eta = 0$. With the
+        standard orientation
         this integral is the Lebesgue integral of the coefficient.
         \qedhere
 \end{enumerate}
@@ -2032,6 +2945,17 @@ Let $\eta = f\,i_X\mu$, an $(n - 1)$-form with compact support.
 For $n = 1$ the proposition is $\int_\R(f'X + fX')\,\dd x = 0$, that is,
 $\int_\R(fX)' = 0$ for $fX$ with compact support: the usual integration
 by parts $\int f'X = -\int fX'$ without boundary terms.
+
+The functions of machine learning seldom have compact support, but they
+often decrease fast. Take the Gaussian density
+$p(x) = \frac1{\sqrt{2\pi}}e^{-x^2/2}$, for which $p' = -xp$, and $X(x) = x^3$.
+On $[-R, R]$,
+\[
+  \int_{-R}^R\bigl(p'X + pX'\bigr)\,\dd x
+  = \int_{-R}^R(-x^4 + 3x^2)\,p(x)\,\dd x = \bigl[pX\bigr]_{-R}^R\to0
+\]
+as $R\to\infty$. So $\E_p[x^4] = 3\,\E_p[x^2]$, which is $3\cdot1 = 3$. The
+next box does this in general.
 \end{example}
 
 \begin{mlthread}[Machine learning: Stein's identity and score matching]
@@ -2040,14 +2964,14 @@ $s_p = \nabla\log p$, and $X$ a smooth vector field such that $pX$ has
 compact support or, more generally, such that the functions $p\norm X$ and
 $\dd p(X) + p\operatorname{div}X$ are integrable.
 \begin{itemize}
-  \item With $f = p$ the proposition gives \emph{Stein's identity},
-                \[
-          \E_p\bigl[\inner{s_p}X + \operatorname{div}X\bigr] = 0 ,
-        \]
-        since $\dd p = p\,\dd\log p$ and $s_p$ is the vector that
+  \item We have $\dd p = p\,\dd\log p$, and $s_p$ is the vector that
         represents $\dd\log p$ for the standard inner product
         (\cref{gradient-hessian:def:gradient}), so
-        $\dd p(X) = p\,\inner{s_p}X$.
+        $\dd p(X) = p\,\inner{s_p}X$. With $f = p$ the proposition gives
+        \emph{Stein's identity}:
+        \[
+          \E_p\bigl[\inner{s_p}X + \operatorname{div}X\bigr] = 0 .
+        \]
   \item If $pX$ does not have compact support, apply the proposition to
         $f = \chi_Rp$, where $\chi_R(x) = \theta(\norm x^2/R^2)$ with the
         function $\theta$ of \cref{stokes:lem:step}: $\chi_R$ is smooth,
@@ -2066,22 +2990,29 @@ $\dd p(X) + p\operatorname{div}X$ are integrable.
         function whose mean under $p$ is known to be $0$, computed from
         the score alone: the normalizing constant of $p$ is not needed.
   \item \emph{Score matching.} To fit a model $s$ to the unknown score
-        one would minimize $\frac12\E_p\norm{s - s_p}^2$, which
-                contains $s_p$. Suppose that $\norm s^2$, $\norm{s_p}^2$ and
+        one would minimize $\frac12\E_p\bigl[\norm{s - s_p}^2\bigr]$, which
+        contains $s_p$. Suppose that $\norm s^2$, $\norm{s_p}^2$ and
         $\operatorname{div}s$ have finite means under $p$; then
         $\norm s$ and $\inner{s_p}s$ have finite means too, by the
-        Cauchy--Schwarz inequality, and $X = s$ is allowed. Expanding the square,
-        $\frac12\norm{s - s_p}^2 = \frac12\norm s^2 - \inner{s_p}s
-        + \frac12\norm{s_p}^2$, and the identity says
-        $\E_p\inner{s_p}s = -\E_p[\operatorname{div}s]$; so
+        Cauchy--Schwarz inequality, and $X = s$ is allowed. Expand the square:
         \[
-          \tfrac12\E_p\norm{s - s_p}^2
+          \tfrac12\norm{s - s_p}^2 = \tfrac12\norm s^2 - \inner{s_p}s
+          + \tfrac12\norm{s_p}^2 .
+        \]
+        The identity says that
+        $\E_p[\inner{s_p}s] = -\E_p[\operatorname{div}s]$; so
+        \[
+          \tfrac12\E_p\bigl[\norm{s - s_p}^2\bigr]
           = \E_p\bigl[\tfrac12\norm s^2 + \operatorname{div}s\bigr]
-          + \tfrac12\E_p\norm{s_p}^2 .
+          + \tfrac12\E_p\bigl[\norm{s_p}^2\bigr] .
         \]
         The last term does not depend on $s$, and the first is a mean
         over the data of quantities computed from the model.
-    \item Computed exactly by automatic differentiation, the divergence
+  \item \emph{A check on the line.} For the standard Gaussian density
+        $s_p(x) = -x$. For the model $s(x) = -bx$, the computable part is
+        $\E_p[\frac12b^2x^2 - b] = \frac12b^2 - b$. It is smallest for $b = 1$,
+        the true score, although the formula does not contain $s_p$.
+  \item Computed exactly by automatic differentiation, the divergence
         of a general network costs $n$ passes. It is replaced by
         the random estimate $u^\top Ju$, with $J$ the Jacobian matrix
         of $s$ and $u$ a standard Gaussian vector, whose mean is
@@ -2131,7 +3062,9 @@ $\dd(i_X\omega) + i_X\dd\omega$ announced in
 \cref{ch:differential-forms}, and for a density it gives the equation
 that governs continuous normalizing flows.
 
-\paragraph{Sources.} Loomis and Sternberg, \emph{Advanced Calculus},
+\paragraph{Sources.}
+\emph{Densities and Stokes' theorem.} Loomis and Sternberg, \emph{Advanced
+Calculus},
 build partitions of unity in \S10.2 (Theorem~2.1), define densities by
 the transition law \eqref{stokes:eq:density} and integrate them in
 \S10.3 (Definition~3.1, Theorem~3.1), and define the volume density of
@@ -2141,13 +3074,17 @@ manifold (Proposition~2.1) and integrates them (Theorem~2.1); \S11.4
 orients the boundary of a domain with regular boundary and proves
 Stokes' theorem for it (Theorem~4.1). Here the integral of a density
 is built as a measure, from a countable atlas, instead of a linear
-functional on densities of compact support. Hubbard and Hubbard
+functional on densities of compact support.
+
+Hubbard and Hubbard
 integrate forms over parametrized domains (Definition~6.2.1) and
 oriented manifolds (Definition~6.4.12), define orientation as a
 continuous choice of orientations of the tangent spaces
 (Definition~6.3.3), orient the boundary by an outward vector placed
 first (Definition~6.6.21), and prove the generalized Stokes theorem for
-pieces-with-boundary (Theorem~6.10.2). For manifolds with boundary in
+pieces-with-boundary (Theorem~6.10.2).
+
+For manifolds with boundary in
 the usual sense, J.~M.~Lee, \emph{Introduction to Smooth Manifolds},
 2nd ed., Springer, 2013, shows in Proposition~15.24 that every
 outward-pointing field along $\partial M$ gives the same orientation,
@@ -2156,14 +3093,16 @@ Stokes' theorem as Theorem~16.11, with the same readings as here: the
 right-hand side is the integral of $\iota^*\omega$, it is zero when the
 boundary is empty, and for $n = 1$ it is a finite sum. The reading of
 Stokes' theorem on a graph follows the standard language of chains and
-cochains. On
-Stein's identity and score matching: C.~Stein, A bound for the error in
+cochains.
+
+\emph{Stein's identity and score matching.} C.~Stein, A bound for the error in
 the normal approximation to the distribution of a sum of dependent
 random variables, \emph{Proc.\ Sixth Berkeley Symp.}, 1972;
 A.~Hyv\"arinen, Estimation of non-normalized statistical models by
 score matching, \emph{J.\ Mach.\ Learn.\ Res.}, 2005; Y.~Song et al.,
-Sliced score matching, UAI, 2019. On the sphere:
-T.~Davidson et al., Hyperspherical variational auto-encoders, UAI,
+Sliced score matching, UAI, 2019.
+
+\emph{The sphere.} T.~Davidson et al., Hyperspherical variational auto-encoders, UAI,
 2018.
 
 \paragraph{Notebook.} \notebook{24-stokes.ipynb} checks numerical
@@ -2209,6 +3148,9 @@ its south pole $(0, 0, -1)$.
   \item Deduce an atlas of two charts that defines an orientation of
         the sphere.
 \end{enumerate}
+\hint{for (1), compute $\norm{\varphi_N(x)}^2$ with
+$x_1^2 + x_2^2 = 1 - x_3^2$. For (2), compose one of the charts with a
+reflection of the plane.}
 \solutionlink{stokes:exr:1}
 \end{exercise}
 
@@ -2217,6 +3159,8 @@ Let $S$ be the graph $z = x^2 + y^2$ over the disc $x^2 + y^2 < 1$,
 oriented so that $(x, y)$ is a positive chart, and
 $\omega = z\,\dd x\wedge\dd y - x\,\dd y\wedge\dd z$. Compute
 $\int_S\omega$. What is the result for the other orientation?
+\hint{as in \cref{stokes:ex:saddle}, with $\psi(x, y) = (x, y, x^2 + y^2)$;
+then use polar coordinates.}
 \solutionlink{stokes:exr:2}
 \end{exercise}
 
@@ -2228,8 +3172,11 @@ $\int_S\omega$. What is the result for the other orientation?
         the segment from $(x_1, y_1)$ to $(x_2, y_2)$ is
         $\frac12(x_1y_2 - x_2y_1)$. Deduce a formula for the area of a
         polygon from its vertices, admitting
-        \cref{stokes:rem:corners}.
+        \cref{stokes:rem:corners}. Test the formula on the triangle with the
+        vertices $(0, 0)$, $(4, 0)$, $(1, 2)$.
 \end{enumerate}
+\hint{parametrize the ellipse by $(a\cos t, b\sin t)$, and the segment by
+$t\in[0, 1]$.}
 \solutionlink{stokes:exr:3}
 \end{exercise}
 
@@ -2245,6 +3192,7 @@ r\sin s\bigr)$:
   \item compute the integral of the function $h = z^2$ for the
         Riemannian volume.
 \end{enumerate}
+\hint{as in \cref{stokes:ex:volumes}~(2) and \cref{stokes:ex:mean}.}
 \solutionlink{stokes:exr:4}
 \end{exercise}
 
@@ -2253,6 +3201,8 @@ Let $R = [a, b]\times[c, d]$ and $\omega = P\,\dd x + Q\,\dd y$ smooth
 on a neighbourhood of $R$. Prove directly, with Fubini's theorem, that
 $\int_R\dd\omega$ is the sum of the integrals of $\omega$ along the
 four sides, traversed counterclockwise.
+\hint{$\dd\omega$ has two terms; integrate each of them first in the variable
+of its partial derivative.}
 \solutionlink{stokes:exr:5}
 \end{exercise}
 
@@ -2264,8 +3214,10 @@ $\sigma = i_E\,\mu$ as in \cref{stokes:ex:sphere}.
   \item Assume $0\notin\partial D$. Using
         \cref{differential-forms:exr:6}, show that
         $\int_{\partial D}\sigma/r^3$ is $4\pi$ if $0\in D$ and $0$
-        otherwise.
+        otherwise. Here $r$ is the distance to $0$.
 \end{enumerate}
+\hint{for (2), remove a small ball around $0$, as in
+\cref{stokes:ex:winding}.}
 \solutionlink{stokes:exr:6}
 \end{exercise}
 
@@ -2276,9 +3228,11 @@ $x\,\dd y - y\,\dd x$.
   \item Compute $\int_{S^1}\alpha$ for the two orientations of the
         circle, and $\int_{S^1}\abs\alpha$.
   \item Show that there is no function $f$ on the circle with
-        $\dd f = \alpha$, and no $1$-form $\eta$ on the circle with
-        $\int_{S^1}\eta\neq0$ that is exact.
+        $\dd f = \alpha$. More generally, show that a $1$-form $\eta$ on the
+        circle with $\int_{S^1}\eta\neq0$ is not exact.
 \end{enumerate}
+\hint{for (2), what does Stokes' theorem say on a manifold without
+boundary?}
 \solutionlink{stokes:exr:7}
 \end{exercise}
 
@@ -2292,6 +3246,8 @@ $\R^n$, with $\Sigma$ positive definite, and $X(x) = Ax$ for a matrix $A$.
         $\E_p\bigl[\frac12\norm s^2 + \operatorname{div}s\bigr]$ and
         show that it is smallest for $B = \Sigma^{-1}$.
 \end{enumerate}
+\hint{$\E[x^\top Cx] = \tr(C\Sigma)$ for a matrix $C$. For (2), expand
+$\tr\bigl((B - \Sigma^{-1})\,\Sigma\,(B - \Sigma^{-1})\bigr)$.}
 \solutionlink{stokes:exr:8}
 \end{exercise}
 
@@ -2304,8 +3260,12 @@ For the graph of \cref{stokes:fig:graph}:
         $\beta = (1, 2, 2, 3, 2)$, listed in the order
         $e_1,\dots,e_5$, are of the form $\dd f$, and find $f$ when
         they are;
-  \item compute $L$ and check that its rows sum to $0$.
+  \item compute the matrix of $L$ and check that its rows sum to $0$. Check
+        with it the value $\inner f{Lf} = 19$ found in the text for
+        $f = (1, 3, 0, 2)$.
 \end{enumerate}
+\hint{for (1), the two loops of the figure. For (2), the key idea of
+\cref{stokes:sec:graphs}: two cycles are enough.}
 \solutionlink{stokes:exr:9}
 \end{exercise}
 \end{notechapter}
