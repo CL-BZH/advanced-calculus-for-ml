@@ -92,7 +92,7 @@ book/
   essentials.tex      the Essentials (make essentials)
   essentials/         one file per chapter of the Essentials
   STYLE.md            environments, notation and writing conventions
-notebooks/            one notebook per chapter, and one on the conventions
+notebooks/            one notebook per chapter, and two across the chapters
 references/           the sources cited, with links and licences (no PDFs)
 study-notes/          companion notes on points of the book, with their PDFs
 ```
