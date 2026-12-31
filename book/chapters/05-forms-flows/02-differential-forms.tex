@@ -69,9 +69,9 @@ that the chart provides:
   \dd x_I = \dd x_{i_1}\wedge\dots\wedge\dd x_{i_k} ,
 \end{equation}
 the sum being over the increasing multi-indices of length $k$. In another
-chart $x'$ the components are
-$\omega'_J = \sum_I\omega_I\det\bigl[\partial x_{i_a}/\partial
-x'_{j_b}\bigr]$, by \cref{tangent-bundles:thm:change} and
+chart $\tilde x$ the components are
+$\tilde\omega_J = \sum_I\omega_I\det\bigl[\partial x_{i_a}/\partial
+\tilde x_{j_b}\bigr]$, by \cref{tangent-bundles:thm:change} and
 \cref{multilinear-algebra:prop:minors}: sums of products of smooth
 functions. So it is enough to check smoothness in the charts of one
 atlas.
@@ -132,8 +132,8 @@ $3$ & $g\,\dd x\wedge\dd y\wedge\dd z$ & $1$
 \end{tabular}
 \caption{Differential forms on $\R^3$. The numbers of components are the
 binomial coefficients $\binom3k$. Forms of degree $1$ and $2$ both have
-three components, and once the dot product is chosen both are replaced
-by vector fields (\cref{ch:vector-calculus}). They remain different
+three components, and once the dot product and the orientation are chosen
+both are replaced by vector fields (\cref{ch:vector-calculus}). They remain different
 objects: they pull back differently, and they are integrated over
 curves and over surfaces respectively.}
 \label{differential-forms:tab:degrees}
@@ -169,6 +169,9 @@ Let $F:M\to N$ be smooth and $\omega\in\Omega^k(N)$. The
 \]
 \end{definition}
 
+That $F^*\omega$ is smooth, as a form must be, is part (4) of the next
+proposition.
+
 At each point this is the pull-back of
 \cref{multilinear-algebra:def:pullback} by the linear map $DF(p)$. For a
 function, $F^*f = f\circ F$. For a covector field it is the pull-back of
@@ -183,8 +186,8 @@ Let $F:M\to N$ and $G:N\to P$ be smooth.
         $F^*(f\omega) = (f\circ F)\,F^*\omega$ for a function $f$.
   \item $(G\circ F)^* = F^*\circ G^*$.
   \item $F^*(\dd g) = \dd(g\circ F)$ for every function $g$ on $N$.
-  \item If $y$ is a chart of $N$ with domain $U'$ and
-        $F_i = y_i\circ F$, then on the open set $F^{-1}(U')$
+  \item If $y$ is a chart of $N$ with domain $\tilde U$ and
+        $F_i = y_i\circ F$, then on the open set $F^{-1}(\tilde U)$
         \[
           F^*\Bigl(\sum_I\omega_I\,\dd y_I\Bigr)
           = \sum_I(\omega_I\circ F)\;
@@ -200,15 +203,18 @@ Let $F:M\to N$ and $G:N\to P$ be smooth.
   \item \emph{Linearity and products.} At a point $p$, $F^*\omega(p)$ is
         the pull-back of the alternating form $\omega(F(p))$ by the
         linear map $DF(p)$. This pull-back is linear and commutes with
-        $\wedge$ (the rules after
-        \cref{multilinear-algebra:def:pullback}), so (1) holds at each
+        $\wedge$ (\cref{multilinear-algebra:prop:pullback}), so (1) holds at each
         point. A function $f$ is a $0$-form, with $F^*f = f\circ F$ and
         $f\wedge\omega = f\omega$, which gives the particular case.
   \item \emph{Composition.} At $p$, by the chain rule
         $D(G\circ F)(p) = DG(F(p))\circ DF(p)$ and the rule
-        $(AB)^* = B^*A^*$ for linear maps,
-        $(G\circ F)^*\omega(p) = DF(p)^*\,DG(F(p))^*\,\omega(G(F(p)))
-        = (F^*(G^*\omega))(p)$.
+        $(AB)^* = B^*A^*$ for linear maps
+        (\cref{multilinear-algebra:prop:pullback}),
+        \[
+          \bigl((G\circ F)^*\omega\bigr)(p)
+          = DF(p)^*\,DG(F(p))^*\,\omega\bigl(G(F(p))\bigr)
+          = \bigl(F^*(G^*\omega)\bigr)(p) .
+        \]
   \item \emph{Differentials.} (3) is \cref{tangent-bundles:prop:pullback}.
   \item \emph{The formula (4).} By (1), $F^*(\omega_I\,\dd y_{i_1}\wedge
         \dots\wedge\dd y_{i_k}) = (\omega_I\circ F)\,F^*\dd y_{i_1}\wedge
@@ -232,8 +238,8 @@ $x = r\cos\theta$ and $y = r\sin\theta$,
   \qquad
   F^*\dd y = \sin\theta\,\dd r + r\cos\theta\,\dd\theta ,
 \]
-whose components are the rows of the Jacobian matrix
-(\cref{tangent-bundles:ex:polar}).
+whose components are the entries of the first and of the second row of the
+Jacobian matrix (\cref{tangent-bundles:ex:polar}).
 
 \needspace{34\baselineskip}
 Since $\dd r\wedge\dd r = 0 = \dd\theta\wedge\dd\theta$ and
@@ -251,7 +257,7 @@ $\dd\theta\wedge\dd r = -\dd r\wedge\dd\theta$,
    - r\sin\theta\,(\cos\theta\,\dd r - r\sin\theta\,\dd\theta)
    = r^2\,\dd\theta .
 \end{align*}
-The factor $r$ of the first line is the Jacobian determinant of
+The factor $r$ in $r\,\dd r\wedge\dd\theta$ is the Jacobian determinant of
 \cref{change-of-variables:thm:polar}. It was produced by the algebra of
 the wedge product alone (\cref{differential-forms:fig:polar}).
 \par\smallskip\noindent\begin{minipage}{\linewidth}
@@ -306,8 +312,8 @@ this factor $r$.}
 
 \begin{theorem}[Pull-back in top degree]\label{differential-forms:thm:top}
 Let $M$ and $N$ have the same dimension $n$, with charts $x$ and $y$ of
-domains $U$ and $U'$, and let $F:M\to N$ be smooth, with
-$F_i = y_i\circ F$. Then on $U\cap F^{-1}(U')$
+domains $U$ and $\tilde U$, and let $F:M\to N$ be smooth, with
+$F_i = y_i\circ F$. Then on $U\cap F^{-1}(\tilde U)$
 \[
   F^*\bigl(g\,\dd y_1\wedge\dots\wedge\dd y_n\bigr)
   = (g\circ F)\,\det\Bigl[\frac{\partial F_i}{\partial x_j}\Bigr]\,
@@ -349,10 +355,10 @@ Compare with the change of variables theorem
 (\cref{change-of-variables:thm:cov}), where a density $g$ becomes
 $(g\circ F)\,\abs{\det DF}$. A form of top degree transforms with
 $\det DF$ itself, without the absolute value: it is a density that
-remembers orientation. When $F$ preserves orientation the two rules
+remembers orientation. When $\det DF > 0$ the two rules
 agree, and this is what will make the integral of an $n$-form over an
-oriented manifold independent of the chart. When $F$ reverses
-orientation the form changes sign, like $\int_a^b = -\int_b^a$.
+oriented manifold independent of the chart. When $\det DF < 0$ they differ
+by a sign, like $\int_b^a = -\int_a^b$.
 \end{keyidea}
 
 \paragraph{Restriction.} If $S$ is a submanifold of $M$, the inclusion
@@ -362,13 +368,14 @@ It is $0$ when $k > \dim S$. For instance, the unit circle is
 parametrized by $c(\theta) = F(1, \theta)$ and the restriction of
 $x\,\dd y - y\,\dd x$ to it reads $\dd\theta$ in this parameter, by
 \cref{differential-forms:ex:polar}. Two forms that differ on $M$ can
-have the same restriction to $S$: $r^2\,\dd\theta$ and $\dd\theta$ do on
-the circle $r = 1$.
+have the same restriction to $S$: on $M = \R^2\setminus\{0\}$, the forms
+$x\,\dd y - y\,\dd x$ and $(x\,\dd y - y\,\dd x)/(x^2 + y^2)$ do on the unit
+circle, where $x^2 + y^2 = 1$.
 
 \section{The exterior derivative}\label{differential-forms:sec:d}
 
 The differential sends functions to $1$-forms. It extends to forms of
-all degrees in one way only, once three rules are imposed. We first work
+all degrees in one way only, once a few rules are imposed. We first work
 in one chart, where the extension is given by a formula.
 
 \begin{lemma}[In one chart]\label{differential-forms:lem:chart}
@@ -388,8 +395,8 @@ These linear maps satisfy
   \item $\dd_x(\dd_x\omega) = 0$.
 \end{enumerate}
 Conversely, if linear maps $D:\Omega^k(U)\to\Omega^{k+1}(U)$, $k\geq0$,
-satisfy \textup{(a)}, \textup{(b)} and $D(Df) = 0$ for every function
-$f$, then $D = \dd_x$.
+satisfy \textup{(a)} and \textup{(b)} (with $D$ in place of $\dd_x$) and
+$D(Df) = 0$ for every function $f$, then $D = \dd_x$.
 \end{lemma}
 
 \begin{proof}
@@ -434,14 +441,14 @@ $\dd_x(\dd x_I) = \dd1\wedge\dd x_I = 0$. So by (b),
   = \dd_x(\dd f)\wedge\dd x_I - \dd f\wedge\dd_x(\dd x_I) = 0 .
 \]
 
-\emph{Uniqueness.} Let $D$ be as stated. Then $D(\dd x_i) = D(Dx_i) = 0$,
-and by induction on $k$ with (b),
+\emph{Uniqueness.} Let $D$ be as stated. Then $D(\dd x_i) = D(Dx_i) = 0$
+by (a), and $D1 = \dd1 = 0$. By induction on $k$ with (b),
 \[
   D(\dd x_{i_1}\wedge\dots\wedge\dd x_{i_k})
   = D(\dd x_{i_1})\wedge(\dd x_{i_2}\wedge\dots)
-  - \dd x_{i_1}\wedge D(\dd x_{i_2}\wedge\dots\wedge\dd x_{i_k}) = 0 .
+  - \dd x_{i_1}\wedge D(\dd x_{i_2}\wedge\dots\wedge\dd x_{i_k}) = 0 ,
 \]
-Hence $D(f\,\dd x_I) = Df\wedge\dd x_I + f\,D(\dd x_I)
+the second term being $0$ by the case $k - 1$. Hence $D(f\,\dd x_I) = Df\wedge\dd x_I + f\,D(\dd x_I)
 = \dd f\wedge\dd x_I$, by (b) with $k = 0$ and (a).
 \end{proof}
 
@@ -468,23 +475,27 @@ $\dd\omega$ is the \emph{exterior derivative} of $\omega$.
 \begin{proof}
 \emph{Existence.} For $\omega\in\Omega^k(M)$ and a chart $(U, x)$, put
 $\dd\omega = \dd_x(\omega|_U)$ on $U$. We must show that two charts
-$(U, x)$ and $(U', x')$ give the same form on $W = U\cap U'$. The
-restrictions of $x$ and $x'$ to $W$ are two charts of the manifold $W$,
+$(U, x)$ and $(\tilde U, \tilde x)$ give the same form on
+$W = U\cap\tilde U$. The restrictions of $x$ and $\tilde x$ to $W$ are two charts of the manifold $W$,
 and restricting commutes with \eqref{differential-forms:eq:d}, which
 involves only values near each point. By
 \cref{differential-forms:lem:chart}, the operators $\dd_x$ and
-$\dd_{x'}$ on the forms of $W$ both satisfy (a), (b) and (c); by its
-uniqueness part, applied to the chart $x$ and to $D = \dd_{x'}$, they
+$\dd_{\tilde x}$ on the forms of $W$ both satisfy (a), (b) and (c); by its
+uniqueness part, applied to the chart $x$ and to $D = \dd_{\tilde x}$, they
 are equal. So $\dd\omega$ is well defined on $M$, and smooth since it is
 in each chart. Properties (a), (b), (c) are equalities between forms;
 they can be checked on each chart domain, where they are those of
-$\dd_x$. Property (d) holds by construction.
+$\dd_x$. For property (d), let $W\subset M$ be open and $(U, x)$ a chart of
+$M$. Then $x$ restricted to $U\cap W$ is a chart of $W$, and in it both
+$(\dd\omega)|_W$ and $\dd(\omega|_W)$ are given by
+\eqref{differential-forms:eq:d}.
 
-\emph{Uniqueness.} Let $\dd'$ be another such family and $(U, x)$ a
-chart. On the manifold $U$, the maps $\dd'$ satisfy (a), (b), (c), so
-$\dd' = \dd_x$ there by the lemma. By (d),
-$(\dd'\omega)|_U = \dd'(\omega|_U) = \dd_x(\omega|_U)
-= (\dd\omega)|_U$.
+\emph{Uniqueness.} Let $D$ be another such family and $(U, x)$ a
+chart. On the manifold $U$, the maps $D$ satisfy (a), (b), (c), so
+$D = \dd_x$ there by the lemma. By (d),
+$(D\omega)|_U = D(\omega|_U) = \dd_x(\omega|_U)
+= (\dd\omega)|_U$. The domains of the charts cover $M$; therefore
+$D\omega = \dd\omega$.
 \end{proof}
 
 For a $1$-form $\alpha = \sum_i\alpha_i\,\dd x_i$, formula
@@ -498,7 +509,7 @@ Write $J = [\partial_j\alpha_i]$ for the Jacobian matrix of the
 components, the one automatic differentiation computes; the matrix
 $[\partial_i\alpha_j]$ above is its transpose. The components of
 $\dd\alpha$ are the entries of $J^\top - J$, that is, the entries of
-the antisymmetric part of $J$ up to the factor $-2$.
+the antisymmetric part $\frac12(J - J^\top)$ of $J$ multiplied by $-2$.
 
 \begin{example}[Forms on $\R^3$]\label{differential-forms:ex:r3}
 With the notation of \cref{differential-forms:tab:degrees},
@@ -541,16 +552,22 @@ For every smooth map $F:M\to N$ and every form $\omega$ on $N$,
 \end{theorem}
 
 \begin{proof}
-Let $(U', y)$ be a chart of $N$ and $W = F^{-1}(U')$, an open subset of
+Let $(\tilde U, y)$ be a chart of $N$ and $W = F^{-1}(\tilde U)$, an open subset of
 $M$. It is enough to prove the equality on $W$, since these sets cover
 $M$; and on $W$ both sides may be computed from the restrictions to $W$
-and $U'$, since $\dd$ is local (\cref{differential-forms:thm:d}~(d)) and
-$(F^*\omega)|_W = (F|_W)^*(\omega|_{U'})$, pull-backs being computed
-pointwise. On $U'$ write $\omega = \sum_I\omega_I\,\dd y_I$; on $W$,
+and $\tilde U$, since $\dd$ is local (\cref{differential-forms:thm:d}~(d)) and
+$(F^*\omega)|_W = (F|_W)^*(\omega|_{\tilde U})$, pull-backs being computed
+pointwise. On $\tilde U$ write $\omega = \sum_I\omega_I\,\dd y_I$; on $W$,
 $F^*\omega = \sum_I(\omega_I\circ F)\,\dd F_{i_1}\wedge\dots\wedge
-\dd F_{i_k}$ by \cref{differential-forms:prop:pullback}. As in the proof
-of \cref{differential-forms:lem:chart}, rules (b) and (c) give
-$\dd(\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k}) = 0$. Therefore
+\dd F_{i_k}$ by \cref{differential-forms:prop:pullback}.
+
+Since $\dd(\dd F_i) = 0$ by (c), rule (b) gives, by induction on $k$,
+\[
+  \dd(\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k})
+  = \dd(\dd F_{i_1})\wedge(\dd F_{i_2}\wedge\dots\wedge\dd F_{i_k})
+  - \dd F_{i_1}\wedge\dd(\dd F_{i_2}\wedge\dots\wedge\dd F_{i_k}) = 0 .
+\]
+Therefore, by (b) again,
 \[
   \dd(F^*\omega)
   = \sum_I\dd(\omega_I\circ F)\wedge\dd F_{i_1}\wedge\dots\wedge
@@ -559,7 +576,8 @@ $\dd(\dd F_{i_1}\wedge\dots\wedge\dd F_{i_k}) = 0$. Therefore
   = F^*\Bigl(\sum_I\dd\omega_I\wedge\dd y_I\Bigr) ,
 \]
 which is $F^*(\dd\omega)$. The middle equality is the chain rule
-$\dd(g\circ F) = F^*\dd g$, with (1) of
+$\dd(g\circ F) = F^*\dd g$, for $g = \omega_I$ and for $g = y_i$, with the
+product rule (1) of
 \cref{differential-forms:prop:pullback}; the last one is (1) again.
 \end{proof}
 
@@ -574,6 +592,8 @@ The two computations agree, as the theorem says they must; the second
 one did not need the Jacobian determinant.
 \end{example}
 
+In the diagram below, the two paths from $\Omega^k(N)$ to
+$\Omega^{k+1}(M)$ are the same map: this is the statement of the theorem.
 \begin{center}
 \begin{tikzcd}[column sep=large]
 \Omega^k(N) \arrow[r, "\dd"] \arrow[d, "F^*"']
@@ -594,19 +614,20 @@ alternating part.
 \begin{remark}[What cannot be differentiated]
 \label{differential-forms:rem:symmetric}
 Let $\alpha$ be a covector field with components $\alpha_i$ in a chart
-$x$ and $\alpha'_a = \sum_i\alpha_i\,\partial x_i/\partial x'_a$ in a
-chart $x'$ (\cref{tangent-bundles:thm:change}). Differentiating,
+$x$ and $\tilde\alpha_a = \sum_i\alpha_i\,\partial x_i/\partial\tilde x_a$ in
+a chart $\tilde x$ (\cref{tangent-bundles:thm:change}). Differentiating,
 \[
-  \frac{\partial\alpha'_a}{\partial x'_b}
+  \frac{\partial\tilde\alpha_a}{\partial\tilde x_b}
   = \sum_{i,j}\frac{\partial\alpha_i}{\partial x_j}\,
-    \frac{\partial x_j}{\partial x'_b}\,
-    \frac{\partial x_i}{\partial x'_a}
-  + \sum_i\alpha_i\,\frac{\partial^2x_i}{\partial x'_b\,\partial x'_a} .
+    \frac{\partial x_j}{\partial\tilde x_b}\,
+    \frac{\partial x_i}{\partial\tilde x_a}
+  + \sum_i\alpha_i\,
+    \frac{\partial^2x_i}{\partial\tilde x_b\,\partial\tilde x_a} .
 \]
 Without the last term, the array $[\partial_j\alpha_i]$ would change
 like the array of a bilinear form. The last term is symmetric in
 $(a, b)$: it disappears from the antisymmetric part, which is therefore
-a tensor, $\dd\alpha$, and it spoils the symmetric part. So the
+a tensor (it is $-\frac12\,\dd\alpha$), and it spoils the symmetric part. So the
 ``derivative of a covector field'' is not a tensor, but its
 antisymmetric part is. The last term also vanishes at a point where
 $\alpha = 0$: this is why the Hessian of a function is a bilinear form
@@ -623,8 +644,8 @@ On an open subset $U$ of the affine space $\Aff$, a $k$-form is a map
 $\omega:U\to\Lambda^kV^*$ into a fixed vector space, and it has a
 differential in the sense of \cref{ch:differential}:
 $D\omega(p)v\in\Lambda^kV^*$ is the rate of change of $\omega$ at $p$ in
-the direction $v$. The exterior derivative is the alternating part of
-this differential. To state this we need a formula for the product of a
+the direction $v$. The exterior derivative is obtained by making this
+differential alternating in its $k + 1$ vectors. To state this we need a formula for the product of a
 covector and a form, which will also be used in
 \cref{differential-forms:sec:closed}.
 
@@ -686,7 +707,7 @@ In particular, for a $1$-form,
 \begin{proof}
 Both sides are linear in $\omega$, so in affine coordinates it is enough
 to take $\omega = f\,\dd x_I$, where $\dd x_I$ is a constant element of
-$\Lambda^kV^*$. Then $D\omega(p)v = (\dd f(p)v)\,\dd x_I$, and the
+$\Lambda^kV^*$. Then $D\omega(p)v = \dd f(p)(v)\,\dd x_I$, and the
 right-hand side is
 $\sum_j(-1)^j\,\dd f(p)(v_j)\,\dd x_I(v_0,\dots,\widehat{v_j},\dots,v_k)
 = (\dd f(p)\wedge\dd x_I)(v_0,\dots,v_k)$ by
@@ -709,7 +730,8 @@ is the second differential of $f$, which is symmetric: again
 $\dd(\dd f) = 0$.
 
 The formula also explains what $\dd\omega$ measures. Define the integral
-of a $1$-form along the segment from $a$ to $a + w$ by
+of a $1$-form $\omega$ on $U$ along the segment from $a$ to $a + w$, when
+this segment lies in $U$, by
 \[
   \int_{[a,\,a+w]}\omega = \int_0^1\omega(a + tw)(w)\,\dd t ,
 \]
@@ -838,18 +860,18 @@ $h^2\,\dd\omega(p)(u, v)$.}
 \end{figure}
 
 \begin{intuition}
-The value of $\dd\omega$ on a small parallelogram is the integral of
-$\omega$ over its boundary
+The value of $\dd\omega$ on a small parallelogram is, up to a smaller error,
+the integral of $\omega$ over its boundary
 (\cref{differential-forms:fig:circulation}). For a function $f$, this is
 $\dd f(p)(hu)\approx f(p + hu) - f(p)$: the ``integral'' of $f$ over the
 two endpoints of a segment, with signs. For a $1$-form it is the
 proposition. In every degree, the value of $\dd\omega$ on a small
-$(k + 1)$-dimensional parallelepiped is the integral of $\omega$ over
-its $2(k + 1)$ faces, suitably oriented; Hubbard and Hubbard take this
-as the definition of $\dd$. Adding over the small pieces of a large
+$(k + 1)$-dimensional parallelepiped is, up to a smaller error, the integral
+of $\omega$ over its $2(k + 1)$ faces, suitably oriented; Hubbard and Hubbard
+take the corresponding limit as the definition of $\dd$. Adding over the small pieces of a large
 domain, the interior faces cancel in pairs and only the boundary
 remains: this is Stokes' theorem (\cref{ch:stokes}). And
-$\dd\circ\dd = 0$ because a boundary has no boundary.
+$\dd\circ\dd = 0$ corresponds to the fact that a boundary has no boundary.
 \end{intuition}
 
 \section{Closed and exact forms}\label{differential-forms:sec:closed}
@@ -860,9 +882,10 @@ is a differential has $\dd$ equal to $0$; the question is whether the
 converse holds.
 
 \begin{definition}[Closed, exact]\label{differential-forms:def:closed}
-A form $\omega$ is \emph{closed} if $\dd\omega = 0$. It is \emph{exact}
-if $\omega = \dd\eta$ for some form $\eta$, called a \emph{potential} of
-$\omega$.
+A form $\omega$ is \emph{closed} if $\dd\omega = 0$. A form $\omega$ of
+degree $k\geq1$ is \emph{exact}
+if $\omega = \dd\eta$ for some form $\eta$ of degree $k - 1$, called a
+\emph{potential} of $\omega$.
 \end{definition}
 
 Every exact form is closed, since $\dd\circ\dd = 0$. For a $1$-form
@@ -887,12 +910,14 @@ $\dd\omega = (\partial_x\omega_y - \partial_y\omega_x)\,\dd x\wedge\dd y$.
 It is closed: by the quotient rule,
 $\partial_x(x/r^2) = (r^2 - 2x^2)/r^4 = (y^2 - x^2)/r^4$ and
 $\partial_y(-y/r^2) = -(r^2 - 2y^2)/r^4 = (y^2 - x^2)/r^4$, the same
-function. It is
-locally exact, in three steps.
+function.
+
+Every point of $M$ has an open neighbourhood on which $\omega$ is exact. We
+show it in three steps.
 \begin{enumerate}
   \item By \cref{differential-forms:ex:polar}, its pull-back by the
-        polar map $P(r, \theta) = (r\cos\theta, r\sin\theta)$ is
-        $\dd\theta$.
+        polar map $P(r, \theta) = (r\cos\theta, r\sin\theta)$, $r > 0$, is
+        $r^{-2}\cdot r^2\,\dd\theta = \dd\theta$.
   \item $P$ is a diffeomorphism from $(0, \infty)\times(-\pi, \pi)$
         onto the plane without the closed half-line
         $\{(x, 0) : x\leq0\}$ (\cref{change-of-variables:sec:polar}).
@@ -912,9 +937,10 @@ locally exact, in three steps.
         half-line from
         $0$, and on any open half-plane bounded by a line through $0$
         (which lies in such a set), $\omega = \dd(\Theta\circ\rho^{-1})$
-        for a suitable rotation $\rho$.
+        for a suitable rotation $\rho$: apply $(\rho^{-1})^*$ to
+        $\omega = \dd\Theta$ and use $(\rho^{-1})^*\omega = \omega$.
 \end{enumerate}
-But it is not exact on $M$. If $\omega = \dd f$ with $f$
+But $\omega$ is not exact on $M$. If $\omega = \dd f$ with $f$
 smooth on $M$, pull back by $c(t) = (\cos t, \sin t)$: by
 \cref{differential-forms:prop:pullback},
 $c^*\omega = \dd(f\circ c) = (f\circ c)'(t)\,\dd t$, whereas the
@@ -965,8 +991,9 @@ $f(c(2\pi)) - f(c(0)) = 2\pi$, although $c(2\pi) = c(0)$
 \end{tikzpicture}
 \caption{The angle form on the punctured plane. Left: $\omega$ drawn as
 arrows, the vectors on which it is largest for a given Euclidean
-length; they shrink like $1/r$. The circulation around a loop that
-encloses the hole is $2\pi$; around a loop that does not, it is $0$.
+length; they shrink like $1/r$. The circulation around the blue loop,
+which turns once around the hole, counterclockwise, is $2\pi$; around the
+red loop, which does not enclose the hole, it is $0$.
 Right: on the plane without a half-line, $\omega = \dd\theta$, with
 level lines of $\theta$ drawn. The potential $\theta$ cannot be
 continued across the cut, where it jumps by $2\pi$.}
@@ -978,7 +1005,8 @@ Checking $\dd\omega = 0$ is a computation at each point. Finding $\eta$
 with $\dd\eta = \omega$ is a problem on the whole domain, and the
 answer can be no for a reason that no point sees: a hole. The symmetry
 of the Jacobian matrix proves that a $1$-form is \emph{locally} a
-differential, and nothing more.
+differential; whether it is one on the whole domain depends on the domain
+and on the form.
 \end{pitfall}
 
 \Needspace{32\baselineskip}
@@ -1082,39 +1110,43 @@ alternating. With $w = v$ this gives $i_vi_v = -i_vi_v$, so $i_vi_v = 0$.
 \emph{Step 2: (1) when $\omega$ is a covector.} Linearity: $i_v(\omega
 + c\eta)(v_2, \dots) = (\omega + c\eta)(v, v_2, \dots) = (i_v\omega +
 c\,i_v\eta)(v_2, \dots)$. Take
-a covector $\phi$ and a $k$-form $\eta$. In
+a covector $\phi$ and an $l$-form $\eta$. If $l = 0$, $\eta$ is a number,
+$i_v\eta = 0$ and $i_v(\phi\wedge\eta) = \phi(v)\,\eta$, as claimed. Let
+$l\geq1$. In
 \cref{differential-forms:lem:covector} with $v_0 = v$, the term $j = 0$
-is $\phi(v)\,\eta(v_1,\dots,v_k)$. For $j\geq1$ the vector $v$ stays in
+is $\phi(v)\,\eta(v_1,\dots,v_l)$. For $j\geq1$ the vector $v$ stays in
 the first slot of $\eta$, so the term is
 \[
-  (-1)^j\,\phi(v_j)\,\eta(v, v_1,\dots,\widehat{v_j},\dots,v_k)
-  = -(-1)^{j-1}\,\phi(v_j)\,(i_v\eta)(v_1,\dots,\widehat{v_j},\dots,v_k) .
+  (-1)^j\,\phi(v_j)\,\eta(v, v_1,\dots,\widehat{v_j},\dots,v_l)
+  = -(-1)^{j-1}\,\phi(v_j)\,(i_v\eta)(v_1,\dots,\widehat{v_j},\dots,v_l) .
 \]
-The same lemma applied to $\phi$ and the $(k - 1)$-form $i_v\eta$, with
-the vectors $v_1, \dots, v_k$ (so that $v_j$ is in position $j - 1$
+The same lemma applied to $\phi$ and the $(l - 1)$-form $i_v\eta$, with
+the vectors $v_1, \dots, v_l$ (so that $v_j$ is in position $j - 1$
 counted from $0$ and carries the sign $(-1)^{j-1}$), says that
 \[
-  \sum_{j=1}^k(-1)^{j-1}\phi(v_j)\,(i_v\eta)(v_1,\dots,\widehat{v_j},
-  \dots,v_k) = (\phi\wedge i_v\eta)(v_1,\dots,v_k) .
+  \sum_{j=1}^l(-1)^{j-1}\phi(v_j)\,(i_v\eta)(v_1,\dots,\widehat{v_j},
+  \dots,v_l) = (\phi\wedge i_v\eta)(v_1,\dots,v_l) .
 \]
 So the terms
-$j\geq1$ add up to $-(\phi\wedge i_v\eta)(v_1,\dots,v_k)$, and
+$j\geq1$ add up to $-(\phi\wedge i_v\eta)(v_1,\dots,v_l)$, and
 \[
   i_v(\phi\wedge\eta) = \phi(v)\,\eta - \phi\wedge i_v\eta ,
 \]
-which is (1) for $k = 1$, since $i_v\phi = \phi(v)$.
+which is (1) for $\omega = \phi$, of degree $k = 1$, since
+$i_v\phi = \phi(v)$.
 
-\emph{Step 3: (1) in general, by induction on $k$.} Suppose (1) holds
-for forms $\omega'$ of degree $k - 1$, and let $\omega =
-\phi\wedge\omega'$. Applying step~2 to $\phi$ and $\omega'\wedge\eta$,
+\emph{Step 3: (1) in general, by induction on $k$.} For $k = 0$, $\omega$ is
+a number, $i_v\omega = 0$, and (1) is the linearity of $i_v$. Suppose (1)
+holds for forms $\psi$ of degree $k - 1$, and let $\omega =
+\phi\wedge\psi$. Applying step~2 to $\phi$ and $\psi\wedge\eta$,
 then the induction hypothesis,
 \begin{align*}
-  i_v(\phi\wedge\omega'\wedge\eta)
-  &= \phi(v)\,\omega'\wedge\eta
-     - \phi\wedge\bigl(i_v\omega'\wedge\eta
-     + (-1)^{k-1}\omega'\wedge i_v\eta\bigr) \\
-  &= \bigl(\phi(v)\,\omega' - \phi\wedge i_v\omega'\bigr)\wedge\eta
-     + (-1)^k\,\phi\wedge\omega'\wedge i_v\eta
+  i_v(\phi\wedge\psi\wedge\eta)
+  &= \phi(v)\,\psi\wedge\eta
+     - \phi\wedge\bigl(i_v\psi\wedge\eta
+     + (-1)^{k-1}\psi\wedge i_v\eta\bigr) \\
+  &= \bigl(\phi(v)\,\psi - \phi\wedge i_v\psi\bigr)\wedge\eta
+     + (-1)^k\,\phi\wedge\psi\wedge i_v\eta
    = i_v\omega\wedge\eta + (-1)^k\,\omega\wedge i_v\eta .
 \end{align*}
 Every $k$-form is a sum of such products
@@ -1303,9 +1335,10 @@ identified when they differ by an exact one, is the \emph{de Rham
 cohomology} $H^k(M)$. The Poincar\'e lemma says that $H^k(U) = 0$ for
 $k\geq1$ when $U$ is star-shaped, and
 \cref{differential-forms:ex:angle} that $H^1(\R^2\setminus\{0\})\neq0$.
-These spaces depend only on the shape of $M$: by naturality, a
+Two diffeomorphic manifolds have isomorphic spaces $H^k$: by naturality, the
+pull-back by a
 diffeomorphism carries closed forms to closed forms and exact ones to
-exact ones. They are the beginning of the use of forms to study the
+exact ones, and so does the pull-back by its inverse. These spaces are the beginning of the use of forms to study the
 shape of spaces, which this book does not pursue.
 \end{remark}
 
@@ -1315,14 +1348,15 @@ shape of spaces, which this book does not pursue.
 Gradient descent follows the differential of a function. Many
 algorithms of machine learning follow a field of covectors that is not
 given as a differential: the players of a game each differentiate their
-own loss; a network is trained to output a score. Whether such a field
-is exact decides whether the tools of optimization apply, and the
+own loss; a network is trained to output a score. The results on gradient
+descent of \cref{ch:gradient-hessian} apply to such a field only if it is the
+differential of some function, and the
 exterior derivative is the test.
 
 \begin{mlthread}[Machine learning: games]
 Two players control $x\in\R^m$ and $y\in\R^n$. The first wants to
 decrease $f(x, y)$ by moving $x$, the second to decrease $g(x, y)$ by
-moving $y$. Simultaneous gradient descent follows the covector field
+moving $y$, where $f$ and $g$ are smooth. Simultaneous gradient descent follows the covector field
 \[
   \xi = \sum_i\frac{\partial f}{\partial x_i}\,\dd x_i
       + \sum_j\frac{\partial g}{\partial y_j}\,\dd y_j ,
@@ -1345,29 +1379,22 @@ and $\partial_{x_i}\partial_{y_j}g\,\dd x_i\wedge\dd y_j$ from the second.
         $h(x, y) = h(x, 0) + \bigl(h(0, y) - h(0, 0)\bigr)$; then
         $\xi$ is the differential of a
         single function on $\R^{m+n}$
-        (\cref{differential-forms:cor:potential}), and the game is
-        ordinary minimization in disguise.
-  \item In a zero-sum game, $g = -f$, as for a generative adversarial
-        network, $\dd\xi = -2\sum_{i,j}\partial_{x_i}\partial_{y_j}f\,
-        \dd x_i\wedge\dd y_j$. It vanishes only if the players do not
-        interact. No loss is being minimized.
+        (\cref{differential-forms:cor:potential}), and simultaneous
+        gradient descent, with one step size for both players, is ordinary
+        gradient descent on this function.
+  \item In a zero-sum game, $g = -f$, as in the minimax form of a generative
+        adversarial network,
+        $\dd\xi = -2\sum_{i,j}\partial_{x_i}\partial_{y_j}f\,
+        \dd x_i\wedge\dd y_j$. It vanishes only if $f$ is a function of $x$
+        plus a function of $y$, that is, if the players do not
+        interact. If they do, $\xi$ is not the differential of any loss.
   \item For $f = xy = -g$ on $\R^2$, $\xi = y\,\dd x - x\,\dd y$ and
         $\dd\xi = -2\,\dd x\wedge\dd y$. With the dot product, the
         update is $(x, y)\leftarrow(x - \eta y,\ y + \eta x)$: a
         rotation followed by a dilation of ratio $\sqrt{1 + \eta^2}$.
-        The iterates spiral away from the equilibrium $(0, 0)$ for
-        every step size (\cref{differential-forms:fig:game}).
-  \item The Jacobian matrix of the components of $\xi$ is the sum of a
-        symmetric and an antisymmetric matrix. The antisymmetric part
-        holds the components of $\dd\xi$, up to the factor
-        $-\frac12$: it has a meaning in every chart, and it is the
-        part that rotates. The symmetric part has a meaning at the
-        equilibria, where $\xi = 0$, and only there
-        (\cref{differential-forms:rem:symmetric}). Several methods for
-        games correct the update with a term built from the
-        antisymmetric part: the symplectic gradient adjustment of
-        Balduzzi et al. adds $\lambda A^\top\xi$, where $A$ is that
-        part.
+        From any other starting point, the iterates spiral away from the
+        equilibrium $(0, 0)$ for
+        every step size $\eta > 0$ (\cref{differential-forms:fig:game}).
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.92]
@@ -1426,23 +1453,34 @@ multiplies the distance to the equilibrium by
 $\sqrt{1 + \eta^2}\approx1.077$.}
 \label{differential-forms:fig:game}
 \end{minipage}
+  \item The Jacobian matrix of the components of $\xi$ is the sum of a
+        symmetric and an antisymmetric matrix. The antisymmetric part
+        is $-\frac12$ times the array of the components of $\dd\xi$: it is a
+        tensor, in every chart, and with the dot product it is the
+        part that rotates. The symmetric part is a tensor under all changes
+        of chart only at the points where $\xi = 0$, the equilibria
+        (\cref{differential-forms:rem:symmetric}). Several methods for
+        games correct the update with a term built from the
+        antisymmetric part: the symplectic gradient adjustment of
+        Balduzzi et al. adds $\lambda A^\top\xi$ to the column $\xi$ of
+        components, where $A$ is that part.
 \end{itemize}
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: is a learned score a gradient?]
-The score of a density $p$ on $\R^n$ is the covector field
-$\dd(\ln p)$, which is exact. Score-based generative models train a
+The score of a smooth positive density $p$ on $\R^n$ is the covector field
+$\dd(\log p)$, which is exact. Score-based generative models train a
 network $s_\theta:\R^n\to\R^n$ to approximate its components, and then
 use $s_\theta$ in a sampler as if it were a score.
 \begin{itemize}
-  \item A network with $n$ free outputs is a general $1$-form
+  \item A smooth network with $n$ outputs defines the $1$-form
         $\alpha = \sum_i(s_\theta)_i\,\dd x_i$. Since $\R^n$ is
         star-shaped, $\alpha$ is the differential of some function, an
         energy up to sign, if and only if $\dd\alpha = 0$: the Jacobian
         matrix $J$ of $s_\theta$ is symmetric at every point. Nothing in
-        the architecture enforces this.
+        the usual architectures enforces this.
   \item To enforce it, parametrize the potential by a scalar network
-        and differentiate it. The price is one backward pass per
+        and differentiate it. The price is one additional backward pass per
         evaluation of the score.
   \item To measure the defect without forming $J$: by
         \cref{differential-forms:thm:affine},
@@ -1455,27 +1493,29 @@ use $s_\theta$ in a sampler as if it were a score.
 \end{mlthread}
 
 \begin{mlthread}[Machine learning: attributions along a path]\pagelabel{differential-forms:box:attributions}
-To explain a prediction $F(x)$ relative to a baseline input $x'$,
+Let $F:\R^n\to\R$ be smooth.
+To explain a prediction $F(x)$ relative to a baseline input $b$,
 \emph{integrated gradients} attribute to the feature $i$ the number
 \[
-  A_i = (x_i - x'_i)\int_0^1\partial_iF\bigl(x' + t(x - x')\bigr)\,
+  A_i = (x_i - b_i)\int_0^1\partial_iF\bigl(b + t(x - b)\bigr)\,
   \dd t .
 \]
 \begin{itemize}
   \item The sum $\sum_iA_i$ is $K(\dd F)(x)$ in the notation of
-        \eqref{differential-forms:eq:homotopy}, with $p_0 = x'$: the
+        \eqref{differential-forms:eq:homotopy}, with $p_0 = b$: the
         integral of the exact form $\dd F$ along the segment. By
         \cref{differential-forms:cor:potential}, $K(\dd F)$ differs
-        from $F$ by a constant and vanishes at $x'$, so the sum equals
-        $F(x) - F(x')$. The same value comes out along any path from
-        $x'$ to $x$, by \cref{stokes:thm:stokes} in dimension $1$.
+        from $F$ by a constant and vanishes at $b$, so the sum equals
+        $F(x) - F(b)$. The same value comes out along any path from
+        $b$ to $x$, by \cref{stokes:thm:stokes} in dimension $1$.
         This is the ``completeness'' property of the method.
   \item Each $A_i$ is the integral along the segment of the form
         $\partial_iF\,\dd x_i$, which is not closed in general. So the
-        individual attributions depend on the path chosen between $x'$
+        individual attributions depend on the path chosen between $b$
         and $x$, and on the coordinates: they do not pass the basis
-        test of \cref{duality:sec:basis-test}. For $F = x_1x_2$ and
-        $x' = 0$, the segment gives $A = (\frac12x_1x_2, \frac12x_1x_2)$
+        test of \cref{duality:sec:basis-test}
+        (\cref{differential-forms:exr:10}). For $F(x) = x_1x_2$ and
+        $b = 0$, the segment gives $A = (\frac12x_1x_2, \frac12x_1x_2)$
         and the path along the first axis, then parallel to the second,
         gives $(0, x_1x_2)$.
 \end{itemize}
@@ -1487,12 +1527,14 @@ $p\,\dd x_1\wedge\dots\wedge\dd x_n$. Its pull-back by a diffeomorphism
 $g$ is $(p\circ g)\,\det Dg\;\dd z_1\wedge\dots\wedge\dd z_n$
 (\cref{differential-forms:thm:top}): the change of variables for
 densities of \cref{change-of-variables:thm:pushforward}, up to the
-sign of $\det Dg$. For the layers of a normalizing flow that sign is
-positive, by the way they are built: a coupling layer has a triangular
+sign of $\det Dg$. For two usual kinds of layers of a normalizing flow that
+sign is positive: a coupling layer has a triangular
 Jacobian matrix with positive diagonal, and the time-$t$ map of a flow
 is joined to the identity by diffeomorphisms
-(\cref{ch:odes-flows}), along which the determinant never vanishes. So
-forms and densities agree. \Cref{ch:stokes} separates the two notions on
+(\cref{ch:odes-flows}), along which the determinant is continuous and never
+vanishes. For these layers
+forms and densities agree; a layer that exchanges two coordinates has
+$\det Dg = -1$, and there the density keeps the absolute value. \Cref{ch:stokes} separates the two notions on
 manifolds, where a density can always be integrated and a form only
 after an orientation is chosen.
 \end{mlthread}
@@ -1534,11 +1576,12 @@ identity $\varphi = \dd(c\varphi) + c(\dd\varphi)$ for their cone
 operator $c$ (Theorem~6.13.12), the counterpart of the operator $K$
 here. J.~J.~Callahan, \emph{Advanced Calculus: A Geometric View},
 Springer, 2010, builds forms in three variables in \S10.3 and proves
-two statements this chapter states in weaker form: his Theorem~11.15 is
-\cref{differential-forms:prop:circulation} for an arbitrary family of
-surfaces shrinking to a point in a fixed plane, the circulation divided
-by the area tending to $\inner{\operatorname{curl}F}n$ with the
-orientation convention written out; and his Theorem~11.18 builds the
+two related statements. His Theorem~11.15 is
+\cref{differential-forms:prop:circulation} in $\R^3$, for pieces of any
+shape of a fixed plane that contain a given point and shrink to it:
+the circulation divided
+by the area tends to $\inner{\operatorname{curl}F}n$, with the
+orientation convention written out. His Theorem~11.18 builds the
 potential of a closed $1$-form on a rectangle by integrating along one
 axis and then parallel to the other, which is the comparison path of
 the box \emph{Machine learning: attributions along a path}
@@ -1572,17 +1615,18 @@ with PyTorch in \notebook{23-differential-forms.ipynb}.
         rule and has square zero. In a chart,
         $\dd(f\,\dd x_I) = \dd f\wedge\dd x_I$. It commutes with every
         pull-back.
-  \item In an affine space, $\dd\omega$ is the alternating part of the
-        differential $D\omega$. For a $1$-form it is the circulation
-        around a small parallelogram, per unit of the parallelogram.
+  \item In an affine space, $\dd\omega$ is, up to the factor $k + 1$, the
+        alternating part of the differential $D\omega$. For a $1$-form, the
+        circulation around the parallelogram on $hu$ and $hv$ at $p$ is
+        $h^2\,\dd\omega(p)(u, v) + o(h^2)$.
   \item Closed means $\dd\omega = 0$, exact means $\omega = \dd\eta$.
         Exact forms are closed. On a star-shaped domain closed forms
         are exact, with the explicit potential $K\omega$; on a domain
-        with a hole they need not be.
+        with a hole they need not be: the angle form is not.
   \item A field of updates is the differential of a loss, locally, if
         and only if the Jacobian matrix of its components is
-        symmetric. Zero-sum games and unconstrained score networks
-        fail this test.
+        symmetric. Zero-sum games in which the players interact fail this
+        test, and unconstrained score networks fail it in general.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1711,18 +1755,19 @@ respectively, with $\epsilon\geq0$.
           \norm{(I - \eta A)z}^2
           = \bigl((1 - \eta\epsilon)^2 + \eta^2\bigr)\norm z^2 ,
         \]
-        and find the step sizes for which the iterates converge to $0$.
+        and find the step sizes $\eta > 0$ for which the iterates converge to
+        $0$ from every starting point.
   \item What happens when $\epsilon = 0$?
 \end{enumerate}
 \solutionlink{differential-forms:exr:9}
 \end{exercise}
 
 \begin{exercise}\label{differential-forms:exr:10}
-Let $F:\R^n\to\R$ be smooth, $x'\in\R^n$ a baseline and $A_i$ the
+Let $F:\R^n\to\R$ be smooth, $b\in\R^n$ a baseline and $A_i$ the
 integrated gradients of \cref{differential-forms:sec:ml}.
 \begin{enumerate}
-  \item Prove that $\sum_iA_i = F(x) - F(x')$.
-  \item For $F = x_1x_2$ and $x' = 0$, compute $A$ along the segment,
+  \item Prove that $\sum_iA_i = F(x) - F(b)$.
+  \item For $F(x) = x_1x_2$ and $b = 0$, compute $A$ along the segment,
         and along the path that goes from $0$ to $(x_1, 0)$ and then to
         $(x_1, x_2)$.
   \item Let $u_1 = x_1 + x_2$ and $u_2 = x_1 - x_2$. Compute the
