@@ -110,19 +110,18 @@ make clean
 
 ## Notebooks
 
-Each chapter has a companion notebook that checks its numerical claims
-with assertions. They run on a CPU in a few seconds.
+Each chapter, and each of Appendices A and B, has a companion notebook that
+recomputes numerical claims of its text, with assertions. They run on a CPU,
+most of them in less than a minute.
 
 Two further notebooks belong to no chapter. `conventions-and-identities.ipynb`
-checks the conventions and identities the proofs rest on — the action of a
-permutation on a multilinear form, the normalization of the wedge product,
-the change of basis of components, the Hodge star, the signs in Theorem 23.14
-and in Cartan's formula, and a few identities used in passing. It is the only
-notebook that uses SymPy. `statements.ipynb` takes sixty-three theorems,
-re-implements each one from its statement alone, and looks for a
-counterexample on random instances: a wrong constant, a reversed inequality
-or a rate that is too strong would fail there, even though a proof cannot be
-checked this way.
+computes with the conventions and identities that the proofs use — the action
+of a permutation on a multilinear form, the normalization of the wedge
+product, the change of basis of components, the Hodge star, the signs in
+Theorem 23.16 and in Cartan's formula, and a few identities used in passing.
+It is the only notebook that uses SymPy. `statements.ipynb` takes 63
+statements of the book, most of them theorems, and computes what each one says
+on random instances, which illustrate the statements and do not prove them.
 
 ```sh
 pip install -r notebooks/requirements.txt
