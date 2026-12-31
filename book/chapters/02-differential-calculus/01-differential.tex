@@ -34,9 +34,9 @@ determinant of a matrix. Unless stated otherwise, all spaces are
 finite-dimensional.}
 \end{chapterintro}
 
+\Needspace{31\baselineskip}
 \section{Tangent maps}\label{differential:sec:tangent}
 
-\Needspace{27\baselineskip}
 Let $f:\R\to\R$ be differentiable at $a$. The definition of $f'(a)$ can be
 rewritten without a quotient:
 \[
@@ -103,8 +103,8 @@ whereas $r(h) = 2h$ and $r(h) = \abs h$ are not: their quotients by
 $\abs h$ have absolute value $2$ and $1$, which do not tend to $0$. In
 finite dimension the property does not depend on the norms of $V$ and $W$,
 because any two norms are equivalent (\cref{norms-banach:thm:equivalence}):
-replacing a norm by an equivalent one multiplies $\varepsilon$ by a
-constant.
+replacing a norm by an equivalent one multiplies $\varepsilon$ and
+$\delta$ by constants.
 
 \begin{lemma}[Rules for little-$o$]\label{differential:lem:little-o}
 \begin{enumerate}
@@ -168,8 +168,11 @@ gives $(L_1 - L_2)(h) = r_2(h) - r_1(h) = o(h)$, and $L_1 = L_2$ by
 \begin{keyidea}
 The affine map $x\mapsto f(a) + Df(a)(x - a)$ is the \emph{tangent affine
 map} of $f$ at $a$: the only affine map whose difference with $f$ is
-$o(x - a)$. The differential is its linear part
-(\cref{affine-spaces:def:map}). Differential calculus replaces a map,
+$o(x - a)$. Indeed such a map has the value $f(a)$ at $a$, because
+$r(0) = 0$, and its linear part is $Df(a)$ by
+\cref{differential:prop:unique}.
+
+Differential calculus replaces a map,
 near a point, by an affine map, and affine maps are the subject of
 \cref{ch:affine-spaces}.
 \end{keyidea}
@@ -255,7 +258,7 @@ For $h = (0.1, 0.1)$, $f(a + h) = (1.7047, 1.2263)$ and
 $f(a) + Df(a)h = (1.7187, 1.2232)$: the remainder has norm $0.0143$, about
 $10\%$ of $\norm h = 0.141$. For $h = (0.01, 0.01)$ the remainder has norm
 $0.000142$, about $1\%$ of $\norm h$: dividing $h$ by $10$ divides the
-remainder by $100$. \Cref{differential:fig:polar} shows what the
+remainder by about $100$. \Cref{differential:fig:polar} shows what the
 tangent affine map does to a small rectangle.
 \end{example}
 
@@ -301,8 +304,11 @@ the agreement relative to its size.}
 In a normed space of infinite dimension the definition is the same, and
 the requirement that $L$ be bounded matters
 (\cref{norms-banach:ex:unbounded}). The differential is then called the
-\emph{Fr\'echet derivative}, and in the calculus of variations the
-\emph{first variation}. Its existence may depend on the norm.
+\emph{Fr\'echet derivative}. (In the calculus of variations, the
+\emph{first variation} is the linear form $h\mapsto Df(a)h$, often under the
+weaker assumption that only the directional derivatives of
+\cref{differential:def:directional} exist.) The existence of the
+differential may depend on the norm.
 \end{remark}
 
 \section{Velocities and directional derivatives}
@@ -424,12 +430,18 @@ at two different points are two different vector spaces
 
 \begin{mlthread}[Machine learning: why momentum is allowed]
 Optimizers with momentum add update directions computed at different
-points of parameter space, and Adam averages their squares. This is
+points of parameter space. This is
 legitimate because parameter space is affine: a displacement computed at
 the point $a_k$ and one computed at $a_{k+1}$ belong to the same vector
-space $V$. On a manifold the two would live in different tangent spaces,
+space $V$. The differentials of the loss at the two points belong to the same
+space $V^*$, and can be averaged for the same reason. On a manifold the two
+displacements would live in different tangent spaces,
 and a rule for transporting one to the other would be needed
 (\cref{ch:riemannian-optimization}).
+
+Adam also averages the squares of the components of the gradient. That
+operation is not one of $V$ or of $V^*$: it depends on the basis
+(\cref{duality:sec:basis-test}).
 \end{mlthread}
 
 \begin{pitfall}[Directional derivatives are not enough]
@@ -480,14 +492,14 @@ $-y$ in the formula), as close to the origin as one likes.
 
 Choose a frame of $\Aff$ (an origin and a basis $(e_1,\dots,e_n)$ of $V$,
 \cref{affine-spaces:def:frame}) and a frame of $\Bff$ with basis
-$(e'_1,\dots,e'_m)$. A point $a$ has coordinates $x = (x_1,\dots,x_n)\in\R^n$,
+$(g_1,\dots,g_m)$. A point $a$ has coordinates $x = (x_1,\dots,x_n)\in\R^n$,
 and $f$ is represented by a map $F$ from an open set of $\R^n$ to $\R^m$:
 the coordinates of $f(a)$ are $F(x) = (F_1(x),\dots,F_m(x))$.
 
 \begin{definition}[Partial derivatives]\label{differential:def:partial}
 The $j$th \emph{partial derivative} of $f$ at $a$ is its derivative along
-the $j$th basis vector, $\partial_jf(a) = D_{e_j}f(a)\in W$. For a map
-$F$ of $\R^n$ into $\R$, $\partial_jF(x)$, also written $\partial
+the $j$th basis vector, $\partial_jf(a) = D_{e_j}f(a)\in W$, when it exists.
+For a real function $F$ on an open set of $\R^n$, $\partial_jF(x)$, also written $\partial
 F/\partial x_j$, is the derivative of $F$ as a function of its $j$th
 argument, the others being fixed.
 \end{definition}
@@ -502,12 +514,12 @@ $\partial_jF_1(x),\dots,\partial_jF_m(x)$ do: the coordinates of a limit
 are the limits of the coordinates, since the coordinate maps are linear,
 hence continuous (\cref{norms-banach:cor:finite}), and conversely a
 vector whose coordinates converge converges, since
-$w = \sum_iw_ie'_i$ is a continuous function of its coordinates.
+$w = \sum_iw_ig_i$ is a continuous function of its coordinates.
 
 \begin{theorem}[Jacobian matrix]\label{differential:thm:jacobian}
 The map $f$ is differentiable at $a$ if and only if $F$ is differentiable
 at $x$. In that case all partial derivatives exist, and the matrix of
-$Df(a)$ in the bases $(e_j)$ and $(e'_i)$ is the \emph{Jacobian matrix}
+$Df(a)$ in the bases $(e_j)$ and $(g_i)$ is the \emph{Jacobian matrix}
 \[
   J = \begin{bmatrix}
     \partial_1F_1(x) & \cdots & \partial_nF_1(x)\\
@@ -541,8 +553,9 @@ differential of the $i$th component function $F_i$
 In \cref{differential:ex:polar} the columns are
 those of the vectors $(\cos\theta, \sin\theta)$ and
 $(-\rho\sin\theta, \rho\cos\theta)$, the velocities of the image point when $\rho$ alone, or $\theta$ alone,
-increases at unit speed; they are the sides of the red parallelogram of
-\cref{differential:fig:polar}, scaled by the sides of the rectangle.
+increases at unit speed. Multiplied by the side lengths $0.6$ and $0.4$ of the
+rectangle, these vectors are the sides of the red parallelogram of
+\cref{differential:fig:polar}.
 
 \begin{corollary}[Change of frames]\label{differential:cor:change}
 If the bases are changed with matrices $P$ in $V$ and $Q$ in $W$, the
@@ -557,7 +570,7 @@ origins.
 
 \begin{pitfall}[A partial derivative depends on all the coordinates]\pagelabel{differential:box:partial}
 The notation $\partial f/\partial x_1$ suggests that this number depends
-only on the function $x_1$. It depends on the vector $e_1$, that is, on
+only on the functions $f$ and $x_1$. It depends on the vector $e_1$, that is, on
 what is held fixed: on the \emph{other} coordinates. On $\R^2$ let
 $f = x_1x_2$ and take the new coordinates $u_1 = x_1$,
 $u_2 = x_1 + x_2$. Then $f = u_1(u_2 - u_1)$ and
@@ -567,7 +580,7 @@ $u_2 = x_1 + x_2$. Then $f = u_1(u_2 - u_1)$ and
   \frac{\partial f}{\partial x_1} = x_2 ,
 \]
 although $u_1$ and $x_1$ are the same function. Moving with $u_2$ fixed
-means moving along $e'_1 = e_1 - e_2$, not along $e_1$
+means moving along $\tilde e_1 = e_1 - e_2$, not along $e_1$
 (\cref{differential:exr:4}). The directional derivative $D_vf(a)$ has no
 such ambiguity.
 \end{pitfall}
@@ -585,7 +598,7 @@ continuous at $x$, then $F$ is differentiable at $x$.
 \begin{proof}
 \emph{Step 1: one coordinate at a time.} By
 \cref{differential:prop:first}(4) it is enough to treat each component:
-let $m = 1$. Use the norm $\norm\cdot_\infty$ and let $h$ be small enough
+let $m = 1$. Use the norm $\norm\cdot_\infty$ and let $h\neq0$ be small enough
 for the ball $B(x, 2\norm h_\infty)$ to lie in the neighbourhood. Go from
 $x$ to $x + h$ by changing one coordinate at a time: put
 $h^{(j)} = (h_1,\dots,h_j, 0,\dots,0)$, so that $h^{(0)} = 0$ and
@@ -599,7 +612,9 @@ the ball where the partial derivatives exist,
   F(x + h^{(j)}) - F(x + h^{(j-1)}) = h_j\,\partial_jF(\xi_j)
 \]
 for some point $\xi_j$ on the segment between $x + h^{(j-1)}$ and
-$x + h^{(j)}$; in particular $\norm{\xi_j - x}_\infty\leq\norm h_\infty$.
+$x + h^{(j)}$ (if $h_j = 0$, both sides are $0$ for
+$\xi_j = x + h^{(j)}$); in particular
+$\norm{\xi_j - x}_\infty\leq\norm h_\infty$.
 
 \emph{Step 2: the remainder.} Summing over $j$,
 \[
@@ -614,7 +629,7 @@ there is $\delta > 0$ such that, for all $j$,
   \abs{\partial_jF(\xi) - \partial_jF(x)}\leq\varepsilon
   \qquad\text{when } \norm{\xi - x}_\infty < \delta .
 \]
-Let $\norm h_\infty < \delta$. Each point $\xi_j$ of Step~1 satisfies
+Let $\norm h_\infty < \delta$, with $h$ small enough for Step~1. Each point $\xi_j$ of Step~1 satisfies
 $\norm{\xi_j - x}_\infty\leq\norm h_\infty < \delta$, and
 $\abs{h_j}\leq\norm h_\infty$, so the right-hand side of Step~2 is
 bounded:
@@ -639,6 +654,12 @@ dropped: the function of \cref{differential:exr:3} has partial
 derivatives everywhere (off the origin by one-variable calculus, as a
 quotient of polynomials with non-zero denominator; at the origin by the
 exercise, with $v = e_1$ and $v = e_2$) and is not differentiable at the origin.
+
+The condition is sufficient, not necessary. On $\R$, let
+$f(x) = x^2\sin(1/x)$ for $x\neq0$ and $f(0) = 0$. Since
+$\abs{f(h)}\leq h^2$, $f$ is differentiable at $0$ with $f'(0) = 0$. But
+$f'(x) = 2x\sin(1/x) - \cos(1/x)$ for $x\neq0$ has no limit as $x\to0$: the
+derivative exists everywhere and is not continuous at $0$.
 \end{example}
 
 \begin{definition}[Continuously differentiable]\label{differential:def:c1}
@@ -714,10 +735,10 @@ $\dd f = \frac{\partial f}{\partial x_1}\dd x_1 + \dots
 + \frac{\partial f}{\partial x_n}\dd x_n$
 is therefore an identity between linear forms, with nothing infinitesimal
 in it: it is the expansion of the covector $\dd f(a)$ in the dual basis.
-The geometric picture of a covector (\cref{ch:duality}) applies: the level
-sets of $\dd f(a)$ are parallel hyperplanes, and they are the level sets
-of the tangent affine function of $f$ at $a$
-(\cref{differential:fig:covector}).
+The geometric picture of a covector (\cref{ch:duality}) applies. If
+$\dd f(a)\neq0$, the level sets of $\dd f(a)$ are parallel hyperplanes of
+$V$. Carried to $\Aff$ by $v\mapsto a + v$, they are the level sets of the
+tangent affine function of $f$ at $a$ (\cref{differential:fig:covector}).
 
 \begin{figure}[ht]
 \centering
@@ -746,9 +767,10 @@ of the tangent affine function of $f$ at $a$
 \end{tikzpicture}
 \caption{Level curves of a function $f$ (blue) and of its tangent affine
 function at $a$ (red, dashed): the latter are the level sets of the
-covector $\dd f(a)$, drawn for the same equally spaced values. Near $a$
-the two families agree. The number $\dd f(a)(h)$ counts, with sign, the
-dashed lines crossed by $h$: two here. No right angle is used in this
+covector $\dd f(a)$, drawn from $a$, for the same equally spaced values. Near
+$a$ the two families agree to first order. The number $\dd f(a)(h)$ is the
+spacing of the values times the number of steps, counted with sign, that $h$
+makes from one dashed line to the next: two steps here. No right angle is used in this
 picture: the covector is defined before any inner product is chosen.}
 \label{differential:fig:covector}
 \end{figure}
@@ -814,9 +836,9 @@ $\Gamma = \{(x, f(x)) : x\in U\}$ in the product $\Aff\times\Bff$, an
 affine space with direction $V\times W$.
 
 \begin{proposition}[Tangent to a graph]\label{differential:prop:graph}
-Let $f$ be differentiable at $a$ and $p = (a, f(a))$. The velocities at
-$p$ of the differentiable curves through $p$ that lie in $\Gamma$ are
-exactly the vectors of
+Let $f$ be differentiable at $a$ and $p = (a, f(a))$. Consider the curves in
+$\Gamma$ that pass through $p$ at the time $0$ and are differentiable at that
+time. Their velocities at the time $0$ are exactly the vectors of
 \[
   T_p\Gamma = \{(v, Df(a)v) : v\in V\}\subset V\times W ,
 \]
@@ -827,8 +849,10 @@ the graph of the linear map $Df(a)$.
 A curve in $\Gamma$ through $p$ is $t\mapsto(c(t), f(c(t)))$ with
 $c(0) = a$. If it is differentiable at $0$, so is its first component $c$
 (\cref{differential:prop:first}), and with $v = c'(0)$ its velocity is
-$(v, Df(a)v)$ by \cref{differential:thm:velocity}. Conversely
-$c(t) = a + tv$ gives the velocity $(v, Df(a)v)$.
+$(v, Df(a)v)$ by \cref{differential:thm:velocity}. Conversely, for $v\in V$,
+the curve $t\mapsto(a + tv, f(a + tv))$, defined for small $\abs t$, is
+differentiable at $0$ with the velocity $(v, Df(a)v)$. (It need not be
+differentiable at other times, since $f$ is differentiable at $a$ only.)
 \end{proof}
 
 \Needspace{26\baselineskip}
@@ -877,7 +901,7 @@ of matrices this is much simpler than writing a Jacobian matrix with
 $n^2$ rows and columns.
 
 \begin{proposition}[Bilinear maps]\label{differential:prop:bilinear}
-Let $B:V_1\times V_2\to W$ be bilinear. There is a constant $C$ such that
+Let $B:V_1\times V_2\to W$ be bilinear. There is a constant $C > 0$ such that
 $\norm{B(h, k)}\leq C\norm h\norm k$, and $B$ is differentiable, with
 \[
   DB(a, b)(h, k) = B(h, b) + B(a, k) .
@@ -893,7 +917,7 @@ In bases $(e_i)$ and $(f_j)$, $B(h, k) = \sum_{i,j}h_ik_jB(e_i, f_j)$, so
 and the bound follows by equivalence of norms
 (\cref{norms-banach:thm:equivalence}): if
 $\norm h_\infty\leq c_1\norm h$ and $\norm k_\infty\leq c_2\norm k$, take
-$C = c_1c_2\sum_{i,j}\norm{B(e_i, f_j)}$. By bilinearity,
+$C = 1 + c_1c_2\sum_{i,j}\norm{B(e_i, f_j)}$. By bilinearity,
 \[
   B(a + h, b + k) = B(a, b) + B(h, b) + B(a, k) + B(h, k) .
 \]
@@ -922,7 +946,7 @@ $Dq(x)h = B(h, x) + B(x, h)$.
 \begin{proof}
 By bilinearity, $q(x + h) = B(x + h, x + h) = q(x) + B(h, x) + B(x, h) +
 B(h, h)$. The map $h\mapsto B(h, x) + B(x, h)$ is linear. The remainder
-$B(h, h)$ is $o(h)$: by \cref{differential:prop:bilinear} there is $C$
+$B(h, h)$ is $o(h)$: by \cref{differential:prop:bilinear} there is $C > 0$
 with $\norm{B(h, k)}\leq C\norm h\norm k$, so $\norm{B(h, h)}\leq
 C\norm h^2$, which is at most $\varepsilon\norm h$ when $\norm h\leq
 \varepsilon/C$.
@@ -937,11 +961,11 @@ C\norm h^2$, which is at most $\varepsilon\norm h$ when $\norm h\leq
         with
         $b(u, v) = \inner u{Sv}$
         (\cref{spectral-svd:prop:form-operator}),
-        $\dd q(x) = \inner{Sx}\cdot = R_V(Sx)$: this is the linear part
-        used for the quadratic loss in \cref{ch:spectral-svd}.
-  \item For the squared norm of an inner product, $\norm x^2 = B(x, x)$
-        with $B(u, v) = \inner uv$, so
-        $\dd(\norm x^2)(h) = \inner hx + \inner xh = 2\inner xh$.
+        $\dd q(x) = \inner{Sx}\cdot = R_V(Sx)$: this is the covector
+        found for the quadratic loss in \cref{ch:spectral-svd}.
+  \item For the squared norm of an inner product,
+        $N(x) = \norm x^2 = B(x, x)$ with $B(u, v) = \inner uv$, so
+        $\dd N(x)(h) = \inner hx + \inner xh = 2\inner xh$.
   \item On the space of $n\times n$ matrices, by the corollary with the
         product of \cref{differential:ex:bilinear} as $B$, the square
         $S(A) = A^2$ has
@@ -972,20 +996,21 @@ V$, taking $v = (\id - T)^{-1}w$ in the inequality gives $\norm w\geq(1 -
 For $T = \begin{bsmallmatrix}0 & 0.5\\ 0 & 0\end{bsmallmatrix}$ with the
 Euclidean norm, $\norm{T(v_1, v_2)} = 0.5\abs{v_2}\leq0.5\norm v$ with
 equality at $v = (0, 1)$, so $\norm T = 0.5$. One checks that
-$(\id - T)\begin{bsmallmatrix}1 & 0.5\\ 0 & 1\end{bsmallmatrix} = I$, so
-$M = (\id - T)^{-1} = \begin{bsmallmatrix}1 & 0.5\\ 0 & 1
+$(I - T)\begin{bsmallmatrix}1 & 0.5\\ 0 & 1\end{bsmallmatrix} = I$, so
+$M = (I - T)^{-1} = \begin{bsmallmatrix}1 & 0.5\\ 0 & 1
 \end{bsmallmatrix}$. Its norm is the square root of the largest
 eigenvalue of
 $M^\top M = \begin{bsmallmatrix}1 & 0.5\\ 0.5 & 1.25\end{bsmallmatrix}$
 (\cref{spectral-svd:cor:svd}); the eigenvalues are
 $\frac12\bigl(2.25\pm\sqrt{2.25^2 - 4}\bigr)$, the larger one is $1.640$,
 and $\norm M = \sqrt{1.640} = 1.28\leq1/(1 - 0.5) = 2$. Without
-$\norm T < 1$ the conclusion can fail: $T = \id$ has $\norm T = 1$ and
-$\id - T = 0$ is not invertible.
+$\norm T < 1$ the conclusion can fail: $T = I$ has $\norm T = 1$ and
+$I - T = 0$ is not invertible.
 \end{example}
 
 \begin{proposition}[The inverse]\label{differential:prop:inverse}
-The set $GL(V)$ of invertible operators is open in $L(V, V)$, and the map
+Let $V\neq\{0\}$. The set $GL(V)$ of invertible operators is open in
+$L(V, V)$, and the map
 $\iota(A) = A^{-1}$ is differentiable on it, with
 \[
   D\iota(A)H = -A^{-1}HA^{-1} .
@@ -1044,7 +1069,9 @@ $\dd(\log\det)(A)(H) = \tr(A^{-1}H)$.
 
 \begin{proof}
 The determinant is a polynomial in the entries, so it is of class $C^1$
-(\cref{differential:cor:c1}). \emph{At the identity.} In the expansion
+(\cref{differential:cor:c1}).
+
+\emph{At the identity.} In the expansion
 \[
   \det(I + H)
   = \sum_\sigma\mathrm{sign}(\sigma)\prod_i(\delta_{i\sigma(i)}
@@ -1059,8 +1086,10 @@ whose monomials have degree at least $2$. With $m = \max_{ij}\abs{H_{ij}}$,
 a monomial of degree $d\geq2$ is at most $m^d\leq m^2$ in absolute value
 when $m\leq1$; so, with $C$ the sum of the absolute values of the
 coefficients of $\rho$, $\abs{\rho(H)}\leq Cm^2$, and $m$ is at most a
-constant times $\norm H$ (\cref{norms-banach:thm:equivalence}). \emph{At $A$.}
-By multiplicativity,
+constant times $\norm H$ (\cref{norms-banach:thm:equivalence}): so
+$\rho(H) = o(H)$.
+
+\emph{At $A$.} By multiplicativity,
 \[
   \det(A + H) = \det(A)\det(I + A^{-1}H)
   = \det(A)\bigl(1 + \tr(A^{-1}H) + \rho(A^{-1}H)\bigr) ,
@@ -1070,7 +1099,9 @@ $\norm{A^{-1}H}\leq\norm{A^{-1}}\norm H$. So
 \[
   \det(A + H) = \det A + \det(A)\tr(A^{-1}H) + o(H) ,
 \]
-which is the formula. \emph{Logarithm.} If $\det A > 0$, then
+which is the formula.
+
+\emph{Logarithm.} If $\det A > 0$, then
 $\det(A + H) > 0$ for small $H$, since $\det$ is continuous (it is
 differentiable), and
 \[
@@ -1079,11 +1110,11 @@ differentiable), and
 \]
 Here $u = \det(A + H)/\det A - 1$, by the expansion of $\det(A + H)$
 above. The logarithm has derivative $1$ at $1$, so
-$\log(1 + u) = u + \sigma(u)$ with $\sigma(u) = o(u)$. Moreover
+$\log(1 + u) = u + r(u)$ with $r(u) = o(u)$. Moreover
 $\abs u\leq c\norm H$ for some constant $c$ and all small $H$ (the first
 term of $u$ is linear in $H$, the second is $o(H)$). Given
-$\varepsilon > 0$, $\abs{\sigma(u)}\leq\varepsilon\abs u
-\leq\varepsilon c\norm H$ for $H$ small enough: $\sigma(u) = o(H)$.
+$\varepsilon > 0$, $\abs{r(u)}\leq\varepsilon\abs u
+\leq\varepsilon c\norm H$ for $H$ small enough: $r(u) = o(H)$.
 Therefore $\log\det(A + H) - \log\det A = \tr(A^{-1}H) + o(H)$.
 \end{proof}
 
@@ -1119,12 +1150,12 @@ of storing a covector as a vector, here as everywhere else
         of both, by \cref{differential:prop:bilinear},
         $(H, \beta, \xi)\mapsto Hx + W\xi + \beta$.
   \item \emph{Activation} applied to each coordinate,
-        $\sigma(x)_i = s(x_i)$ with $s$ of class $C^1$:
-        $D\sigma(x) = \diag\bigl(s'(x_1),\dots,s'(x_n)\bigr)$ by
+        $\sigma(x)_i = s(x_i)$ with $s$ of class $C^1$: the matrix of
+        $D\sigma(x)$ is $\diag\bigl(s'(x_1),\dots,s'(x_n)\bigr)$ by
         \cref{differential:cor:c1,differential:thm:jacobian}. For the
         ReLU, $s(t) = \max(t, 0)$ is
         not differentiable at $0$, so $\sigma$ is not differentiable at
-        the points having a zero coordinate. Libraries return $0$ there:
+        the points having a zero coordinate. PyTorch returns $0$ there:
         a convention, not a derivative.
   \item \emph{Softmax} $p(z)_i = e^{z_i}/S$ with $S = \sum_ke^{z_k}$.
         By the rule for a quotient, with $\partial_je^{z_i} =
@@ -1135,9 +1166,11 @@ of storing a covector as a vector, here as everywhere else
         \]
         so
         \[
-          Dp(z) = \diag(p) - pp^\top .
+          [Dp(z)] = \diag(p) - pp^\top ,
         \]
-        It sends the vector $(1,\dots,1)$ to $0$, because adding the same
+        where $p$ stands for the column of the numbers $p_i$. The
+        differential $Dp(z)$ sends the vector $(1,\dots,1)$ to $0$, because
+        adding the same
         constant to all logits does not change $p$, and its image lies in
         the hyperplane $\sum_ih_i = 0$, the direction of the simplex
         (\cref{affine-spaces:ex:simplex}).
@@ -1148,7 +1181,8 @@ of storing a covector as a vector, here as everywhere else
         differential has the row $[\dd\ell(z)] = [p - e_y]^\top$, where
         $e_y$ is the one-hot vector of the label. It is a covector on the
         space of logits. Its entries are those of the difference $p - y$
-        of \cref{affine-spaces:ex:simplex}; that they sum to zero says
+        of \cref{affine-spaces:ex:simplex}, where $y$ is the one-hot vector
+        itself; that they sum to zero says
         that this covector vanishes on $(1,\dots,1)$.
 \end{itemize}
 \end{mlthread}
@@ -1164,13 +1198,18 @@ at $\theta_0$ of $\theta\mapsto f(\theta, x)$ is
 \]
 It is affine in the parameters, though not in the input: a linear model
 on the features $x\mapsto D_\theta f(\theta_0, x)$, a row of $\dim T$
-numbers for a scalar output. By definition
-$f - f_{\mathrm{lin}} = o(\theta - \theta_0)$. Very wide networks trained
-by gradient descent stay close enough to $\theta_0$ for the linearized
-model to describe them (Jacot, Gabriel and Hongler, 2018; Lee et al.,
-2019). The kernel of that theory,
-$K(x, x') = D_\theta f(\theta_0, x)\,\adj{D_\theta f(\theta_0, x')}$,
-uses an adjoint, hence an inner product on $T$: the dot product of the
+numbers for a scalar output. If $\theta\mapsto f(\theta, x)$ is
+differentiable at $\theta_0$, then
+$f(\theta, x) - f_{\mathrm{lin}}(\theta, x) = o(\theta - \theta_0)$ for this
+fixed $x$, by definition.
+
+Very wide networks, with the scaling of the weights and the small learning
+rates studied in (Jacot, Gabriel and Hongler, 2018; Lee et al., 2019), stay
+close enough to $\theta_0$ during gradient descent for the linearized
+model to describe them. With another scaling this can fail. The kernel of that
+theory,
+$K(x, z) = D_\theta f(\theta_0, x)\,\adj{D_\theta f(\theta_0, z)}$ for two
+inputs $x$ and $z$, uses an adjoint, hence an inner product on $T$: the dot product of the
 coordinates in which the parameters happen to be stored.
 \end{mlthread}
 
@@ -1180,14 +1219,15 @@ quotient $\bigl(f(a + tv) - f(a)\bigr)/t$ for small $t$. This is the
 standard test of a hand-written derivative, and the notebook uses it
 throughout. The step $t$ cannot be taken arbitrarily small. For a
 function with a bounded second derivative along the line, the quotient
-differs from $Df(a)v$ by a term of order $t$; and the two values of $f$
-are computed with a relative error of about $\eta = 10^{-16}$ in double
+differs from $Df(a)v$ by a term of order $t$; and the two values of $f$,
+if they are of order $1$,
+are computed with an error of about $\eta = 10^{-16}$ in double
 precision, so their difference, divided by $t$, carries an error of order
 $\eta/t$. The sum $t + \eta/t$ is smallest for $t = \sqrt\eta$: the best
 accuracy of this quotient is about $10^{-8}$, reached near
 $t = 10^{-8}$. The symmetric quotient
-$\bigl(f(a + tv) - f(a - tv)\bigr)/2t$ does better, its first error
-being of order $t^2$.
+$\bigl(f(a + tv) - f(a - tv)\bigr)/2t$ does better: its first error is of
+order $t^2$ when the third derivative along the line is bounded.
 
 \section{Where the chapter leads}\label{differential:sec:outlook}
 
@@ -1252,13 +1292,15 @@ with PyTorch in \notebook{06-differential.ipynb}.
         continuity of the partial derivatives does.
   \item For a scalar function, $\dd f(a)$ is a covector with components
         $\partial_if(a)$, and $\dd f(a) = \sum_i\partial_if(a)\,\dd x_i$.
-        It vanishes at local extrema.
+        It vanishes at the local extrema of a differentiable function on an
+        open set.
   \item The tangent space of a graph is a vector subspace; the tangent
         flat is the affine subspace through the point with that
         direction.
   \item Coordinate-free computations: $DB(a, b)(h, k) = B(h, b) + B(a, k)$
-        for bilinear $B$; $D(A^{-1})H = -A^{-1}HA^{-1}$;
-        $\dd(\det)(A)H = \det(A)\tr(A^{-1}H)$.
+        for bilinear $B$; $D\iota(A)H = -A^{-1}HA^{-1}$ for the inverse
+        $\iota(A) = A^{-1}$; $\dd(\det)(A)(H) = \det(A)\tr(A^{-1}H)$ for
+        invertible $A$.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1317,7 +1359,7 @@ results by computing $(A + tH)^{-1}$ and $\det(A + tH)$ explicitly.
 \end{exercise}
 
 \begin{exercise}\label{differential:exr:7}
-For the logits $z = (0, 0, \ln2)$, compute the softmax $p(z)$, the matrix
+For the logits $z = (0, 0, \log2)$, compute the softmax $p(z)$, the matrix
 of $Dp(z)$, and the row $[\dd\ell(z)]$ of the cross-entropy for the label
 $y = 3$. Check that $Dp(z)$ sends $(1, 1, 1)$ to $0$ and that the entries
 of each of its columns sum to $0$.
