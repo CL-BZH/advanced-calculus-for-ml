@@ -15,11 +15,12 @@ approximations, principal components and classical scaling.}
 Let $V$ be a real vector space of dimension $n$. The quadratic form of a
 symmetric bilinear form $b$ is $q(v)=b(v,v)$
 (\bk{spectral-svd:def:quadratic}). In a suitable basis
-$q=x_1^2+\dots+x_p^2-x_{p+1}^2-\dots-x_{p+m}^2$
-(\bk{spectral-svd:thm:diagonal}); $(p,m)$ is the signature and $p+m$ the rank.
-The form is positive definite if $p=n$, positive semidefinite if $m=0$,
-negative definite if $m=n$, negative semidefinite if $p=0$, indefinite if
-$p,m>0$, non-degenerate if $p+m=n$.
+$q=x_1^2+\dots+x_{n_+}^2-x_{n_++1}^2-\dots-x_{n_++n_-}^2$
+(\bk{spectral-svd:thm:diagonal}); $(n_+,n_-)$ is the signature and
+$n_++n_-$ the rank.
+The form is positive definite if $n_+=n$, positive semidefinite if
+$n_-=0$, negative definite if $n_-=n$, negative semidefinite if $n_+=0$,
+indefinite if $n_+,n_->0$, non-degenerate if $n_++n_-=n$.
 
 In terms of values (\bk{spectral-svd:prop:signs}): positive definite means
 $q(v)>0$ for all $v\ne0$, positive semidefinite $q(v)\ge0$ for all $v$, and
@@ -35,10 +36,10 @@ invertible.
 
 \begin{essthm}[3]{Sylvester's law of inertia}{spectral-svd:thm:sylvester}
 For a quadratic form on a finite-dimensional real vector space, the numbers
-$p$ and $m$ of plus and minus signs in a diagonal form
-(\bk{spectral-svd:thm:diagonal}) do not depend on the basis: $p$ is the largest
-dimension of a subspace on
-which $q$ is positive definite, and $m$ the largest on which it is
+$n_+$ and $n_-$ of plus and minus signs in a diagonal form
+(\bk{spectral-svd:thm:diagonal}) do not depend on the basis: $n_+$ is the
+largest dimension of a subspace on
+which $q$ is positive definite, and $n_-$ the largest on which it is
 negative definite.
 \end{essthm}
 
@@ -90,26 +91,26 @@ norm is $\norm S=\max(\abs{\lambda_1},\abs{\lambda_n})$
 
 \begin{essthm}[3]{Convergence rate on a quadratic}{spectral-svd:thm:gd}
 On a finite-dimensional Euclidean affine space, let
-$L(a)=\frac12\inner{a-a^*}{S(a-a^*)}$ (plus a constant) with $S$
+$L(a)=\frac12\inner{a-a_\star}{S(a-a_\star)}$ (plus a constant) with $S$
 self-adjoint, eigenvalues $\lambda_1\ge\dots\ge\lambda_n>0$, and let
-$a_{k+1}=a_k-\eta S(a_k-a^*)$ be gradient descent for this inner product.
-Then $\epsilon_k=a_k-a^*$ satisfies $\epsilon_k=(\id-\eta S)^k\epsilon_0$
-and $\norm{\epsilon_k}\le r(\eta)^k\norm{\epsilon_0}$, with
-$r(\eta)=\max(\abs{1-\eta\lambda_1},\abs{1-\eta\lambda_n})$, an equality for
-all $k$ for a suitable $\epsilon_0\ne0$.
+$a_{k+1}=a_k-\eta S(a_k-a_\star)$ be gradient descent for this inner product.
+Then $\epsilon_k=a_k-a_\star$ satisfies $\epsilon_k=(\id-\eta S)^k\epsilon_0$
+and $\norm{\epsilon_k}\le \kappa(\eta)^k\norm{\epsilon_0}$, with
+$\kappa(\eta)=\max(\abs{1-\eta\lambda_1},\abs{1-\eta\lambda_n})$, an equality
+for all $k$ for a suitable $\epsilon_0\ne0$.
 
 The iterates converge from every start if and only if
 $0<\eta<2/\lambda_1$; the best step is $\eta=2/(\lambda_1+\lambda_n)$, with
-rate $(\kappa-1)/(\kappa+1)$, where $\kappa=\lambda_1/\lambda_n$ is the
-condition number.
+rate $(\lambda_1-\lambda_n)/(\lambda_1+\lambda_n)=(c-1)/(c+1)$, where
+$c=\operatorname{cond}S=\lambda_1/\lambda_n$ is the condition number of $S$.
 \end{essthm}
 
 \begin{essex}[3]{The zig-zag and its cure}{spectral-svd:ex:zigzag}
-For $L(x)=x_1^2+4x_2^2$ and the dot product, $\kappa=4$, the best step is
-$\eta=0.2$ with rate $\frac35$, and the iterates cross the valley at every
-step since $x_2$ is multiplied by $-0.6$. For the inner product with Gram
-matrix $\mathrm{diag}(2,8)$ the operator is $\id$, $\kappa=1$, and one step
-with $\eta=1$ reaches the minimum.
+For $L(x)=x_1^2+4x_2^2$ and the dot product, the condition number is $4$, the
+best step is $\eta=0.2$ with rate $\frac35$, and the iterates cross the valley
+at every step since $x_2$ is multiplied by $-0.6$. For the inner product with
+Gram matrix $\mathrm{diag}(2,8)$ the operator is $\id$, of condition number $1$,
+and one step with $\eta=1$ reaches the minimum.
 \end{essex}
 
 \esssection{Singular values}
@@ -168,10 +169,10 @@ $A$ is injective (\bk{spectral-svd:prop:pinv}).
 In the setting of \bk{spectral-svd:thm:svd}, with $A\ne0$, and for $b\in W$, the
 iteration
 $x_{k+1}=x_k-\eta\adj A(Ax_k-b)$ converges to a least-squares solution for
-every $x_0$ if and only if $0<\eta<2/\sigma_1^2$; the limit $x^\infty$ is the
+every $x_0$ if and only if $0<\eta<2/\sigma_1^2$; the limit $x_\star$ is the
 least-squares solution closest to $x_0$, and
-$\norm{x_k-x^\infty}\le\max(\abs{1-\eta\sigma_1^2},\abs{1-\eta\sigma_r^2})^k
-\norm{x_0-x^\infty}$.
+$\norm{x_k-x_\star}\le\max(\abs{1-\eta\sigma_1^2},\abs{1-\eta\sigma_r^2})^k
+\norm{x_0-x_\star}$.
 \end{essthm}
 
 \begin{essthm}[3]{Eckart--Young--Mirsky}{spectral-svd:thm:eckart-young}
@@ -266,9 +267,9 @@ $A_1=\begin{bsmallmatrix}1.5&1.5\\4.5&4.5\end{bsmallmatrix}$
         $(1,2)$ (\stars{2}).
   \item \exr{spectral-svd:exr:2}: the form
         $\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$ has eigenvalues
-        $3,1$ ($\kappa=3$) for the dot product and $\approx2.151,0.349$
-        ($\kappa\approx6.17$) for $\mathrm{diag}(1,4)$; signature $(2,0)$ in
-        both (\stars{3}).
+        $3,1$ (condition number $3$) for the dot product and
+        $\approx2.151,0.349$ (condition number $\approx6.17$) for
+        $\mathrm{diag}(1,4)$; signature $(2,0)$ in both (\stars{3}).
   \item \exr{spectral-svd:exr:3}: eigenvectors of a self-adjoint operator
         for different eigenvalues are orthogonal, and $U^\perp$ is stable
         when $U$ is (\stars{3}).
