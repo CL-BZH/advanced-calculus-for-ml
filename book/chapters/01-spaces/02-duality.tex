@@ -8,12 +8,16 @@
 A loss function assigns a number to each point of parameter space. Near a
 point, its variation is described by a rule that takes a displacement and
 returns a number: the change of the loss, to first order, when the
-parameters move by that displacement. Such a rule is linear, and it is
+parameters move by that displacement.
+
+Such a rule is linear, and it is
 \emph{not} a displacement. It is a different kind of object, a linear form
 or \emph{covector}, and the array that \texttt{backward()} writes into
 \texttt{.grad} holds its components. Gradient descent then subtracts a
 multiple of this array from the parameters, as if it held the components of a
-vector. This
+vector.
+
+This
 chapter studies covectors for their own sake, before any inner product is
 available to blur them with vectors. You will learn
 \begin{itemize}
@@ -61,15 +65,23 @@ $e = (e_1,\dots,e_n)$ and $f = (f_1,\dots,f_m)$.
   \item The \emph{matrix} of a linear map $A:V\to W$ in the bases $e$ and
         $f$ is the $m\times n$ array $[A]$ whose $j$th column is
         $[Ae_j]$: $Ae_j = \sum_iA_{ij}f_i$. Then $[Av] = [A][v]$, and
-        $[BA] = [B][A]$ for a second map $B:W\to X$.
+        $[BA] = [B][A]$ for a second linear map $B:W\to X$, into a third
+        space $X$ with a basis.
 \end{itemize}
+
 The bases are not shown in the notation $[\,\cdot\,]$; they are named in
 words whenever more than one is in play. In $\R^n$, when no basis is named,
-it is the standard one. Matrices have square brackets and no commas; a
+it is the standard one.
+
+Matrices have square brackets and no commas; a
 vector or a point of $\R^n$ given by numbers is a tuple, with round brackets
 and commas. For instance $v = (3, 2)$ is a vector of $\R^2$, and
 $[v] = \begin{bsmallmatrix}3\\2\end{bsmallmatrix}$ is its column. In a
 product of matrices we often omit the brackets and write $Ax$ for $[A][x]$.
+
+The same vector has different components in different bases. To go from one
+basis to another, it is enough to know the components of the vectors of one
+basis in the other.
 
 \begin{definition}[Change of basis]\label{duality:def:change}
 Let $\tilde e = (\tilde e_1,\dots,\tilde e_n)$ be a second basis of $V$. The
@@ -79,6 +91,15 @@ $j$th column holds the components of $\tilde e_j$ in the basis $e$:
   \tilde e_j = \sum_iP_{ij}e_i .
 \]
 \end{definition}
+
+In $\R^2$, let $e$ be the standard basis and
+$\tilde e = \bigl((1, 0), (1, 1)\bigr)$. Then $\tilde e_1 = e_1$ and
+$\tilde e_2 = e_1 + e_2$, so
+$P = \begin{bsmallmatrix}1 & 1\\0 & 1\end{bsmallmatrix}$. Conversely
+$e_1 = \tilde e_1$ and $e_2 = \tilde e_2 - \tilde e_1$: the matrix from
+$\tilde e$ to $e$ is
+$\begin{bsmallmatrix}1 & -1\\0 & 1\end{bsmallmatrix}$, the inverse of $P$. This
+is a general fact.
 
 \begin{proposition}[Changes of basis and invertible matrices]
 \label{duality:prop:change-inverse}
@@ -118,6 +139,9 @@ $\tilde e$ is a basis of $V$. The matrix from $e$ to $\tilde e$ is $P$ by the
 definition of the $\tilde e_j$.
 \end{proof}
 
+We can now say how the column of a vector and the matrix of a linear map
+change.
+
 \begin{proposition}[Vectors and maps under a change of basis]
 \label{duality:prop:vector-change}
 Let $P$ be the change of basis matrix from $e$ to $\tilde e$ in $V$, and $Q$
@@ -147,23 +171,79 @@ $[A]_{\tilde e,\tilde f}$ is the one that sends $[v]_{\tilde e}$ to
 $[Av]_{\tilde f}$ for every $v$, so $[A]_{\tilde e,\tilde f} = Q^{-1}[A]P$.
 \end{proof}
 
+The product $Q^{-1}[A]P$ is read from right to left: $P$ turns the new
+components of $v$ into the old ones, $[A]$ applies the map, and $Q^{-1}$ turns
+the old components of the result into the new ones.
+
+\Needspace{24\baselineskip}
+
 \begin{example*}[A change of basis with numbers]\pagelabel{duality:exs:change-of-basis}
 In $\R^2$ let $e$ be the standard basis and
 $\tilde e = \bigl((1, 0), (1, 1)\bigr)$. The columns of $P$ are those of the
-vectors of $\tilde e$, and we take $v = (3, 2)$:
+vectors of $\tilde e$. For $v = (3, 2)$,
 \[
   P = \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix},
   \qquad
   P^{-1} = \begin{bmatrix}1 & -1\\0 & 1\end{bmatrix},
   \qquad
-  [v] = \begin{bmatrix}3\\2\end{bmatrix}
-  \ \Longrightarrow\
-  [v]_{\tilde e} = P^{-1}[v] = \begin{bmatrix}1\\2\end{bmatrix} ,
+  [v]_{\tilde e} = P^{-1}[v]
+  = \begin{bmatrix}1 & -1\\0 & 1\end{bmatrix}
+    \begin{bmatrix}3\\2\end{bmatrix}
+  = \begin{bmatrix}1\\2\end{bmatrix} ,
 \]
-and indeed $1\cdot(1, 0) + 2\cdot(1, 1) = (3, 2)$. The operator
-$A(x, y) = (2x, y)$, with $[A] = \begin{bsmallmatrix}2 & 0\\0 & 1
-\end{bsmallmatrix}$ in the basis $e$ (used at both ends, so $Q = P$), has
-in the basis $\tilde e$ the matrix
+and indeed $1\cdot(1, 0) + 2\cdot(1, 1) = (3, 2)$
+(\cref{duality:fig:change-of-basis}).
+\end{example*}
+
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \begin{scope}
+    \clip (-0.5,-0.4) rectangle (4.3,2.5);
+    \foreach \k in {0,...,4} \draw[gray!50] (\k,-1) -- (\k,3);
+    \foreach \k in {0,...,2} \draw[gray!50] (-1,\k) -- (5,\k);
+  \end{scope}
+  \draw[dashed, bookaccent] (0,0) -- (3,0) -- (3,2);
+  \draw[->, very thick, bookdef] (0,0) -- (3,2)
+    node[pos=0.62, above left=-1pt] {$v$};
+  \draw[->, very thick, bookaccent] (0,0) -- (1,0)
+    node[midway, below] {$e_1$};
+  \draw[->, very thick, bookaccent] (0,0) -- (0,1)
+    node[midway, left] {$e_2$};
+  \fill (0,0) circle (1.5pt);
+  \node[anchor=north] at (1.9,-0.5) {$v = 3e_1 + 2e_2$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.15]
+  \begin{scope}
+    \clip (-0.5,-0.4) rectangle (4.3,2.5);
+    \foreach \k in {-3,...,4} \draw[gray!50] (\k-1,-1) -- (\k+3,3);
+    \foreach \k in {0,...,2} \draw[gray!50] (-1,\k) -- (5,\k);
+  \end{scope}
+  \draw[dashed, bookpitfall] (0,0) -- (1,0) -- (3,2);
+  \draw[->, very thick, bookdef] (0,0) -- (3,2)
+    node[pos=0.62, above left=-1pt] {$v$};
+  \draw[->, very thick, bookpitfall] (0,0) -- (1,0)
+    node[midway, below] {$\tilde e_1$};
+  \draw[->, very thick, bookpitfall] (0,0) -- (1,1)
+    node[pos=0.75, above left=-2pt] {$\tilde e_2$};
+  \fill (0,0) circle (1.5pt);
+  \node[anchor=north] at (1.9,-0.5) {$v = \tilde e_1 + 2\tilde e_2$};
+\end{tikzpicture}
+\caption{The same vector $v = (3, 2)$ (green) in two bases. Left: the standard
+basis $e$ (blue) and its grid; the dashed path makes $3$ steps $e_1$, then $2$
+steps $e_2$. Right: the basis $\tilde e$ (red) and its grid; the dashed path
+makes $1$ step $\tilde e_1$, then $2$ steps $\tilde e_2$. The components depend
+on the basis, the arrow does not.}
+\label{duality:fig:change-of-basis}
+\end{figure}
+
+\begin{example}[The matrix of an operator in two bases]
+\label{duality:ex:operator-change}
+With the same bases, let $A(x, y) = (2x, y)$. In the standard basis $e$, used
+at both ends, its matrix is
+$[A] = \begin{bsmallmatrix}2 & 0\\0 & 1\end{bsmallmatrix}$. In the basis
+$\tilde e$, used at both ends, so that $Q = P$, the matrix of $A$ is
 \[
   [A]_{\tilde e} = P^{-1}[A]P
   = \begin{bmatrix}1 & -1\\0 & 1\end{bmatrix}
@@ -175,7 +255,7 @@ in the basis $\tilde e$ the matrix
 \]
 Its second column says that $A\tilde e_2 = 1\cdot\tilde e_1 + 1\cdot\tilde e_2 =
 (2, 1)$, which is $A(1, 1)$.
-\end{example*}
+\end{example}
 
 \begin{intuition}
 The basis vectors are transformed by $P$ and the components by $P^{-1}$.
@@ -204,7 +284,8 @@ linear forms on $V$, with the pointwise operations
 \]
 \end{definition}
 
-\begin{proposition}\label{duality:prop:dual-space}
+\begin{proposition}[The dual space is a vector space]
+\label{duality:prop:dual-space}
 $V^*$ is a vector space.
 \end{proposition}
 
@@ -233,12 +314,16 @@ $V^*$ is a vector space.
   \item \emph{A price list.} If $v\in\R^n$ lists the quantities of $n$
         products in a shopping cart, the total price is $\phi(v) =
         \sum_ip_iv_i$, where $p_i$ is the price of one unit of product $i$
-        (the checkout counter of Hubbard and Hubbard, Example~1.3.3). The
+        (the checkout counter of Hubbard and Hubbard, Example~1.3.3). With
+        the prices $2$ and $3$, the cart $v = (4, 1)$ costs
+        $\phi(v) = 2\cdot4 + 3\cdot1 = 11$. The
         price list is a covector: it is of no use by itself, and turns a
         cart into a number.
   \item \emph{A neuron.} The pre-activation of a unit without bias,
         $x\mapsto\sum_iw_ix_i$, is a linear form on the input space (with a
-        bias it is an affine form, see (5)). In a layer
+        bias it is an affine form, see (5)).
+
+        In a layer
         $x\mapsto Wx$, each \emph{row} of $W$ is that of a covector on
         the inputs, while each \emph{column} is that of a vector of the output
         space.
@@ -254,21 +339,58 @@ $V^*$ is a vector space.
 \end{enumerate}
 \end{example}
 
+A linear form keeps one number of a vector and loses the rest. What is lost is
+the kernel.
+
+\begin{proposition}[A linear form is known by its kernel and one value]
+\label{duality:prop:kernel}
+Let $\phi\in V^*$ be non-zero.
+\begin{enumerate}
+  \item $\ker\phi$ is a hyperplane of $V$: a subspace of dimension $n - 1$.
+  \item If $\psi\in V^*$ vanishes on $\ker\phi$, then $\psi = c\phi$ for
+        some $c\in\R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The image of $\phi$ is a non-zero subspace of $\R$, hence $\R$, and
+the rank--nullity theorem gives $\dim\ker\phi = n - 1$.
+
+(2) Since the image of $\phi$ is $\R$, there is $v_0$ with $\phi(v_0) = 1$.
+For every $v$,
+\[
+  \phi\bigl(v - \phi(v)v_0\bigr) = \phi(v) - \phi(v)\cdot1 = 0 ,
+\]
+so $v - \phi(v)v_0$ is in $\ker\phi$, and $\psi$ vanishes on it:
+$0 = \psi(v) - \phi(v)\psi(v_0)$. Therefore $\psi = c\phi$ with
+$c = \psi(v_0)$.
+\end{proof}
+
 \paragraph{How to picture a covector.} A vector is pictured as an arrow.
-A covector is pictured by its level sets. By
-\cref{affine-spaces:prop:fibre}, the sets $\{\phi = c\}$ of a non-zero
-form are parallel affine hyperplanes with direction $\ker\phi$ (they are
-non-empty and of dimension $n-1$ by \cref{duality:prop:kernel} below), and
-by
-linearity they are evenly spaced: along a line $t\mapsto a + tv$ with
-$\phi(v)\neq0$, the value $\phi(a + tv) = \phi(a) + t\,\phi(v)$ increases
-by one each time $1/\phi(v)$ is added to $t$, so the levels
-$0, 1, 2,\dots$ are met at equal intervals. The number $\phi(v)$ is
+A covector $\phi\neq0$ is pictured by its level sets
+$\{\phi = c\}$, $c\in\R$. None of them is empty, since the image of $\phi$ is
+$\R$. By
+\cref{affine-spaces:prop:fibre}, they are parallel affine hyperplanes with
+direction $\ker\phi$.
+
+By
+linearity they are evenly spaced. Along a line $t\mapsto a + tv$ with
+$\phi(v)\neq0$,
+\[
+  \phi(a + tv) = \phi(a) + t\,\phi(v)
+\]
+increases by one each time $1/\phi(v)$ is added to $t$, so the levels
+$0, 1, 2,\dots$ are met at equal intervals.
+
+\Needspace{20\baselineskip}
+The number $\phi(v)$ is
 the number of unit levels that the arrow $v$ crosses, counted with a sign
-and with fractions (\cref{duality:fig:levels}). No length and no angle are
+and with fractions (\cref{duality:fig:levels}). For
+$\phi(x, y) = x + \frac12y$ and $v = (1.5, 2)$ it is
+$1.5 + \frac12\cdot2 = 2.5$. No length and no angle are
 involved in this picture.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \noindent
 \begin{tikzpicture}[>=Stealth, scale=1.05]
   \begin{scope}
@@ -307,29 +429,11 @@ levels of $2\phi$. Doubling the covector halves the spacing: a
 \label{duality:fig:levels}
 \end{figure}
 
-\begin{proposition}[A linear form is known by its kernel and one value]
-\label{duality:prop:kernel}
-Let $\phi\in V^*$ be non-zero.
-\begin{enumerate}
-  \item $\ker\phi$ is a hyperplane of $V$: a subspace of dimension $n - 1$.
-  \item If $\psi\in V^*$ vanishes on $\ker\phi$, then $\psi = c\phi$ for
-        some $c\in\R$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-(1) The image of $\phi$ is a non-zero subspace of $\R$, hence $\R$, and
-the rank--nullity theorem gives $\dim\ker\phi = n - 1$.
-
-(2) Choose $v_0$ with $\phi(v_0) = 1$. For every $v$, the vector
-$v - \phi(v)v_0$ is in $\ker\phi$, so $\psi$ vanishes on it:
-$\psi(v) = \phi(v)\psi(v_0)$. Take $c = \psi(v_0)$.
-\end{proof}
-
 So a non-zero covector is determined by a hyperplane through $0$ (its zero
-level) and by the choice of which parallel hyperplane is its level $1$: if
-$\phi$ and $\psi$ have the same kernel, then $\psi = c\phi$ by (2), and if they
-also have a common point $v_1$ on their level $1$, then
+level) and by the choice of which parallel hyperplane is its level $1$. Indeed,
+let $\phi$ and $\psi$ be non-zero with the same kernel. Then $\psi = c\phi$ by
+\cref{duality:prop:kernel}~(2). If they
+also have a common vector $v_1$ on their level $1$, then
 $1 = \psi(v_1) = c\,\phi(v_1) = c$, so $\psi = \phi$.
 
 \subsection{The dual basis}
@@ -368,12 +472,17 @@ $\phi\in V^*$ and $v\in V$,
 \end{theorem}
 
 \begin{proof}
-The second formula is the definition of $e_i^*$. Applying $\phi$ to it
-gives the third, by linearity. The third formula says that the forms
+The second formula is the definition of $e_i^*$. Applying $\phi$ to this
+formula gives the third one, by linearity.
+
+The third formula says that the forms
 $\phi$ and $\sum_i\phi(e_i)e_i^*$ take the same value on every $v$, which
-is the first formula; in particular the $e_i^*$ span $V^*$. They are
+is the first formula. In particular the forms $e_i^*$ span $V^*$.
+
+They are
 linearly independent: if $\sum_ic_ie_i^* = 0$, applying both sides to
-$e_j$ gives $c_j = 0$.
+$e_j$ gives $c_j = 0$. Therefore $e^*$ is a basis of $V^*$, with as many
+elements as $e$.
 \end{proof}
 
 The \emph{components of a covector} $\phi$ in the dual basis are thus its
@@ -398,11 +507,41 @@ does not depend on the basis.
 
 \begin{proof}
 The new components of $\phi$ are its values on the new basis vectors:
-$\phi(\tilde e_j) = \sum_iP_{ij}\phi(e_i) = ([\phi]P)_j$. For the dual basis,
+$\phi(\tilde e_j) = \sum_iP_{ij}\phi(e_i) = ([\phi]P)_j$.
+
+For the dual basis,
 let $\theta_i = \sum_j(P^{-1})_{ij}e_j^*$. Then
-$\theta_i(\tilde e_k) = \sum_j(P^{-1})_{ij}\sum_lP_{lk}e_j^*(e_l)
-= \sum_j(P^{-1})_{ij}P_{jk} = \delta_{ik}$, so $\theta_i = \tilde e_i^*$.
+\[
+  \theta_i(\tilde e_k) = \sum_j(P^{-1})_{ij}\sum_lP_{lk}e_j^*(e_l)
+  = \sum_j(P^{-1})_{ij}P_{jk} = \delta_{ik} = \tilde e_i^*(\tilde e_k)
+\]
+for every $k$. Two linear forms that agree on a basis are equal; hence
+$\theta_i = \tilde e_i^*$.
+
+Finally, $[v]_{\tilde e} = P^{-1}[v]$ by \cref{duality:prop:vector-change}, so
+$[\phi]_{\tilde e}[v]_{\tilde e} = [\phi]PP^{-1}[v] = [\phi][v]$.
 \end{proof}
+
+\begin{example}[The same covector in two bases]\label{duality:ex:covector}
+Take again $\phi(x, y) = x + \frac12y$ and $v = (1.5, 2)$, with the standard
+basis $e$ and $\tilde e = \bigl((1, 0), (1, 1)\bigr)$. The row of $\phi$ in the
+basis $e$ is $[1\ \ \frac12]$. Its new components are the values
+$\phi(1, 0) = 1$ and $\phi(1, 1) = \frac32$, and with
+$P = \begin{bsmallmatrix}1 & 1\\0 & 1\end{bsmallmatrix}$ the rule gives the
+same row:
+\[
+  [\phi]_{\tilde e} = \begin{bmatrix}1 & \frac12\end{bmatrix}
+  \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix}
+  = \begin{bmatrix}1 & \frac32\end{bmatrix} .
+\]
+The new components of $v$ are $1.5 - 2 = -0.5$ and $2$. The value of the form
+is the same in both bases:
+\[
+  [\phi][v] = 1\cdot1.5 + \tfrac12\cdot2 = 2.5 ,
+  \qquad
+  [\phi]_{\tilde e}[v]_{\tilde e} = 1\cdot(-0.5) + \tfrac32\cdot2 = 2.5 .
+\]
+\end{example}
 
 \begin{keyidea}
 Under a change of basis $P$, basis vectors and components of covectors are
@@ -415,11 +554,15 @@ The pairing $\phi(v)$ is the same number in every basis.
 \begin{example}[Per-unit quantities are covectors]\label{duality:ex:units}
 Let $V$ be the one-dimensional space of displacements along a road, with
 basis $e = (\text{one metre})$, and let $\tilde e = (\text{one centimetre})$, so
-$P = [\frac1{100}]$. A piece of cable of three metres is the vector
+$P = [\frac1{100}]$.
+
+A piece of cable of three metres is the vector
 $v = 3e = 300\tilde e$: its component is multiplied by $100$. The price of cable
 is a covector $\phi$, with $\phi(e) = 2$ euros (per metre) and
 $\phi(\tilde e) = 0.02$ euros (per centimetre): its component is divided by
-$100$. The price of the piece, $\phi(v) = 2\times3 = 0.02\times300 = 6$
+$100$.
+
+The price of the piece, $\phi(v) = 2\times3 = 0.02\times300 = 6$
 euros, does not depend on the unit.
 \end{example}
 
@@ -434,7 +577,9 @@ vector, yet
 because the first component of $(x, y) = (x - y)(1, 0) + y(1, 1)$ in the
 basis $\tilde e$ is $x - y$. Conversely $\tilde e_2\neq e_2$ but
 $\tilde e_2^* = e_2^*$. The level sets of $e_1^*$ are parallel to the
-\emph{other} basis vector (\cref{duality:fig:dual-basis}). Without more
+\emph{other} basis vector (\cref{duality:fig:dual-basis}).
+
+Without more
 structure, nothing singles out a map $v\mapsto v^*$ from $V$ to $V^*$;
 \cref{duality:sec:bidual} returns to this point.
 \end{pitfall}
@@ -479,6 +624,8 @@ component is determined by the other basis vectors.}
 \label{duality:fig:dual-basis}
 \end{figure}
 
+In $\R^n$ the dual basis is found by inverting a matrix.
+
 \begin{proposition}[The dual basis in $\R^n$]\label{duality:prop:inverse}
 Let $e = (e_1,\dots,e_n)$ be a basis of $\R^n$ and $E$ the matrix whose
 columns are those of the vectors $e_1,\dots,e_n$. Then $e_i^*$ is the form
@@ -510,10 +657,14 @@ the present section.
         the weight, and the prediction is unchanged.
   \item For a scalar loss, the array \texttt{p.grad} produced by
         \texttt{backward()} holds the components of a covector on
-        parameter space. For an affine loss this covector is the linear part
+        parameter space.
+
+        For an affine loss this covector is the linear part
         of \cref{duality:ex:forms}(5); in general it is the linear part of
         the affine function that approximates the loss to first order at the
-        current parameters (\cref{ch:differential}). The array has the shape of
+        current parameters (\cref{ch:differential}).
+
+        The array has the shape of
         \texttt{p} because $V^*$ has the dimension of $V$, not because it is an
         element of $V$.
 \end{itemize}
@@ -559,6 +710,7 @@ measure the result with $\psi$. Vectors travel with $A$ and covectors
 travel against it.
 \end{intuition}
 
+\Needspace{21\baselineskip}
 In the picture of \cref{duality:sec:forms}, the level set
 $\{\dual A\psi = c\}$ is the set of vectors $v$ with $\psi(Av) = c$, that
 is, the preimage by $A$ of the level set $\{\psi = c\}$.
@@ -619,7 +771,7 @@ For linear maps $A, C:V\to W$ and $B:W\to X$, and $c\in\R$:
 \end{proposition}
 
 \begin{proof}
-(1) $\psi\circ(A + C) = \psi\circ A + \psi\circ C$ and
+(1) For $\psi\in W^*$, $\psi\circ(A + C) = \psi\circ A + \psi\circ C$ and
 $\psi\circ(cA) = c(\psi\circ A)$, because $\psi$ is linear.
 
 (2) For $\chi\in X^*$, $\dual{(BA)}\chi = \chi\circ B\circ A
@@ -633,10 +785,19 @@ $\dual{(A^{-1})}\,\dual A = \dual{(AA^{-1})} = \id_{W^*}$.
 \begin{example}[Pulling back through two maps]\label{duality:ex:rules}
 Let $A:\R^2\to\R^2$, $A(x, y) = (x + y, y)$, and $B:\R^2\to\R$,
 $B(u, v) = u - v$, and let $\chi = \id_\R$, the form $t\mapsto t$ on
-$\R$. Then $\dual B\chi = B$, the form $(u, v)\mapsto u - v$, and
-$\dual A(\dual B\chi)(x, y) = (x + y) - y = x$. Directly, $BA(x, y) = x$,
-so $\dual{(BA)}\chi$ is the form $(x, y)\mapsto x$ as well: first $B$
-is pulled back, then $A$, in the order opposite to that of $BA$.
+$\R$.
+
+First pull $\chi$ back by $B$: $\dual B\chi = \chi\circ B$ is the form
+$(u, v)\mapsto u - v$. Then pull the result back by $A$:
+\[
+  \bigl(\dual A(\dual B\chi)\bigr)(x, y) = (\dual B\chi)(x + y, y)
+  = (x + y) - y = x .
+\]
+
+Directly, $BA(x, y) = x$,
+so $\dual{(BA)}\chi$ is the form $(x, y)\mapsto x$ as well. A vector goes
+through $A$ first and then through $B$; a covector is pulled back by $B$ first
+and then by $A$.
 \end{example}
 
 \begin{theorem}[The matrix of the dual operator is the transpose]
@@ -660,12 +821,16 @@ conjugation.
   = \psi\Bigl(\sum_iA_{ij}f_i\Bigr) = \sum_i\psi_iA_{ij}
   = \bigl([\psi][A]\bigr)_j .
 \]
+
 (2) The matrix of a linear map has for $k$th column the components of the
 image of the $k$th basis vector. Here the $k$th basis vector is $f_k^*$,
 whose row of components has a $1$ in position $k$, and by (1) the
 components of $\dual Af_k^*$ are $A_{k1},\dots,A_{kn}$: the $k$th
-\emph{row} of $[A]$. So the $k$th column of the matrix of $\dual A$ is the
-$k$th row of $[A]$. The proof uses only the linearity of $\psi$.
+\emph{row} of $[A]$. So the $k$th column of the matrix of $\dual A$ has the
+same entries as the $k$th row of $[A]$; therefore this matrix is $[A]^\top$.
+
+The proof uses only the linearity of $\psi$: it holds over any field, and no
+conjugate appears.
 \end{proof}
 
 \begin{intuition}
@@ -685,12 +850,14 @@ $[1\ {-1}]$. Its pull-back by $A$ has the row
   \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix}
   = \begin{bmatrix}1 & 0\end{bmatrix} ,
 \]
-the form $(x, y)\mapsto x$ found in that example. With the transposed
-matrices, the same computation reads
-$[A]^\top\begin{bsmallmatrix}1\\-1\end{bsmallmatrix}
-= \begin{bsmallmatrix}1 & 0\\1 & 1\end{bsmallmatrix}
-\begin{bsmallmatrix}1\\-1\end{bsmallmatrix}
-= \begin{bsmallmatrix}1\\0\end{bsmallmatrix}$.
+the form $(x, y)\mapsto x$ found in that example. With the components of the
+forms written in columns, the same computation uses the transposed matrix:
+\[
+  [A]^\top\begin{bmatrix}1\\-1\end{bmatrix}
+  = \begin{bmatrix}1 & 0\\1 & 1\end{bmatrix}
+  \begin{bmatrix}1\\-1\end{bmatrix}
+  = \begin{bmatrix}1\\0\end{bmatrix} .
+\]
 
 \subsection{A warning about notation}\label{duality:sec:notation}
 
@@ -704,12 +871,16 @@ inner products are given and maps $W$ to $V$ instead of $W^*$ to $V^*$.
 Loomis and Sternberg call $\psi\mapsto\psi\circ T$ ``the adjoint of $T$''
 and write it $T^*$, an element of $\mathrm{Hom}(W^*, V^*)$ (\S2.3,
 pp.~84--85); its matrix is the transpose, which they write $\mathbf t^*$
-(\S2.4, Theorem~4.3). Later, on a Hilbert space with its isomorphism
+(\S2.4, Theorem~4.3).
+
+Later, on a Hilbert space with its isomorphism
 $\theta:V\to V^*$, they form $\theta^{-1}\circ T^*\circ\theta$, an element
 of $\mathrm{Hom}(V)$, and state that in Hilbert space theory ``it is
 \emph{this} mapping that is called the adjoint of $T$'' and designated
 $T^*$ (\S5.4, p.~262). There the same symbol $T^*$ denotes the
-second operator. Both usages are standard and the book is careful, but a
+second operator.
+
+Both usages are standard and the book is careful, but a
 reader who opens it at Chapter~5 and one who opens it at Chapter~2 read
 the same symbol with two meanings.
 \end{pitfall}
@@ -719,7 +890,9 @@ the same symbol with two meanings.
 into the one used here. This book writes $\dual A$ for the dual operator,
 after the transpose of its matrix, and keeps $\adj A$ for the adjoint.
 When a result is taken from another source, it is restated in this
-notation. Kreyszig separates the two symbols for the same reason, and
+notation.
+
+Kreyszig separates the two symbols for the same reason, and
 says so: one should not write $T^*$ for the operator $Y'\to X'$, because
 the star would then mean one thing on a Hilbert space and another on a
 normed space.
@@ -769,6 +942,7 @@ The word \emph{transpose} hides a second trap.
   \item Transposing a \emph{row} into a \emph{column} claims to turn a
         covector into a vector. This is a map $V^*\to V$, and nothing singles
         out such a map without extra structure (\cref{duality:sec:bidual}).
+
         Hubbard and Hubbard, who define the gradient as the transpose of
         the row matrix of the derivative, warn that this transpose is
         ``not as innocent as it looks'' and is defined geometrically only
@@ -785,11 +959,25 @@ them.
 Let $z = Wx$ be a linear layer, with $x\in\R^n$ and $z\in\R^m$. Suppose
 that what happens after the layer is summarized by a covector $\delta$ on
 the output space: $\delta(\Delta z)$ is the first-order change of the loss
-when the output moves by $\Delta z$. Then the change of the loss when the
-\emph{input} moves by $\Delta x$ is
-$\delta(W\Delta x) = (\dual W\delta)(\Delta x)$. The sensitivity with
+when the output moves by $\Delta z$.
+
+When the
+\emph{input} moves by $\Delta x$, the output moves by $W\Delta x$, and the
+first-order change of the loss is
+\[
+  \delta(W\Delta x) = (\dual W\delta)(\Delta x) .
+\]
+The sensitivity with
 respect to the input is the pull-back $\dual W\delta$, with components
-$[\delta][W]$.
+$[\delta][W]$. For instance, with three inputs, two outputs and
+$[\delta] = \begin{bmatrix}3 & -1\end{bmatrix}$,
+\[
+  \begin{bmatrix}3 & -1\end{bmatrix}
+  \begin{bmatrix}1 & 0 & 2\\0 & 1 & 1\end{bmatrix}
+  = \begin{bmatrix}3 & -1 & 5\end{bmatrix} :
+\]
+increasing the third input by a small $t$ changes the loss by $5t$, to first
+order.
 \begin{itemize}
   \item This is what automatic differentiation calls a
         \emph{vector--Jacobian product}: \texttt{torch.autograd.grad(z, x,
@@ -807,8 +995,10 @@ $[\delta][W]$.
 \section{What is natural and what is chosen}\label{duality:sec:bidual}
 
 The spaces $V$, $V^*$ and $V^{**} = (V^*)^*$ all have dimension $n$, so any
-two of them are isomorphic. The interesting question is whether an
-isomorphism can be written down without choosing anything.
+two of them are isomorphic: a basis of one can be sent to a basis of the
+other. The interesting question is whether an
+isomorphism can be written down without choosing anything, in particular
+without choosing a basis.
 
 \subsection{The bidual}
 
@@ -823,17 +1013,34 @@ of $e^*$.
 \end{theorem}
 
 \begin{proof}
-$\iota(v)$ is linear in $\phi$ by the definition of the operations of
-$V^*$: $\iota(v)(\phi + c\psi) = (\phi + c\psi)(v) = \phi(v) + c\psi(v)
-= \iota(v)(\phi) + c\,\iota(v)(\psi)$. The map $\iota$ is linear in $v$
-because each $\phi$ is linear: $\iota(u + cv)(\phi) = \phi(u + cv) =
-\phi(u) + c\phi(v)$ for every $\phi$, so $\iota(u + cv) = \iota(u) +
-c\,\iota(v)$. Let $e$ be a basis of $V$. Then $\iota(e_i)(e_j^*) = e_j^*(e_i) =
+\emph{Step 1: $\iota(v)\in V^{**}$.} By the definition of the operations of
+$V^*$, for $\phi, \psi\in V^*$ and $c\in\R$,
+\[
+  \iota(v)(\phi + c\psi) = (\phi + c\psi)(v) = \phi(v) + c\psi(v)
+  = \iota(v)(\phi) + c\,\iota(v)(\psi) .
+\]
+
+\emph{Step 2: $\iota$ is linear.} For $u, v\in V$, $c\in\R$ and every
+$\phi\in V^*$,
+\[
+  \iota(u + cv)(\phi) = \phi(u + cv) = \phi(u) + c\phi(v)
+  = \bigl(\iota(u) + c\,\iota(v)\bigr)(\phi) ,
+\]
+so $\iota(u + cv) = \iota(u) + c\,\iota(v)$.
+
+\emph{Step 3: $\iota$ sends a basis to a basis.} Let $e$ be a basis of $V$.
+Then $\iota(e_i)(e_j^*) = e_j^*(e_i) =
 \delta_{ij}$,
 which says that $\bigl(\iota(e_1),\dots,\iota(e_n)\bigr)$ is the dual
-basis of $e^*$. A linear map that sends a basis to a basis is an
-isomorphism.
+basis of $e^*$. By \cref{duality:thm:dual-basis}, applied to the space $V^*$,
+it is a basis of $V^{**}$. A linear map that sends a basis to a basis is an
+isomorphism; therefore $\iota$ is an isomorphism.
 \end{proof}
+
+For instance, the vector $v = (3, 2)$ of $\R^2$ defines the form
+$\iota(v)$ that sends the covector $\phi$ of row $[a\ \ b]$ to
+$\phi(v) = 3a + 2b$. The components of $v$ have become the coefficients of a
+linear form in the variables $a$ and $b$.
 
 The map $\iota$ was defined without any basis, and bases appeared only in
 the proof. It is therefore legitimate to \emph{identify} $V^{**}$ with $V$
@@ -841,7 +1048,9 @@ and to write $v(\phi) = \phi(v)$. Vectors are the covectors of covectors.
 
 Note which half of this is a shortcut. That a vector defines a linear
 form on $V^*$ needs no identification: it is the evaluation
-$\phi\mapsto\phi(v)$, which is $\iota(v)$ by definition. The
+$\phi\mapsto\phi(v)$, which is $\iota(v)$ by definition.
+
+The
 identification is used in the other direction, when a linear form on
 $V^*$ is called a vector. That step relies on the theorem: every linear
 form on $V^*$ is $\iota(v)$ for exactly one $v$. It also relies on the
@@ -856,9 +1065,14 @@ identifications $V^{**} = V$ and $W^{**} = W$, $\dual{(\dual A)} = A$.
 
 \begin{proof}
 For $v\in V$ and $\psi\in W^*$,
-$\bigl(\dual{(\dual A)}\iota_V(v)\bigr)(\psi)
-= \iota_V(v)\bigl(\dual A\psi\bigr) = (\dual A\psi)(v) = \psi(Av)
-= \iota_W(Av)(\psi)$.
+\[
+  \bigl(\dual{(\dual A)}\iota_V(v)\bigr)(\psi)
+  = \iota_V(v)\bigl(\dual A\psi\bigr) = (\dual A\psi)(v) = \psi(Av)
+  = \iota_W(Av)(\psi) .
+\]
+The first equality is the definition of the dual operator of $\dual A$, the
+second and the last are the definition of $\iota$. So the two maps agree on
+every $v$.
 \end{proof}
 
 \subsection{$V$ and $V^*$: three kinds of square arrays}
@@ -875,8 +1089,14 @@ in each argument. Its \emph{Gram matrix} in a basis $e$ is
 $G_{ij} = b(e_i, e_j)$.
 \end{definition}
 
-By bilinearity, $b(u, v) = \sum_{i,j}[u]_i[v]_jb(e_i, e_j)
-= [u]^\top G[v]$.
+By bilinearity,
+\[
+  b(u, v) = \sum_{i,j}[u]_i[v]_j\,b(e_i, e_j) = [u]^\top G[v] ,
+\]
+where $[u]_i$ is the $i$th component of $u$.
+
+Fix the first argument $u$. What remains, $v\mapsto b(u, v)$, is a linear
+form: a bilinear form turns a vector into a covector.
 
 \begin{proposition}[A bilinear form as a map $V\to V^*$]
 \label{duality:prop:bilinear-map}\pagelabel{duality:par:bilinear-map}
@@ -910,10 +1130,28 @@ $\Psi\phi = \sum_j\phi_j\Psi(e_j^*)
 is the $i$th entry of the column $B[\phi]^\top$.
 \end{proof}
 
+\begin{example}[A bilinear form of the plane]\label{duality:ex:bilinear}
+On $\R^2$, let $b(u, v) = 2u_1v_1 + u_1v_2 + 3u_2v_2$. The entries of its Gram
+matrix in the standard basis are the values $b(e_i, e_j)$:
+\[
+  G = \begin{bmatrix}2 & 1\\0 & 3\end{bmatrix} .
+\]
+For $u = (1, 2)$, $\Phi(u)$ is the form
+$v\mapsto2v_1 + v_2 + 6v_2 = 2v_1 + 7v_2$, and the rule gives the same row:
+\[
+  [u]^\top G = \begin{bmatrix}1 & 2\end{bmatrix}
+  \begin{bmatrix}2 & 1\\0 & 3\end{bmatrix}
+  = \begin{bmatrix}2 & 7\end{bmatrix} .
+\]
+\end{example}
+
 In what follows, the array that represents $\Phi$ is $G$: its $i$th row is
 that of the form $\Phi(e_i)$. (The matrix of $\Phi$ in the bases $e$ and
 $e^*$, whose $i$th \emph{column} holds these numbers, is $G^\top$; the two
 coincide when $b$ is symmetric.)
+
+An $n\times n$ array of numbers can thus represent a map from $V$ to $V$, from
+$V$ to $V^*$ or from $V^*$ to $V$. The change of basis tells them apart.
 
 \begin{proposition}[Three transformation rules]\label{duality:prop:three}
 Let $P$ be the change of basis matrix from $e$ to $\tilde e$. An $n\times n$
@@ -934,6 +1172,7 @@ Here ``signs'' means, for a symmetric array, the numbers of its positive
 and of its negative eigenvalues.
 \end{proposition}
 
+\Needspace{7\baselineskip}
 \begin{proof}
 \leavevmode
 \begin{enumerate}
@@ -950,19 +1189,27 @@ and of its negative eigenvalues.
           = P^{-1}BP^{-\top}\bigl([\phi]P\bigr)^\top
           = P^{-1}BP^{-\top}[\phi]_{\tilde e}^\top .
         \]
-  \item \emph{Invariants of an operator.} They are those of the
-        similarity class of its matrix: $\det(P^{-1}AP - tI) =
-        \det\bigl(P^{-1}(A - tI)P\bigr)
-= \det(A - tI)$, by the multiplicativity of the determinant, so the
-characteristic polynomial is unchanged, and with it the eigenvalues (its
-roots) and the determinant (its value at $t=0$). The trace is unchanged
-because $\tr(XY)=\sum_{i,j}X_{ij}Y_{ji}=\tr(YX)$, so
-$\tr(P^{-1}AP)=\tr(APP^{-1})=\tr A$.
+  \item \emph{Invariants of an operator.} By the multiplicativity of the
+        determinant,
+        \[
+          \det(P^{-1}AP - tI) = \det\bigl(P^{-1}(A - tI)P\bigr)
+          = \det(A - tI) ,
+        \]
+        so the
+        characteristic polynomial is unchanged, and with it the eigenvalues
+        (its roots) and the determinant (its value at $t=0$).
+
+        The trace is unchanged
+        because $\tr(XY)=\sum_{i,j}X_{ij}Y_{ji}=\tr(YX)$ for square matrices
+        $X$ and $Y$. With $X = P^{-1}$ and $Y = AP$ this gives
+        $\tr(P^{-1}AP) = \tr(APP^{-1}) = \tr A$.
   \item \emph{Invariants of the other two kinds.} The third rule is the
         second one with $P^{-\top}$ in place of $P$, since
         $P^{-1}BP^{-\top} = (P^{-\top})^\top BP^{-\top}$; so it suffices
-        to treat the second. $P^\top GP$ is symmetric if and only if $G$
-        is, and has the rank of $G$ because $P$ is invertible. For
+        to treat the second. The array $P^\top GP$ is symmetric if and only if
+        $G$ is, and has the rank of $G$ because $P$ is invertible.
+
+        For
         symmetric $G$, the numbers of positive and negative eigenvalues of
         the Gram matrix of $b$ in a basis are the signature $(p,m)$ of $b$
         (\cref{spectral-svd:cor:matrix}(3) with $M=I$), which does not
@@ -972,6 +1219,16 @@ $\tr(P^{-1}AP)=\tr(APP^{-1})=\tr A$.
         proposition.) \qedhere
 \end{enumerate}
 \end{proof}
+
+The three rules are easiest to see in dimension $1$, where $P = [p]$ is a
+non-zero number and the arrays are numbers. The operator ``multiply by $a$''
+keeps the number $p^{-1}ap = a$ in every basis. The number $g$ of a bilinear
+form becomes $p^2g$, and the number $b$ of a map $V^*\to V$ becomes $b/p^2$.
+
+When the basis vector is one centimetre instead of one metre, $p = \frac1{100}$:
+the operator keeps its number, $g$ is divided by $10\,000$ and $b$ is multiplied
+by $10\,000$. Only the sign of $g$ and the sign of $b$, or the fact that they
+are $0$, do not depend on the unit.
 
 \begin{keyidea}
 A square array of numbers does not say what it is. The Jacobian of an
@@ -1016,14 +1273,18 @@ is $P^\top IP = P^\top P$ by \cref{duality:prop:three}. The Gram matrix of
 $b_{\tilde e}$ in the basis $\tilde e$ is $I$. Two bilinear forms are equal if
 and only if their Gram matrices in one basis are equal, since
 $b(u, v) = [u]^\top G[v]$; hence $b_e = b_{\tilde e}$ if and only if
-$P^\top P = I$. Finally $\Phi_e = \Phi_{\tilde e}$ if and only if
+$P^\top P = I$.
+
+Finally $\Phi_e = \Phi_{\tilde e}$ if and only if
 $b_e = b_{\tilde e}$, because $b_e(u, v) = \Phi_e(u)(v)$ and
 $b_{\tilde e}(u, v) = \Phi_{\tilde e}(u)(v)$ for all $u$ and $v$.
 \end{proof}
 
 So ``transpose the row into a column'', which is $\Phi_e^{-1}$ written in
 components, is a different map for each basis, except among bases related
-by matrices with $P^\top P = I$. Choosing one of these maps once and for
+by matrices with $P^\top P = I$.
+
+Choosing one of these maps once and for
 all is choosing one of the bilinear forms $b_e$. Such a form is symmetric, and
 $b_e(v, v) = \sum_iv_i^2 > 0$ for $v\neq0$: it is an inner product. That
 choice, and what it buys, is the subject of \cref{ch:inner-products}.
@@ -1048,23 +1309,41 @@ $V^{**} = V$, this reads $(U^\circ)^\circ = U$.
 \end{proposition}
 
 \begin{proof}
-$U^\circ$ is a subspace because the conditions $\phi(u) = 0$ are linear in
-$\phi$. Let $(e_1,\dots,e_k)$ be a basis of $U$, completed into a basis
+The set $U^\circ$ is a subspace, because the conditions $\phi(u) = 0$ are
+linear in $\phi$.
+
+\emph{The dimension.} Let $(e_1,\dots,e_k)$ be a basis of $U$, completed into a
+basis
 $(e_1,\dots,e_n)$ of $V$. A form $\phi = \sum_i\phi_ie_i^*$ vanishes on
 $U$ if and only if $\phi_i = \phi(e_i) = 0$ for $i\leq k$. So
-$U^\circ = \operatorname{span}(e_{k+1}^*,\dots,e_n^*)$, of dimension
-$n - k$. Every $v\in U$ is killed by $U^\circ$. Conversely, if
-$v = \sum_ix_ie_i$ is killed by $e_{k+1}^*,\dots,e_n^*$, then
+\[
+  U^\circ = \Span(e_{k+1}^*,\dots,e_n^*) ,
+\]
+of dimension $n - k$.
+
+\emph{Back to $U$.} Every $v\in U$ satisfies $\phi(v) = 0$ for all
+$\phi\in U^\circ$, by the definition of $U^\circ$. Conversely, let
+$v = \sum_ix_ie_i$ be a vector on which all the forms of $U^\circ$ vanish. Then
 $x_i = e_i^*(v) = 0$ for $i > k$, so $v\in U$.
 \end{proof}
+
+In words, a subspace of dimension $k$ is described by $n - k$ independent
+linear equations. For a line $U$ of the plane, $U^\circ$ consists of the
+multiples of one form, whose level sets are parallel to $U$.
 
 \begin{example}[The annihilator of a line]\label{duality:ex:annihilator}
 In $\R^3$ let $U$ be the line spanned by $u = (1, 1, 0)$. A form $\phi$ with
 row $[a\ b\ c]$ vanishes on $U$ if and only if $a + b = 0$, so $U^\circ$ is
 spanned by the forms with rows $[1\ {-1}\ 0]$ and $[0\ 0\ 1]$: dimension $3 - 1
-= 2$. The vectors on which both forms vanish satisfy $x - y = 0$ and $z = 0$:
+= 2$.
+
+The vectors on which both forms vanish satisfy $x - y = 0$ and $z = 0$:
 they are the line $U$ again.
 \end{example}
+
+A linear map $A:V\to W$ has a kernel in $V$ and an image in $W$; its dual
+operator has a kernel in $W^*$ and an image in $V^*$. The annihilator links
+them two by two.
 
 \begin{theorem}[The four subspaces]\label{duality:thm:four}
 For a linear map $A:V\to W$,
@@ -1099,12 +1378,36 @@ Let $n = \dim V$ and $m = \dim W$.
 \end{enumerate}
 \end{proof}
 
+Let $r = \dim\im A$ be the rank of $A$. Step~3 gives the dimensions of the
+four subspaces:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+subspace & of & dimension & described as \\
+\midrule
+$\ker A$ & $V$ & $n - r$ & what $A$ sends to $0$ \\
+$\im\dual A$ & $V^*$ & $r$ & the forms that vanish on $\ker A$ \\
+$\im A$ & $W$ & $r$ & the values of $A$ \\
+$\ker\dual A$ & $W^*$ & $m - r$ & the forms that vanish on $\im A$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{example}[A projection]\label{duality:ex:four}
 Let $A:\R^2\to\R^2$, $A(x, y) = (x, 0)$. Then $\im A$ is the first axis
 and $\ker A$ the second. The dual operator sends the form with row $[a\ b]$ to
-the form with row $[a\ b][A] = [a\ 0]$. Its kernel consists of the forms with
+the form with row
+\[
+  \begin{bmatrix}a & b\end{bmatrix}
+  \begin{bmatrix}1 & 0\\0 & 0\end{bmatrix}
+  = \begin{bmatrix}a & 0\end{bmatrix} .
+\]
+
+Its kernel consists of the forms with
 row $[0\ b]$: they are those that vanish on the first axis, so the kernel is
-$(\im A)^\circ$. Its image consists of the forms with row $[a\ 0]$: they are
+$(\im A)^\circ$.
+
+Its image consists of the forms with row $[a\ 0]$: they are
 those that vanish on the second axis, so the image is $(\ker A)^\circ$.
 \end{example}
 
@@ -1144,12 +1447,17 @@ those that vanish on the second axis, so the image is $(\ker A)^\circ$.
 \end{enumerate}
 \end{proof}
 
+For the projection $A(x, y) = (x, 0)$ of \cref{duality:ex:four},
+$\ker\dual A$ is spanned by the form $(s, t)\mapsto t$, so (3) says that
+$Av = (s, t)$ has a solution if and only if $t = 0$, as one sees directly.
+
 \begin{intuition}
 The equality of the row rank and the column rank is often presented as a
 surprise about arrays of numbers. Here it is a statement about a map and
 its dual: $A$ loses $\dim\ker A$ dimensions of vectors, and the covectors
 on $V$ that are obtained by pull-back are exactly those that vanish on what
 $A$ loses.
+
 No inner product and no orthogonality were used: the ``orthogonal
 complement'' of the usual statement is an annihilator, a subspace of the
 dual.
@@ -1159,10 +1467,16 @@ dual.
 Let $L(\theta) = h(X\theta)$ be a loss that depends on the parameters
 $\theta\in\R^p$ only through the predictions $X\theta$, where $X$ is the
 $n\times p$ data matrix of a linear model. Then $L$ is constant along
-$\ker X$: $L(\theta + v) = L(\theta)$ whenever $Xv = 0$. Any covector that
+$\ker X$: $L(\theta + v) = L(\theta)$ whenever $Xv = 0$.
+
+Any covector that
 describes the variation of $L$ at $\theta$ must vanish on $\ker X$, that
 is, belong to $(\ker X)^\circ = \im\dual X$: its row of components is a
-combination of the rows of $X$, which hold the data points. When $p > n$ (more
+combination of the rows of $X$, which hold the data points. With the single
+data point $(1, 2)$ and two parameters, $\ker X$ is the line spanned by
+$(2, -1)$, and the row of the covector is a multiple of $[1\ \ 2]$.
+
+When $p > n$ (more
 parameters than data), $\ker X$ has dimension at least $p - n$, and the
 training signal lives in a subspace of $(\R^p)^*$ of dimension at most $n$.
 
@@ -1186,22 +1500,37 @@ if it is meant to be a number.
 
 Sums of vectors, sums of covectors, the pairing $[\phi][v]$ and the
 products $[A][v]$ and $[\psi][A]$ pass the test, by
-\cref{duality:prop:vector-change,duality:prop:covector-change}. The
+\cref{duality:prop:vector-change,duality:prop:covector-change}.
+
+The sum of the
+squares of the components of a vector, meant to be a number, fails. For the
+vector of $\R^2$ with components $(2, 1)$ it is $2^2 + 1^2 = 5$. If the first
+basis vector is doubled, the components are $(1, 1)$ and the sum is $2$.
+
+The
 formulas of interest are those that mix the two kinds of arrays.
 
 \paragraph{Gradient descent on raw partial derivatives.} Let $x$ be the
 column of coordinates of a parameter in a frame whose origin stays fixed, and
-let the loss have the linear part $\phi$ at that point, with row of components
-$[\phi]$ (for an affine loss $L(x) = [\phi]x + c$ these are exactly the partial
-derivatives $\partial L/\partial x_i$; \cref{ch:differential} shows that the
-same holds to first order for any differentiable loss). The array stored by the
+let $\phi$ be the covector that describes the variation of the loss at that
+point. For an affine loss $L(x) = [\phi]x + c$, $\phi$ is the linear part, and
+the entries of its row $[\phi]$ are exactly the partial
+derivatives $\partial L/\partial x_i$. \Cref{ch:differential} shows that the
+same holds to first order for any differentiable loss.
+
+The array stored by the
 library is the column $\gamma = [\phi]^\top$, and the update with step size
 $\eta > 0$ is
 \begin{equation}\label{duality:eq:gd}
   x_+ = x - \eta\,\gamma .
 \end{equation}
-In another basis, $\tilde x = P^{-1}x$ and $\tilde\gamma =
-[\phi]_{\tilde e}^\top = \bigl([\phi]P\bigr)^\top = P^\top\gamma$.
+In another basis, the coordinates and the partial derivatives are
+\[
+  \tilde x = P^{-1}x ,
+  \qquad
+  \tilde\gamma = [\phi]_{\tilde e}^\top = \bigl([\phi]P\bigr)^\top
+  = P^\top\gamma .
+\]
 
 \begin{proposition}[Gradient descent in another basis]
 \label{duality:prop:gd}
@@ -1218,7 +1547,9 @@ $P^\top P = I$.
 
 \begin{proof}
 $x_+ = P\tilde x_+ = P\bigl(P^{-1}x - \eta P^\top\gamma\bigr)
-= x - \eta PP^\top\gamma$. Since $\eta\neq0$, the two updates agree for all
+= x - \eta PP^\top\gamma$.
+
+Since $\eta\neq0$, the two updates agree for all
 $\gamma$ if and only if $PP^\top\gamma = \gamma$ for all $\gamma$, that is,
 $PP^\top = I$. Each of the equalities $PP^\top = I$ and $P^\top P = I$ says
 that $P^\top$ is the inverse of the square matrix $P$.
@@ -1230,8 +1561,10 @@ requires a map $V^*\to V$.
 
 The formula silently uses $\Phi_e^{-1}$, the
 identification attached to the basis in which the computation is done
-(\cref{duality:prop:identification}), and $PP^\top$ is the array of
-$\Phi_{\tilde e}^{-1}$ seen from the basis $e$: the map
+(\cref{duality:prop:identification}).
+
+The matrix $PP^\top$ is the array of
+$\Phi_{\tilde e}^{-1}$ seen from the basis $e$. Indeed, the map
 $\Phi_{\tilde e}^{-1}:V^*\to V$ sends $\tilde e_i^*$ to $\tilde e_i$, so its
 array in the basis $\tilde e$ is $I$, and the third rule of
 \cref{duality:prop:three}, $I = P^{-1}BP^{-\top}$, gives its array in the basis
@@ -1245,11 +1578,14 @@ basis does.
 A linear model has a weight $w_1$ on a feature measured in metres. If the
 feature is re-expressed in centimetres, the data are multiplied by $100$
 and, for the predictions to stay the same, the weight is divided by $100$
-(\cref{duality:ex:units}). In parameter space this is a change of basis
+(\cref{duality:ex:units}).
+
+In parameter space this is a change of basis
 with $P^{-1} = \frac1{100}$ along that axis, so $P = 100$ and
 $PP^\top = 10^4$. By \cref{duality:prop:gd}, the same learning rate now
 moves the model $10\,000$ times further along that weight. Nothing has
 changed in the problem: the same data, the same model, the same loss.
+
 This is one reason why features are standardized before gradient descent.
 Methods that pass the basis test, such as Newton's method
 (\cref{ch:gradient-hessian}), take the same step whatever the units.
@@ -1262,7 +1598,9 @@ $\gamma$ one coordinate at a time. The simplest is \emph{sign descent},
   \qquad\text{(coordinatewise, with } \mathrm{sign}(0) = 0\text{)},
 \end{equation}
 which is also the first step of Adam when its $\varepsilon$ is zero and no
-$\gamma_i$ vanishes. In
+$\gamma_i$ vanishes.
+
+In
 the basis $\tilde e$ the same recipe gives, back in the coordinates of $e$,
 \[
   x_+ = x - \eta\,P\,\mathrm{sign}(P^\top\gamma) .
@@ -1340,10 +1678,15 @@ of basis.
 $P^\top\gamma$ are those of $\gamma$, permuted and multiplied by $\pm1$, and
 $\mathrm{sign}$ commutes with both operations: $\mathrm{sign}(P^\top\gamma) =
 P^\top\mathrm{sign}(\gamma)$. Moreover $PP^\top = I$ for a signed permutation
-matrix; therefore $P\,\mathrm{sign}(P^\top\gamma) = PP^\top\mathrm{sign}(\gamma)
-= \mathrm{sign}(\gamma)$.
+matrix; therefore
+\[
+  P\,\mathrm{sign}(P^\top\gamma) = PP^\top\mathrm{sign}(\gamma)
+  = \mathrm{sign}(\gamma) .
+\]
 
-\emph{Conversely}, suppose that the identity holds for every $\gamma$.
+\emph{Conversely}, suppose that the identity holds for every $\gamma$. The idea
+is to feed $P$ with columns of signs: the identity says that $P$ sends them to
+columns of signs, which leaves very few possibilities for the entries of $P$.
 
 \emph{Step 1: if all the entries of a column $s$ are $1$ or $-1$, so are all
 those of $Ps$.} Let $\gamma^{(0)}$ be the solution of $P^\top\gamma = s$, and
@@ -1361,10 +1704,12 @@ into $-1$. The $r$th entry of $Ps - P\bar s$ is $2P_{ri}$. By step~1 it is the
 difference of two numbers equal to $\pm1$, so it is $-2$, $0$ or $2$, and
 $P_{ri}\in\{-1, 0, 1\}$.
 
-Now take $s_i = \mathrm{sign}(P_{ri})$ if $P_{ri}\neq0$ and $s_i = 1$
-otherwise. The $r$th entry of $Ps$ is $\sum_i\abs{P_{ri}}$, which is
+This holds for every column $i$. Now let $s$ be the column with entries
+$s_j = \mathrm{sign}(P_{rj})$ if $P_{rj}\neq0$ and $s_j = 1$
+otherwise, for $j = 1,\dots,n$. The $r$th entry of $Ps$ is
+$\sum_jP_{rj}s_j = \sum_j\abs{P_{rj}}$, which is
 non-negative; by step~1 it is $1$. So exactly one of the integers
-$\abs{P_{ri}}$ is $1$ and the others are $0$.
+$\abs{P_{r1}},\dots,\abs{P_{rn}}$ is $1$ and the others are $0$.
 
 \emph{Step 3: each column has exactly one non-zero entry.} By step~2, $P$ has
 $n$ non-zero entries in all. None of its $n$ columns is zero, because $P$ is
@@ -1388,10 +1733,11 @@ treat the given coordinates as meaningful. This can be defended for a
 network, where each coordinate is the weight of a connection, but the
 behaviour of these methods is tied to that particular basis.
 
+\Needspace{16\baselineskip}
 \Cref{duality:tab:tests} collects the verdicts of the origin test and of
 the basis test on these update rules.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -1415,10 +1761,14 @@ two chapters.}
 At a minimum $x^*$, the second-order behaviour of a loss is a bilinear form;
 in coordinates, $L(x^* + h)\approx L(x^*) + \frac12h^\top Hh$. Under a change of
 basis its array becomes $P^\top HP$ (\cref{duality:prop:three}), and its
-eigenvalues change. With $H = I$ and $P = \begin{bsmallmatrix}0.1 & 0\\0 & 1
+eigenvalues change.
+
+With $H = I$ and $P = \begin{bsmallmatrix}0.1 & 0\\0 & 1
 \end{bsmallmatrix}$, the same minimum has the array
 $\begin{bsmallmatrix}0.01 & 0\\0 & 1\end{bsmallmatrix}$ and looks a hundred
-times flatter in one direction. Measures of the ``sharpness'' of a minimum
+times flatter in one direction.
+
+Measures of the ``sharpness'' of a minimum
 based on the eigenvalues of the Hessian array therefore depend on the
 parametrization (Dinh, Pascanu, Bengio and Bengio, 2017). They acquire a
 meaning once a way of measuring lengths in parameter space is fixed, which
@@ -1431,7 +1781,9 @@ The chapter ends on a gap. The variation of a loss is a covector; an
 update must be a vector; and no natural map leads from $V^*$ to $V$.
 \Cref{ch:inner-products} fills the gap with an inner product, whose Riesz
 map $R_V:V\to V^*$ is a chosen identification, and defines the adjoint
-$\adj A = R_V^{-1}\circ\dual A\circ R_W$. The dual operator of this
+$\adj A = R_V^{-1}\circ\dual A\circ R_W$.
+
+The dual operator of this
 chapter then appears in three places: in the chain rule and
 backpropagation (\cref{ch:chain-rule-autodiff}), in the pull-back of
 differential forms (\cref{ch:differential-forms}), and, for bounded operators
@@ -1444,36 +1796,52 @@ whose Theorems~3.3 to 3.5 correspond to
 \cref{duality:prop:annihilator,duality:prop:rules,duality:thm:four} here,
 and the transpose in their \S2.4 (Theorem~4.3 corresponds to
 \cref{duality:thm:transpose}); the notation is compared in
-\cref{duality:sec:notation}. Hubbard and Hubbard do not introduce the dual
+\cref{duality:sec:notation}.
+
+Hubbard and Hubbard do not introduce the dual
 space; their remark on the gradient (\S1.7) and their pull-back of forms
 by a linear transformation (Definition~6.9.1) are the two places where the
-ideas of this chapter surface. The other books of
-\cref{duality:tab:notation} are S.~Axler, \emph{Linear Algebra Done
-Right}, 4th ed., Springer, 2024, whose numbering the table follows;
-E.~Kreyszig, \emph{Introductory Functional Analysis with
-Applications}, Wiley, 1978, who defines $X'$ in 2.10-3 and the adjoint
-$T^\times$ in 4.5-1; J.~van Neerven, \emph{Functional Analysis},
-Cambridge University Press, 2022, whose Definition~1.17 gives $X^*$,
-Definition~4.23 the adjoint $T^*$ and Definition~4.29 the Hilbert space
-adjoint $T^\star$; and the manuscript of J.~Gallier and
-J.~Quaintance cited in the sources of \cref{ch:differential}. The last
-row follows J.-P.~Escofier, \emph{Toute l'alg\`ebre de la Licence},
-5e \'ed., Dunod, 2020, whose \S10.5 defines the transpose
-$\prescript{t}{}{g}:F^*\to E^*$ by $\prescript{t}{}{g}(f) = f\circ g$
-while \S16.12 writes $f^*$ for the adjoint of an endomorphism of a
-Euclidean space, and
-B.~Le Stum, \emph{Alg\`ebre lin\'eaire et bilin\'eaire}, who writes
+ideas of this chapter surface.
+
+The other books of
+\cref{duality:tab:notation} are the following.
+\begin{itemize}
+  \item S.~Axler, \emph{Linear Algebra Done
+        Right}, 4th ed., Springer, 2024, whose numbering the table follows.
+  \item E.~Kreyszig, \emph{Introductory Functional Analysis with
+        Applications}, Wiley, 1978, who defines $X'$ in 2.10-3 and the adjoint
+        $T^\times$ in 4.5-1.
+  \item J.~van Neerven, \emph{Functional Analysis},
+        Cambridge University Press, 2022, whose Definition~1.17 gives $X^*$,
+        Definition~4.23 the adjoint $T^*$ and Definition~4.29 the Hilbert space
+        adjoint $T^\star$.
+  \item The manuscript of J.~Gallier and
+        J.~Quaintance cited in the sources of \cref{ch:differential}.
+  \item For the last row, J.-P.~Escofier, \emph{Toute l'alg\`ebre de la
+        Licence},
+        5e \'ed., Dunod, 2020, whose \S10.5 defines the transpose
+        $\prescript{t}{}{g}:F^*\to E^*$ by $\prescript{t}{}{g}(f) = f\circ g$
+        while \S16.12 writes $f^*$ for the adjoint of an endomorphism of a
+        Euclidean space, and
+        B.~Le Stum, \emph{Alg\`ebre lin\'eaire et bilin\'eaire}.
+\end{itemize}
+
+Le Stum writes
 $\prescript{t}{}{E}$ for the dual space, notes that $E^*$ is also common,
 calls $\prescript{t}{}{u}$ the \emph{application duale}, and defines
-$u^*$ as ``le transpos\'e (aussi appel\'e l'adjoint)'' --- the collision
-this table is about, in one sentence. His $\circ$ is not the one used
-here: his Definition~2.5.1 calls $U^\circ$ \emph{la partie orthogonale}
+$u^*$ as ``le transpos\'e (aussi appel\'e l'adjoint)'': the collision
+this table is about, in one sentence.
+
+His $\circ$ is not the one used
+here. His Definition~2.5.1 calls $U^\circ$ \emph{la partie orthogonale}
 of a subset $U$ of the dual and places it in $E$, while
 \cref{duality:def:annihilator} starts from a subspace of $V$ and lands
 in $V^*$; his $\prescript{\circ}{}{X}$, for $X\subset E$, is the
 annihilator of this chapter. He uses the word \emph{orthogonal} with no
 inner product in sight, and says that he avoids the common notation
-$U^\perp$, for the moment, to prevent ambiguities. The
+$U^\perp$, for the moment, to prevent ambiguities.
+
+The
 reference on sharp minima is
 L.~Dinh, R.~Pascanu, S.~Bengio and Y.~Bengio, Sharp minima can generalize
 for deep nets, ICML, 2017.
@@ -1518,6 +1886,7 @@ In $\R^3$ let $e_1 = (1, 0, 0)$, $e_2 = (1, 1, 0)$, $e_3 = (1, 1, 1)$.
 Compute the dual basis. Find the components of $v = (3, 2, 1)$ in the
 basis $e$ and those of the form $\phi(x) = x_1 + x_2 + x_3$ in the basis
 $e^*$, and verify that $[\phi][v] = \phi(v)$.
+\hint{\cref{duality:prop:inverse}.}
 \solutionlink{duality:exr:1}
 \end{exercise}
 
@@ -1532,21 +1901,23 @@ and $2$: $\epsilon_t(p) = p(t)$.
         the basis $(\epsilon_0, \epsilon_1, \epsilon_2)$. What rule of
         numerical integration is this?
 \end{enumerate}
+\hint{$\ell_0$ vanishes at $1$ and $2$.}
 \solutionlink{duality:exr:2}
 \end{exercise}
 
 \begin{exercise}\label{duality:exr:3}
 A model predicts $\hat y = w_1x_1 + w_2x_2$, where $x_1$ is a length in
-metres. The loss has partial derivatives $\gamma = (\gamma_1, \gamma_2)$
-with respect to $(w_1, w_2)$ at the current weights. The feature $x_1$ is
-now expressed in centimetres.
+metres and $x_2$ a duration in hours. The loss has partial derivatives
+$\gamma = (\gamma_1, \gamma_2)$
+with respect to $(w_1, w_2)$ at the current weights. The length is
+now expressed in kilometres and the duration in minutes.
 \begin{enumerate}
   \item Give the new weights $\tilde w$ that make the same predictions, and the
         change of basis matrix $P$ in parameter space.
   \item Give the partial derivatives $\tilde\gamma$ with respect to $\tilde w$.
   \item One step of \eqref{duality:eq:gd} is taken on $\tilde w$ with learning
         rate $\eta$. Express the resulting model in the original weights
-        and compare with a step taken on $w$.
+        and compare with a step taken on $w$. Does the step keep its direction?
 \end{enumerate}
 \solutionlink{duality:exr:3}
 \end{exercise}
@@ -1571,6 +1942,8 @@ elsewhere.
         (1) with
         $G = [\delta]^\top x^\top$.
 \end{enumerate}
+\hint{for (2) and (3), $\tr(BC) = \tr(CB)$ for a $k\times l$ matrix $B$ and
+an $l\times k$ matrix $C$.}
 \solutionlink{duality:exr:4}
 \end{exercise}
 
@@ -1579,6 +1952,7 @@ Let $U$ be a subspace of $V$ and $j:U\to V$ the inclusion, $j(u) = u$.
 Show that $\dual j:V^*\to U^*$ is the restriction $\phi\mapsto\phi|_U$,
 that it is surjective, and that its kernel is $U^\circ$. Deduce again that
 $\dim U^\circ = \dim V - \dim U$.
+\hint{to extend a form from $U$ to $V$, complete a basis of $U$.}
 \solutionlink{duality:exr:5}
 \end{exercise}
 
@@ -1598,6 +1972,8 @@ In $\R^2$ let $e$ be the standard basis and $\tilde e = \bigl((1, 0), (1,
 \cref{duality:prop:identification} in the basis $e$, and the rows
 $[\Phi_{\tilde e}(e_1)]$ and $[\Phi_{\tilde e}(e_2)]$ in the basis $e^*$.
 Compare with $\Phi_e$.
+\hint{the array of $b_{\tilde e}$ in the basis $\tilde e$ is $I$; use
+\cref{duality:prop:three}.}
 \solutionlink{duality:exr:7}
 \end{exercise}
 
