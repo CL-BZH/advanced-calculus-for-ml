@@ -1,215 +1,622 @@
 % Essentials of Chapter 11: Constrained Optimization
-\esschapter{ch:constrained-optimization}{Constrained Optimization}{At a
-regular extremum of $f$ under $g=0$, the differential of $f$ vanishes on
-the tangent space $\ker Dg(a)$, hence is a pull-back by $Dg(a)$: this is
-the Lagrange condition, with a multiplier that is a covector on the space
-of constraint values and measures the sensitivity of the optimal value.
-Second-order conditions use the Lagrangian on the tangent space.
-Inequality constraints add signs and complementary slackness (KKT); the
-conditions are sufficient in the convex case. On a closed convex set, projected
-gradient descent converges like gradient descent.}
+\esschapter{ch:constrained-optimization}{Constrained Optimization}{At a regular
+point where $f$ has an extremum under $g=0$, the differential of $f$ vanishes on
+the tangent space $\ker Dg(a)$, hence is a pull-back by $Dg(a)$: this is the
+Lagrange condition. The multiplier is a covector on the space of constraint
+values, and measures the sensitivity of the optimal value. Second-order
+conditions use the Lagrangian on the tangent space. Inequality constraints add
+signs and complementary slackness (KKT); the conditions are sufficient in the
+convex case. On a closed convex set, projected gradient descent converges like
+gradient descent. All spaces are finite-dimensional.}
 
 \esssection{Equality constraints}
 
-\begin{essdef}[3]{Constraint set, regular point}{constrained-optimization:lem:tangent}
-Let $U$ be an open subset of an affine space with $n$-dimensional direction
-$V$, $X$ a vector space of dimension $k\le n$, and $g\colon U\to X$,
-$f\colon U\to\R$ of class $C^1$. The constraint set is
-$S=\{x\in U:g(x)=0\}$. A point $a\in S$ is regular if $Dg(a)$ is
-surjective, that is, if $\dd g_1(a),\dots,\dd g_k(a)$ are linearly
-independent.
+\begin{essdef}[2]{Constraint set, regular point}{constrained-optimization:def:regular}
+Let $U$ be an open subset of an affine space with direction $V$ of dimension
+$n$, $X$ a vector space of dimension $k\le n$, and $g\colon U\to X$ of class
+$C^1$. The \emph{constraint set} is
+\[
+  S=\{x\in U:g(x)=0\} .
+\]
+A point $a\in S$ is \emph{regular} if $g$ is a submersion at $a$, that is, if
+$Dg(a)\colon V\to X$ is surjective. In coordinates $g=(g_1,\dots,g_k)$: the
+covectors $\dd g_1(a),\dots,\dd g_k(a)$ are linearly independent. For $k=1$:
+$\dd g(a)\ne0$.
 
-At a regular point $a$, the velocities $c'(0)$ of the $C^1$ curves
-$c\colon(-\varepsilon,\varepsilon)\to S$ with $c(0)=a$ are exactly
-the $v$ with $Dg(a)v=0$ (\bk{constrained-optimization:lem:tangent}). They
-form the tangent space $T_aS=\ker Dg(a)$, of dimension $n-k$.
+\emph{Example} (\bk{constrained-optimization:ex:regular}). On $\R^3$ let
+$g(x,y,z)=(x^2+y^2+z^2-1,\ z-t)$. For $t=0$, $S$ is the equator and all its
+points are regular. For $t=1$, $S=\{(0,0,1)\}$, where the rows $[0\ \ 0\ \ 2]$
+and $[0\ \ 0\ \ 1]$ are dependent: this point is not regular.
+\end{essdef}
+
+\begin{essthm}[2]{Directions that stay in the constraint set}{constrained-optimization:lem:tangent}
+Let $g\colon U\to X$ be of class $C^1$ on an open subset $U$ of a
+finite-dimensional affine space with direction $V$, with values in a
+finite-dimensional vector space. Let $S=\{g=0\}$, let $a\in S$ be a point where
+$Dg(a)$ is surjective, and $v\in V$. There is a $C^1$ curve
+$c\colon(-\varepsilon,\varepsilon)\to S$ with $c(0)=a$ and
+\[
+  c'(0)=v\qquad\text{if and only if}\qquad Dg(a)v=0 .
+\]
+One direction is the chain rule for $g\circ c=0$. For the other one, the local
+form of a submersion straightens $S$ into a piece of a vector subspace, where a
+straight line has the wanted velocity.
+\end{essthm}
+
+\begin{essdef}[2]{Tangent space of a constraint set}{constrained-optimization:def:tangent}
+Let $S=\{x\in U:g(x)=0\}$ with $g\colon U\to X$ of class $C^1$ on an open subset
+$U$ of an affine space of dimension $n$, $\dim X=k$, and let $a\in S$ be a point
+where $Dg(a)$ is surjective. The \emph{tangent space} of $S$ at $a$ is
+\[
+  T_aS=\ker Dg(a),\qquad\dim T_aS=n-k .
+\]
+It is the set of the velocities at $a$ of the $C^1$ curves in $S$; so it depends
+on the set $S$ and not on the equation.
+
+\emph{Example.} For the unit sphere $\norm x^2=1$ of $\R^3$ at $a=(0,0,1)$,
+$Dg(a)v=2\inner av=2v_3$: the tangent space is the set of the horizontal vectors
+$(v_1,v_2,0)$.
 \end{essdef}
 
 \begin{essthm}[3]{Lagrange multipliers}{constrained-optimization:thm:lagrange}
-In the setting of \bk{constrained-optimization:lem:tangent}, let $a\in S$ be a
-regular point where $f|_S$ has a local
-minimum or maximum. There is a unique covector $\lambda\in X^*$ with $\dd
-f(a)+\lambda\circ Dg(a)=0$; in coordinates, $\dd f(a)+\lambda_1\dd
-g_1(a)+\dots+\lambda_k\dd g_k(a)=0$.
+Let $f\colon U\to\R$ and $g\colon U\to X$ be of class $C^1$ on an open subset
+$U$ of a finite-dimensional affine space, $X$ a finite-dimensional vector space,
+and $S=\{x\in U:g(x)=0\}$. Let $a\in S$ be a point where
+\begin{itemize}
+  \item $Dg(a)$ is surjective ($a$ is regular);
+  \item the restriction of $f$ to $S$ has a local minimum or maximum.
+\end{itemize}
+Then there is a unique covector $\lambda\in X^*$, the \emph{multiplier}, such
+that
+\[
+  \dd f(a)+\lambda\circ Dg(a)=0 .
+\]
+In coordinates, $\dd f(a)+\lambda_1\,\dd g_1(a)+\dots+\lambda_k\,\dd g_k(a)=0$.
+
+No inner product is used. With one, the condition is $\nabla
+f(a)=-\sum_i\lambda_i\nabla g_i(a)$: the gradient of $f$ is orthogonal to the
+tangent space $\ker Dg(a)$.
 \end{essthm}
 
-\begin{essproof}[3]{$\dd f(a)$ vanishes on the tangent space}{constrained-optimization:thm:lagrange}
-The setting is that of \bk{constrained-optimization:thm:lagrange}.
-\emph{Step 1.} Every $v\in\ker Dg(a)$ is the velocity $c'(0)$ of a curve
-$c$ in $S$ with $c(0)=a$ (\bk{constrained-optimization:lem:tangent});
-$f\circ c$ has an extremum at $0$, so $\dd f(a)v=(f\circ c)'(0)=0$.
-\emph{Step 2.} So $\dd f(a)$ lies in $(\ker Dg(a))^\circ=\im\dual{Dg(a)}$
-(\bk{duality:thm:four}): $\dd f(a)=-\lambda\circ Dg(a)$ for some
-$\lambda\in X^*$.
-\emph{Step 3.} $\lambda$ is unique because $\dual{Dg(a)}$ is injective,
-$Dg(a)$ being onto.
+\begin{essproof}[2]{$\dd f(a)$ vanishes on the tangent space}{constrained-optimization:thm:lagrange}
+Let $f$ and $g$ be of class $C^1$ on an open subset of a finite-dimensional
+affine space, with values in $\R$ and in a finite-dimensional vector space $X$;
+let $g(a)=0$, $Dg(a)$ be surjective, and let $f$ have a local extremum at $a$ on
+$S=\{g=0\}$.
+
+\emph{Step 1: $\dd f(a)$ vanishes on $\ker Dg(a)$.} Let $Dg(a)v=0$. There is a
+$C^1$ curve $c$ in $S$ with $c(0)=a$ and $c'(0)=v$. The function $f\circ c$ of
+one variable has a local extremum at $0$; therefore
+\[
+  0=(f\circ c)'(0)=\dd f(a)(v) .
+\]
+
+\emph{Step 2: existence of $\lambda$.} So $\dd f(a)$ belongs to the annihilator
+$(\ker Dg(a))^\circ$, which is the image of the dual operator
+$\dual{Dg(a)}\colon X^*\to V^*$, $\psi\mapsto\psi\circ Dg(a)$
+(\bk{duality:thm:four}). Hence $\dd f(a)=\psi\circ Dg(a)$ for some $\psi\in
+X^*$, and $\lambda=-\psi$.
+
+\emph{Step 3: uniqueness.} $Dg(a)$ is surjective, so its dual is injective.
 \end{essproof}
 
-\begin{essex}[2]{A linear form on a sphere}{constrained-optimization:ex:first}
-For a non-zero linear form $\phi$ on the unit sphere of a
-finite-dimensional inner product space $V$, with Riesz map $R_V$, the
-Lagrange condition gives
-$x=\pm R_V^{-1}\phi/\norm\phi_*$ with the values $\pm\norm\phi_*$:
-the maximum is $\norm\phi_*$, in the direction of the vector that represents
-$\phi$.
-\end{essex}
+\begin{essdef}[2]{Lagrangian, constrained critical
+point}{constrained-optimization:sec:lagrange} Let $f\colon U\to\R$ and $g\colon
+U\to X$ be of class $C^1$ on an open subset $U$ of a finite-dimensional affine
+space. The \emph{Lagrangian} of the problem ``extremize $f$ subject to $g=0$''
+is
+\[
+  \mathcal L(x,\lambda)=f(x)+\lambda\bigl(g(x)\bigr),\qquad x\in U,\ \lambda\in X^* .
+\]
+A point $a$ with $g(a)=0$ and $Dg(a)$ surjective is a \emph{constrained critical
+point} of $f$ if $\dd f(a)+\lambda\circ Dg(a)=0$ for some $\lambda\in X^*$. This
+means that $(a,\lambda)$ is a critical point of $\mathcal L$.
 
-\begin{essthm}[3]{Multipliers are sensitivities}{constrained-optimization:prop:sensitivity}
-In the setting of \bk{constrained-optimization:lem:tangent}, suppose that for
-every $s$ near $0$ in $X$ the problem
-``extremize $f$ subject to $g=s$'' has a regular solution $a(s)$, $C^1$ in
-$s$, with multiplier $\lambda(s)$, and let $f_\star(s)=f(a(s))$ be the optimal
-value. Then $\dd f_\star(s)=-\lambda(s)$. For $xy$ under $x+y=2+s$,
-$f_\star(s)=(1+s/2)^2$ and $\lambda(s)=-(1+s/2)$
-(\bk{constrained-optimization:ex:sensitivity}).
-\end{essthm}
+Even when $a$ is a minimizer of $f$ on $\{g=0\}$, $(a,\lambda)$ need not be a
+minimizer of $\mathcal L$. For $x^2$ under $x-1=0$, $a=1$ and $\lambda=-2$, and
+$\mathcal L(1+u,-2+t)=1+u^2+ut$ has a saddle point at $u=t=0$.
+\end{essdef}
 
-\begin{essthm}[3]{Second-order conditions}{constrained-optimization:thm:second}
-In the setting of \bk{constrained-optimization:lem:tangent}, let $f$ and $g$ be
-$C^2$, $a\in S$ regular and
-$\dd f(a)+\lambda\circ Dg(a)=0$. Let $\mathcal L_\lambda=f+\lambda\circ g$ be
-the
-Lagrangian and $Q$ the restriction of $D^2\mathcal L_\lambda(a)$ to $T_aS=\ker
-Dg(a)$.
-
-If $f$ has a local minimum on $S$ at $a$, then $Q$ is positive semidefinite.
-If $Q$ is positive definite, then $f$ has a strict local minimum on $S$ at
-$a$.
-\end{essthm}
-
-\begin{essex}[2]{The curvature of the constraint}{constrained-optimization:ex:second}
-Minimize $y$ on $y=x^2$: $\lambda=-1$, $\mathcal L_\lambda=x^2$, and on the
-tangent line
-$Q=2>0$, although $D^2f=0$: the multiplier carries the curvature of the
-constraint into $\mathcal L_\lambda$.
-\end{essex}
-
-\begin{essmethod}[3]{find extrema under equality constraints}
-Let $f\colon U\to\R$ and $g=(g_1,\dots,g_k)\colon U\to\R^k$ be $C^1$ on an
-open subset $U$ of an affine space, and $S=\{x\in U:g(x)=0\}$.
+\Needspace{19\baselineskip}
+\begin{essmethod}[3]{find the extrema of a function under equality constraints}
+Input: $f\colon U\to\R$ and $g=(g_1,\dots,g_k)\colon U\to\R^k$ of class $C^1$ on
+an open subset $U$ of an affine space, and $S=\{x\in U:g(x)=0\}$. Output: the
+extrema of $f$ on $S$.
 \begin{steps}
-  \item Check that the points of $S$ are regular: $Dg(a)$ is onto, that
-        is, the $\dd g_i(a)$ are independent. The points where this fails
-        must be examined separately.
-  \item Solve $\dd f(a)+\lambda_1\dd g_1(a)+\dots+\lambda_k\dd g_k(a)=0$
-        together with $g(a)=0$, for $a$ and the multipliers $\lambda_i$
-        (\bk{constrained-optimization:thm:lagrange}).
-  \item Compare the values of $f$ at the solutions and at the points of
-        $S$ that are not regular: on a compact non-empty $S$ the
-        extrema exist and are among them (\bk{norms-banach:thm:extreme});
-        otherwise use the second-order conditions
-        (\bk{constrained-optimization:thm:second}).
+  \item Find the points of $S$ where $\dd g_1,\dots,\dd g_k$ are linearly
+        dependent. The Lagrange condition says nothing there: keep them as
+        candidates.
+  \item Solve $\dd f(x)+\lambda_1\,\dd g_1(x)+\dots+\lambda_k\,\dd g_k(x)=0$
+        together with $g(x)=0$, for $x$ and the numbers $\lambda_i$.
+  \item If $S$ is compact and not empty, $f$ has a maximum and a minimum on it:
+        compare the values of $f$ at all the candidates.
+  \item Otherwise use the second-order conditions, or a direct estimate.
 \end{steps}
-For $f=x+2y$ on $x^2+y^2=5$, $1+2\lambda x=0$ and $2+2\lambda y=0$ give
-$\lambda=\mp\frac12$: maximum $5$ at $(1,2)$ and minimum $-5$ at $(-1,-2)$
-(\exr{constrained-optimization:exr:1}).
+\emph{Example} (\exr{constrained-optimization:exr:1}). Let $f(x,y)=x+2y$ on the
+circle $x^2+y^2=5$, where every point is regular. The condition $[1\ \
+2]+\lambda[2x\ \ 2y]=0$ gives $(x,y)=-\frac1{2\lambda}(1,2)$, and the constraint
+gives $\lambda=\pm\frac12$. The maximum is $5$, at $(1,2)$ with
+$\lambda=-\frac12$; the minimum is $-5$, at $(-1,-2)$ with $\lambda=\frac12$.
 \end{essmethod}
 
-\esssection{Inequality constraints}
-
-\begin{essthm}[3]{Karush--Kuhn--Tucker conditions}{constrained-optimization:thm:kkt}
-Let $f\colon U\to\R$, $g\colon U\to X$ and $h_j\colon U\to\R$ be $C^1$ on an
-open subset of a finite-dimensional affine space, and consider
-``minimize $f$ subject to $g=0$, $h_j\le0$ ($j=1,\dots,p$)''. Let $a$ be a
-feasible point, regular in the sense that $g$ together with the active
-$h_j$ (those with $h_j(a)=0$) form a submersion at $a$. If $a$ is a local
-minimum, there are $\lambda\in X^*$ and numbers $\mu_j$ with
-$\dd f(a)+\lambda\circ Dg(a)+\sum_j\mu_j\dd h_j(a)=0$, $\mu_j\ge0$, and
-$\mu_jh_j(a)=0$ for all $j$ (complementary slackness).
-\end{essthm}
-
-\begin{essthm}[3]{The convex case}{constrained-optimization:thm:convex}
-In the setting of \bk{constrained-optimization:thm:kkt}, let $U$ be convex,
-$f$ and the $h_j$ convex and differentiable, and $g$ affine. A feasible
-point that satisfies the KKT conditions for some $\lambda$, $\mu$ is a
-global minimizer; no regularity is needed for this direction.
-\end{essthm}
-
-\begin{essex}[3]{Maximum entropy and support vector machines}{constrained-optimization:prop:maxent}
-Maximizing the entropy $-\sum_ip_i\log p_i$ over $p_i>0$, $\sum_ip_i=1$,
-with prescribed mean energy $\sum_ip_iE_i=s$, where the $E_i$ are not all
-equal and $\min_iE_i<s<\max_iE_i$, gives $p_i\propto e^{\beta E_i}$, a softmax
-in which $\beta$ is the multiplier of the
-mean constraint. When $s$ is less than the mean of the $E_i$, $\beta<0$, and
-$-\beta$ is an inverse temperature
-(\exr{constrained-optimization:exr:8}).
-
-For the support vector machine,
-complementary slackness says that only points on the margin can have non-zero
-multipliers; the points with a non-zero multiplier are the support vectors (\bkp{constrained-optimization:par:svm},
-\exr{constrained-optimization:exr:9}).
+\begin{essex}[1]{Two constraints, two multipliers}{constrained-optimization:ex:two}
+Find the highest and the lowest point of the curve in which the plane $x+y+z=1$
+cuts the cylinder $x^2+y^2=2$. With $f=z$ and $g=(x^2+y^2-2,\ x+y+z-1)$ the
+condition is
+\[
+  [0\ \ 0\ \ 1]+\lambda_1[2x\ \ 2y\ \ 0]+\lambda_2[1\ \ 1\ \ 1]=0 .
+\]
+The last entry gives $\lambda_2=-1$, the first two $x=y=\frac1{2\lambda_1}$, and
+$x^2+y^2=2$ gives $\lambda_1=\pm\frac12$. The curve is compact and all its
+points are regular; therefore the highest point is $(-1,-1,3)$, with
+$\lambda=(-\frac12,-1)$, and the lowest is $(1,1,-1)$, with
+$\lambda=(\frac12,-1)$.
 \end{essex}
 
-\Needspace{9\baselineskip}
+\begin{essex}[2]{Linear and quadratic forms on the unit sphere}{constrained-optimization:ex:first}
+Let $V\ne\{0\}$ be a finite-dimensional inner product space, with Riesz map
+$R_V$ ($R_Vx=\inner x\cdot$), and let the constraint be $\inner xx=1$. Every
+point of the sphere is regular, and the sphere is compact.
+\begin{itemize}
+  \item \emph{A linear form $\phi\ne0$.} The condition $\phi+2\lambda\inner
+        x\cdot=0$ gives $x=\pm R_V^{-1}\phi/\norm\phi_*$. The maximum of $\phi$
+        is $\norm\phi_*$, in the direction of the vector $R_V^{-1}\phi$. For
+        $3x_1+4x_2$ and the dot product it is $5$, at $(\frac35,\frac45)$.
+  \item \emph{A self-adjoint operator $A$.} For $f(x)=\inner x{Ax}$ the
+        condition is $Ax=-\lambda x$: the critical points are the unit
+        eigenvectors, and $f$ is there the eigenvalue $-\lambda$. The maximum of
+        $f$ is the largest eigenvalue, the minimum the smallest.
+\end{itemize}
+\end{essex}
+
+\begin{essthm}[2]{Multipliers are sensitivities}{constrained-optimization:prop:sensitivity}
+Let $f\colon U\to\R$ and $g\colon U\to X$ be of class $C^1$ on an open subset of
+a finite-dimensional affine space. Suppose that for every $s$ near $0$ in $X$
+the problem ``extremize $f$ subject to $g(x)=s$'' has a solution $a(s)$ which is
+a regular point, is a $C^1$ function of $s$, and has the multiplier
+$\lambda(s)\in X^*$, that is, $\dd f(a(s))+\lambda(s)\circ Dg(a(s))=0$. Then the
+optimal value $f_\star(s)=f(a(s))$ satisfies
+\[
+  \dd f_\star(s)=-\lambda(s) .
+\]
+\emph{Example: a budget} (\bk{constrained-optimization:ex:sensitivity}). The
+maximum of $xy$ under $x+y-2=s$ is at $x=y=1+\frac s2$, with
+$\lambda(s)=-(1+\frac s2)$ and $f_\star(s)=(1+\frac s2)^2$. For $s=0.1$ the
+value $1$ grows by $0.1025$; the multiplier announces $-\lambda(0)\cdot0.1=0.1$.
+\end{essthm}
+
+\esssection{Second-order conditions}
+
+\begin{essthm}[2]{Second-order conditions}{constrained-optimization:thm:second}
+Let $f\colon U\to\R$ and $g\colon U\to X$ be of class $C^2$ on an open subset of
+a finite-dimensional affine space, $S=\{g=0\}$, and $a\in S$ with $Dg(a)$
+surjective and $\dd f(a)+\lambda\circ Dg(a)=0$ for some $\lambda\in X^*$. Let
+\[
+  \mathcal L_\lambda(x)=f(x)+\lambda\bigl(g(x)\bigr),\qquad
+  Q=\text{restriction of }D^2\mathcal L_\lambda(a)\text{ to }T_aS=\ker Dg(a) .
+\]
+\begin{enumerate}
+  \item If $f$ has a local minimum on $S$ at $a$, then $Q$ is positive
+        semidefinite.
+  \item If $Q$ is positive definite, then $f$ has a strict local minimum on $S$
+        at $a$.
+\end{enumerate}
+For a maximum, apply this to $-f$ and $-\lambda$: $Q$ becomes $-Q$.
+
+The reason is that $f=\mathcal L_\lambda$ on $S$, and $\dd\mathcal
+L_\lambda(a)=0$, while in general $\dd f(a)\ne0$.
+\end{essthm}
+
+\begin{essex}[2]{The curvature of the constraint decides}{constrained-optimization:ex:second}
+Let $f(x,y)=y$ on $\R^2$, with $D^2f=0$, and look at the origin of two curves.
+\begin{itemize}
+  \item On $y=x^2$, with $g=y-x^2$: $\lambda=-1$ and $\mathcal L_\lambda=x^2$.
+        On the tangent line $\R(1,0)$, $Q(v,v)=2v_1^2$ is positive definite: a
+        strict minimum.
+  \item On $y=-x^2$, with $g=y+x^2$: $\lambda=-1$ and $\mathcal L_\lambda=-x^2$.
+        On the same tangent line $Q(v,v)=-2v_1^2$: a strict maximum.
+\end{itemize}
+The differential, the second differential of $f$ and the tangent space are the
+same in both cases. The multiplier carries the curvature of the constraint into
+$\mathcal L_\lambda$. If $g$ is affine, $D^2\mathcal L_\lambda=D^2f$.
+\end{essex}
+
+\begin{essthm}[1]{The solution follows the constraint
+level}{constrained-optimization:prop:persistence} Let $f\colon U\to\R$ and
+$g\colon U\to X$ be of class $C^2$ on an open subset of a finite-dimensional
+affine space, $g(a)=0$, $Dg(a)$ surjective, and $\dd f(a)+\lambda\circ Dg(a)=0$.
+Suppose that the second differential at $a$ of $f+\lambda\circ g$ is positive
+definite on $\ker Dg(a)$.
+
+Then for every $s$ near $0$ in $X$ there is a strict local minimizer $a(s)$ of
+$f$ on $\{g=s\}$, a regular point with a multiplier $\lambda(s)$; the maps
+$s\mapsto a(s)$ and $s\mapsto\lambda(s)$ are of class $C^1$, $a(0)=a$ and
+$\lambda(0)=\lambda$.
+
+``Semidefinite'' is not enough: for $x^4-xy$ on the line $y=s$ the minimizer is
+$x=\sqrt[3]{s/4}$, which is not differentiable at $s=0$.
+\end{essthm}
+
+\Needspace{19\baselineskip}
+\esssection{Inequality constraints}
+
+\begin{essdef}[2]{Feasible point, active constraint}{constrained-optimization:def:active}
+Consider the problem
+\[
+  \text{minimize }f(x)\quad\text{subject to}\quad g(x)=0,\quad h_j(x)\le0\ \
+  (j=1,\dots,p) ,
+\]
+with $f\colon U\to\R$, $g\colon U\to X$ and $h_j\colon U\to\R$ of class $C^1$ on
+an open subset $U$ of a finite-dimensional affine space.
+\begin{itemize}
+  \item A point that satisfies all the constraints is \emph{feasible}.
+  \item At a feasible point $a$, $h_j$ is \emph{active} if $h_j(a)=0$, and
+        \emph{inactive} if $h_j(a)<0$.
+  \item A feasible point $a$ is \emph{regular} if the map made of $g$ and of the
+        active $h_j$ is a submersion at $a$.
+\end{itemize}
+\emph{Example.} For $h_1(x)=-x$ and $h_2(x)=x-1$ on $\R$ the feasible set is
+$[0,1]$. Only $h_1$ is active at $0$, only $h_2$ at $1$, none at $\frac12$.
+\end{essdef}
+
+\begin{essthm}[3]{Karush--Kuhn--Tucker (KKT) conditions}{constrained-optimization:thm:kkt}
+Let $f\colon U\to\R$, $g\colon U\to X$ and $h_1,\dots,h_p\colon U\to\R$ be of
+class $C^1$ on an open subset $U$ of a finite-dimensional affine space. Let $a$
+be a local minimizer of $f$ subject to $g=0$ and $h_j\le0$ for all $j$, and
+suppose that $a$ is regular: the map made of $g$ and of the active $h_j$ (those
+with $h_j(a)=0$) is a submersion at $a$.
+
+Then there are $\lambda\in X^*$ and numbers $\mu_1,\dots,\mu_p$ such that
+\begin{enumerate}
+  \item \emph{(stationarity)}
+        $\dd f(a)+\lambda\circ Dg(a)+\sum_j\mu_j\,\dd h_j(a)=0$;
+  \item \emph{(sign)} $\mu_j\ge0$ for all $j$;
+  \item \emph{(complementary slackness)} $\mu_jh_j(a)=0$ for all $j$: the
+        multiplier of an inactive constraint is $0$.
+\end{enumerate}
+\emph{In words.} An active constraint is a wall: moving away from it into the
+feasible set must not decrease $f$. An inactive one exerts no force.
+\end{essthm}
+
+\begin{essproof}[1]{forget the inactive constraints, then leave one active
+constraint}{constrained-optimization:thm:kkt} Let $a$ be a local minimizer of
+$f$ subject to $g=0$ and $h_j\le0$, all functions of class $C^1$, such that the
+map made of $g$ and of the $h_j$ active at $a$ is a submersion at $a$.
+
+\emph{Step 1: the multipliers.} Near $a$ the inactive constraints hold. So $a$
+is also a local minimizer of $f$ on the smaller set where $g=0$ and all the
+active $h_j$ are $0$. Lagrange's theorem gives $\lambda$ and the $\mu_j$ of the
+active constraints; put $\mu_j=0$ for the others. This gives (1) and (3).
+
+\emph{Step 2: a direction that leaves one constraint.} Let $h_i$ be active. By
+surjectivity there is a vector $v$ with $Dg(a)v=0$, $\dd h_i(a)(v)=-1$ and $\dd
+h_j(a)(v)=0$ for the other active $j$. There is a curve $c$ with $c(0)=a$,
+$c'(0)=v$ on which $g$ and these other $h_j$ are $0$.
+
+\emph{Step 3: the curve is feasible for small $t\ge0$}, because
+$h_i(c(t))=-t+o(t)$.
+
+\emph{Step 4: the sign of $\mu_i$.} Hence $f(c(t))\ge f(a)$ for small $t\ge0$,
+and $\dd f(a)(v)\ge0$. Evaluate (1) at $v$: $\dd f(a)(v)-\mu_i=0$. Therefore
+$\mu_i\ge0$.
+\end{essproof}
+
+\begin{essex}[1]{The three conditions on a disc}{constrained-optimization:sec:kkt}
+(Book, p.~\pageref*{book-constrained-optimization:exs:disk}.) Minimize
+$f(x,y)=(x-2)^2+(y-1)^2$ subject to $h(x,y)=x^2+y^2-1\le0$. Stationarity is
+\[
+  (1+\mu)(x,y)=(2,1) .
+\]
+If $\mu=0$ the point is $(2,1)$, which is not feasible. So $\mu\ne0$, hence
+$h=0$ by complementary slackness, and $\abs{1+\mu}=\sqrt5$.
+\begin{itemize}
+  \item $\mu=\sqrt5-1>0$ gives $\frac1{\sqrt5}(2,1)$, the minimizer.
+  \item $\mu=-\sqrt5-1<0$ gives $-\frac1{\sqrt5}(2,1)$, the farthest point of
+        the disc: the sign condition excludes it.
+\end{itemize}
+\end{essex}
+
+\begin{essthm}[3]{The convex case}{constrained-optimization:thm:convex}
+Let $U$ be a convex open subset of a finite-dimensional affine space, $f$ and
+$h_1,\dots,h_p$ convex and differentiable real functions on $U$, and $g$ an
+affine map on $U$ with values in a vector space $X$. Let $a$ be feasible:
+$g(a)=0$ and $h_j(a)\le0$ for all $j$.
+
+If there are $\lambda\in X^*$ and numbers $\mu_j\ge0$ with
+\[
+  \dd f(a)+\lambda\circ Dg(a)+\sum_j\mu_j\,\dd h_j(a)=0,\qquad\mu_jh_j(a)=0 ,
+\]
+then $a$ is a \emph{global} minimizer of $f$ subject to $g=0$ and $h_j\le0$. No
+regularity is needed.
+\end{essthm}
+
+\begin{essproof}[2]{compare $f$ with the Lagrangian}{constrained-optimization:thm:convex}
+Let $f$ and the $h_j$ be convex and differentiable on a convex open set $U$, $g$
+affine, and let the feasible point $a$ satisfy the KKT conditions with $\lambda$
+and $\mu_j\ge0$. Put
+\[
+  \mathcal L_{\lambda,\mu}(x)=f(x)+\lambda\bigl(g(x)\bigr)+\sum_j\mu_jh_j(x) .
+\]
+
+\emph{Step 1.} $\mathcal L_{\lambda,\mu}$ is convex and has the differential $0$
+at $a$; therefore $a$ is a global minimizer of $\mathcal L_{\lambda,\mu}$ on
+$U$.
+
+\emph{Step 2.} For a feasible $x$, $g(x)=0$ and $\mu_jh_j(x)\le0$, so $\mathcal
+L_{\lambda,\mu}(x)\le f(x)$. At $a$ there is equality, because $\mu_jh_j(a)=0$.
+
+\emph{Conclusion.} For every feasible $x$, $f(x)\ge\mathcal
+L_{\lambda,\mu}(x)\ge\mathcal L_{\lambda,\mu}(a)=f(a)$.
+\end{essproof}
+
+\Needspace{17\baselineskip}
+\begin{essmethod}[2]{solve a convex problem with inequality constraints}
+Input: convex differentiable functions $f$, $h_1,\dots,h_p$ on a convex open
+subset of an affine space. Output: a minimizer of $f$ subject to $h_j\le0$ for
+all $j$.
+\begin{steps}
+  \item Bring the problem to the form ``minimize, $h_j\le0$'', and write
+        stationarity $\dd f(x)+\sum_j\mu_j\,\dd h_j(x)=0$.
+  \item Choose the set of the active constraints, starting with none. Put
+        $\mu_j=0$ for the others and solve stationarity together with $h_j(x)=0$
+        for the active ones.
+  \item Reject the solution if $x$ is not feasible or if some $\mu_j<0$, and
+        choose another set.
+  \item If $x$ is feasible and all $\mu_j\ge0$, then $x$ is a global minimizer.
+\end{steps}
+\emph{Example} (\exr{constrained-optimization:exr:6}). Minimize $(x-3)^2+y^2$
+subject to $x+y-2\le0$ and $-y\le0$. No active constraint gives $(3,0)$, the
+first one alone $(\frac52,-\frac12)$, the second one alone $(3,0)$: none is
+feasible. Both active give $(2,0)$ with $\mu=(2,2)$: this is the minimizer.
+\end{essmethod}
+
+\begin{essdef}[1]{Dual function, dual problem}{constrained-optimization:def:dual}
+For the problem ``minimize $f(x)$ subject to $g(x)=0$ and $h_j(x)\le0$,
+$j=1,\dots,p$'' on $U$, with $g$ taking its values in a vector space $X$, let
+\[
+  \mathcal L(x,\lambda,\mu)=f(x)+\lambda\bigl(g(x)\bigr)+\sum_j\mu_jh_j(x),\qquad
+  q(\lambda,\mu)=\inf_{x\in U}\mathcal L(x,\lambda,\mu) ,
+\]
+for $\lambda\in X^*$ and $\mu\in\R^p$ with all $\mu_j\ge0$. The function $q$,
+which can take the value $-\infty$, is the \emph{dual function}. The \emph{dual
+problem} is to maximize $q$ over these $\lambda$ and $\mu$.
+\end{essdef}
+
+\begin{essthm}[2]{Weak and strong duality}{constrained-optimization:prop:duality}
+Consider ``minimize $f$ subject to $g=0$, $h_j\le0$'' on an open subset $U$ of a
+finite-dimensional affine space, and its dual function
+$q(\lambda,\mu)=\inf_{x\in U}\bigl(f(x)+\lambda(g(x))+\sum_j\mu_jh_j(x)\bigr)$,
+$\mu_j\ge0$.
+\begin{enumerate}
+  \item \emph{(Weak duality.)} $q(\lambda,\mu)\le f(x)$ for all $\lambda$, all
+        $\mu\ge0$ and every feasible $x$. No convexity is needed.
+  \item \emph{(Strong duality.)} Let $U$, $f$ and the $h_j$ be convex, $f$ and
+        the $h_j$ differentiable, and $g$ affine. If a feasible point $a$
+        satisfies the KKT conditions with the multipliers $\lambda$, $\mu$, then
+        $(\lambda,\mu)$ solves the dual problem, and
+        \[
+          q(\lambda,\mu)=f(a) .
+        \]
+\end{enumerate}
+\emph{Example} (book, p.~\pageref*{book-constrained-optimization:exs:duality}).
+For $x^2$ subject to $1-x\le0$,
+$q(\mu)=\inf_x\bigl(x^2+\mu(1-x)\bigr)=\mu-\frac{\mu^2}4$. Its maximum is
+$q(2)=1$, the minimum $f(1)$, and $\mu=2$ is the multiplier at $1$.
+\end{essthm}
+
+\Needspace{16\baselineskip}
 \esssection{Projected gradient descent}
 
 \begin{essthm}[3]{Projection on a convex set}{constrained-optimization:prop:projection}
-Let $C$ be a non-empty closed convex subset of a finite-dimensional
-Euclidean affine space. Every $a$ has a unique closest point $P_C(a)$ in
-$C$; $p=P_C(a)$ if and only if $p\in C$ and $\inner{a-p}{c-p}\le0$ for all $c\in C$;
-and $P_C$ is $1$-Lipschitz. For a box and the dot product, $P_C$ clips each
-coordinate (\bk{constrained-optimization:ex:projection}).
+Let $C$ be a non-empty closed convex subset of a finite-dimensional Euclidean
+affine space $\Aff$.
+\begin{enumerate}
+  \item Every $a\in\Aff$ has a unique closest point $P_C(a)$ in $C$, its
+        \emph{projection} on $C$.
+  \item $p=P_C(a)$ if and only if $p\in C$ and
+        \[
+          \inner{a-p}{c-p}\le0\qquad\text{for all }c\in C .
+        \]
+  \item $P_C$ is Lipschitz with constant $1$:
+        $\norm{P_C(a)-P_C(b)}\le\norm{a-b}$.
+\end{enumerate}
+\emph{In words.} For $a\notin C$, the vectors from $p$ to $a$ and from $p$ to a
+point $c\ne p$ of $C$ make at least a right angle.
 \end{essthm}
 
-\begin{essthm}[3]{Optimality on a convex set}{constrained-optimization:prop:optimality}
-With $C$ as in \bk{constrained-optimization:prop:projection}, let $f$ be
-convex and differentiable on an open convex set containing $C$, and $a_\star\in
-C$. The following are equivalent: $a_\star$ minimizes $f$ on $C$; $\dd
-f(a_\star)(c-a_\star)\ge0$ for all $c\in C$; $a_\star=P_C(a_\star-\eta\nabla f(a_\star))$ for
-some, and then every, $\eta>0$.
+\begin{essthm}[2]{Three projections with a formula}{constrained-optimization:prop:ball}
+In a finite-dimensional Euclidean affine space with direction $V$, let $a$ be a
+point outside the closed convex set $C$ (a point of $C$ is its own projection).
+\begin{itemize}
+  \item \emph{Closed ball} of centre $o$ and radius $r>0$:
+        \[
+          P_C(a)=o+r\,\frac{a-o}{\norm{a-o}} .
+        \]
+  \item \emph{Half-space} $\{\ell\le t\}$, where $\ell$ is an affine form with
+        linear part $\phi\ne0$, with the Riesz map $R_V$ of $V$:
+        \[
+          P_C(a)=a-\frac{\ell(a)-t}{\norm\phi_*^2}\,R_V^{-1}\phi .
+        \]
+  \item \emph{Box} $[0,1]^n$ in $\R^n$, for the dot product
+        (\bk{constrained-optimization:ex:projection}): clip each coordinate to
+        $[0,1]$.
+\end{itemize}
+\emph{Examples in $\R^2$ with the dot product.} $(3,4)$ goes to
+$(\frac35,\frac45)$ on the unit disc; $(3,1)$ to $(2,0)$ on $\{x+y\le2\}$;
+$(2,0.5)$ to $(1,0.5)$ on $[0,1]^2$.
 \end{essthm}
 
-\begin{essthm}[3]{Projected gradient descent}{constrained-optimization:thm:pgd}
-With $C$ as in \bk{constrained-optimization:prop:projection}, let $f$ be
-of class $C^2$, $L$-smooth and $m$-strongly convex on the whole space, and
-$0<\eta<2/L$. The iteration $a_{k+1}=P_C(a_k-\eta\nabla f(a_k))$ converges
-from every start to the unique minimizer $a_\star$ of $f$ on $C$, with
-$\norm{a_k-a_\star}\le\kappa(\eta)^k\norm{a_0-a_\star}$,
-$\kappa(\eta)=\max(\abs{1-\eta m},\abs{1-\eta L})$.
+\begin{essthm}[2]{Optimality on a convex set}{constrained-optimization:prop:optimality}
+Let $C$ be a non-empty closed convex subset of a finite-dimensional Euclidean
+affine space, $f$ a real function, convex and differentiable on a convex open
+set that contains $C$, and $a_\star\in C$. The following are equivalent:
+\begin{enumerate}
+  \item $a_\star$ minimizes $f$ on $C$;
+  \item $\dd f(a_\star)(c-a_\star)\ge0$ for all $c\in C$;
+  \item $a_\star=P_C\bigl(a_\star-\eta\nabla f(a_\star)\bigr)$ for some, and
+        then every, $\eta>0$, where $P_C$ is the projection on $C$.
+\end{enumerate}
+\emph{Example} (\bk{constrained-optimization:ex:optimality}). $(x-2)^2$ on
+$[0,1]$ has the minimizer $1$, where the derivative is $-2$ and not $0$:
+$-2(c-1)\ge0$ for $c\le1$.
 \end{essthm}
+
+\Needspace{17\baselineskip}
+\begin{essthm}[2]{Projected gradient descent}{constrained-optimization:thm:pgd}
+Let $C$ be a non-empty closed convex subset of a finite-dimensional Euclidean
+affine space $\Aff$, with projection $P_C$. Let $f\colon\Aff\to\R$ be of class
+$C^2$, with $m\norm h^2\le D^2f(a)(h,h)\le L\norm h^2$ for all $a$ and $h$,
+$0<m\le L$, and let $0<\eta<2/L$. The iteration
+\[
+  a_{k+1}=P_C\bigl(a_k-\eta\nabla f(a_k)\bigr)
+\]
+converges from every $a_0\in\Aff$ to the unique minimizer $a_\star$ of $f$ on
+$C$, with
+\[
+  \norm{a_k-a_\star}\le\kappa(\eta)^k\norm{a_0-a_\star},\qquad
+  \kappa(\eta)=\max\bigl(\abs{1-\eta m},\abs{1-\eta L}\bigr)<1 .
+\]
+\emph{Reason.} The gradient step is $\kappa(\eta)$-Lipschitz and $P_C$ is
+$1$-Lipschitz. So their composition is a contraction, and its fixed point is the
+minimizer on $C$. The factor is that of gradient descent without constraint.
+\end{essthm}
+
+\esssection{Constraints in machine learning}
+
+\begin{essthm}[2]{Maximum entropy gives the softmax}{constrained-optimization:prop:maxent}
+Let $E_1,\dots,E_n$ be real numbers, not all equal, and $\min_iE_i<s<\max_iE_i$.
+On the set of the $p\in\R^n$ with
+\[
+  p_i>0,\qquad\sum_ip_i=1,\qquad\sum_ip_iE_i=s ,
+\]
+the entropy $H(p)=-\sum_ip_i\log p_i$ has a maximum at exactly one point,
+\[
+  p_i=\frac{e^{\beta E_i}}{\sum_je^{\beta E_j}} ,
+\]
+where $\beta$ is the unique real number for which this $p$ has the mean $s$. It
+is the multiplier of the mean constraint.
+
+The sign of $\beta$ is that of $s-\frac1n\sum_iE_i$. When $\beta<0$, $-\beta$ is
+the inverse temperature of statistical physics.
+\end{essthm}
+
+\begin{essex}[2]{Support vector machine}{constrained-optimization:par:svm}
+Let $x_i$ be points of a Euclidean space with labels $y_i=\pm1$, both labels
+being present, such that some hyperplane separates the two classes without
+containing any $x_i$. The affine form $\ell(x)=\inner wx+b$ of largest margin
+$1/\norm w$ solves
+\[
+  \text{minimize }\tfrac12\norm w^2\quad\text{subject to}\quad
+  1-y_i\ell(x_i)\le0\ \text{ for all }i .
+\]
+The problem is convex with affine constraints. Its KKT conditions, with the
+multipliers $\alpha_i$, are
+\[
+  w=\sum_i\alpha_iy_ix_i,\quad\sum_i\alpha_iy_i=0,\quad\alpha_i\ge0,\quad
+  \alpha_i\bigl(1-y_i\ell(x_i)\bigr)=0 .
+\]
+So $\alpha_i>0$ only for points on the margin, $y_i\ell(x_i)=1$. The points with
+$\alpha_i>0$, the \emph{support vectors}, determine $w$ and $b$.
+
+\emph{Example} (\bk{constrained-optimization:ex:svm}). For $(2,2)$, $(3,2)$,
+$(1,4)$ of label $1$ and $(0,0)$, $(-1,0)$, $(1,-2)$ of label $-1$,
+$\ell(x)=\frac12x_1+\frac12x_2-1$. The support vectors are $(2,2)$ and $(0,0)$,
+with $\alpha=\frac14$ each, and the margin is $\sqrt2$.
+\end{essex}
+
+\begin{essthm}[1]{Dual problem of the support vector machine}{constrained-optimization:sec:ml}
+Let $x_i$ be points of a Euclidean space with labels $y_i=\pm1$, both labels
+being present, such that some hyperplane separates the two classes without
+containing any $x_i$. The support vector machine minimizes $\frac12\norm w^2$
+over $w$ and $b$ subject to $1-y_i(\inner w{x_i}+b)\le0$ for all $i$. Its dual
+problem is
+\[
+  \text{maximize }\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_j
+  \inner{x_i}{x_j}\quad\text{over }\alpha_i\ge0\text{ with }\sum_i\alpha_iy_i=0 .
+\]
+The data enter only through the inner products $\inner{x_i}{x_j}$; this is what
+allows a kernel in their place. Another origin changes these inner products, but
+not the dual problem, because $\sum_i\alpha_iy_i=0$.
+\end{essthm}
+
+\begin{essex}[1]{A constraint or a penalty}{constrained-optimization:sec:ml}
+\emph{Penalty.} Instead of imposing $g(x)=0$, minimize $f+\frac\rho2\norm g^2$
+with $\rho>0$. For $f(x)=x^2$ and $g(x)=x-1$ on $\R$ the minimizer is
+\[
+  a_\rho=\frac\rho{\rho+2},\qquad g(a_\rho)=-\frac2{\rho+2} ,
+\]
+while the constrained minimizer is $1$, with the multiplier $\lambda=-2$. The
+constraint is violated by about $\abs\lambda/\rho$: it is met only in the limit
+$\rho\to\infty$.
+
+\emph{Weight decay.} If $w_\mu$ minimizes a convex loss of class $C^1$ plus
+$\frac\mu2\norm w^2$, $\mu>0$, then $w_\mu$ minimizes the loss on the ball of
+radius $\norm{w_\mu}$, and $\mu$ is the multiplier of the constraint
+$\frac12\norm w^2\le\frac12\norm{w_\mu}^2$. For the loss $\frac12(w-3)^2$ and
+$\mu=1$, $w_\mu=\frac32$ minimizes the loss on $[-\frac32,\frac32]$.
+\end{essex}
+
+\esssection{Pitfalls and exercises}
 
 \begin{esspitfall}
 \begin{tight}
-  \item Regularity cannot be dropped: $f(x,y)=x$ on the cusp
-        $g(x,y)=y^2-x^3=0$ is
-        minimal at the origin, where $\dd g=0$ and no multiplier satisfies
-        $\dd f+\lambda\dd g=0$.
-  \item At a minimum on the boundary the derivative need not vanish:
-        $(x-2)^2$ on $[0,1]$ is minimal at $1$, where $f'=-2$; the
-        variational inequality $\dd f(a_\star)(c-a_\star)\ge0$ replaces $\dd f=0$
-        (\bk{constrained-optimization:ex:optimality}).
+  \item \emph{Regularity cannot be dropped.} On the cusp $y^2-x^3=0$ the
+        function $f(x,y)=x$ is smallest at the origin; there $\dd g=0$ and $[\dd
+        f]=[1\ \ 0]$, so no multiplier exists.
+  \item \emph{Not for inequalities either.} For $f(x)=x$ subject to $x^2\le0$
+        the only feasible point is $0$, and no $\mu$ satisfies $1+\mu\cdot0=0$.
+  \item \emph{Regularity is a property of the equation.} The axis $x=0$ of
+        $\R^2$ is also the set $x^2=0$, for which no point is regular.
+  \item \emph{The signs are conventions.} $\mu_j\ge0$ belongs to a minimization,
+        with $h_j\le0$ and $+\mu_jh_j$ in the Lagrangian. With the Lagrangian
+        $f-\lambda\circ g$ of many texts, the multiplier has the opposite sign
+        and $\dd f_\star=+\lambda$.
+  \item \emph{Without convexity the KKT conditions are not sufficient.} For
+        $f(x)=-x^2$ subject to $x^2-1\le0$ they hold at $0$ with $\mu=0$, and
+        $0$ is the maximizer.
+  \item \emph{Project after every step, not once at the end.} For
+        $(x_1-x_2)^2+(x_2-1)^2$ on $\{x_2\le0\}$ the projection of the
+        unconstrained minimizer $(1,1)$ is $(1,0)$, with the value $2$; the
+        minimizer is $(0,0)$, with the value $1$.
 \end{tight}
 \end{esspitfall}
 
-\esssection{Exercises}
-
+\Needspace{27\baselineskip}
 \begin{essexercises}
 \begin{tight}
-  \item \exr{constrained-optimization:exr:1}: $x+2y$ on $x^2+y^2=5$ has
-        maximum $5$ at $(1,2)$ and minimum $-5$, with multipliers
-        $\mp\frac12$ (\stars{3}).
-  \item \exr{constrained-optimization:exr:2}: maximizing $[1\ \ 2]$ on the
-        unit sphere of $\mathrm{diag}(1,4)$ gives the value $\sqrt2$, in
-        the direction of the gradient for that inner product (\stars{2}).
-  \item \exr{constrained-optimization:exr:3}: the critical points of a
-        quadratic form on the circle are its unit eigenvectors, the
-        minimizers those of the smallest eigenvalue (\stars{3}).
-  \item \exr{constrained-optimization:exr:4}: the points of $xy=1$ closest
-        to the origin are $\pm(1,1)$ (\stars{2}).
-  \item \exr{constrained-optimization:exr:5}: $f_\star(s)=s^2/2$ and
-        $\lambda=-s$ confirm $f_\star'=-\lambda$ (\stars{2}).
-  \item \exr{constrained-optimization:exr:6}: the closest points to $(3,0)$
-        and to $(2,1)$ under $x+y\le2$, $y\ge0$ are $(2,0)$, with two active
-        constraints and $\mu=(2,2)$, and $(\frac32,\frac12)$, with
+  \item \exr{constrained-optimization:exr:1}: $x+2y$ on the circle $x^2+y^2=5$
+        has the maximum $5$ at $(1,2)$, with $\lambda=-\frac12$, and the minimum
+        $-5$ at $(-1,-2)$, with $\lambda=\frac12$ (\stars{3}).
+  \item \exr{constrained-optimization:exr:2}: the maximum of $x_1+2x_2$ on the
+        unit sphere of the inner product with Gram matrix $\diag(1,4)$ is
+        $\sqrt2$, at $\frac1{\sqrt2}(1,\frac12)$, in the direction of the
+        gradient $(1,\frac12)$ for this inner product (\stars{2}).
+  \item \exr{constrained-optimization:exr:3}: for
+        $A=\begin{bsmallmatrix}2&1\\1&2\end{bsmallmatrix}$, $x^\top Ax$ on the
+        unit circle has the minimizers $\pm\frac1{\sqrt2}(1,-1)$, with the value
+        $1$, and the maximizers $\pm\frac1{\sqrt2}(1,1)$, with the value $3$;
+        $\lambda$ is minus the eigenvalue (\stars{3}).
+  \item \exr{constrained-optimization:exr:4}: the points of the hyperbola $xy=1$
+        closest to the origin are $\pm(1,1)$, with $\lambda=-2$; the second
+        differential of the Lagrangian is $8>0$ on the tangent vector $(1,-1)$
+        (\stars{2}).
+  \item \exr{constrained-optimization:exr:5}: for $x^2+y^2$ under $x+y=s$,
+        $a(s)=(\frac s2,\frac s2)$, $f_\star(s)=\frac{s^2}2$ and
+        $\lambda(s)=-s$, so that $f_\star'=-\lambda$ (\stars{2}).
+  \item \exr{constrained-optimization:exr:6}: under $x+y\le2$ and $y\ge0$ the
+        closest point to $(3,0)$ is $(2,0)$, with both constraints active and
+        $\mu=(2,2)$; the closest point to $(2,1)$ is $(\frac32,\frac12)$, with
         $\mu=(1,0)$ (\stars{3}).
-  \item \exr{constrained-optimization:exr:7}: projected gradient descent
-        on the unit square stops at $(1,1)$, which satisfies the
-        optimality condition (\stars{2}).
-  \item \exr{constrained-optimization:exr:8}: the maximum-entropy
-        distribution with mean energy $\frac12$ is about
-        $(0.616,0.268,0.116)$, with $\beta\approx-0.834$ (\stars{2}).
-  \item \exr{constrained-optimization:exr:9}: the SVM on two points gives
-        $w=1$, $b=0$; a third point beyond the margin gets a zero
-        multiplier and changes nothing (\stars{3}).
+  \item \exr{constrained-optimization:exr:7}: for $(x_1-2)^2+4(x_2-1)^2$ on
+        $[0,1]^2$, projected gradient descent with $\eta=\frac18$ from $(0,0)$
+        stops at $(1,1)$ after three steps; the multiplier of $x_1\le1$ is $2$
+        (\stars{2}).
+  \item \exr{constrained-optimization:exr:8}: for $E=(0,1,2)$ the vector of
+        maximum entropy with the mean $\frac12$ is about $(0.616,0.268,0.116)$,
+        with $\beta\approx-0.834$ (\stars{2}).
+  \item \exr{constrained-optimization:exr:9}: for the points $1$ (label $1$) and
+        $-1$ (label $-1$) of $\R$ the support vector machine gives $w=1$, $b=0$
+        and $\alpha=(\frac12,\frac12)$. A third point $3$ of label $1$, beyond
+        the margin, gets the multiplier $0$ and changes nothing (\stars{3}).
 \end{tight}
 \end{essexercises}
