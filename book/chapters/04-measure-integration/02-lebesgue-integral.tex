@@ -9,9 +9,11 @@ With a measure in hand, the integral is built in three steps: functions
 with finitely many values, where it is a finite sum; non-negative
 functions, as a supremum; and integrable functions, as a difference.
 Sums, series, averages over a data set and integrals over $\R^n$ become
-one and the same operation, for different measures. What the
+one and the same operation, for different measures.
+
+What the
 construction buys is a calculus of limits: three theorems that say when
-the integral of a limit is the limit of the integrals. They in turn
+the integral of a limit is the limit of the integrals. These theorems
 justify the operation that Part~III used on trust and that stochastic
 gradient methods rely on, the exchange of a derivative and an
 expectation. You will learn
@@ -43,6 +45,7 @@ contributions. Every other non-negative function is then approached from
 below by such functions, as in \cref{measures:fig:slicing}, and its
 integral is the best value obtained in this way.
 
+\Needspace{9\baselineskip}
 \begin{definition}[Simple function]\label{lebesgue-integral:def:simple}
 A \emph{simple function} is a measurable function $s:X\to[0, \infty)$
 with finitely many values. If $a_1,\dots,a_m$ are its distinct values
@@ -84,15 +87,19 @@ contributes nothing.
 \end{example}
 
 \begin{lemma}\label{lebesgue-integral:lem:simple}
-For simple functions $s, t$ and $c\geq0$:
-$\int(s + t)\,\dd\mu = \int s\,\dd\mu + \int t\,\dd\mu$,
-$\int cs\,\dd\mu = c\int s\,\dd\mu$, and
-$\int s\,\dd\mu\leq\int t\,\dd\mu$ if $s\leq t$. Consequently
-$\int\sum_jb_j1_{B_j}\,\dd\mu = \sum_jb_j\mu(B_j)$ for any measurable sets
-$B_j$ and numbers $b_j\geq0$, disjoint or not.
+Let $s$ and $t$ be simple functions and $c\geq0$.
+\begin{enumerate}
+  \item $\int(s + t)\,\dd\mu = \int s\,\dd\mu + \int t\,\dd\mu$ and
+        $\int cs\,\dd\mu = c\int s\,\dd\mu$.
+  \item If $s\leq t$, then $\int s\,\dd\mu\leq\int t\,\dd\mu$.
+  \item $\int\sum_{j=1}^mb_j1_{B_j}\,\dd\mu = \sum_{j=1}^mb_j\mu(B_j)$ for
+        any measurable sets $B_j$, disjoint or not, and any numbers
+        $b_j\geq0$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
+The idea is to cut $X$ into pieces on which $s$ and $t$ are both constant.
 Write $s = \sum_ia_i1_{A_i}$ and $t = \sum_jb_j1_{B_j}$ as in the
 definition, with distinct values $a_i$ and $b_j$.
 \begin{enumerate}
@@ -104,9 +111,13 @@ definition, with distinct values $a_i$ and $b_j$.
         likewise $\mu(B_j) = \sum_i\mu(C_{ij})$.
   \item \emph{Any partition gives the integral.} Let $s$ take the value
         $c_k$ on the sets $D_k$ of a finite measurable partition, the
-        $c_k$ not necessarily distinct. Grouping the $D_k$ with the same
-        value $a_i$ gives $A_i$, so by additivity
-        $\sum_kc_k\mu(D_k) = \sum_ia_i\mu(A_i) = \int s\,\dd\mu$.
+        $c_k$ not necessarily distinct. The set $A_i$ is the disjoint union
+        of the sets $D_k$ with $c_k = a_i$, up to empty sets, so by
+        additivity
+        \[
+          \sum_kc_k\mu(D_k) = \sum_ia_i\sum_{k : c_k = a_i}\mu(D_k)
+          = \sum_ia_i\mu(A_i) = \int s\,\dd\mu .
+        \]
   \item \emph{Sums.} $s + t$ takes the value $a_i + b_j$ on $C_{ij}$.
         By step~2 and step~1,
         \[
@@ -119,11 +130,13 @@ definition, with distinct values $a_i$ and $b_j$.
         step~2.
   \item \emph{Order.} If $s\leq t$, then $a_i\leq b_j$ whenever
         $C_{ij}$ is not empty, since a point of $C_{ij}$ has
-        $s = a_i$ and $t = b_j$. So
-        $\int s = \sum_{i,j}a_i\mu(C_{ij})\leq\sum_{i,j}b_j\mu(C_{ij})
-        = \int t$.
+        $s = a_i$ and $t = b_j$. So, by step~2,
+        \[
+          \int s\,\dd\mu = \sum_{i,j}a_i\mu(C_{ij})
+          \leq\sum_{i,j}b_j\mu(C_{ij}) = \int t\,\dd\mu .
+        \]
   \item \emph{Overlapping sets.} $\int b1_B\,\dd\mu = b\mu(B)$ (values
-        $b$ on $B$ and $0$ elsewhere). The last statement follows by
+        $b$ on $B$ and $0$ elsewhere). Item~(3) follows by
         applying step~3 to the sum $\sum_jb_j1_{B_j}$, one term at a
         time. \qedhere
 \end{enumerate}
@@ -161,8 +174,7 @@ Let $f:X\to[0, \infty]$ be measurable. The functions
   s_n = \min\bigl(n,\ 2^{-n}\lfloor2^nf\rfloor\bigr)
 \]
 are simple, increase with $n$, and converge to $f$ at every point;
-$f - s_n\leq2^{-n}$ where $f\leq n$
-(\cref{lebesgue-integral:fig:dyadic}).
+$f - s_n\leq2^{-n}$ where $f\leq n$.
 \end{lemma}
 
 \begin{proof}
@@ -187,7 +199,16 @@ $\leq y$.
 \end{enumerate}
 \end{proof}
 
-\begin{figure}[ht]
+\Needspace{23\baselineskip}
+At one point the construction is a computation with one number. If
+$f(x) = 5.3$, the cap is active for $n\leq5$, so
+$s_1(x), \dots, s_5(x)$ are $1, 2, 3, 4, 5$. From $n = 6$ on, $5.3$ is rounded
+down to a multiple of $2^{-n}$: $2^6\cdot5.3 = 339.2$, so
+$s_6(x) = 339/64 = 5.296875$, which is less than $2^{-6}\approx0.016$ below
+$5.3$. \Cref{lebesgue-integral:fig:dyadic} shows $s_2$ and $s_3$ for a
+function on an interval.
+
+\begin{figure}[H]
 \noindent
 \begin{tikzpicture}[>=Stealth, xscale=1.0, yscale=1.8, baseline=0pt,
     declare function={ff(\x) = 0.2 + 1.4*sin(60*\x)^2*exp(-0.15*\x);}]
@@ -242,7 +263,11 @@ $f_1\leq f_2\leq\cdots$, and $f = \lim_nf_n$. Then
 
 \begin{proof}
 The limit $f$ exists in $[0, \infty]$ because the sequence increases at
-each point, and it is measurable (\cref{measures:thm:limits}).
+each point, and it is measurable (\cref{measures:thm:limits}). One
+inequality follows from the order (step~1). For the other, a simple
+function $s\leq f$ is lowered a little, to $cs$ with $c < 1$, and $f_n$ is
+compared with $cs$ on the set where $f_n$ has already passed it (steps~2
+to~6).
 \begin{enumerate}
   \item \emph{The limit $\ell$ of the integrals exists and
         $\ell\leq\int f$.} Since $f_n\leq f_{n+1}\leq f$, the order gives
@@ -254,38 +279,24 @@ each point, and it is measurable (\cref{measures:thm:limits}).
         $\ell\geq\int s$ for each such $s$. Fix $s = \sum_ia_i1_{A_i}$,
         and a number $c$ with $0 < c < 1$; the factor $c$ leaves room,
         because $f_n$ may never reach $s$ but will exceed $cs$.
-  \item \emph{The sets where $f_n$ is above $cs$}
-        (\cref{lebesgue-integral:fig:mct}). Let
-        $E_n = \{f_n\geq cs\}$. It is measurable: the $A_i$ form a
-        partition of $X$, so
-        $E_n = \bigcup_i\bigl(A_i\cap\{f_n\geq ca_i\}\bigr)$. The sets increase,
-        since
-        $f_n\leq f_{n+1}$. They cover $X$: at a point where $s(x) = 0$,
-        every $f_n(x)\geq0 = cs(x)$; at a point where $s(x) > 0$,
-        $cs(x) < s(x)\leq f(x) = \lim_nf_n(x)$, so $f_n(x)\geq cs(x)$ for
-        $n$ large.
-  \item \emph{A lower bound for $\int f_n$.} $f_n\geq cs1_{E_n}$, a
-        simple function with the value $ca_i$ on $A_i\cap E_n$. By the
-        order and \cref{lebesgue-integral:lem:simple},
-        \[
-          \int f_n\,\dd\mu\geq\int cs1_{E_n}\,\dd\mu
-          = c\sum_ia_i\,\mu(A_i\cap E_n) .
-        \]
-  \item \emph{Passing to the limit.} For each $i$, the sets
-        $A_i\cap E_n$ increase to $A_i$, so
-        $\mu(A_i\cap E_n)\to\mu(A_i)$ by the continuity of measures
-        (\cref{measures:thm:continuity}). The sum has finitely many terms,
-        so $\ell\geq c\sum_ia_i\mu(A_i) = c\int s\,\dd\mu$.
-  \item \emph{Conclusion.} Letting $c$ increase to $1$ gives
-        $\ell\geq\int s\,\dd\mu$, for every simple $s\leq f$. Taking the
-        supremum over $s$, $\ell\geq\int f\,\dd\mu$; with step~1,
-        $\ell = \int f\,\dd\mu$. \qedhere
-\end{enumerate}
-\end{proof}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth, xscale=1.7, yscale=1.5]
+  \item \emph{The sets where $f_n$ is above $cs$.} Let
+        $E_n = \{f_n\geq cs\}$.
+        \begin{itemize}
+          \item \emph{$E_n$ is measurable:} the $A_i$ form a partition of
+                $X$, so
+                $E_n = \bigcup_i\bigl(A_i\cap\{f_n\geq ca_i\}\bigr)$.
+          \item \emph{The sets increase:} $E_n\subset E_{n+1}$, since
+                $f_n\leq f_{n+1}$.
+          \item \emph{They cover $X$.} At a point where $s(x) = 0$, every
+                $f_n(x)\geq0 = cs(x)$. At a point where $s(x) > 0$,
+                $cs(x) < s(x)\leq f(x) = \lim_nf_n(x)$, so
+                $f_n(x)\geq cs(x)$ for $n$ large.
+        \end{itemize}
+        \begin{keeptogether}
+        \Cref{lebesgue-integral:fig:mct} shows the set $E_n$ for one $n$.
+\par\smallskip
+{\centering
+\begin{tikzpicture}[>=Stealth, xscale=1.6, yscale=1.4]
   % f = 2 - 0.2 (x - 2.5)^2, f_n = f - 0.7, s = 0.6 / 1.5 / 0.6 on
   % [0, 1.2), [1.2, 3.8), [3.8, 5], c = 0.8; f_n >= c s on
   % [0.475, 1.2), [1.793, 3.207], [3.8, 4.525]
@@ -313,7 +324,8 @@ each point, and it is measurable (\cref{measures:thm:limits}).
   \node[bookdef, right] at (5.45,0.2) {$f_n$};
   \node[bookdef, below] at (2.5,-0.05) {$E_n = \{f_n\geq cs\}$};
 \end{tikzpicture}
-\caption{Steps~3 and~4 of the proof of \cref{lebesgue-integral:thm:mct}.
+\par}\smallskip
+\captionof{figure}{Steps~3 and~4 of the proof of \cref{lebesgue-integral:thm:mct}.
 A simple function $s\leq f$ with two values (grey steps), the function
 $cs$ just below it (dashed), and one function $f_n$ of the sequence
 (lower curve), which is below $f$ (upper curve). The set $E_n$ where
@@ -323,7 +335,25 @@ the graph of $f_n$. As $n$ grows, $f_n$ rises towards $f$, which is
 above $cs$ wherever $s > 0$, and $E_n$ grows until it contains any
 given point.}
 \label{lebesgue-integral:fig:mct}
-\end{figure}
+\end{keeptogether}
+  \item \emph{A lower bound for $\int f_n$.} $f_n\geq cs1_{E_n}$, a
+        simple function with the value $ca_i$ on $A_i\cap E_n$. By the
+        order and \cref{lebesgue-integral:lem:simple},
+        \[
+          \int f_n\,\dd\mu\geq\int cs1_{E_n}\,\dd\mu
+          = c\sum_ia_i\,\mu(A_i\cap E_n) .
+        \]
+  \item \emph{Passing to the limit.} For each $i$, the sets
+        $A_i\cap E_n$ increase to $A_i$, so
+        $\mu(A_i\cap E_n)\to\mu(A_i)$ by the continuity of measures
+        (\cref{measures:thm:continuity}). The sum has finitely many terms,
+        so $\ell\geq c\sum_ia_i\mu(A_i) = c\int s\,\dd\mu$.
+  \item \emph{Conclusion.} Letting $c$ increase to $1$ gives
+        $\ell\geq\int s\,\dd\mu$, for every simple $s\leq f$. Taking the
+        supremum over $s$, $\ell\geq\int f\,\dd\mu$; with step~1,
+        $\ell = \int f\,\dd\mu$. \qedhere
+\end{enumerate}
+\end{proof}
 
 \begin{pitfall}[Increasing is not decreasing]
 The theorem asks for no bound and no finiteness: both sides may be
@@ -383,7 +413,8 @@ For measurable $f, g, f_n:X\to[0, \infty]$ and $c\geq0$:
 \end{corollary}
 
 \begin{proof}
-\leavevmode
+Item~(1) follows from the case of simple functions, item~(2) from~(1), and
+item~(3) from~(2).
 \begin{enumerate}
   \item Take simple $s_n\uparrow f$ and $t_n\uparrow g$
         (\cref{lebesgue-integral:lem:dyadic}). Then $s_n + t_n$ are
@@ -501,10 +532,15 @@ function. Steps~1 to~4 prove~(1).
         measure is $\mu = \sum_n\delta_n$, since both give to a set its
         number of elements. By~(1) and
         \cref{lebesgue-integral:lem:measures}~(1),
-        $\int f\,\dd\mu = \sum_nf(n)$, a series with
-        non-negative terms; item~(2) of the corollary then says that a
-        double series with non-negative terms may be summed in either
-        order.
+        $\int f\,\dd\mu = \sum_kf(k)$, a series with
+        non-negative terms.
+
+        Double series are a special case of
+        \cref{lebesgue-integral:cor:additive}~(2). For numbers
+        $a_{n,k}\in[0, \infty]$, take the functions $f_n(k) = a_{n,k}$ on
+        $\N$. The left side of~(2) is $\sum_k\sum_na_{n,k}$ and the right
+        side is $\sum_n\sum_ka_{n,k}$: a double series with non-negative
+        terms may be summed in either order.
   \item \emph{A density.} For Lebesgue measure on $\R$ and
         $p(x) = e^{-x}$ on $[0, \infty)$, item~(3) gives the measure
         $\nu(A) = \int_Ae^{-x}\,\dd x$, of total mass $1$: the exponential
@@ -513,13 +549,14 @@ function. Steps~1 to~4 prove~(1).
 \end{enumerate}
 \end{example}
 
+\Needspace{20\baselineskip}
 A non-negative function with a finite integral cannot be large on a big
 set: the area under its graph would exceed the integral. Markov's
 inequality makes this precise, and it is the tool that turns ``the
-integral is zero'' into ``the function is zero almost everywhere''
+integral is zero'' into ``the function is zero outside a null set''
 (\cref{lebesgue-integral:fig:markov}).
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, xscale=1.6, yscale=1.5]
   % f = 0.3 + 1.5 exp(-(x - 2)^2/0.8) crosses c = 1 at 2 -+ 0.7808
@@ -551,23 +588,24 @@ $\int f\,\dd\mu < \infty$ then $f < \infty$ outside a null set.
 \end{proposition}
 
 \begin{proof}
-\leavevmode
+The inequality compares $f$ with $c$ times an indicator; the two consequences
+use it for small and for large $c$.
 \begin{enumerate}
   \item \emph{The inequality.} Let $E = \{f\geq c\}$. At a point of
         $E$, $c1_E = c\leq f$; elsewhere $c1_E = 0\leq f$. So
         $c1_E\leq f$, and by the order
         $c\mu(E) = \int c1_E\,\dd\mu\leq\int f\,\dd\mu$.
-  \item \emph{Integral zero $\Rightarrow$ zero almost everywhere.} If
+  \item \emph{If the integral is zero, $f = 0$ outside a null set.} If
         $\int f = 0$, step~1 gives $\mu\{f\geq\frac1n\} = 0$ for every
         $n$. A point with $f(x) > 0$ has $f(x)\geq\frac1n$ for some $n$,
         so $\{f > 0\} = \bigcup_n\{f\geq\frac1n\}$, a countable union of
         null sets, hence null.
-  \item \emph{Zero almost everywhere $\Rightarrow$ integral zero.} If
+  \item \emph{If $f = 0$ outside a null set, the integral is zero.} If
         $f = 0$ outside a null set $N$, every simple $s\leq f$ also
         vanishes outside $N$, so its values $a_i > 0$ are taken on
         subsets of $N$, and $\int s = \sum_ia_i\mu(A_i) = 0$. The
         supremum is $0$.
-  \item \emph{Finite integral $\Rightarrow$ finite almost everywhere.}
+  \item \emph{If the integral is finite, $f < \infty$ outside a null set.}
         $\{f = \infty\}\subset\{f\geq c\}$ for every $c$, so
         $\mu\{f = \infty\}\leq\frac1c\int f$ for every $c > 0$. If the
         integral is finite, the right side tends to $0$ as
@@ -592,6 +630,7 @@ it, and its integral should be their difference. The difference is
 meaningful as long as both areas are finite, and this is what
 integrability asks.
 
+\Needspace{14\baselineskip}
 \begin{definition}[Integrable function]\label{lebesgue-integral:def:integrable}
 A measurable $f:X\to\R$ is \emph{integrable} if
 $\int\abs f\,\dd\mu < \infty$. Its integral is
@@ -636,6 +675,52 @@ $\int f^-\,\dd\nu$, and their difference is the formula.
 \begin{example}[Integrable or not]\label{lebesgue-integral:ex:integrable}
 \leavevmode
 \begin{enumerate}
+  \item \begin{keeptogether}
+        \emph{Two areas} (\cref{lebesgue-integral:fig:signed}). Let
+        $f(x) = 1 - x$ on $[0, 3]$ and $0$ elsewhere. Then $f^+ = 1 - x$ on
+        $[0, 1]$, with integral $\frac12$, and $f^- = x - 1$ on $[1, 3]$,
+        with integral $2$: these are the areas of two triangles
+        (\cref{lebesgue-integral:thm:riemann}). So
+        $\int f = \frac12 - 2 = -\frac32$, while
+        $\int\abs f = \frac12 + 2 = \frac52$.
+\par\smallskip
+\noindent
+\begin{tikzpicture}[>=Stealth, xscale=1.35, yscale=0.8, baseline=0pt]
+  \fill[bookaccent!25] (0,0) -- (0,1) -- (1,0) -- cycle;
+  \fill[bookpitfall!22] (1,0) -- (3,0) -- (3,-2) -- cycle;
+  \draw[->] (-0.2,0) -- (3.5,0) node[right] {\small$x$};
+  \draw[->] (0,-2.2) -- (0,2.4);
+  \draw[bookdef, very thick] (0,1) -- (3,-2);
+  \foreach \x in {1,3} \draw (\x,0.07) -- (\x,-0.07);
+  \node[above] at (1,0.05) {\small$1$};
+  \node[above] at (3,0.05) {\small$3$};
+  \draw (0.05,1) -- (-0.05,1) node[left] {\small$1$};
+  \draw (0.05,-2) -- (-0.05,-2) node[left] {\small$-2$};
+  \node[bookaccent] at (0.32,0.28) {\small$\frac12$};
+  \node[bookpitfall] at (2.35,-0.62) {\small$2$};
+  \node[bookdef] at (1.45,-1.05) {\small$f$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, xscale=1.35, yscale=0.8, baseline=0pt]
+  \fill[bookaccent!25] (0,0) -- (0,1) -- (1,0) -- cycle;
+  \fill[bookpitfall!22] (1,0) -- (3,0) -- (3,2) -- cycle;
+  \draw[->] (-0.2,0) -- (3.5,0) node[right] {\small$x$};
+  \draw[->] (0,-0.2) -- (0,2.4);
+  \draw[bookdef, very thick] (0,1) -- (1,0) -- (3,2);
+  \foreach \x in {1,3} \draw (\x,0.07) -- (\x,-0.07) node[below] {\small$\x$};
+  \draw (0.05,1) -- (-0.05,1) node[left] {\small$1$};
+  \draw (0.05,2) -- (-0.05,2) node[left] {\small$2$};
+  \node[bookaccent] at (0.32,0.28) {\small$\frac12$};
+  \node[bookpitfall] at (2.35,0.62) {\small$2$};
+  \node[bookdef] at (1.75,1.2) {\small$\abs f$};
+\end{tikzpicture}
+\par\smallskip
+\captionof{figure}{The function $f(x) = 1 - x$ on $[0, 3]$ (left) and its
+absolute value (right). Left: $\int f$ is the area above the axis (blue)
+minus the area below it (red), $\frac12 - 2$. Right: $\int\abs f$ is the sum
+of the same two areas, $\frac12 + 2$.}
+\label{lebesgue-integral:fig:signed}
+\end{keeptogether}
   \item \emph{An odd function.} For $f(x) = x$ on $[-1, 1]$ (and $0$
         elsewhere), $f^+ = x$ on $[0, 1]$ and $f^- = -x$ on $[-1, 0]$,
         each with integral $\frac12$ (\cref{lebesgue-integral:thm:riemann}).
@@ -670,12 +755,17 @@ Let $f$ and $g$ be integrable and $h = f + g$.
         \[
           h^+ + f^- + g^- = h^- + f^+ + g^+ ,
         \]
-        an identity between non-negative functions. Integrating with
+        an identity between non-negative functions. By
         \cref{lebesgue-integral:cor:additive}~(1),
-        $\int h^+ + \int f^- + \int g^- = \int h^- + \int f^+ + \int g^+$.
+        \[
+          \int h^+ + \int f^- + \int g^- = \int h^- + \int f^+ + \int g^+ .
+        \]
         All six terms are finite, so they may be rearranged:
-        $\int h^+ - \int h^- = (\int f^+ - \int f^-) + (\int g^+ -
-        \int g^-)$, which is $\int h = \int f + \int g$.
+        \[
+          \int h^+ - \int h^- = \Bigl(\int f^+ - \int f^-\Bigr)
+          + \Bigl(\int g^+ - \int g^-\Bigr) ,
+        \]
+        which is $\int h = \int f + \int g$.
   \item \emph{Multiples.} For $c\geq0$, $(cf)^\pm = cf^\pm$; for $c < 0$,
         $(cf)^+ = \abs cf^-$ and $(cf)^- = \abs cf^+$. In both cases
         $\int cf = c\int f$ by \cref{lebesgue-integral:cor:additive}~(1).
@@ -698,19 +788,94 @@ finite-dimensional space, $Af$ is integrable and $\int Af = A\int f$.
 \end{proposition}
 
 \begin{proof}
+\emph{Independence of the basis.}
 Let $f_i$ be the components of $f$ in a basis $(e_i)$ and $\tilde f_j$ those
 in a basis $(\tilde e_j)$, with $e_i = \sum_jR_{ji}\tilde e_j$. Then
-$f = \sum_if_ie_i = \sum_j\bigl(\sum_iR_{ji}f_i\bigr)\tilde e_j$, so
-$\tilde f_j = \sum_iR_{ji}f_i$, a linear combination of integrable functions,
-integrable by \cref{lebesgue-integral:thm:linear}, with
-$\int\tilde f_j = \sum_iR_{ji}\int f_i$. These are the components in
-$(\tilde e_j)$ of $\sum_i(\int f_i)e_i$, the integral computed in the first
-basis.
+\[
+  f = \sum_if_ie_i = \sum_j\Bigl(\sum_iR_{ji}f_i\Bigr)\tilde e_j ,
+  \qquad\text{so}\qquad
+  \tilde f_j = \sum_iR_{ji}f_i .
+\]
+This is a linear combination of integrable functions, so by
+\cref{lebesgue-integral:thm:linear} it is integrable and
+$\int\tilde f_j = \sum_iR_{ji}\int f_i$. The integral computed in the second
+basis is therefore
+\[
+  \sum_j\Bigl(\int\tilde f_j\Bigr)\tilde e_j
+  = \sum_i\Bigl(\int f_i\Bigr)\sum_jR_{ji}\tilde e_j
+  = \sum_i\Bigl(\int f_i\Bigr)e_i ,
+\]
+the integral computed in the first basis.
 
-For $A$, the components of $Af$ in a basis of $W$ are linear
-combinations of the $f_i$, with the coefficients of the matrix of $A$;
-the same computation gives $\int Af = A\int f$.
+\emph{Linear maps.} Let $(w_j)$ be a basis of $W$ and $M$ the matrix of $A$, so
+that $Ae_i = \sum_jM_{ji}w_j$. The components of $Af = \sum_if_iAe_i$ in $(w_j)$
+are the functions $\sum_iM_{ji}f_i$. They are integrable, with integrals
+$\sum_iM_{ji}\int f_i$, and these are the components of
+$\sum_i(\int f_i)Ae_i = A\int f$.
 \end{proof}
+
+For instance, $f(x) = (x, x^2)$ on $[0, 1]$ has the integral
+$(\frac12, \frac13)$ in $\R^2$. With $A(u, v) = u + v$,
+$\int_0^1(x + x^2)\,\dd x = \frac56 = A(\frac12, \frac13)$.
+
+The integral adds vectors. What is the mean of a random \emph{point} of an
+affine space, where points cannot be added? In \cref{ch:affine-spaces} a
+combination of points has a meaning when its weights add up to $1$. The same
+condition returns here: the total mass must be $1$.
+
+\Needspace{13\baselineskip}
+\begin{proposition}[Mean of a random point]
+\label{lebesgue-integral:prop:mean-point}
+Let $\Aff$ be an affine space of finite dimension with direction $V$,
+$(\Omega, \mathcal F, P)$ a probability space and $Z:\Omega\to\Aff$ a map.
+Suppose that $Z - o:\Omega\to V$ is integrable for one point $o\in\Aff$. Then
+$Z - q$ is integrable for every point $q\in\Aff$, and the point
+\[
+  \E[Z] = o + \int(Z - o)\,\dd P
+\]
+does not depend on the choice of $o$. If $g:\Aff\to\Bff$ is an affine map into
+another affine space of finite dimension, then $\E[g(Z)] = g(\E[Z])$.
+\end{proposition}
+
+\begin{proof}
+\emph{Another origin.} Let $q\in\Aff$. Then $Z - q = (Z - o) + (o - q)$, and the
+constant function $o - q$ is integrable, with integral
+$P(\Omega)(o - q) = o - q$. So $Z - q$ is integrable, and
+\[
+  q + \int(Z - q)\,\dd P = q + (o - q) + \int(Z - o)\,\dd P
+  = o + \int(Z - o)\,\dd P .
+\]
+
+\emph{Affine maps.} Let $\lin g$ be the linear part of $g$, so that
+$g(Z) - g(o) = \lin g(Z - o)$. By \cref{lebesgue-integral:prop:vector} this
+function is integrable, and
+\[
+  \E[g(Z)] = g(o) + \int\lin g(Z - o)\,\dd P
+  = g(o) + \lin g\Bigl(\int(Z - o)\,\dd P\Bigr) = g(\E[Z]) ,
+\]
+where the last equality is again the relation between $g$ and $\lin g$, for the
+points $o$ and $\E[Z]$.
+\end{proof}
+
+\begin{example*}[The mean of three points]
+\pagelabel{lebesgue-integral:exs:mean-point}
+Let $Z$ take the values $a = (0, 0)$, $b = (4, 0)$ and $c = (0, 4)$ of the plane
+with probabilities $\frac12$, $\frac14$ and $\frac14$. From the origin $a$,
+\[
+  \E[Z] = a + \tfrac12(0, 0) + \tfrac14(4, 0) + \tfrac14(0, 4) = (1, 1) .
+\]
+From the origin $b$, the displacements are $(-4, 0)$, $(0, 0)$ and $(-4, 4)$,
+and
+\[
+  \E[Z] = b + \tfrac12(-4, 0) + \tfrac14(0, 0) + \tfrac14(-4, 4)
+  = (4, 0) + (-3, 1) = (1, 1) :
+\]
+the barycentre of the three points with these weights.
+
+With the masses $1$, $1$, $1$ instead, of total $3$, the first computation gives
+$(4, 4)$ and the second $(4, 0) + (-8, 4) = (-4, 4)$. The result depends on the
+origin, so it is not a point attached to the measure.
+\end{example*}
 
 \begin{remark}[The integral in the extended sense]
 \label{lebesgue-integral:rem:extended}
@@ -751,7 +916,7 @@ $\int g\,\dd\mu = \int f\,\dd\mu$.
 \end{proposition}
 
 \begin{proof}
-\leavevmode
+The difference $f - g$ vanishes outside a null set.
 \begin{enumerate}
   \item \emph{The difference has integral $0$.} $\abs{f - g}$ is
         non-negative and vanishes outside the null set where
@@ -811,7 +976,8 @@ For measurable $f_n:X\to[0, \infty]$,
 \end{theorem}
 
 \begin{proof}
-\leavevmode
+The idea is to apply monotone convergence to the infima of the tails of the
+sequence, which increase to the lower limit.
 \begin{enumerate}
   \item \emph{An increasing sequence below.} Let
         $g_n = \inf_{k\geq n}f_k$, measurable by
@@ -846,30 +1012,36 @@ and
 \end{theorem}
 
 \begin{proof}
-\leavevmode
+The idea is to apply Fatou's lemma to the non-negative functions
+$2g - \abs{f_n - f}$ (steps~3 to~5). Steps~1 and~2 prepare this.
 \begin{enumerate}
   \item \emph{Removing the null sets.} The convergence fails on a null
         set $N_0$, and each bound $\abs{f_n}\leq g$ fails on a null set
         $N_n$; their union $N = N_0\cup N_1\cup N_2\cup\cdots$ is null
-        (\cref{measures:prop:basic}~(3)). Let $\tilde f_n = f_n1_{X\setminus N}$,
-        $\tilde f = f1_{X\setminus N}$ and
-        $\tilde g = g1_{X\setminus N}$ be $f_n$, $f$, $g$ set to $0$ on
-        $N$. They are measurable, as products of measurable functions,
-        and $\tilde f_n\to\tilde f$ and $\abs{\tilde f_n}\leq\tilde g$
+        (\cref{measures:prop:basic}~(3)). Set the functions to $0$ on $N$:
+        \[
+          \tilde f_n = f_n1_{X\setminus N} , \qquad
+          \tilde f = f1_{X\setminus N} , \qquad
+          \tilde g = g1_{X\setminus N} .
+        \]
+        These functions are measurable, as products of measurable functions,
+        and $\tilde g$ is integrable, since $\abs{\tilde g}\leq\abs g$. Now
+        $\tilde f_n\to\tilde f$ and $\abs{\tilde f_n}\leq\tilde g$
         at \emph{every} point: outside $N$ nothing has changed, and on
-        $N$ all these functions are $0$. Moreover $\tilde g$ is
-        integrable, since $\abs{\tilde g}\leq\abs g$. Suppose the theorem
-        proved for $\tilde f_n$, $\tilde f$, $\tilde g$. Then
-        $\tilde f$ and the $\tilde f_n$ are integrable; $f = \tilde f$
-        and $f_n = \tilde f_n$ almost everywhere, so $f$ and the $f_n$
-        are integrable with $\int f = \int\tilde f$ and
-        $\int f_n = \int\tilde f_n$
-        (\cref{lebesgue-integral:prop:ae}); and
-        $\abs{f_n - f} = \abs{\tilde f_n - \tilde f}$ almost everywhere,
-        so $\int\abs{f_n - f} = \int\abs{\tilde f_n - \tilde f}$ by the
-        same proposition. Thus the two limits of the statement are the
-        same for $f_n$, $f$ as for $\tilde f_n$, $\tilde f$, and we may
-        assume that $f_n\to f$ and $\abs{f_n}\leq g$ everywhere.
+        $N$ all these functions are $0$.
+
+        Suppose the theorem proved for $\tilde f_n$, $\tilde f$,
+        $\tilde g$. The functions $f$, $f_n$ and $\abs{f_n - f}$ are equal
+        almost everywhere to $\tilde f$, $\tilde f_n$ and
+        $\abs{\tilde f_n - \tilde f}$. So, by
+        \cref{lebesgue-integral:prop:ae}, they are integrable with the same
+        integrals:
+        \[
+          \int f = \int\tilde f , \qquad \int f_n = \int\tilde f_n , \qquad
+          \int\abs{f_n - f} = \int\abs{\tilde f_n - \tilde f} .
+        \]
+        Thus the two limits of the statement hold for $f_n$ and $f$. Hence
+        we may assume that $f_n\to f$ and $\abs{f_n}\leq g$ everywhere.
   \item \emph{$f_n$ and $f$ are integrable.} $\abs{f_n}\leq g$ gives
         $\int\abs{f_n}\leq\int g < \infty$. Letting $n\to\infty$ in
         $\abs{f_n(x)}\leq g(x)$ at each point $x$ gives
@@ -912,9 +1084,17 @@ and
         $0 < 1$. No integrable $g$ dominates all the $f_n$: dominated
         convergence would then give $\int f_n\to\int0 = 0$, while
         $\int f_n = 1$.
+  \item \emph{A dominating function is sufficient, not necessary.} Let
+        $f_n = 1_{[n, n + 1/n)}$ for $n\geq1$. Then $f_n\to0$ at every point
+        and $\int f_n = \frac1n\to0$: the limit passes under the integral.
+        But no integrable $g$ dominates the sequence. The intervals
+        $[n, n + \frac1n)$ are pairwise disjoint, so $g\geq f_n$ for every
+        $n$ gives $g\geq\sum_nf_n$, and
+        $\int g\geq\sum_n\int f_n = \sum_n\frac1n = \infty$.
 \end{enumerate}
 \end{example}
 
+\Needspace{29\baselineskip}
 \begin{pitfall}[Three ways to lose mass]\pagelabel{lebesgue-integral:box:mass}
 On $\R$ with Lebesgue measure, each of the following sequences tends to
 $0$ at every point while $\int f_n = 1$ for all $n$
@@ -926,12 +1106,13 @@ $0$ at every point while $\int f_n = 1$ for all $n$
 \]
 The mass escapes to infinity, concentrates at a point, or spreads out.
 Fatou's inequality is strict, and no integrable function dominates the
-sequence, since dominated convergence would give $\int f_n\to0$. Monotone
-convergence excludes these by an order; dominated
+sequence, since dominated convergence would give $\int f_n\to0$.
+
+Monotone convergence excludes these sequences by an order; dominated
 convergence excludes them by a common bound of finite integral.
 \end{pitfall}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, xscale=0.95, yscale=1.3]
   \begin{scope}
@@ -992,7 +1173,7 @@ $\int\sum_nf_n\,\dd\mu = \sum_n\int f_n\,\dd\mu$.
 \end{corollary}
 
 \begin{proof}
-\leavevmode
+The idea is to dominate the partial sums by the sum of the absolute values.
 \begin{enumerate}
   \item \emph{A bound.} Let $g = \sum_n\abs{f_n}$, a measurable function
         with values in $[0, \infty]$. By
@@ -1074,7 +1255,7 @@ Let $f$ be continuous on $[a, b]$.
   \item \emph{Dominated convergence.} $\abs{s_N}\leq M1_{[a, b]}$, an
         integrable function. So $\int s_N\,\dd\lambda\to
         \int_{[a, b]}f\,\dd\lambda$. The same sequence of numbers tends to
-        the Riemann integral by step~2, hence the two integrals are
+        the Riemann integral by step~2; therefore the two integrals are
         equal.
   \item \emph{Infinite intervals.} For continuous $f\geq0$ on
         $[a, \infty)$, the functions $f1_{[a, n]}$ increase to
@@ -1087,14 +1268,18 @@ Let $f$ be continuous on $[a, b]$.
 
 So the integral of a continuous function on a bounded interval keeps the value
 computed in a first course, and the
-fundamental theorem of calculus remains the way to compute it. The theorem
-extends to bounded functions with finitely many discontinuities (between
-two consecutive discontinuities $c < d$, apply it on
-$[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$: dominated
-convergence on the Lebesgue side, the definition of the Riemann integral
-of a bounded function on the other), and, with the larger
-$\sigma$-algebra of \cref{ch:caratheodory}, to every Riemann integrable
-function (\cref{caratheodory:prop:riemann}).
+fundamental theorem of calculus remains the way to compute it.
+
+The theorem extends to bounded functions with finitely many
+discontinuities. Between two consecutive discontinuities $c < d$, apply the
+theorem on $[c + \epsilon, d - \epsilon]$ and let $\epsilon\to0$. The
+Lebesgue integrals converge by dominated convergence. The Riemann integrals
+converge because a function bounded by $M$ contributes at most $2\epsilon M$
+on the two intervals of length $\epsilon$ that are left out.
+
+With the larger
+$\sigma$-algebra of \cref{ch:caratheodory}, the theorem extends to every
+Riemann integrable function (\cref{caratheodory:prop:riemann}).
 
 \begin{pitfall}[The Lebesgue integral is an absolute integral]
 \label{lebesgue-integral:pit:sinc}
@@ -1154,10 +1339,13 @@ In machine learning the quantity to minimize is usually an average: the
 risk $R(\theta) = \E[\ell(\theta, Z)]$ of a model with parameters
 $\theta$, an integral over the data. Gradient descent needs its
 differential, and what is computed in practice is the average of the
-differentials of the losses. This is an exchange of a derivative and an
-integral, a limit of difference quotients passed under the integral
-sign. The previous section says when that is allowed, and this one turns
-it into usable criteria: continuity first, then differentiability.
+differentials of the losses.
+
+This is an exchange of a derivative and an
+integral: a limit of difference quotients is passed under the integral
+sign. The theorems of \cref{lebesgue-integral:sec:limits} say when such an
+exchange is allowed, and this section turns
+them into usable criteria: continuity first, then differentiability.
 
 Let $U$ be an open subset of a finite-dimensional normed vector space
 $V$, the space of parameters, and let $f:X\times U\to\R$ be such that
@@ -1237,8 +1425,11 @@ first build the candidate differential, then show that it is one.
           r_n(x) = \frac{f(x, \theta_0 + h_n) - f(x, \theta_0)
                    - \dd_\theta f(x, \theta_0)h_n}{\norm{h_n}} .
         \]
-        Then $\frac{F(\theta_0 + h_n) - F(\theta_0) - \Lambda h_n}
-        {\norm{h_n}} = \int r_n\,\dd\mu$, by linearity.
+        By linearity of the integral,
+        \[
+          \frac{F(\theta_0 + h_n) - F(\theta_0) - \Lambda h_n}
+          {\norm{h_n}} = \int r_n\,\dd\mu .
+        \]
   \item \emph{Dominated convergence.} For $x\notin N$, $r_n(x)\to0$:
         this is the differentiability (2) of $f(x, \cdot)$ at
         $\theta_0$. And by (1) and step~1,
@@ -1260,7 +1451,8 @@ $\dd F(\theta) = \int\dd_\theta f(x, \theta)\,\dd\mu(x)$.
 \end{corollary}
 
 \begin{proof}
-\leavevmode
+The bound on the differential gives hypothesis~(1) of
+\cref{lebesgue-integral:thm:differentiation}, by the mean value inequality.
 \begin{enumerate}
   \item \emph{Hypothesis (1) at every point of $B$.} For almost every
         $x$, $\theta\mapsto f(x, \theta)$ is $C^1$ on the convex set $B$
@@ -1291,13 +1483,26 @@ $\partial_\theta f(x, \theta) = -xe^{-\theta x}$.
         which is not integrable on $[0, \infty)$: the corollary cannot be
         applied on all of $(0, \infty)$ at once.
   \item \emph{A local bound.} On the ball $B = (a, 3a)$, $a > 0$,
-        $\abs{\partial_\theta f}\leq g(x) = xe^{-ax}$, which is
-        integrable. So $F$ is $C^1$ on $B$ and
+        $\abs{\partial_\theta f}\leq g(x) = xe^{-ax}$. This $g$ is
+        integrable: $xe^{-ax/2}$ is bounded on $[0, \infty)$, by a constant
+        $C$, so $g(x)\leq Ce^{-ax/2}$. So $F$ is $C^1$ on $B$ and
         $F'(\theta) = -\int_0^\infty xe^{-\theta x}\,\dd x$.
-  \item \emph{The result.} Since $F(\theta) = 1/\theta$, this gives
-        $\int_0^\infty xe^{-\theta x}\,\dd x = 1/\theta^2$, and repeating
-        the argument, $\int_0^\infty x^ke^{-\theta x}\,\dd x =
-        k!/\theta^{k+1}$.
+  \item \emph{The result.} Every $\theta > 0$ lies in such a ball, for
+        instance with $a = \theta/2$. Since $F(\theta) = 1/\theta$, this gives
+        \[
+          \int_0^\infty xe^{-\theta x}\,\dd x = \frac1{\theta^2} .
+        \]
+  \item \emph{Higher powers.} Suppose that
+        $\int_0^\infty x^ke^{-\theta x}\,\dd x = k!/\theta^{k+1}$ for every
+        $\theta > 0$. The derivative of the integrand is
+        $-x^{k+1}e^{-\theta x}$, bounded on $(a, 3a)$ by $x^{k+1}e^{-ax}$,
+        which is integrable since $x^{k+1}e^{-ax/2}$ is bounded.
+        Differentiating both sides,
+        \[
+          -\int_0^\infty x^{k+1}e^{-\theta x}\,\dd x
+          = -\frac{(k + 1)!}{\theta^{k+2}} .
+        \]
+        By induction, the formula holds for every $k\geq0$.
 \end{itemize}
 Differentiability is a local property, so local domination is enough.
 \end{example}
@@ -1330,12 +1535,13 @@ $x$, $a\mapsto f(x, a)$ is of class $C^1$, with
   \abs{\partial_af(x, a)} = \abs{x\sin(ax)}\,\phi(x)\leq g(x) ,
   \qquad g(x) = \abs x\,\phi(x) ,
 \]
-and $g$ is integrable: $g$ is even and, on $[0, b]$,
+and $g$ is integrable. Indeed, $g$ is even, and
 $\int_0^bx\phi(x)\,\dd x = \sigma^2\bigl(\phi(0) - \phi(b)\bigr)$ since
-$(-\sigma^2\phi)' = x\phi$, so by
-\cref{lebesgue-integral:thm:riemann} (infinite intervals)
-$\int g = 2\sigma^2\phi(0) = \sigma\sqrt{2/\pi}$. So
-\cref{lebesgue-integral:cor:c1} applies on every ball of $\R$: $m$ is of
+$(-\sigma^2\phi)' = x\phi$. Letting $b\to\infty$
+(\cref{lebesgue-integral:thm:riemann}, infinite intervals),
+$\int g = 2\sigma^2\phi(0) = \sigma\sqrt{2/\pi}$.
+
+So \cref{lebesgue-integral:cor:c1} applies on every ball of $\R$: $m$ is of
 class $C^1$ and
 \[
   m'(a) = -\int_\R x\sin(ax)\,\phi(x)\,\dd x .
@@ -1354,19 +1560,29 @@ tends to $0$. The integral of an integrable $h$ over $[-R_n, R_n]$ is
 $\int1_{[-R_n, R_n]}h$, and $1_{[-R_n, R_n]}h\to h$ at every point;
 with the dominating functions $g$ and $\phi$,
 \cref{lebesgue-integral:thm:dct} sends both integrals to the integrals
-over $\R$. So $m'(a) = -\sigma^2a\,m(a)$ for every $a$.
+over $\R$:
+\[
+  \int_\R x\sin(ax)\,\phi(x)\,\dd x = \sigma^2a\,m(a) ,
+  \qquad\text{so}\qquad m'(a) = -\sigma^2a\,m(a) .
+\]
 
 \emph{Solving.} The function $a\mapsto m(a)\,e^{\sigma^2a^2/2}$ has
 derivative $\bigl(m'(a) + \sigma^2a\,m(a)\bigr)e^{\sigma^2a^2/2} = 0$ on
-$\R$, so it is constant, equal to $m(0) = \int\phi$. This is $1$: $\phi$
-is even, and on $[0, b]$ the substitution $x = \sigma\sqrt2\,u$ in the
-Riemann integral gives
-$\int_0^be^{-x^2/(2\sigma^2)}\,\dd x
-= \sigma\sqrt2\int_0^{b/(\sigma\sqrt2)}e^{-u^2}\,\dd u$; letting
-$b\to\infty$ (\cref{lebesgue-integral:thm:riemann}) and using
+$\R$, so it is constant, equal to $m(0) = \int\phi$.
+
+This integral is $1$. Indeed, on $[0, b]$ the substitution
+$x = \sigma\sqrt2\,u$ in the Riemann integral gives
+\[
+  \int_0^be^{-x^2/(2\sigma^2)}\,\dd x
+  = \sigma\sqrt2\int_0^{b/(\sigma\sqrt2)}e^{-u^2}\,\dd u .
+\]
+Let $b\to\infty$ (\cref{lebesgue-integral:thm:riemann}) and use
 $\int_0^\infty e^{-u^2}\,\dd u = \frac{\sqrt\pi}2$
-(\cref{fubini:ex:gauss}),
-$\int\phi = \frac{2\sigma\sqrt2\cdot\sqrt\pi/2}{\sigma\sqrt{2\pi}} = 1$.
+(\cref{fubini:ex:gauss}). Since $\phi$ is even,
+\[
+  \int\phi = \frac2{\sigma\sqrt{2\pi}}\cdot\sigma\sqrt2\cdot
+  \frac{\sqrt\pi}2 = 1 .
+\]
 Hence
 \[
   m(a) = e^{-\sigma^2a^2/2} .
@@ -1420,10 +1636,15 @@ with respect to $\theta$ are bounded, for $\theta$ in a neighbourhood of
 each point, by an integrable function of $y$
 (\cref{lebesgue-integral:cor:c1}, applied twice). This
 is what \cref{natural-gradient:lem:score,natural-gradient:thm:fisher}
-used. For a given family the bounds must be checked; for exponential
+used. The assumptions of \cref{ch:natural-gradient} also concern the other
+integrals that depend on $\theta$, such as a divergence: for each of them the
+same corollary asks for the same kind of bound on its own integrand.
+
+For a given family the bounds must be checked; for exponential
 families they always hold, by the following lemma.
 \end{remark}
 
+\Needspace{12\baselineskip}
 \begin{lemma}[Exponential families]\label{lebesgue-integral:lem:expfam}
 Let $\nu$ be a measure on $\mathcal Y$, $T:\mathcal Y\to\R^d$ and
 $h:\mathcal Y\to[0, \infty)$ measurable, and $\Theta\subset\R^d$ an open
@@ -1440,23 +1661,35 @@ $\partial^\alpha Z_f(\theta) = \int f\,T^\alpha\,h\,e^{\theta^\top T}\,
 \end{lemma}
 
 \begin{proof}
-\leavevmode
+The plan: near a point $\theta_0$, all the integrands
+$f\,T^\alpha\,h\,e^{\theta^\top T}$ are bounded by one integrable function
+(steps~1 and~2), and then \cref{lebesgue-integral:cor:c1} is applied once for
+each derivative (step~3).
 \begin{enumerate}
   \item \emph{A bound by finitely many exponentials.} Fix
         $\theta_0\in\Theta$ and $r > 0$ such that the closed cube
         $\{\theta : \max_i\abs{\theta_i - \theta_{0,i}}\leq2r\}$ lies in
         $\Theta$, and let $Q$ be the open cube of half-side $r$ around
-        $\theta_0$. For a real $s$ and $k\geq0$,
-        $e^{r\abs s}\geq(r\abs s)^k/k!$, so $\abs s^k\leq
-        (k!/r^k)e^{r\abs s}$. With $k = \abs\alpha$ and
-        $\abs T_1 = \sum_i\abs{T_i}$, $\abs{T^\alpha}\leq\abs T_1^k$, and
-        $e^{r\abs T_1} = \prod_ie^{r\abs{T_i}}
-        \leq\prod_i\bigl(e^{rT_i} + e^{-rT_i}\bigr)$. For $\theta\in Q$,
-        each factor $e^{\theta_iT_i}$ of $e^{\theta^\top T}$ is at most
-        $e^{(\theta_{0,i} - r)T_i} + e^{(\theta_{0,i} + r)T_i}$, the
-        larger of its values at the ends of $[\theta_{0,i} - r,
-        \theta_{0,i} + r]$. Putting the three bounds together, for
-        $\theta\in Q$,
+        $\theta_0$. Put $k = \abs\alpha = \alpha_1 + \dots + \alpha_d$ and
+        $\abs T_1 = \sum_i\abs{T_i}$.
+        \begin{itemize}
+          \item \emph{The power of $T$.} One term of the exponential series
+                gives $(r\abs T_1)^k/k!\leq e^{r\abs T_1}$. And
+                $\abs{T^\alpha}\leq\abs T_1^k$, since each of the $k$ factors
+                is at most $\abs T_1$. So
+                $\abs{T^\alpha}\leq\frac{k!}{r^k}\,e^{r\abs T_1}$.
+          \item \emph{The absolute values.} Since
+                $e^{r\abs{T_i}}$ is $e^{rT_i}$ or $e^{-rT_i}$,
+                $e^{r\abs T_1} = \prod_ie^{r\abs{T_i}}
+                \leq\prod_i\bigl(e^{rT_i} + e^{-rT_i}\bigr)$.
+          \item \emph{The parameter.} For $\theta\in Q$, the monotone
+                function $u\mapsto e^{uT_i}$ is at $u = \theta_i$ at most the
+                larger of its values at $\theta_{0,i} - r$ and
+                $\theta_{0,i} + r$, hence at most their sum. So
+                $e^{\theta_iT_i}\leq e^{(\theta_{0,i} - r)T_i}
+                + e^{(\theta_{0,i} + r)T_i}$.
+        \end{itemize}
+        Putting the three bounds together, for $\theta\in Q$,
         \[
           \abs{T^\alpha}\,e^{\theta^\top T}
           \leq\frac{k!}{r^k}\,e^{r\abs T_1}\,e^{\theta^\top T}
@@ -1465,8 +1698,8 @@ $\partial^\alpha Z_f(\theta) = \int f\,T^\alpha\,h\,e^{\theta^\top T}\,
             \bigl(e^{(\theta_{0,i} - r)T_i} + e^{(\theta_{0,i} + r)T_i}\bigr) .
         \]
         Expanding the product over $i$ gives one term for each choice
-        of a sign $\sigma_i$ in the first factor and a sign $\tau_i$ in
-        the second, namely
+        of the signs $\sigma_i\in\{-1, 1\}$ in the first factors and
+        $\tau_i\in\{-1, 1\}$ in the second factors, namely
         $\prod_ie^{(\theta_{0,i} + r\sigma_i + r\tau_i)T_i}
         = e^{(\theta_0 + r\sigma + r\tau)^\top T}$. So
         \[
@@ -1507,15 +1740,42 @@ For an exponential family
 $\rho(y; \theta) = h(y)\exp(\theta^\top T(y) - A(\theta))$
 (\cref{natural-gradient:def:expfam}), the lemma with $f = 1$ shows that
 $A = \log Z_1$ is of class $C^\infty$, where $Z_1 = e^A > 0$ since the
-densities have total mass $1$. And with the bound $G_\alpha$ of
-its proof the partial derivatives of $\rho$ of order at most $2$, sums of
-products of powers of the $T_i$, derivatives of $A$ (bounded near
-$\theta_0$) and $\rho$, are bounded near each $\theta_0$ by an
-integrable function of $y$: the assumptions of the remark hold. The
-lemma is also stated, without proof and for integrable $f$ on the
+densities have total mass $1$.
+
+The partial derivatives of $\rho$ of order at most $2$ are sums of products of
+three kinds of factors: powers of the $T_i$, derivatives of $A$, which are
+bounded near $\theta_0$, and $\rho$. By the bounds $G_\alpha$ of the proof,
+they are bounded near each $\theta_0$ by an
+integrable function of $y$: the assumptions of the remark hold.
+
+\begin{example*}[Two exponential families]
+\pagelabel{lebesgue-integral:exs:expfam}
+\begin{enumerate}
+  \item \emph{Bernoulli distributions.} Let $\mathcal Y = \{0, 1\}$ with the
+        counting measure $\nu$, $T(y) = y$ and $h = 1$. Then
+        \[
+          Z_1(\theta) = e^{\theta\cdot0} + e^{\theta\cdot1} = 1 + e^\theta ,
+          \qquad
+          Z_1'(\theta) = 0\cdot e^{\theta\cdot0} + 1\cdot e^{\theta\cdot1}
+          = e^\theta ,
+        \]
+        and $A'(\theta) = Z_1'(\theta)/Z_1(\theta) = e^\theta/(1 + e^\theta)$
+        is the probability of $y = 1$, which is the mean of $T$.
+  \item \emph{Exponential distributions.} Let $\mathcal Y = [0, \infty)$ with
+        Lebesgue measure, $T(y) = -y$ and $h = 1$. The integral
+        $Z_1(\theta) = \int_0^\infty e^{-\theta y}\,\dd y$ is finite exactly for
+        $\theta > 0$, so $\Theta = (0, \infty)$. This is
+        \cref{lebesgue-integral:ex:laplace}: $Z_1(\theta) = 1/\theta$, and
+        $\partial^kZ_1(\theta) = \int_0^\infty(-y)^ke^{-\theta y}\,\dd y
+        = (-1)^kk!/\theta^{k+1}$.
+\end{enumerate}
+\end{example*}
+
+The lemma is also stated, without proof and for integrable $f$ on the
 interior of the natural parameter set, in Lehmann, \emph{Theory of Point
 Estimation}, 1st ed., Wiley, 1983, Chapter~1, Theorem~4.1.
 
+\Needspace{16\baselineskip}
 \section{Integrating against a push-forward}
 \label{lebesgue-integral:sec:pushforward}
 
@@ -1554,6 +1814,10 @@ The formula is proved for more and more general $g$.
 \end{enumerate}
 \end{proof}
 
+This proof is a pattern: indicators, simple functions, non-negative
+functions, integrable functions. Most identities between integrals are
+proved in this way.
+
 \begin{example}[Expectations from the law]\label{lebesgue-integral:ex:transfer}
 \leavevmode
 \begin{enumerate}
@@ -1575,10 +1839,6 @@ The formula is proved for more and more general $g$.
 \end{enumerate}
 \end{example}
 
-This proof is a pattern: indicators, simple functions, non-negative
-functions, integrable functions. Most identities between integrals are
-proved in this way.
-
 For a random variable $Z$ with law $P_Z$, the theorem reads
 \[
   \E[g(Z)] = \int_\Omega g(Z(\omega))\,\dd P(\omega)
@@ -1593,7 +1853,8 @@ it is the average of the $g(z_i)$.
 Many objectives are expectations whose distribution depends on the
 parameters: $L(\theta) = \E_{z\sim P_\theta}[\ell(z)]$. Two formulas
 turn $\dd L$ into an expectation that can be estimated by sampling.
-They correspond to two ways of placing $\theta$ inside the integral.
+They correspond to two ways of placing $\theta$ inside the integral: in the
+function that is integrated, or in the density.
 
 \begin{mlthread}[Machine learning: two estimators of a gradient]
 \begin{itemize}
@@ -1603,7 +1864,9 @@ They correspond to two ways of placing $\theta$ inside the integral.
         $z = \mu + \sigma\varepsilon$ with $\varepsilon$ standard
         Gaussian. By \cref{lebesgue-integral:thm:transfer},
         $L(\theta) = \int\ell(g_\theta(\varepsilon))\,\dd\pi(\varepsilon)$:
-        the measure no longer depends on $\theta$. Suppose that
+        the measure no longer depends on $\theta$.
+
+        Suppose that
         $\theta\mapsto\ell(g_\theta(\varepsilon))$ satisfies the
         hypotheses of \cref{lebesgue-integral:thm:differentiation}, and that,
         for almost every $\varepsilon$,
@@ -1627,7 +1890,9 @@ They correspond to two ways of placing $\theta$ inside the integral.
           \bigl[\ell(z)\;\dd_\theta\log\rho(z; \theta)\bigr] ,
         \]
         the loss weighted by the score of
-        \cref{natural-gradient:def:score}. The points $z$ with
+        \cref{natural-gradient:def:score}. The second equality writes
+        $\dd_\theta\rho = \rho\;\dd_\theta\log\rho$ where $\rho > 0$.
+        The points $z$ with
         $\rho(z; \theta) = 0$, where the score is not defined, contribute
         nothing to either integral: such a $\theta$ is a minimum of the
         non-negative function $\rho(z; \cdot)$, so
@@ -1704,7 +1969,9 @@ $\dd R(\theta) = \E[\dd_\theta\ell(x, \theta)]$.
         everywhere. The
         theorem only needs differentiability at $\theta_0$ for almost
         every $x$, which holds when the examples that sit exactly on a
-        kink form a null set. For one hidden layer, the kink of the
+        kink form a null set.
+
+        For one hidden layer, the kink of the
         $j$-th unit is the hyperplane $\{x : w_j\cdot x + b_j = 0\}$ when
         $w_j\neq0$. It is a null set for Lebesgue measure
         (\cref{measures:cor:hyperplane}), hence for $P$ if $P$ has a
@@ -1733,7 +2000,9 @@ the theorem on series (Theorem~4.11.17), the dominated convergence
 theorem (Theorem~4.11.19) and differentiation under the integral sign
 with a hypothesis on difference quotients (Theorem~4.11.22), which is
 hypothesis (1) of \cref{lebesgue-integral:thm:differentiation} for one
-parameter. The construction through simple functions is the standard
+parameter.
+
+The construction through simple functions is the standard
 one; see M.~Capi\'nski and E.~Kopp, \emph{Measure, Integral and
 Probability}, 2nd ed., Springer, 2004, Chapter~4, where it is carried
 out for Lebesgue measure on the line: monotone convergence is their
@@ -1782,21 +2051,26 @@ claims of this chapter with PyTorch.
 \end{itemize}
 \end{chaptersummary}
 
+\Needspace{12\baselineskip}
 \section*{Exercises}
 \addcontentsline{toc}{section}{Exercises}
 
 \begin{exercise}\label{lebesgue-integral:exr:1}
-Let $f = 2\cdot1_{[0, 1)} + 5\cdot1_{[1, 3)}$ on $\R$. Compute
-$\int f\,\dd\mu$ for $\mu$ the Lebesgue measure, for
-$\mu = \delta_1 + 2\delta_2$, and for the empirical measure of the
+Let $f = 2\cdot1_{[0, 1)} + 5\cdot1_{[1, 3)}$ on $\R$, the function of
+\cref{lebesgue-integral:ex:simple}~(1), whose integral for Lebesgue measure is
+$12$. Compute $\int f\,\dd\mu$ for
+$\mu = \delta_1 + 2\delta_2$ and for the empirical measure of the
 sample $0.5, 1.5, 2.5, 7$.
 \solutionlink{lebesgue-integral:exr:1}
 \end{exercise}
 
 \begin{exercise}\label{lebesgue-integral:exr:2}
-For $f(x) = x$ on $[0, 1)$ with Lebesgue measure, compute the integral
-of the simple function $s_n$ of \cref{lebesgue-integral:lem:dyadic} and
-its limit.
+Let $f(x) = 2x$ on $[0, 1)$ and $0$ elsewhere, with Lebesgue measure. Compute
+the integral of the simple function $s_n$ of
+\cref{lebesgue-integral:lem:dyadic}, for $n = 1$ and for $n\geq2$, and its
+limit. Why is $n = 1$ different?
+\hint{find the interval on which $2x$ lies in $[k2^{-n}, (k + 1)2^{-n})$, and
+look at the cap $n$.}
 \solutionlink{lebesgue-integral:exr:2}
 \end{exercise}
 
@@ -1805,12 +2079,15 @@ Show that
 $\displaystyle\int_0^\infty\frac x{e^x - 1}\,\dd x
 = \sum_{n=1}^\infty\frac1{n^2}$, by expanding $1/(e^x - 1)$ in powers of
 $e^{-x}$. Which theorem justifies the exchange?
+\hint{$\frac1{e^x - 1} = \frac{e^{-x}}{1 - e^{-x}}$ is the sum of a geometric
+series.}
 \solutionlink{lebesgue-integral:exr:3}
 \end{exercise}
 
 \begin{exercise}\label{lebesgue-integral:exr:4}
 For $f_n = n\,1_{(0, 1/n)}$ on $(0, 1)$, compute both sides of Fatou's
 inequality, and show that $\sup_nf_n$ is not integrable.
+\hint{compute $\sup_nf_n$ on the interval $[\frac1{m + 1}, \frac1m)$.}
 \solutionlink{lebesgue-integral:exr:4}
 \end{exercise}
 
@@ -1818,6 +2095,7 @@ inequality, and show that $\sup_nf_n$ is not integrable.
 Compute
 $\displaystyle\lim_{n\to\infty}\int_0^n\Bigl(1 - \frac xn\Bigr)^n\dd x$,
 with a justification.
+\hint{$1 - u\leq e^{-u}$ for every real $u$ gives a dominating function.}
 \solutionlink{lebesgue-integral:exr:5}
 \end{exercise}
 
@@ -1844,11 +2122,13 @@ $\ell(z) = z^2$, so that $L(\mu) = \mu^2 + 1$.
         estimator of $L'(\mu)$, and check that both have mean $2\mu$.
   \item Compute their variances at $\mu = 1$. (Use
         $\E[\varepsilon^2] = 1$, $\E[\varepsilon^4] = 3$,
-        $\E[\varepsilon^6] = 15$.)
+        $\E[\varepsilon^6] = 15$; the means of $\varepsilon$,
+        $\varepsilon^3$ and $\varepsilon^5$ are $0$, by symmetry.)
 \end{enumerate}
 \solutionlink{lebesgue-integral:exr:8}
 \end{exercise}
 
+\Needspace{13\baselineskip}
 \begin{exercise}\label{lebesgue-integral:exr:9}
 With the same $z$, let $\ell(z) = 1_{\{z > 0\}}$, so that
 $L(\mu) = \Phi(\mu)$, the standard Gaussian distribution function, with
@@ -1861,6 +2141,9 @@ $\varphi(\mu) = e^{-\mu^2/2}/\sqrt{2\pi}$.
   \item Which hypothesis of
         \cref{lebesgue-integral:thm:differentiation} fails in (1)?
 \end{enumerate}
+\hint{for (2), $\varphi'(\varepsilon) = -\varepsilon\varphi(\varepsilon)$. For
+(3), read again ``A derivative that vanishes almost everywhere''
+(p.~\pageref{lebesgue-integral:box:derivative}).}
 \solutionlink{lebesgue-integral:exr:9}
 \end{exercise}
 
@@ -1878,6 +2161,8 @@ Feynman's trick, with a parameter that has to be introduced.
         $[t_0 - \delta, t_0 + \delta]$, where $t_0 - \delta > -1$?
   \item Deduce that $I(t) = \log(1 + t)$, and $J = \log2$.
 \end{enumerate}
+\hint{for (2), the derivative of $s\mapsto x^s$ is $x^s\log x$, so
+$\frac{x^t - 1}{\log x} = \int_0^tx^s\,\dd s$.}
 \solutionlink{lebesgue-integral:exr:10}
 \end{exercise}
 \end{notechapter}
