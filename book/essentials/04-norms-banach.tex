@@ -1,274 +1,661 @@
 % Essentials of Chapter 4: Norms and Banach Spaces
 \esschapter{ch:norms-banach}{Norms, Topology and Banach Spaces}{A norm gives
 distances, hence convergence, continuity, compactness and completeness. In
-finite dimension all norms are equivalent, so these notions belong to the
-space and not to the norm, while the size of the errors and the Lipschitz
-constants do depend on it. Linear maps are continuous if and only if they are bounded, which is automatic in finite
-dimension and fails for differentiation in infinite dimension. The
-contraction mapping principle gives fixed points with a geometric rate, and
-in a Hilbert space the Riesz theorem and orthogonal projections survive.}
+finite dimension all norms are equivalent, so these notions belong to the space
+and not to the norm, while the size of the errors and the Lipschitz constants
+depend on the norm. A linear map is continuous if and only if it is bounded:
+this is automatic in finite dimension, and false for differentiation in infinite
+dimension. The contraction mapping principle gives fixed points with a geometric
+rate. In a Hilbert space, the Riesz theorem and the projection on closed
+subspaces survive.}
 
 \esssection{Norms and dual norms}
 
 \begin{essdef}[3]{Norm}{norms-banach:def:norm}
-A norm on a real vector space $V$ is a map $\norm\cdot\colon V\to\R$ with
-$\norm v\ge0$, equality only for $v=0$; $\norm{cv}=\abs c\norm v$; and
-$\norm{u+v}\le\norm u+\norm v$. A normed affine space is an affine space whose
-direction is normed, with $d(a,b)=\norm{b-a}$. A norm that comes from an inner
-product satisfies the parallelogram law $\norm{u+v}^2+\norm{u-v}^2=2\norm
-u^2+2\norm v^2$ (\bk{norms-banach:prop:parallelogram}).
+A \emph{norm} on a real vector space $V$ is a map $\norm\cdot\colon V\to\R$ such
+that for all $u,v\in V$ and $c\in\R$:
+\begin{enumerate}
+  \item $\norm v\ge0$, and $\norm v=0$ only for $v=0$;
+  \item $\norm{cv}=\abs c\norm v$;
+  \item $\norm{u+v}\le\norm u+\norm v$ (triangle inequality).
+\end{enumerate}
+A \emph{normed space} is a vector space with a norm. A \emph{normed affine
+space} is an affine space whose direction is a normed space; the distance
+between two points is $d(a,b)=\norm{b-a}$.
 \end{essdef}
 
-\begin{essdef}[3]{Dual norm}{norms-banach:def:dual-norm}
-On a normed space $V$, the dual norm of a linear form $\phi$ is
-$\norm\phi_*=\sup\{\phi(v):\norm v\le1\}$, when it is finite.
-\end{essdef}
-
-\begin{essthm}[3]{Dual norms on $\R^n$}{norms-banach:prop:dual-norms}
-Let $\phi$ be the form on $\R^n$ with row $[\phi_1\ \cdots\ \phi_n]$. For
-$\norm\cdot_\infty$, $\norm\phi_*=\sum_i\abs{\phi_i}$, attained at
-$(\mathrm{sign}(\phi_1),\dots,\mathrm{sign}(\phi_n))$; for $\norm\cdot_1$, $\norm\phi_*=\max_i\abs{\phi_i}$,
-attained at $\mathrm{sign}(\phi_i)e_i$ for an index with $\abs{\phi_i}$
-maximal; for $\norm\cdot_2$, $\norm\phi_*=(\sum_i\phi_i^2)^{1/2}$. For
-$\phi\ne0$, a steepest descent direction of a norm is minus a vector of norm $1$
-where the supremum is attained; for $\norm\cdot_1$ and $\norm\cdot_\infty$ there
-can be several. Sign descent is steepest descent for $\norm\cdot_\infty$.
+\begin{essthm}[1]{Reverse triangle inequality}{norms-banach:eq:reverse}
+In a normed space, for all vectors $u$ and $v$,
+\[
+  \bigl|\norm u-\norm v\bigr|\le\norm{u-v} .
+\]
+In a normed affine space, moving a point by at most $r$ changes its distance to
+any other point by at most $r$.
 \end{essthm}
 
-\esssection{Convergence, continuity, compactness}
+\begin{essex}[2]{Norms on $\R^n$ and on functions}{norms-banach:ex:norms}
+On $\R^n$: $\norm x_1=\sum_i\abs{x_i}$,
+$\norm x_2=\bigl(\sum_ix_i^2\bigr)^{1/2}$ and $\norm x_\infty=\max_i\abs{x_i}$.
+For $x=(3,-4)$ they are $7$, $5$ and $4$.
 
-\begin{essdef}[3]{Convergence, open and closed sets}{norms-banach:def:open}
-In a normed affine space, $a_k\to a$ if $d(a_k,a)\to0$. A set $U$ is open
-if every point of $U$ is the centre of an open ball
-$B(a,r)=\{b:d(a,b)<r\}$ contained in $U$, and closed if its complement is
-open. A set is closed if and only if it contains the limits of its convergent
-sequences (\bk{norms-banach:prop:closed}).
+On the space $C^0([a,b])$ of the continuous functions $[a,b]\to\R$, $a<b$:
+\[
+  \norm f_\infty=\max_t\abs{f(t)},\qquad\norm f_1=\int_a^b\abs f,\qquad
+  \norm f_2=\Bigl(\int_a^bf^2\Bigr)^{1/2} .
+\]
+For $f(t)=t$ on $[0,1]$ they are $1$, $\frac12$ and $\frac1{\sqrt3}$.
+\end{essex}
+
+\begin{essthm}[1]{Parallelogram law}{norms-banach:prop:parallelogram}
+If the norm of a real vector space comes from an inner product, that is,
+$\norm v=\sqrt{\inner vv}$, then for all vectors $u$ and $v$
+\[
+  \norm{u+v}^2+\norm{u-v}^2=2\norm u^2+2\norm v^2 .
+\]
+
+\emph{Consequence.} For $n\ge2$ the norms $\norm\cdot_1$ and
+$\norm\cdot_\infty$ of $\R^n$ do not come from inner products. For the first two
+vectors $e_1,e_2$ of the standard basis, the right-hand side is $4$, and the
+left-hand side is $8$ for $\norm\cdot_1$ and $2$ for $\norm\cdot_\infty$.
+\end{essthm}
+
+\begin{essdef}[2]{Dual norm}{norms-banach:def:dual-norm}
+Let $V$ be a normed space. The \emph{dual norm} of a linear form $\phi$ on $V$
+is
+\[
+  \norm\phi_*=\sup\{\phi(v):\norm v\le1\},
+\]
+when this supremum is finite.
 \end{essdef}
+
+\begin{essthm}[2]{The dual norms on $\R^n$}{norms-banach:prop:dual-norms}
+Let $\phi$ be the linear form on $\R^n$ with row $[\phi_1\ \cdots\ \phi_n]$. Its
+dual norm $\norm\phi_*$, the largest value of $\phi$ on the unit ball, is
+\begin{enumerate}
+  \item for $\norm\cdot_\infty$ on $\R^n$: $\sum_i\abs{\phi_i}$, attained at
+        $(\mathrm{sign}(\phi_1),\dots,\mathrm{sign}(\phi_n))$, with
+        $\mathrm{sign}(0)=0$;
+  \item for $\norm\cdot_1$ on $\R^n$: $\max_i\abs{\phi_i}$, attained at
+        $\mathrm{sign}(\phi_i)e_i$ for an index $i$ with $\abs{\phi_i}$
+        maximal;
+  \item for $\norm\cdot_2$ on $\R^n$: $\bigl(\sum_i\phi_i^2\bigr)^{1/2}$,
+        attained, if $\phi\ne0$, at
+        $\frac1{\norm\phi_*}(\phi_1,\dots,\phi_n)$.
+\end{enumerate}
+In (3), for $\phi\ne0$, this is the only point; in (1) and (2) there can be
+others.
+
+\emph{Example.} For the row $[2\ \ 1]$ the three dual norms are $3$, $2$ and
+$\sqrt5$.
+\end{essthm}
+
+\begin{essex}[2]{Steepest descent depends on the norm}{norms-banach:sec:norms}
+Let the loss have the partial derivatives $\gamma\ne0$ at a point of $\R^n$. A
+direction of steepest descent for a norm is a vector $v$ of norm $1$ for which
+the first-order change $\sum_i\gamma_iv_i$ of the loss is smallest.
+\begin{itemize}
+  \item For $\norm\cdot_2$ it is $-\gamma/\norm\gamma_2$: gradient descent.
+  \item For $\norm\cdot_\infty$, $-\mathrm{sign}(\gamma)$ is one: sign descent.
+  \item For $\norm\cdot_1$, $-\mathrm{sign}(\gamma_i)e_i$ is one, for an index
+        $i$ with $\abs{\gamma_i}$ maximal: greedy coordinate descent.
+\end{itemize}
+For $\gamma=(2,1)$ the three directions are $-\frac1{\sqrt5}(2,1)$, $-(1,1)$ and
+$-(1,0)$.
+\end{essex}
+
+\esssection{Convergence, open sets, continuity}
+
+\begin{essdef}[2]{Convergence}{norms-banach:def:convergence}
+A sequence $(a_k)$ of points of a normed affine space \emph{converges} to a
+point $a$, written $a_k\to a$, if $d(a_k,a)=\norm{a-a_k}\to0$. A sequence has at
+most one limit.
+
+\emph{Example.} In $\R^2$ with $\norm\cdot_\infty$, the points
+$\bigl(1+\frac1k,\frac{(-1)^k}{k^2}\bigr)$ converge to $(1,0)$: their distance
+to $(1,0)$ is $\frac1k$.
+\end{essdef}
+
+\begin{essdef}[2]{Balls, open and closed sets}{norms-banach:def:open}
+Let $\Aff$ be a normed affine space with distance $d$.
+\begin{itemize}
+  \item The \emph{open ball} of centre $a$ and radius $r>0$ is
+        $B(a,r)=\{b\in\Aff:d(a,b)<r\}$.
+  \item A set $U\subset\Aff$ is \emph{open} if every point of $U$ is the centre
+        of an open ball contained in $U$.
+  \item A set is \emph{closed} if its complement is open.
+  \item A set is \emph{bounded} if it is contained in a ball.
+\end{itemize}
+An open ball is open; the closed ball $\{b:d(a,b)\le r\}$ is closed.
+\end{essdef}
+
+\begin{essthm}[2]{Closed sets and sequences}{norms-banach:prop:closed}
+A subset $C$ of a normed affine space is closed if and only if the limit of
+every convergent sequence of points of $C$ belongs to $C$.
+
+\emph{Example.} In $\R$, $(0,1]$ is not closed: the sequence $\frac1k$ of its
+points converges to $0\notin(0,1]$.
+\end{essthm}
 
 \begin{essdef}[3]{Continuous and Lipschitz maps}{norms-banach:def:continuous}
-A map $f\colon X\to\Bff$ on a subset $X$ of a normed affine space, with
-values in a normed affine space $\Bff$, is
-continuous at $a$ if for every $\varepsilon>0$ there is $\delta>0$ with
-$d(f(b),f(a))<\varepsilon$ whenever $b\in X$ and $d(b,a)<\delta$; this
-holds if and only if $f(a_k)\to f(a)$ for every sequence $a_k\to a$ in $X$
-(\bk{norms-banach:prop:seq}). It is Lipschitz with constant $\kappa\ge0$ if
-$d(f(a),f(b))\le\kappa\,d(a,b)$ for all $a,b\in X$.
+Let $\Aff$ and $\Bff$ be normed affine spaces, $X\subset\Aff$ and
+$f\colon X\to\Bff$ a map.
+
+The map $f$ is \emph{continuous at} $a\in X$ if for every $\varepsilon>0$ there
+is $\delta>0$ such that $d(f(b),f(a))<\varepsilon$ for all $b\in X$ with
+$d(b,a)<\delta$. It is \emph{continuous} if it is continuous at every point of
+$X$.
+
+It is \emph{Lipschitz} with constant $\kappa\ge0$ if, for all $a,b\in X$,
+\[
+  d(f(a),f(b))\le\kappa\,d(a,b) .
+\]
+A Lipschitz map is continuous. The converse is false: $x\mapsto x^2$ is
+continuous on $\R$ and not Lipschitz there; on $[-1,1]$ it is Lipschitz with
+constant $2$.
 \end{essdef}
 
-\begin{essdef}[3]{Compact set, Cauchy sequence, completeness}{norms-banach:def:compact}
-In a normed affine space, with distance $d(a,b)=\norm{b-a}$, a set $K$ is
-compact if every sequence in $K$ has a subsequence converging in $K$. A
-sequence $(a_k)$ is Cauchy if for every $\varepsilon>0$ there is $N$ with
-$d(a_k,a_l)<\varepsilon$ for all $k,l\ge N$; a normed affine space is complete
-if every Cauchy
-sequence converges, and a complete normed space is a Banach space.
+\begin{essthm}[2]{Continuity and sequences}{norms-banach:prop:seq}
+Let $\Aff$ and $\Bff$ be normed affine spaces, $f\colon X\to\Bff$ a map on a
+subset $X\subset\Aff$, and $a\in X$. Then $f$ is continuous at $a$ if and only if
+\[
+  f(a_k)\to f(a)\qquad\text{for every sequence $(a_k)$ in $X$ with }a_k\to a .
+\]
+So a composition of continuous maps is continuous.
+\end{essthm}
+
+\esssection{Compactness and completeness}
+
+\begin{essdef}[3]{Compact set}{norms-banach:def:compact}
+A subset $K$ of a normed affine space is \emph{compact} if every sequence of
+points of $K$ has a subsequence that converges to a point of $K$.
+
+\emph{Examples.} In $\R$, $[0,1]$ is compact. The interval $(0,1]$ is not:
+$\frac1k\to0\notin(0,1]$. The half-line $[0,\infty)$ is not: the sequence $a_k=k$
+has no convergent subsequence.
 \end{essdef}
 
 \begin{essthm}[3]{Continuous functions on compact sets}{norms-banach:thm:extreme}
-Let $K$ be a non-empty compact subset of a normed affine space and
-$f\colon K\to\Bff$ continuous, with values in a normed affine space
-$\Bff$. Then $f(K)$ is compact, and if $\Bff=\R$,
-$f$ attains a largest and a smallest value on $K$.
+Let $K$ be a non-empty compact subset of a normed affine space.
+\begin{enumerate}
+  \item If $f\colon K\to\Bff$ is continuous, with values in a normed affine space
+        $\Bff$, then $f(K)$ is compact.
+  \item If $f\colon K\to\R$ is continuous, then $f$ attains a largest and a
+        smallest value on $K$.
+\end{enumerate}
+
+\emph{Compactness is needed} (\bk{norms-banach:ex:extreme}). On $(0,1]$, which is
+not closed, $x\mapsto\frac1x$ is continuous and unbounded. On $[0,\infty)$, which
+is not bounded, $x\mapsto\frac x{1+x}$ has the supremum $1$ and never takes it.
 \end{essthm}
 
-\begin{essthm}[3]{Bolzano--Weierstrass in $\R^n$}{norms-banach:thm:bw}
-In $(\R^n,\norm\cdot_\infty)$, every bounded sequence has a convergent
-subsequence, and the closed bounded sets are compact.
+\Needspace{10\baselineskip}
+\begin{essthm}[2]{Bolzano--Weierstrass in $\R^n$}{norms-banach:thm:bw}
+In $\R^n$ with the norm $\norm x_\infty=\max_i\abs{x_i}$:
+\begin{itemize}
+  \item every bounded sequence has a convergent subsequence;
+  \item every closed bounded set is compact.
+\end{itemize}
+The same holds for every norm on $\R^n$, because all norms on $\R^n$ are
+equivalent (\bk{norms-banach:cor:finite}).
 \end{essthm}
+
+\begin{essdef}[2]{Cauchy sequence, complete space}{norms-banach:def:complete}
+A sequence $(a_k)$ of points of a normed affine space is a \emph{Cauchy
+sequence} if for every $\varepsilon>0$ there is $N$ such that
+$d(a_k,a_l)<\varepsilon$ for all $k,l\ge N$.
+
+A normed affine space is \emph{complete} if each of its Cauchy sequences
+converges. A complete normed vector space is a \emph{Banach space}; a complete
+inner product space is a \emph{Hilbert space}.
+
+\inwords{a Cauchy sequence ought to converge; in a complete space it does, so a
+limit can be proved to exist without being known in advance.}
+\end{essdef}
+
+\begin{essthm}[1]{Cauchy sequences}{norms-banach:prop:cauchy}
+In a normed affine space:
+\begin{itemize}
+  \item a convergent sequence is a Cauchy sequence;
+  \item a Cauchy sequence is bounded;
+  \item if a subsequence of a Cauchy sequence converges, the whole sequence
+        converges, to the same limit.
+\end{itemize}
+\end{essthm}
+
+\esssection{Finite dimension: all norms are equivalent}
+
+\begin{essdef}[2]{Equivalent norms}{norms-banach:def:equivalent}
+Two norms $\norm\cdot$ and $\nu$ on a vector space $V$ are \emph{equivalent} if
+there are constants $0<m\le C$ such that
+\[
+  m\norm v\le\nu(v)\le C\norm v\qquad\text{for all }v\in V .
+\]
+Two equivalent norms have the same convergent sequences with the same limits,
+the same Cauchy sequences, the same open, closed, bounded and compact sets, and
+the same continuous maps.
+\end{essdef}
 
 \begin{essthm}[3]{Equivalence of norms}{norms-banach:thm:equivalence}
-On a finite-dimensional vector space any two norms $\norm\cdot$ and
-$\nu$ are equivalent: $m\norm v\le\nu(v)\le C\norm v$ for all $v$, with
-constants $0<m\le C$. On $\R^n$, $\norm x_\infty\le\norm x_2\le\norm x_1\le\sqrt
-n\norm x_2\le n\norm x_\infty$, each inequality being an equality for some
-$x\ne0$ (\bk{norms-banach:prop:constants}).
+On a finite-dimensional vector space, any two norms are equivalent: for two
+norms $\norm\cdot$ and $\nu$ there are constants $0<m\le C$ with
+$m\norm v\le\nu(v)\le C\norm v$ for all $v$.
 \end{essthm}
 
-\begin{essproof}[3]{compactness of the sphere}{norms-banach:thm:equivalence}
-The setting is that of \bk{norms-banach:thm:equivalence}.
-\emph{Step 1.} Fix a basis $e$ and compare a norm $\nu$ with
-$\norm v_e=\max_i\abs{x_i}$, where $v=\sum_ix_ie_i$. By the triangle
-inequality, $\nu(v)\le C\norm v_e$ with $C=\sum_i\nu(e_i)$.
-\emph{Step 2.} So $\abs{\nu(u)-\nu(v)}\le C\norm{u-v}_e$: $\nu$ is continuous
-for $\norm\cdot_e$.
-\emph{Step 3.} The sphere $\{\norm v_e=1\}$ is compact
-(\bk{norms-banach:thm:bw}), so $\nu$ has a minimum $m$ on it, with $m>0$
-since $\nu$ vanishes only at $0$; by homogeneity $\nu(v)\ge m\norm v_e$ for
-all $v$.
+\Needspace{19\baselineskip}
+\begin{essproof}[2]{compactness of the unit sphere}{norms-banach:thm:equivalence}
+Let $V\ne\{0\}$ be a finite-dimensional vector space with basis
+$(e_1,\dots,e_n)$. For $v=\sum_ix_ie_i$ let $\norm v_e=\max_i\abs{x_i}$. We
+compare an arbitrary norm $\nu$ on $V$ with $\norm\cdot_e$. This is enough: two
+norms equivalent to $\norm\cdot_e$ are equivalent to each other.
+
+\emph{Step 1: the upper bound.} By the triangle inequality and
+$\abs{x_i}\le\norm v_e$,
+\[
+  \nu(v)\le\sum_i\abs{x_i}\,\nu(e_i)\le C\norm v_e
+  \qquad\text{with }C=\sum_i\nu(e_i) .
+\]
+
+\emph{Step 2: $\nu$ is continuous for $\norm\cdot_e$.} By the reverse triangle
+inequality and Step~1,
+$\abs{\nu(u)-\nu(v)}\le\nu(u-v)\le C\norm{u-v}_e$.
+
+\emph{Step 3: the sphere $S=\{v:\norm v_e=1\}$ is compact.} It is closed and
+bounded, and $(V,\norm\cdot_e)$ is identified with $(\R^n,\norm\cdot_\infty)$,
+where closed bounded sets are compact (\bk{norms-banach:thm:bw}).
+
+\emph{Step 4: the lower bound.} The continuous function $\nu$ takes a smallest
+value $m$ on $S$, and $m>0$ because $\nu$ vanishes only at $0\notin S$. For
+$v\ne0$, $v/\norm v_e$ is in $S$; therefore $\nu(v)\ge m\norm v_e$.
 \end{essproof}
 
 \begin{essthm}[3]{Topology in finite dimension}{norms-banach:cor:finite}
-Let $V$ be a finite-dimensional normed space (or normed affine space). It
-is complete, and its closed bounded subsets are compact; every linear map
-from $V$ to a normed space is Lipschitz; and convergence, open, closed and
-compact sets and continuity do not depend on the norm. A
-finite-dimensional linear subspace of any normed space is closed
-(\bk{norms-banach:cor:subspace-closed}).
+Let $V$ be a finite-dimensional normed space.
+\begin{enumerate}
+  \item $V$ is complete, and its closed bounded subsets are compact.
+  \item Every linear map from $V$ to a normed space is Lipschitz, hence
+        continuous.
+  \item Convergence, open sets, closed sets, compact sets and continuity in $V$
+        do not depend on the norm.
+\end{enumerate}
+The same holds for a finite-dimensional normed affine space.
+
+\inwords{whether a sequence converges does not depend on the norm; the size of
+the error does.}
 \end{essthm}
 
-\begin{essex}[3]{Infinite dimension}{norms-banach:ex:not-equivalent}
-On $C^0([0,1])$, $f_k(t)=t^k$ has $\norm{f_k}_\infty=1$ and
-$\norm{f_k}_1=\frac1{k+1}\to0$: the norms are not equivalent. With the
-norm $\norm\cdot_1$, $C^0([0,1])$ is not complete: continuous ramps from
-$0$ to $1$ steeper and steeper at $\frac12$ form a Cauchy sequence with no
-continuous limit (\bk{norms-banach:ex:incomplete}).
+\begin{essthm}[1]{Finite-dimensional subspaces are closed}{norms-banach:cor:subspace-closed}
+A finite-dimensional linear subspace of a normed space, of any dimension, is
+closed.
+\end{essthm}
+
+\begin{essthm}[1]{The constants between the usual norms}{norms-banach:prop:constants}
+For all $x\in\R^n$,
+\[
+  \norm x_\infty\le\norm x_2\le\norm x_1\le\sqrt n\,\norm x_2
+  \le n\,\norm x_\infty .
+\]
+Each inequality is an equality for some $x\ne0$: the first two for $e_1$, the
+last two for $(1,\dots,1)$.
+
+\inwords{the constants depend on the dimension: with $n=10^8$ parameters,
+$\norm\cdot_2$ and $\norm\cdot_\infty$ can differ by a factor $10^4$.}
+\end{essthm}
+
+\Needspace{10\baselineskip}
+\begin{essex}[2]{In infinite dimension, norms are not equivalent}{norms-banach:ex:not-equivalent}
+On $C^0([0,1])$ let $f_k(t)=t^k$. Then
+\[
+  \norm{f_k}_\infty=\max_t\abs{f_k(t)}=1,\qquad
+  \norm{f_k}_1=\int_0^1\abs{f_k}=\frac1{k+1}\to0 .
+\]
+The sequence converges to $0$ for $\norm\cdot_1$ and not for
+$\norm\cdot_\infty$; hence no constant $C$ satisfies
+$\norm f_\infty\le C\norm f_1$ for all $f$.
+\end{essex}
+
+\begin{essex}[2]{An incomplete space}{norms-banach:ex:incomplete}
+The space $C^0([0,1])$ with the norm $\norm f_1=\int_0^1\abs f$ is not complete.
+
+For $k\ge2$ let $f_k$ be $0$ on $[0,\frac12]$, $1$ on $[\frac12+\frac1k,1]$ and
+affine in between. For $l\ge k$, $\norm{f_l-f_k}_1\le\frac1k$: the sequence is a
+Cauchy sequence.
+
+A continuous limit would be $0$ on $[0,\frac12]$ and $1$ on $(\frac12,1]$, which
+is impossible: the sequence has no limit in the space.
 \end{essex}
 
 \esssection{Bounded linear maps}
 
 \begin{essthm}[3]{Continuity of linear maps}{norms-banach:thm:bounded}
-For a linear map $A\colon V\to W$ between normed spaces, the following are
-equivalent: $A$ is continuous at $0$; $A$ is continuous; $A$ is Lipschitz;
-$\sup_{\norm v\le1}\norm{Av}<\infty$; $\norm{Av}\le C\norm v$ for a
-constant $C$.
+Let $A\colon V\to W$ be a linear map between normed spaces, of any dimension.
+The following are equivalent:
+\begin{enumerate}
+  \item $A$ is continuous at $0$;
+  \item $A$ is continuous;
+  \item $A$ is Lipschitz;
+  \item $A$ is bounded on the unit ball: $\sup\{\norm{Av}:\norm v\le1\}<\infty$;
+  \item there is a constant $C$ with $\norm{Av}\le C\norm v$ for all $v\in V$.
+\end{enumerate}
 \end{essthm}
 
-\begin{essdef}[3]{Operator norm}{norms-banach:def:opnorm}
-A linear map $A\colon V\to W$ between normed spaces that satisfies the
-equivalent conditions of \bk{norms-banach:thm:bounded} is bounded, and its
-operator norm is $\norm A=\sup\{\norm{Av}:\norm v\le1\}$; $L(V,W)$ is the
-space of bounded linear maps.
+\begin{essdef}[3]{Bounded linear map, operator norm}{norms-banach:def:opnorm}
+A linear map $A\colon V\to W$ between normed spaces is \emph{bounded} if
+$\norm{Av}$ is bounded on the unit ball of $V$. Its \emph{operator norm} is
+\[
+  \norm A=\sup\{\norm{Av}:\norm v\le1\} .
+\]
+So $\norm{Av}\le\norm A\,\norm v$ for all $v$, and $\norm A$ is the smallest
+constant with this property, the smallest Lipschitz constant of $A$. The set of
+the bounded linear maps from $V$ to $W$ is written $L(V,W)$.
+
+\emph{Example.} For $\begin{bsmallmatrix}3&0\\0&-1\end{bsmallmatrix}$ on $\R^2$
+with $\norm\cdot_2$ on both sides, $\norm A=3$, attained at $(1,0)$.
 \end{essdef}
 
-\begin{essthm}[3]{Properties of the operator norm}{norms-banach:prop:opnorm}
-For normed spaces $V$, $W$, $X$, the operator norm is a norm on $L(V,W)$,
-and $\norm{BA}\le\norm B\norm A$ for $A\in L(V,W)$, $B\in L(W,X)$;
-$\norm{\dual A\psi}_*\le\norm A\norm\psi_*$ for bounded linear forms $\psi$ on
-$W$; for finite-dimensional inner
-product spaces $\norm{\adj A}=\norm A$. For $\norm\cdot_\infty$ on both
-sides, the norm of a matrix is its largest row sum
-(\bk{norms-banach:prop:row-sum}). If $W$ is a Banach space, so is
-$L(V,W)$; in particular the space of bounded linear forms on $V$ is complete
-(\bk{norms-banach:thm:complete}).
+\Needspace{13\baselineskip}
+\begin{essthm}[2]{Properties of the operator norm}{norms-banach:prop:opnorm}
+Let $V$, $W$, $X$ be normed spaces.
+\begin{enumerate}
+  \item The bounded linear maps form a vector space $L(V,W)$, and the operator
+        norm is a norm on it.
+  \item For $A\in L(V,W)$ and $B\in L(W,X)$, $\norm{BA}\le\norm B\,\norm A$.
+  \item For $A\in L(V,W)$ and a bounded linear form $\psi$ on $W$,
+        $\norm{\psi\circ A}_*\le\norm A\,\norm\psi_*$.
+  \item If $V$ and $W$ are finite-dimensional inner product spaces,
+        $\norm{\adj A}=\norm A$.
+\end{enumerate}
+
+\emph{Example} (\bk{norms-banach:ex:opnorm}). The inequality (2) can be strict:
+for $A=\begin{bsmallmatrix}0&1\\0&0\end{bsmallmatrix}$ and $\norm\cdot_2$,
+$\norm A=1$ and $A^2=0$.
 \end{essthm}
 
-\begin{essex}[3]{Unbounded linear maps}{norms-banach:ex:unbounded}
-On $C^1([0,1])$ with the sup norm, the derivative into
-$(C^0([0,1]),\norm\cdot_\infty)$ is not bounded: $\sin(2\pi kt)$ has norm
-$1$ and derivative of norm $2\pi k$. In finite dimension this cannot
-happen.
+\begin{essthm}[2]{The operator norms for $\ell^\infty$ and $\ell^1$}{norms-banach:prop:row-sum}
+Let $A$ be an $m\times n$ matrix, seen as a linear map $\R^n\to\R^m$.
+
+With $\norm\cdot_\infty$ on both sides, its operator norm is the largest row
+sum, $\max_i\sum_j\abs{A_{ij}}$.
+
+With $\norm\cdot_1$ on both sides, it is the largest column sum,
+$\max_j\sum_i\abs{A_{ij}}$ (\exr{norms-banach:exr:4}).
+
+\emph{Example.} For $\begin{bsmallmatrix}1&-2\\3&4\end{bsmallmatrix}$ the row
+sums are $3$ and $7$, the column sums $4$ and $6$: the norms are $7$ and $6$.
+\end{essthm}
+
+\begin{essthm}[1]{$L(V,W)$ is complete when $W$ is}{norms-banach:thm:complete}
+Let $V$ be a normed space and $W$ a Banach space (a complete normed space). Then
+the space $L(V,W)$ of the bounded linear maps, with the operator norm, is a
+Banach space.
+
+In particular, the space of the bounded linear forms on any normed space is a
+Banach space.
+\end{essthm}
+
+\begin{essex}[2]{Unbounded linear maps}{norms-banach:ex:unbounded}
+In infinite dimension a linear map need not be continuous.
+
+\emph{Differentiation.} On the continuously differentiable functions on $[0,1]$
+with $\norm f_\infty=\max_t\abs{f(t)}$, let $Df=f'$, with values in $C^0([0,1])$
+with the same norm. The functions $f_k(t)=\sin(2\pi kt)$, $k\ge1$, have
+$\norm{f_k}_\infty=1$ and $\norm{Df_k}_\infty=2\pi k$: $D$ is not bounded.
+
+\emph{Evaluation at a point.} On $C^0([-1,1])$ the form $f\mapsto f(0)$ is
+bounded for $\norm\cdot_\infty$, with dual norm $1$. It is not bounded for
+$\norm f_2=(\int_{-1}^1f^2)^{1/2}$: the functions $h_k(t)=\max(0,1-k\abs t)$ have
+$h_k(0)=1$ and $\norm{h_k}_2^2=\frac2{3k}\to0$.
 \end{essex}
 
-\esssection{Fixed points and Hilbert spaces}
+\begin{essex}[1]{The Lipschitz constant of a network}{norms-banach:sec:operators}
+A composition of Lipschitz maps with constants $\kappa_1,\dots,\kappa_N$ is
+Lipschitz with constant $\kappa_1\cdots\kappa_N$.
+
+An affine layer $x\mapsto Wx+b$ has the constant $\norm W$, the operator norm
+for the chosen norms. The activations ReLU, $\tanh$ and sigmoid, applied to each
+coordinate, have the constant $1$ for $\norm\cdot_1$, $\norm\cdot_2$ and
+$\norm\cdot_\infty$. So the product
+\[
+  \norm{W_1}\cdots\norm{W_N}
+\]
+of the norms of the weight matrices is a Lipschitz constant of the network. The
+smallest one can be strictly smaller.
+\end{essex}
+
+\Needspace{18\baselineskip}
+\esssection{The contraction mapping principle}
 
 \begin{essthm}[3]{Contraction mapping principle}{norms-banach:thm:contraction}
-Let $X$ be a non-empty closed subset of a complete normed affine space and
-$f\colon X\to X$ Lipschitz with constant $0\le\kappa<1$. Then $f$ has exactly one
-fixed point $a_\star$, and for every $a_0\in X$ the iterates $a_{k+1}=f(a_k)$
-converge to it, with $d(a_k,a_\star)\le\kappa^kd(a_0,a_\star)$ and
-$d(a_k,a_\star)\le\frac{\kappa^k}{1-\kappa}d(a_1,a_0)$.
+Let $X$ be a non-empty closed subset of a complete normed affine space, and let
+$f\colon X\to X$ be Lipschitz with a constant $0\le\kappa<1$. Then
+\begin{enumerate}
+  \item $f$ has exactly one fixed point $a_\star$ in $X$;
+  \item for every $a_0\in X$, the sequence $a_{k+1}=f(a_k)$ converges to
+        $a_\star$, with
+        \[
+          d(a_k,a_\star)\le\kappa^k\,d(a_0,a_\star)\qquad\text{and}\qquad
+          d(a_k,a_\star)\le\frac{\kappa^k}{1-\kappa}\,d(a_1,a_0) .
+        \]
+\end{enumerate}
+\inwords{the second bound is computable after one step, without knowing the
+fixed point.}
+
+\emph{Example.} For $f(x)=\frac12x+1$ on $\R$ and $a_0=0$, $a_\star=2$ and
+$a_1=1$. The second bound is $\abs{a_k-2}\le2^{1-k}$, which is here the exact
+distance.
 \end{essthm}
 
-\begin{essproof}[3]{a geometric series of steps}{norms-banach:thm:contraction}
-The setting is that of \bk{norms-banach:thm:contraction}.
-\emph{Step 1.} By induction $d(a_{j+1},a_j)\le\kappa^jd(a_1,a_0)$.
-\emph{Step 2.} For $l>k$, the triangle inequality and the geometric series
-give $d(a_l,a_k)\le\frac{\kappa^k}{1-\kappa}d(a_1,a_0)$: the sequence is
-Cauchy.
-\emph{Step 3.} It converges since the space is complete, to $a_\star\in X$
-since $X$ is closed, and $f(a_\star)=a_\star$ since $f$ is continuous.
-\emph{Step 4.} Two fixed points satisfy $d(a_\star,b_\star)\le\kappa\,d(a_\star,b_\star)$,
-so they agree; the estimates follow from $d(a_{k+1},a_\star)\le\kappa\,
-d(a_k,a_\star)$ and from $l\to\infty$ in step~2.
+\begin{essproof}[2]{a geometric series of steps}{norms-banach:thm:contraction}
+Let $X$ be a non-empty closed subset of a complete normed affine space,
+$f\colon X\to X$ Lipschitz with a constant $0\le\kappa<1$, $a_0\in X$ and
+$a_{k+1}=f(a_k)$.
+
+\emph{Step 1: the steps.} By induction,
+$d(a_{j+1},a_j)\le\kappa^j\,d(a_1,a_0)$ for all $j\ge0$.
+
+\emph{Step 2: the sequence is Cauchy.} For $l>k$, by the triangle inequality and
+the sum of the geometric series,
+\[
+  d(a_l,a_k)\le\sum_{j\ge k}\kappa^j\,d(a_1,a_0)
+  =\frac{\kappa^k}{1-\kappa}\,d(a_1,a_0) .
+\]
+
+\emph{Step 3: the limit is a fixed point.} The sequence converges because the
+space is complete, and its limit $a_\star$ is in $X$ because $X$ is closed.
+Since $f$ is continuous, $f(a_\star)=\lim f(a_k)=\lim a_{k+1}=a_\star$.
+
+\emph{Step 4: there is only one.} If $a_\star$ and $b_\star$ are fixed points,
+then $d(a_\star,b_\star)=d(f(a_\star),f(b_\star))\le\kappa\,d(a_\star,b_\star)$.
+Since $\kappa<1$, $d(a_\star,b_\star)=0$.
+
+\emph{Step 5: the estimates.} The first one follows by induction from
+$d(a_{k+1},a_\star)=d(f(a_k),f(a_\star))\le\kappa\,d(a_k,a_\star)$. The second
+one is Step~2 when $l\to\infty$.
 \end{essproof}
 
-\begin{essthm}[2]{Value iteration is a contraction}{norms-banach:prop:bellman}
-For finite non-empty sets of states and actions, rewards $r(s,u)$, transition
-probabilities $p(\tilde s\mid s,u)$ and a discount $0\le\beta<1$, the Bellman
-operator $(Tv)(s)=\max_u[r(s,u)+\beta\sum_{\tilde s}p(\tilde s\mid s,u)v(\tilde s)]$ is
-Lipschitz with constant $\beta$ for $\norm\cdot_\infty$, so value iteration
-converges to its unique fixed point.
-\end{essthm}
+\begin{essex}[2]{Each hypothesis of the contraction principle is needed}{norms-banach:sec:contraction}
+The principle says that a map $f\colon X\to X$, Lipschitz with a constant
+$\kappa<1$ on a non-empty closed subset $X$ of a complete normed affine space,
+has a fixed point. Each example violates one hypothesis only, and $f$ has no
+fixed point in $X$.
+\begin{itemize}
+  \item \emph{$\kappa=1$}: $f(x)=x+1$ on $\R$.
+  \item \emph{Only $\abs{f(a)-f(b)}<\abs{a-b}$ for $a\ne b$}: $f(x)=x+\frac1x$
+        on $[1,\infty)$.
+  \item \emph{$X$ is not closed}: $f(x)=\frac12x$ on $(0,1]$; the iterates
+        converge to $0$.
+  \item \emph{$f(X)\not\subset X$}: $f(x)=\frac12x+2$ on $[0,1]$; the fixed
+        point of the formula is $4$.
+  \item \emph{The space is not complete}: on the space of all polynomials with
+        the norm $\max_{[0,1/2]}\abs p$, let $F(p)$ be the polynomial
+        $t\mapsto1+\int_0^tp(s)\,\dd s$. Here $\kappa=\frac12$. A fixed point
+        would satisfy $p(0)=1$ and $p'=p$, and no polynomial does.
+\end{itemize}
+\end{essex}
 
-\begin{essthm}[2]{Spaces of continuous functions}{norms-banach:thm:c0}
-$(C^0([a,b]),\norm\cdot_\infty)$ is a Banach space. In an infinite-dimensional
-inner product space, the closed unit ball is not compact
-(\bk{norms-banach:prop:not-compact}).
-\end{essthm}
-
-\begin{essthm}[2]{Extension of bounded linear maps}{norms-banach:thm:blt}
-Let $D$ be a dense linear subspace of a normed space $V$ (every point of
-$V$ is a limit of points of $D$), $W$ a Banach space and $A\colon D\to W$
-bounded linear. There is a unique continuous $\bar A\colon V\to W$
-extending $A$; it is linear, with $\norm{\bar A}=\norm A$.
-\end{essthm}
-
-\begin{essthm}[3]{Projection and Riesz in a Hilbert space}{norms-banach:thm:riesz}
-Let $H$ be a Hilbert space (a complete inner product space). For every
-bounded linear form $\phi$ there is exactly one $u\in H$ with
-$\phi(v)=\inner uv$ for all $v$, and $\norm\phi_*=\norm u$. If $U$ is a
-linear subspace of an inner product space that is complete for its norm,
-every $v$ has a unique closest point $p\in U$, and $v-p\perp U$
-(\bk{norms-banach:thm:projection}).
-\end{essthm}
-
-\begin{essmethod}[3]{solve a fixed-point equation by iteration}
-The equation is $f(x)=x$, for a map $f$ defined on a subset of a normed
-affine space.
+\begin{essmethod}[2]{solve a fixed-point equation by iteration}
+The equation is $f(x)=x$, for a map $f$ defined on a subset of a normed affine
+space.
 \begin{steps}
-  \item Find a non-empty closed subset $X$ of a complete normed affine
-        space with $f(X)\subset X$.
-  \item Find a norm for which $f$ is $\kappa$-Lipschitz on $X$ with
-        $\kappa<1$. Being a contraction depends on the norm: an affine map
-        is one for every norm in which its linear part has norm less than
-        $1$ (\bk{norms-banach:ex:affine}).
-  \item Iterate $a_{k+1}=f(a_k)$ from any $a_0\in X$: the sequence
-        converges to the only fixed point $a_\star$ of $f$ in $X$. The bound
-        $d(a_k,a_\star)\le\frac{\kappa^k}{1-\kappa}d(a_1,a_0)$ of
-        \bk{norms-banach:thm:contraction} gives in advance a number of steps
-        that reaches a given accuracy.
+  \item Find a non-empty closed subset $X$ of a complete normed affine space
+        with $f(X)\subset X$.
+  \item Find a norm for which $f$ is Lipschitz on $X$ with a constant
+        $\kappa<1$. For an affine map, $\kappa$ is the operator norm of the
+        linear part (\bk{norms-banach:ex:affine}).
+  \item Iterate $a_{k+1}=f(a_k)$ from any $a_0\in X$. The sequence converges to
+        the only fixed point $a_\star$ of $f$ in $X$
+        (\bk{norms-banach:thm:contraction}).
+  \item Choose the number $k$ of steps from
+        $d(a_k,a_\star)\le\frac{\kappa^k}{1-\kappa}\,d(a_1,a_0)$.
 \end{steps}
-For $f(x)=Ax+b$ on $\R^2$ with
-$A=\begin{bsmallmatrix}0.5&1\\0&0.5\end{bsmallmatrix}$ and $b=(1,1)$, the
-fixed point is $a_\star=(6,2)$; with $\norm x_D=\max(\abs{x_1},4\abs{x_2})$,
-$\kappa=0.75$, and from $a_0=(0,0)$, $\norm{a_k-a_\star}_D\le16\cdot0.75^k$, which is
-at most $10^{-6}$ for $k=58$ (\exr{norms-banach:exr:6}).
+\emph{Example} (\exr{norms-banach:exr:6}). Let $f(x)=Ax+b$ on $\R^2$ with
+$A=\begin{bsmallmatrix}0.5&1\\0&0.5\end{bsmallmatrix}$ and $b=(1,1)$. For the
+norm $\norm x_D=\max(\abs{x_1},4\abs{x_2})$, $\kappa=0.75$. From $a_0=(0,0)$,
+$a_1=(1,1)$ and $\norm{a_1-a_0}_D=4$, so
+$\norm{a_k-a_\star}_D\le16\cdot0.75^k$, which is at most $10^{-6}$ for $k\ge58$.
+The fixed point is $a_\star=(6,2)$.
 \end{essmethod}
+
+\begin{essthm}[1]{Value iteration is a contraction}{norms-banach:prop:bellman}
+Let $S$ be a finite non-empty set of states and $\mathcal U$ a finite non-empty
+set of actions. Let $r(s,u)$ be the reward of the action $u$ in the state $s$,
+$p(\tilde s\mid s,u)$ the probability of moving from $s$ to $\tilde s$ with this
+action, and $0\le\beta<1$ the discount. On the functions $v\colon S\to\R$, the
+Bellman operator
+\[
+  (Tv)(s)=\max_{u\in\mathcal U}
+  \Bigl[r(s,u)+\beta\sum_{\tilde s}p(\tilde s\mid s,u)\,v(\tilde s)\Bigr]
+\]
+is Lipschitz with constant $\beta$ for $\norm v_\infty=\max_s\abs{v(s)}$.
+Therefore it has a unique fixed point $v_\star$, and
+$\norm{T^kv-v_\star}_\infty\le\beta^k\norm{v-v_\star}_\infty$ for every $v$.
+
+\emph{Example.} With one state and two actions of rewards $1$ and $2$,
+$Tv=2+\beta v$ and $v_\star=\frac2{1-\beta}$.
+\end{essthm}
+
+\esssection{Infinite dimension}
+
+\begin{essthm}[2]{$C^0$ with the sup norm is a Banach space}{norms-banach:thm:c0}
+Let $a<b$. The space $C^0([a,b])$ of the continuous functions $[a,b]\to\R$, with
+the norm $\norm f_\infty=\max_t\abs{f(t)}$, is complete.
+
+\inwords{a uniform limit of continuous functions is continuous.}
+\end{essthm}
+
+\begin{essthm}[2]{The unit ball is not compact}{norms-banach:prop:not-compact}
+In an inner product space of infinite dimension, the closed unit ball is not
+compact, although it is closed and bounded.
+
+\emph{Reason.} There is an infinite orthonormal sequence $(e_k)$, and
+$\norm{e_k-e_l}=\sqrt2$ for $k\ne l$: no subsequence is a Cauchy sequence.
+\end{essthm}
+
+\begin{essthm}[1]{Extension of bounded linear maps}{norms-banach:thm:blt}
+Let $D$ be a dense linear subspace of a normed space $V$: every vector of $V$ is
+the limit of a sequence of vectors of $D$. Let $W$ be a Banach space and
+$A\colon D\to W$ a bounded linear map.
+
+There is a unique continuous map $\bar A\colon V\to W$ that extends $A$. It is
+linear, and $\norm{\bar A}=\norm A$.
+\end{essthm}
+
+\begin{essthm}[2]{Projection on a complete subspace}{norms-banach:thm:projection}
+Let $V$ be a real inner product space and $U$ a linear subspace that is complete
+for the norm of $V$: for instance a closed subspace of a Hilbert space, or any
+finite-dimensional subspace.
+
+For every $v\in V$ there is a unique point $p\in U$ closest to $v$, and $v-p$ is
+orthogonal to $U$.
+\end{essthm}
+
+\begin{essthm}[3]{Riesz representation in a Hilbert space}{norms-banach:thm:riesz}
+Let $H$ be a Hilbert space, that is, a complete real inner product space. For
+every bounded linear form $\phi$ on $H$ there is exactly one $u\in H$ with
+\[
+  \phi(v)=\inner uv\qquad\text{for all }v\in H,
+\]
+and $\norm\phi_*=\norm u$.
+\end{essthm}
+
+\begin{essex}[1]{Without completeness the Riesz theorem fails}{norms-banach:ex:riesz-fails}
+On $C^0([-1,1])$ with the inner product $\inner fg=\int_{-1}^1fg$, the form
+$\phi(f)=\int_0^1f$ is bounded: $\abs{\phi(f)}\le\norm f_2$ by the
+Cauchy--Schwarz inequality.
+
+No continuous function $u$ satisfies $\phi(f)=\inner uf$ for all $f$: such a $u$
+would be $0$ on $[-1,0)$ and $1$ on $(0,1]$.
+\end{essex}
+
+\begin{essex}[1]{Reproducing kernel Hilbert spaces}{norms-banach:sec:infinite}
+A \emph{reproducing kernel Hilbert space} is a Hilbert space of functions on a
+set $\mathcal X$ in which every evaluation $f\mapsto f(x)$, $x\in\mathcal X$, is
+a bounded linear form. By the Riesz theorem there is then a function $k_x$ in
+the space with
+\[
+  f(x)=\inner{k_x}f\qquad\text{for all }f .
+\]
+The kernel is $k(x,y)=\inner{k_x}{k_y}$. Kernel methods rest on this fact.
+\end{essex}
 
 \begin{esspitfall}
 \begin{tight}
-  \item Being a contraction depends on the norm: the matrix
-        $\begin{bsmallmatrix}0.5&1\\0&0.5\end{bsmallmatrix}$ has norm $1.5$
-        for $\norm\cdot_\infty$ but $0.75$ for
-        $\norm x_D=\max(\abs{x_1},4\abs{x_2})$, so $x\mapsto Ax+b$ is a
-        contraction for the second norm only.
-  \item Without completeness the Riesz theorem fails: on $C^0([-1,1])$ with
-        $\int_{-1}^1fg$, the bounded form $f\mapsto\int_0^1f$ is represented
-        by no continuous function (\bk{norms-banach:ex:riesz-fails}).
-  \item Compactness is needed in \bk{norms-banach:thm:extreme}: $1/x$ is
-        unbounded on $(0,1]$, and $x/(1+x)$ never reaches its supremum on
-        $[0,\infty)$.
+  \item \emph{Open and closed are not opposites, and they depend on the
+        surrounding space.} The interval $(0,1]$ of $\R$ is neither open nor
+        closed. The whole space and the empty set are both. The segment
+        $\{(x,0):0<x<1\}$ is open in the line $\R\times\{0\}$ and not in
+        $\R^2$.
+  \item \emph{Being a contraction depends on the norm.} The matrix
+        $\begin{bsmallmatrix}0.5&1\\0&0.5\end{bsmallmatrix}$ has the operator
+        norm $1.5$ for $\norm\cdot_\infty$ and $0.75$ for
+        $\norm x_D=\max(\abs{x_1},4\abs{x_2})$. So $x\mapsto Ax+b$ is a
+        contraction for the second norm and not for the first. The iterates of
+        this map converge for every norm on $\R^2$, since all norms on $\R^2$ are
+        equivalent.
+  \item \emph{A subspace of infinite dimension need not be closed.} In
+        $C^0([0,1])$ with the sup norm, the polynomials
+        $\sum_{j=0}^kt^j/j!$ converge to the exponential, which is not a
+        polynomial.
 \end{tight}
 \end{esspitfall}
 
+\Needspace{27\baselineskip}
 \esssection{Exercises}
 
 \begin{essexercises}
 \begin{tight}
-  \item \exr{norms-banach:exr:1}: the form $[2\ \ {-1}\ \ 3]$ has dual
-        norms $3$, $\sqrt{14}$ and $6$ for $\ell^1$, $\ell^2$, $\ell^\infty$,
-        and three different steepest descent directions (\stars{3}).
-  \item \exr{norms-banach:exr:2}: the sup norm fails the parallelogram law
-        for $1$ and $t$, so it comes from no inner product (\stars{2}).
-  \item \exr{norms-banach:exr:3}: $\norm{t^k-t^l}_\infty\ge\frac14$ for
-        $l\ge2k$, so the closed unit ball of $C^0([0,1])$ is not compact
-        (\stars{2}).
-  \item \exr{norms-banach:exr:4}: for $\ell^1$ the operator norm is the
-        largest column sum; $\begin{bsmallmatrix}1&-2\\3&4\end{bsmallmatrix}$
-        has norms $6$ ($\ell^1$), $7$ ($\ell^\infty$) (\stars{2}).
-  \item \exr{norms-banach:exr:5}: for a small ReLU network the product
-        bound gives the Lipschitz constant $4$, while the true constant is
-        $2$ (\stars{2}).
-  \item \exr{norms-banach:exr:6}: the affine map with fixed point $(6,2)$
-        is a contraction with $\kappa=0.75$ for an adapted norm, and
-        $\norm{a_k-a_\star}_D\le16\cdot0.75^k$ from $a_0=(0,0)$, so $k=58$ iterations suffice
-        (\stars{2}).
-  \item \exr{norms-banach:exr:7}: value iteration on two states converges
-        to $v=(3,6)$ (\stars{2}).
-  \item \exr{norms-banach:exr:8}: finite-dimensional affine subspaces of a
-        normed affine space are closed (\stars{1}).
-  \item \exr{norms-banach:exr:9}: on $C^0([-1,1])$, $f\mapsto f(0)$ is unbounded
-        for $\norm\cdot_1$, $\norm\cdot_2$, of norm $1$ for
-        $\norm\cdot_\infty$ (\stars{2}).
+  \item \exr{norms-banach:exr:1} (\stars{3}): the form of row
+        $[2\ \ {-1}\ \ 3]$ on $\R^3$ has the dual norm $3$ for $\norm\cdot_1$,
+        $\sqrt{14}$ for $\norm\cdot_2$ and $6$ for $\norm\cdot_\infty$. The
+        steepest descent directions are $-(0,0,1)$,
+        $-\frac1{\sqrt{14}}(2,-1,3)$ and $-(1,-1,1)$.
+  \item \exr{norms-banach:exr:2} (\stars{2}): on $C^0([0,1])$ the sup norm fails
+        the parallelogram law for the functions $1$ and $t$ ($5\ne4$); therefore
+        it does not come from an inner product.
+  \item \exr{norms-banach:exr:3} (\stars{2}): on $[0,1]$,
+        $\max_t\abs{t^k-t^l}\ge\frac14$ for $l\ge2k$. So the sequence $(t^k)$ has
+        no subsequence that converges for the sup norm, and the closed unit ball
+        of $C^0([0,1])$ is not compact.
+  \item \exr{norms-banach:exr:4} (\stars{2}): with $\norm\cdot_1$ on both sides,
+        the operator norm of a matrix is its largest column sum, attained at a
+        vector of the standard basis.
+  \item \exr{norms-banach:exr:5} (\stars{2}): for the network
+        $f(x)=W_2\,\mathrm{relu}(W_1x)=\abs{x_1-x_2}$ with
+        $W_1=\begin{bsmallmatrix}1&-1\\-1&1\end{bsmallmatrix}$ and
+        $W_2=[1\ \ 1]$, the product of the norms for $\norm\cdot_\infty$ is $4$,
+        and the smallest Lipschitz constant is $2$.
+  \item \exr{norms-banach:exr:6} (\stars{2}): the map $x\mapsto Ax+b$ with
+        $A=\begin{bsmallmatrix}0.5&1\\0&0.5\end{bsmallmatrix}$ and $b=(1,1)$ has
+        the fixed point $(6,2)$. For $\norm x_D=\max(\abs{x_1},4\abs{x_2})$ and
+        the start $(0,0)$, $58$ iterations guarantee an error of at most
+        $10^{-6}$.
+  \item \exr{norms-banach:exr:7} (\stars{2}): for a system of two states with
+        discount $\frac12$, value iteration from $(0,0)$ gives $(1,3)$,
+        $(1.5,4.5)$, $(2.25,5.25)$, $(2.625,5.625)$ and converges to $(3,6)$; the
+        error is halved at each step.
+  \item \exr{norms-banach:exr:8} (\stars{1}): a finite-dimensional affine
+        subspace of a normed affine space is closed.
+  \item \exr{norms-banach:exr:9} (\stars{2}): on $C^0([-1,1])$ the form
+        $f\mapsto f(0)$ is not bounded for $\norm\cdot_1$ nor for
+        $\norm\cdot_2$; for $\norm\cdot_\infty$ it has the dual norm $1$.
 \end{tight}
 \end{essexercises}
