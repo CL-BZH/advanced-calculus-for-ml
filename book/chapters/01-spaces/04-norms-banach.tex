@@ -9,10 +9,11 @@ Training is a limit process: a sequence of parameters that is hoped to
 converge. To say what this means, one needs a notion of closeness, and a
 norm provides it. In a finite-dimensional space all norms agree on which
 sequences converge, so the question ``does training converge?'' does not
-depend on the norm. Everything quantitative does: how fast, with which
-step size, how much the output of a network can move when its input moves.
-In spaces of functions, which have infinite dimension, norms stop agreeing
-even on convergence, and the choice becomes part of the problem. This
+depend on the norm. The numbers do: the size of the error after $k$ steps, the
+constants from which a step size is chosen, how much the output of a network
+can move when its input moves.
+In spaces of functions, which usually have infinite dimension, two norms can
+disagree even on convergence, and the choice becomes part of the problem. This
 chapter develops the vocabulary of limits for the rest of the book. You
 will learn
 \begin{itemize}
@@ -90,8 +91,8 @@ distance to any other point by at most $r$,
         $\abs{x_i + y_i}\leq\abs{x_i} + \abs{y_i}$; for $\norm\cdot_2$ it
         is \cref{inner-products:cor:norm}.
   \item The norm of an inner product (\cref{inner-products:cor:norm}).
-  \item On the space $C^0([a, b])$ of continuous functions on $[a, b]$:
-        the \emph{sup norm} $\norm f_\infty = \max_{t}\abs{f(t)}$, the norm
+  \item On the space $C^0([a, b])$ of continuous functions $[a, b]\to\R$,
+        with real numbers $a < b$: the \emph{sup norm} $\norm f_\infty = \max_{t}\abs{f(t)}$, the norm
         $\norm f_1 = \int_a^b\abs f$, and the norm $\norm f_2$ of the inner
         product $\inner fg = \int_a^bfg$.
 \end{enumerate}
@@ -106,7 +107,7 @@ a norm by \cref{inner-products:cor:norm} once $\inner ff > 0$ for
 $f\neq0$. \pagelabel{norms-banach:par:positivity}\emph{Positivity of
 the integral norms}: if $f\neq0$, then $\abs{f(t_0)} = c > 0$ for some
 $t_0$, and by continuity $\abs f\geq c/2$ on an interval of positive
-length $\ell$ around $t_0$ in $[a, b]$, so $\int_a^b\abs f\geq c\ell/2 > 0$
+length $\ell$ that contains $t_0$ and lies in $[a, b]$, so $\int_a^b\abs f\geq c\ell/2 > 0$
 and $\int_a^bf^2\geq c^2\ell/4 > 0$.
 
 \begin{proposition}[Parallelogram law]\label{norms-banach:prop:parallelogram}
@@ -151,41 +152,53 @@ Let $\phi$ be the form on $\R^n$ with row $[\phi_1\ \cdots\ \phi_n]$.
 \begin{enumerate}
   \item For $\norm\cdot_\infty$ on $\R^n$,
         $\norm\phi_* = \sum_i\abs{\phi_i}$, attained at
-        $v = \mathrm{sign}(\phi)$.
+        $v = (\mathrm{sign}(\phi_1),\dots,\mathrm{sign}(\phi_n))$, with
+        $\mathrm{sign}(0) = 0$.
   \item For $\norm\cdot_1$ on $\R^n$,
         $\norm\phi_* = \max_i\abs{\phi_i}$, attained at
         $v = \mathrm{sign}(\phi_i)e_i$ for an index $i$ with $\abs{\phi_i}$
         maximal.
   \item For $\norm\cdot_2$ on $\R^n$,
-        $\norm\phi_* = \bigl(\sum_i\phi_i^2\bigr)^{1/2}$, attained at
-        $v = [\phi]^\top/\norm\phi_*$.
+        $\norm\phi_* = \bigl(\sum_i\phi_i^2\bigr)^{1/2}$, attained, when
+        $\phi\neq0$, at $v = \frac1{\norm\phi_*}(\phi_1,\dots,\phi_n)$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
 (1) $\phi(v) = \sum_i\phi_iv_i\leq\sum_i\abs{\phi_i}\abs{v_i}
 \leq\norm v_\infty\sum_i\abs{\phi_i}$, with equality for
-$v_i = \mathrm{sign}(\phi_i)$.
-(2) $\sum_i\abs{\phi_i}\abs{v_i}\leq\max_i\abs{\phi_i}\,\norm v_1$, with
+$v_i = \mathrm{sign}(\phi_i)$, whose norm is at most $1$.
+
+(2) $\phi(v)\leq\sum_i\abs{\phi_i}\abs{v_i}\leq\max_i\abs{\phi_i}\,\norm v_1$, with
 equality for the stated $v$.
-(3) is \cref{inner-products:prop:riesz-geometry} for the dot product.
+
+(3) For $\phi\neq0$ this is \cref{inner-products:prop:riesz-geometry}~(2) for
+the dot product, for which $\phi$ is represented by $(\phi_1,\dots,\phi_n)$;
+for $\phi = 0$ both sides are $0$.
 \end{proof}
 
+In (3) the point where the maximum is attained is unique; in (1) and (2) it
+need not be. For $\phi$ with row $[1\ \ 0]$ and $\norm\cdot_\infty$, the maximum
+$1$ is attained at every $(1, s)$ with $\abs s\leq1$; for the row $[1\ \ 1]$
+and $\norm\cdot_1$, at every $(1 - s, s)$ with $0\leq s\leq1$.
+
 \begin{mlthread}[Machine learning: steepest descent depends on the norm]
-Let the loss have the linear part $\phi$ at the current point, with
-$\gamma = [\phi]^\top$. The direction of \emph{steepest descent} for a norm
-is the vector of norm $1$ on which $\phi$ is smallest, that is, minus a
+Let the loss have the linear part $\phi\neq0$ at the current point, with
+$\gamma = [\phi]^\top$. A direction of \emph{steepest descent} for a norm
+is a vector of norm $1$ on which $\phi$ is smallest, that is, minus a
 point where the unit ball touches the highest level set of $\phi$
 (\cref{norms-banach:fig:steepest}). By
 \cref{norms-banach:prop:dual-norms}:
 \begin{itemize}
   \item for $\norm\cdot_2$ it is $-\gamma/\norm\gamma_2$: gradient
         descent;
-  \item for $\norm\cdot_\infty$ it is $-\mathrm{sign}(\gamma)$: the
-        \emph{sign descent} \eqref{duality:eq:sign}, the first step of
-        Adam (when no $\gamma_i$ vanishes);
-  \item for $\norm\cdot_1$ it is $-\mathrm{sign}(\gamma_i)e_i$ for the
-        largest $\abs{\gamma_i}$: greedy coordinate descent.
+  \item for $\norm\cdot_\infty$, $-\mathrm{sign}(\gamma)$ is one: the
+        \emph{sign descent} \eqref{duality:eq:sign}, which is the first step
+        of Adam when its $\varepsilon$ is zero and no $\gamma_i$ vanishes;
+        it is the only one if no $\gamma_i$ vanishes;
+  \item for $\norm\cdot_1$, $-\mathrm{sign}(\gamma_i)e_i$ is one, for an index
+        $i$ with the largest $\abs{\gamma_i}$: greedy coordinate descent;
+        it is the only one if this index is unique.
 \end{itemize}
 This gives the geometric reason for \cref{duality:ex:sign}. The unit ball
 of $\norm\cdot_\infty$ is a cube whose faces are aligned with the basis: it
@@ -194,7 +207,11 @@ not by rotations in general; in the plane, the rotation by $\pi/4$ sends
 the corner $(1, 1)$ to $(0, \sqrt2)$, outside the square.
 \end{mlthread}
 
-\begin{figure}[ht]
+\Needspace{23\baselineskip}
+\Cref{norms-banach:fig:steepest} shows the three cases for one form $\phi$: the
+same $\phi$ has three different directions of steepest ascent.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=1.15]
   % l1
@@ -225,7 +242,7 @@ the corner $(1, 1)$ to $(0, \sqrt2)$, outside the square.
 \end{tikzpicture}
 \caption{The unit balls of $\norm\cdot_1$, $\norm\cdot_2$ and
 $\norm\cdot_\infty$ in $\R^2$, each with the highest level set of
-$\phi = [2\ \ 1]$ that it touches and the point where it touches it. The
+the form $\phi$ with row $[2\ \ 1]$ that it touches and the point where it touches it. The
 steepest ascent direction is $(1, 0)$, $\frac1{\sqrt5}(2, 1)$ and $(1, 1)$
 respectively, and the values of $\phi$ there are the dual norms $2$,
 $\sqrt5$ and $3$.}
@@ -244,8 +261,8 @@ A sequence $(a_k)$ of points of $\Aff$ \emph{converges} to $a\in\Aff$,
 written $a_k\to a$, if $d(a_k, a)\to0$.
 \end{definition}
 
-A sequence has at most one limit: if $a_k\to a$ and $a_k\to a'$ then
-$d(a, a')\leq d(a, a_k) + d(a_k, a')\to0$. By
+A sequence has at most one limit: if $a_k\to a$ and $a_k\to b$ then
+$d(a, b)\leq d(a, a_k) + d(a_k, b)\to0$, so $d(a, b) = 0$ and $a = b$. By
 \eqref{norms-banach:eq:reverse}, if $v_k\to v$ in $V$ then
 $\norm{v_k}\to\norm v$.
 
@@ -257,20 +274,12 @@ is \emph{closed} if its complement is open. A set is \emph{bounded} if it
 is contained in a ball.
 \end{definition}
 
+\Needspace{32\baselineskip}
 \paragraph{Balls.}\label{norms-banach:balls}
 The names are consistent: an open ball is an open set. Let
 $b\in B(a, r)$ and $\rho = r - d(a, b) > 0$. If $d(b, c) < \rho$, then
 $d(a, c)\leq d(a, b) + d(b, c) < d(a, b) + \rho = r$; therefore
-$B(b, \rho)\subset B(a, r)$ (\cref{norms-banach:fig:balls}). The
-\emph{closed ball} $\bar B(a, r) = \{b : d(a, b)\leq r\}$ is a closed set.
-Let $b$ be a point of its complement, so that $\rho = d(a, b) - r > 0$. If
-$d(b, c) < \rho$, then by \eqref{norms-banach:eq:reverse-points},
-$d(a, c)\geq d(a, b) - d(b, c) > d(a, b) - \rho = r$; hence
-$B(b, \rho)$ lies in the complement of $\bar B(a, r)$, and this complement
-is open. The same computation shows that the \emph{sphere}
-$\{b : d(a, b) = r\}$ is closed: its complement is the union of the open
-ball $B(a, r)$ and of the complement of $\bar B(a, r)$, and each point of
-a union of open sets is the centre of a ball contained in one of them.
+$B(b, \rho)\subset B(a, r)$ (\cref{norms-banach:fig:balls}).
 
 \begin{figure}[H]
 \centering
@@ -294,6 +303,18 @@ the triangle inequality. The boundary circles are dashed because they do
 not belong to the balls.}
 \label{norms-banach:fig:balls}
 \end{figure}
+
+The \emph{closed ball} $\bar B(a, r) = \{b : d(a, b)\leq r\}$ is a closed set.
+Let $b$ be a point of its complement, so that $\rho = d(a, b) - r > 0$. If
+$d(b, c) < \rho$, then by \eqref{norms-banach:eq:reverse-points},
+$d(a, c)\geq d(a, b) - d(b, c) > d(a, b) - \rho = r$; hence
+$B(b, \rho)$ lies in the complement of $\bar B(a, r)$, and this complement
+is open.
+
+The \emph{sphere}
+$\{b : d(a, b) = r\}$ is closed as well: its complement is the union of the open
+ball $B(a, r)$ and of the complement of $\bar B(a, r)$, and each point of
+a union of open sets is the centre of a ball contained in one of them.
 
 \begin{pitfall}[Open and closed are not opposites, and they depend on the
 ambient space]
@@ -345,16 +366,17 @@ A map $f:X\to\Bff$ defined on a subset $X\subset\Aff$ is \emph{continuous
 at} $a\in X$ if for every $\varepsilon > 0$ there is $\delta > 0$ such that
 $d(f(b), f(a)) < \varepsilon$ for all $b\in X$ with $d(b, a) < \delta$. It
 is \emph{continuous} if it is continuous at every point of $X$, and
-\emph{Lipschitz with constant} $\kappa$ if
+\emph{Lipschitz with constant} $\kappa\geq0$ if
 $d(f(a), f(b))\leq\kappa\,d(a, b)$ for all $a, b\in X$.
 \end{definition}
 
-A Lipschitz map is continuous (take $\delta = \varepsilon/\kappa$), and by
+A Lipschitz map is continuous (take $\delta = \varepsilon/\kappa$ if
+$\kappa > 0$, and any $\delta$ if $\kappa = 0$), and by
 \eqref{norms-banach:eq:reverse} the norm itself is Lipschitz with
 constant $1$.
 
 \begin{proposition}[Continuity and sequences]\label{norms-banach:prop:seq}
-$f$ is continuous at $a$ if and only if $f(a_k)\to f(a)$ for every sequence
+Let $f:X\to\Bff$ be a map on a subset $X\subset\Aff$, and $a\in X$. Then $f$ is continuous at $a$ if and only if $f(a_k)\to f(a)$ for every sequence
 $a_k\to a$ in $X$. Consequently a composition of continuous maps is
 continuous.
 \end{proposition}
@@ -379,16 +401,16 @@ composition of $x\mapsto x^2$ and $\sin$.
 \end{example}
 
 \begin{definition}[Equivalent norms]\label{norms-banach:def:equivalent}
-Two norms $\norm\cdot$ and $\norm\cdot'$ on $V$ are \emph{equivalent} if
+Two norms $\norm\cdot$ and $N$ on $V$ are \emph{equivalent} if
 there are constants $0 < m\leq C$ such that
-$m\norm v\leq\norm v'\leq C\norm v$ for all $v$.
+$m\norm v\leq N(v)\leq C\norm v$ for all $v$.
 \end{definition}
 
 \paragraph{What equivalent norms share.}\pagelabel{norms-banach:par:share}
 Equivalent norms have the same convergent sequences: since
-$\norm{v_k - v}'\leq C\norm{v_k - v}$ and
-$\norm{v_k - v}\leq\frac1m\norm{v_k - v}'$,
-$\norm{v_k - v}\to0$ if and only if $\norm{v_k - v}'\to0$. By
+$N(v_k - v)\leq C\norm{v_k - v}$ and
+$\norm{v_k - v}\leq\frac1mN(v_k - v)$,
+$\norm{v_k - v}\to0$ if and only if $N(v_k - v)\to0$. By
 \cref{norms-banach:prop:closed,norms-banach:prop:seq} they therefore have
 the same closed sets, the same open sets and the same continuous maps.
 They have the same Lipschitz maps, with different constants. The same
@@ -499,7 +521,7 @@ $d(a_k, a_l)\leq d(a_k, a) + d(a, a_l) < \varepsilon$ for $k, l\geq N$.
 If $(a_k)$ is Cauchy, take $N$ for $\varepsilon = 1$: all $a_k$ with
 $k\geq N$ are in $B(a_N, 1)$, and finitely many points
 $a_1,\dots,a_{N-1}$ remain; so all the terms lie in the ball
-$B(a_N, r)$ with $r = 1 + \max_{k<N}d(a_N, a_k)$.
+$B(a_N, r)$ with $r = 1 + \max_{k\leq N}d(a_N, a_k)$.
 
 If moreover a subsequence $a_{k_j}\to a$: given $\varepsilon > 0$, let $N$
 be such that $d(a_k, a_l) < \varepsilon/2$ for $k, l\geq N$, and choose
@@ -527,10 +549,17 @@ On a finite-dimensional vector space, any two norms are equivalent.
 \end{theorem}
 
 \begin{proof}
-Let $e$ be a basis of $V$ and $\norm v_e = \max_i\abs{x_i}$, where $x$ are
+If $V = \{0\}$, its only norm is $0$ and there is nothing to prove. Otherwise
+let $e = (e_1,\dots,e_n)$ be a basis of $V$ and $\norm v_e = \max_i\abs{x_i}$, where $x$ are
 the components of $v$. The map $v\mapsto x$ identifies $(V, \norm\cdot_e)$
-with $(\R^n, \norm\cdot_\infty)$. Let $N$ be any norm on $V$. It suffices
-to show that $N$ is equivalent to $\norm\cdot_e$.
+with $(\R^n, \norm\cdot_\infty)$.
+
+Let $N$ be any norm on $V$. It suffices to show that
+$m\norm v_e\leq N(v)\leq C\norm v_e$ for all $v$, with constants
+$0 < m\leq C$. Indeed, if a second norm $N_2$ satisfies the same inequalities
+with constants $m_2$ and $C_2$, then
+$\frac{m_2}CN(v)\leq m_2\norm v_e\leq N_2(v)\leq C_2\norm v_e
+\leq\frac{C_2}mN(v)$, so $N$ and $N_2$ are equivalent.
 
 \emph{Upper bound.} $N(v) = N\bigl(\sum_ix_ie_i\bigr)
 \leq\sum_i\abs{x_i}N(e_i)\leq C\norm v_e$ with $C = \sum_iN(e_i)$, by
@@ -543,7 +572,8 @@ $S = \{v : \norm v_e = 1\}$ is bounded, and it is closed (if $v_k\in S$
 and $v_k\to v$, then $\norm v_e = \lim\norm{v_k}_e = 1$, so $v\in S$;
 apply \cref{norms-banach:prop:closed}). Hence $S$ is compact by
 \cref{norms-banach:thm:bw}, transported from
-$(\R^n, \norm\cdot_\infty)$ by the identification $v\mapsto x$. By \cref{norms-banach:thm:extreme}, $N$ attains
+$(\R^n, \norm\cdot_\infty)$ by the identification $v\mapsto x$; and it contains
+$e_1$, so it is not empty. By \cref{norms-banach:thm:extreme}, $N$ attains
 a smallest value $m$ on $S$, and $m > 0$ because $N$ vanishes only at
 $0\notin S$. For $v\neq0$, $v/\norm v_e\in S$, so
 $N(v) = \norm v_e\,N(v/\norm v_e)\geq m\norm v_e$.
@@ -590,10 +620,10 @@ The same holds for a finite-dimensional normed affine space.
         bounded, so it has a convergent subsequence, and then it
         converges (\cref{norms-banach:prop:cauchy}).
   \item \emph{(2).} For a linear map $A$ and $v = \sum_ix_ie_i$,
-        $\norm{Av}\leq\sum_i\abs{x_i}\norm{Ae_i}\leq C'\norm v_e\leq
-        C''\norm v$, with $C' = \sum_i\norm{Ae_i}$ and the constant of
-        equivalence between $\norm\cdot_e$ and $\norm\cdot$. Then
-        $\norm{Au - Av} = \norm{A(u - v)}\leq C''\norm{u - v}$.
+        $\norm{Av}\leq\sum_i\abs{x_i}\norm{Ae_i}\leq C_1\norm v_e$ with
+        $C_1 = \sum_i\norm{Ae_i}$, and $\norm v_e\leq C_2\norm v$ for some
+        constant $C_2$ by \cref{norms-banach:thm:equivalence}. Then
+        $\norm{Au - Av} = \norm{A(u - v)}\leq C_1C_2\norm{u - v}$.
   \item \emph{Affine spaces.} Choose an origin: the vectorialization $a
         \mapsto a - o$ preserves distances, and carries the statements
         from $V$ to $\Aff$. \qedhere
@@ -607,7 +637,7 @@ dimension, is closed.
 
 \begin{proof}
 With the norm of $V$ restricted to it, $U$ is a finite-dimensional normed
-space, hence complete by (1). Let $u_k\in U$ with $u_k\to v\in V$. The
+space, hence complete by \cref{norms-banach:cor:finite}~(1). Let $u_k\in U$ with $u_k\to v\in V$. The
 sequence converges in $V$, hence is Cauchy
 (\cref{norms-banach:prop:cauchy}), in $U$ as well; so it converges to
 some $u\in U$, and $v = u$ by uniqueness of the limit in $V$. So $U$ is
@@ -649,9 +679,13 @@ the last two for $x = (1,\dots,1)$.
 \begin{keyidea}
 In finite dimension, \emph{whether} a sequence converges, or a map is
 continuous, is a property of the affine space alone: no norm, inner product
-or basis needs to be chosen. \emph{How fast} it converges, and the value of
-every Lipschitz constant, depend on the norm. The equivalence constants
-depend on the dimension: for a model with $n = 10^8$ parameters,
+or basis needs to be chosen. \emph{The size of the error} after $k$ steps, and
+in general the value of a Lipschitz constant, depend on the norm.
+
+A geometric rate does not: if the error is at most $c\,\rho^k$ for one norm, it
+is at most $Cc\,\rho^k$ for an equivalent norm, with another factor in front of
+the same $\rho^k$. But this factor can be large, because the equivalence
+constants depend on the dimension: for a model with $n = 10^8$ parameters,
 $\norm\cdot_2$ and $\norm\cdot_\infty$ are equivalent up to a factor
 $10^4$.
 \end{keyidea}
@@ -677,15 +711,20 @@ $\int_0^{1/2}\abs f = \int_0^{1/2}\abs{f_k - f}\leq\norm{f_k - f}_1\to0$,
 so $\int_0^{1/2}\abs f = 0$ and $f = 0$ on $[0, \frac12]$ (a continuous
 function with $\int\abs f = 0$ on an interval vanishes there, by the
 argument \emph{Positivity of the integral norms},
-p.~\pageref{norms-banach:par:positivity}). For $\delta > 0$ and $k\geq1/\delta$,
+p.~\pageref{norms-banach:par:positivity}). For $0 < \delta < \frac12$ and
+$k\geq1/\delta$,
 $\int_{1/2 + \delta}^1\abs{1 - f}\leq\norm{f_k - f}_1\to0$, so $f = 1$ on
-$[\frac12 + \delta, 1]$ for every $\delta$. Such an $f$ is not continuous
+$[\frac12 + \delta, 1]$ for every such $\delta$. Such an $f$ is not continuous
 at $\frac12$. The limit that the sequence ``wants'' is a step function,
-which is not in the space. Completing spaces of this kind is the purpose
-of the Lebesgue integral (\cref{ch:lp-spaces}).
+which is not in the space. The Lebesgue integral provides complete spaces for
+norms of this kind (\cref{ch:lp-spaces}).
 \end{example}
 
-\begin{figure}[ht]
+\Needspace{20\baselineskip}
+\Cref{norms-banach:fig:ramps} shows four functions of this sequence: the ramp
+that starts at $\frac12$ becomes steeper and steeper.
+
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=4.2]
   \draw[->, gray] (-0.05,0) -- (1.12,0) node[right] {$t$};
@@ -779,7 +818,8 @@ $A\in L(V, W)$ and $B\in L(W, X)$, $BA\in L(V, X)$ and
 \[
   \norm{BA}\leq\norm B\norm A .
 \]
-For the dual operator, $\norm{\dual A\psi}_*\leq\norm A\norm\psi_*$. If $V$
+For the dual operator, $\norm{\dual A\psi}_*\leq\norm A\norm\psi_*$ for every
+bounded linear form $\psi$ on $W$. If $V$
 and $W$ are finite-dimensional inner product spaces,
 $\norm{\adj A} = \norm A$.
 \end{proposition}
@@ -790,9 +830,9 @@ $\norm{\adj A} = \norm A$.
   \item \emph{A norm.} If $\norm A = 0$ then $\norm{Av}\leq0$ for all
         $v$, so $A = 0$. For homogeneity, $\norm{(cA)v} = \abs c\norm{Av}$
         for every $v$, so the supremum over $\norm v\leq1$ is $\abs
-        c\norm A$. And $\norm{(A + A')v}\leq
-        \norm{Av} + \norm{A'v}\leq(\norm A + \norm{A'})\norm v$ gives
-        the triangle inequality.
+        c\norm A$. For $A_1, A_2\in L(V, W)$, $\norm{(A_1 + A_2)v}\leq
+        \norm{A_1v} + \norm{A_2v}\leq(\norm{A_1} + \norm{A_2})\norm v$, so
+        $A_1 + A_2$ is bounded and the triangle inequality holds.
   \item \emph{Products.} $\norm{BAv}\leq\norm B\norm{Av}\leq\norm B
         \norm A\norm v$.
   \item \emph{The dual operator.} $(\dual A\psi)(v) = \psi(Av)\leq
@@ -854,8 +894,8 @@ Let $(A_k)$ be a Cauchy sequence in $L(V, W)$. For each $v$,
 $\norm{A_kv - A_lv}\leq\norm{A_k - A_l}\norm v$, so $(A_kv)$ is a Cauchy
 sequence in $W$ and has a limit, which we call $Av$. The map $A$ is linear
 because limits commute with sums and multiples: if $w_k\to w$ and
-$w'_k\to w'$, then $\norm{(cw_k + w'_k) - (cw + w')}\leq\abs c\norm{w_k - w}
-+ \norm{w'_k - w'}\to0$. A Cauchy sequence is
+$z_k\to z$ in $W$, then $\norm{(cw_k + z_k) - (cw + z)}\leq\abs c\norm{w_k - w}
++ \norm{z_k - z}\to0$. A Cauchy sequence is
 bounded: $\norm{A_k}\leq B$ for all $k$, hence
 $\norm{Av} = \lim\norm{A_kv}\leq B\norm v$ and $A$ is bounded. Finally,
 given $\varepsilon > 0$, let $N$ be such that
@@ -896,15 +936,17 @@ weights.
         coordinate, are Lipschitz with constant $1$ for $\norm\cdot_1$,
         $\norm\cdot_2$ and $\norm\cdot_\infty$, because
         $\abs{\sigma(s) - \sigma(t)}\leq\abs{s - t}$ for each coordinate.
-  \item Hence $\mathrm{Lip}(f)\leq\prod_l\norm{W_l}$. The bound is
-        usually not attained (\cref{norms-banach:exr:5}).
+  \item Hence, for a network $f$ that composes such layers and activations,
+        with one norm chosen on each intermediate space,
+        $\prod_l\norm{W_l}$ is a Lipschitz constant of $f$. The smallest one
+        can be strictly smaller (\cref{norms-banach:exr:5}).
 \end{itemize}
 \emph{Spectral normalization} (Miyato, Kataoka, Koyama and Yoshida, 2018)
 divides each weight matrix by its spectral norm, which makes the network
 Lipschitz with constant at most $1$ for $\norm\cdot_2$. For robustness to
 perturbations that are small in $\norm\cdot_\infty$, as with adversarial
-examples, the relevant operator norms are those of
-\cref{norms-banach:prop:row-sum}. The Lipschitz constant of a network is
+examples, one can use $\norm\cdot_\infty$ on every layer, and the operator norms
+are those of \cref{norms-banach:prop:row-sum}. The Lipschitz constant of a network is
 not one number: it depends on the norms chosen for the input and for the
 output.
 \end{mlthread}
@@ -915,7 +957,7 @@ output.
 \begin{theorem}[Contraction mapping principle]
 \label{norms-banach:thm:contraction}
 Let $X$ be a non-empty closed subset of a complete normed affine space, and
-let $f:X\to X$ be Lipschitz with a constant $\kappa < 1$. Then
+let $f:X\to X$ be Lipschitz with a constant $0\leq\kappa < 1$. Then
 \begin{enumerate}
   \item $f$ has exactly one fixed point $a^*$ in $X$;
   \item for every $a_0\in X$, the sequence $a_{k+1} = f(a_k)$ converges to
@@ -953,7 +995,8 @@ side tends to $d(a^*, a_k)$.
 
 \begin{pitfall}[Each hypothesis is needed]
 \label{norms-banach:contraction-hypotheses}
-All examples are on $\R$ with $d(a, b) = \abs{b - a}$.
+The first four examples are on $\R$ with $d(a, b) = \abs{b - a}$. Each example
+violates one hypothesis only.
 \begin{itemize}
   \item \emph{$\kappa < 1$, not $\kappa = 1$.} The translation
         $f(x) = x + 1$ satisfies $\abs{f(a) - f(b)} = \abs{a - b}$ and has
@@ -962,7 +1005,7 @@ All examples are on $\R$ with $d(a, b) = \abs{b - a}$.
         $\abs{f(a) - f(b)} < \abs{a - b}$.} On the closed set
         $X = [1, \infty)$ let $f(x) = x + \frac1x$. For $1\leq a < b$,
         $f(b) - f(a) = (b - a)\bigl(1 - \frac1{ab}\bigr)$, which lies in
-        $[0, b - a)$; yet $f(x) = x$ would mean $\frac1x = 0$. The factor
+        $(0, b - a)$; yet $f(x) = x$ would mean $\frac1x = 0$. The factor
         $1 - \frac1{ab}$ is not bounded away from $1$.
   \item \emph{$X$ closed.} On $X = (0, 1]$, $f(x) = \frac12x$ maps $X$ to
         $X$ with $\kappa = \frac12$, and has no fixed point in $X$: the
@@ -970,18 +1013,28 @@ All examples are on $\R$ with $d(a, b) = \abs{b - a}$.
   \item \emph{$f(X)\subset X$.} On $X = [0, 1]$, $f(x) = \frac12x + 2$ has
         $\kappa = \frac12$, but $f(a_0)\notin X$, and its fixed point $4$
         is not in $X$.
+  \item \emph{A complete space.} Let $X$ be the whole space of polynomials,
+        with the norm $\max_{[0, 1/2]}\abs p$, and let $F(p)$ be the
+        polynomial $t\mapsto1 + \int_0^tp(s)\,ds$. Then
+        $\abs{F(p)(t) - F(q)(t)}\leq t\,\norm{p - q}\leq\frac12\norm{p - q}$
+        for $0\leq t\leq\frac12$, so $F$ is Lipschitz with
+        $\kappa = \frac12$. A fixed point would satisfy $p(0) = 1$ and
+        $p' = p$; but the derivative of a non-zero polynomial has a lower
+        degree. So $F$ has no fixed point: the space is not complete.
 \end{itemize}
 \end{pitfall}
 
+\Needspace{32\baselineskip}
 \begin{intuition}
-A contraction brings any two points closer by a fixed factor. Iterating it
-squeezes the whole set towards a single point, at a geometric rate. The
-second estimate is computable without knowing the fixed point: after one
-step, the distance travelled bounds the distance that remains
+A contraction multiplies the distance of any two points by at most $\kappa$.
+Iterating it squeezes every bounded part of the set towards a single point, at a
+geometric rate. The second estimate is computable without knowing the fixed
+point: after one step, the distance that remains is at most
+$\frac\kappa{1 - \kappa}$ times the distance travelled
 (\cref{norms-banach:fig:cobweb}).
 \end{intuition}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[scale=1.5]
   \draw[->, gray] (-0.2,0) -- (3.2,0) node[right] {$x$};
@@ -1006,8 +1059,10 @@ An affine map $f$ of a complete normed affine space into itself, with bounded
 linear part, is Lipschitz with constant $\norm{\lin f}$, since
 $f(b) - f(a) = \lin f(b - a)$. If $\norm{\lin f} < 1$ it has a unique fixed
 point, and its iterates converge to it at the rate
-$\norm{\lin f}^k$. This is a quantitative form of
-\cref{affine-spaces:prop:fixed-point}, valid in any dimension. In
+$\norm{\lin f}^k$. Compared with \cref{affine-spaces:prop:fixed-point}, the
+hypothesis is stronger ($\norm{\lin f} < 1$ instead of: $1$ is not an
+eigenvalue of $\lin f$), and the conclusion adds the convergence and its rate;
+it is valid in any dimension. In
 \cref{affine-spaces:ex:decay} the linear part was
 $(1 - \eta(1 + \lambda))\id$, of norm $\abs{1 - \eta(1 + \lambda)}$ for
 every norm.
@@ -1018,28 +1073,32 @@ every norm.
 The matrix $A = \begin{bsmallmatrix}0.5 & 1\\0 & 0.5\end{bsmallmatrix}$
 has norm $1.5$ for $\norm\cdot_\infty$
 (\cref{norms-banach:prop:row-sum}), so $x\mapsto Ax + b$ is not a
-contraction for that norm. For the norm
-$\norm x' = \max(\abs{x_1}, 4\abs{x_2})$, the operator norm of $A$ is that
-of $DAD^{-1} = \begin{bsmallmatrix}0.5 & 0.25\\0 & 0.5\end{bsmallmatrix}$
-for $\norm\cdot_\infty$, where $D = \diag(1, 4)$, since
-$\norm x' = \norm{Dx}_\infty$, so $\norm{Ax}' =
-\norm{(DAD^{-1})(Dx)}_\infty$, and $x\mapsto Dx$ maps the unit ball of
-$\norm\cdot'$ onto that of $\norm\cdot_\infty$: it is $0.75$. The same
-map is a contraction for $\norm\cdot'$, and its iterates converge for
-every norm, since all norms are equivalent. To apply
+contraction for that norm.
+
+Now let $D = \diag(1, 4)$ and take the norm
+$\norm x_D = \norm{Dx}_\infty = \max(\abs{x_1}, 4\abs{x_2})$. Since
+$\norm{Ax}_D = \norm{(DAD^{-1})(Dx)}_\infty$, and $x\mapsto Dx$ maps the unit
+ball of $\norm\cdot_D$ onto that of $\norm\cdot_\infty$, the operator norm of $A$
+for $\norm\cdot_D$ is that of
+$DAD^{-1} = \begin{bsmallmatrix}0.5 & 0.25\\0 & 0.5\end{bsmallmatrix}$
+for $\norm\cdot_\infty$, which is $0.75$.
+
+The same map is a contraction for $\norm\cdot_D$, and its iterates converge for
+every norm, since all norms on $\R^2$ are equivalent. To apply
 \cref{norms-banach:thm:contraction} one may choose the norm.
 \end{pitfall}
 
 \begin{proposition}[Value iteration is a contraction]
 \label{norms-banach:prop:bellman}
-Let $S$ and $\mathcal U$ be finite sets (states and actions), $r(s, u)$
-real numbers (rewards), $p(s'\mid s, u)\geq0$ with
-$\sum_{s'}p(s'\mid s, u) = 1$ (transition probabilities), and
+Let $S$ and $\mathcal U$ be finite non-empty sets (states and actions),
+$r(s, u)$ real numbers (rewards), $p(\tilde s\mid s, u)\geq0$ with
+$\sum_{\tilde s}p(\tilde s\mid s, u) = 1$ (the probability of moving to the
+state $\tilde s$ from $s$ with the action $u$), and
 $0\leq\beta < 1$ (discount). On the space $\R^S$ of functions
 $v:S\to\R$ with the norm $\norm v_\infty$, the \emph{Bellman operator}
 \[
   (Tv)(s) = \max_{u\in\mathcal U}
-  \Bigl[r(s, u) + \beta\sum_{s'}p(s'\mid s, u)\,v(s')\Bigr]
+  \Bigl[r(s, u) + \beta\sum_{\tilde s}p(\tilde s\mid s, u)\,v(\tilde s)\Bigr]
 \]
 is Lipschitz with constant $\beta$. Consequently it has a unique fixed
 point $v^*$, and $T^kv\to v^*$ for every $v$, with
@@ -1049,10 +1108,10 @@ $\norm{T^kv - v^*}_\infty\leq\beta^k\norm{v - v^*}_\infty$.
 \begin{proof}
 Write $q_v(s, u)$ for the bracket. For $v, w\in\R^S$,
 \[
-  q_v(s, u) - q_w(s, u) = \beta\sum_{s'}p(s'\mid s, u)\bigl(v(s') -
-  w(s')\bigr)\leq\beta\norm{v - w}_\infty ,
+  q_v(s, u) - q_w(s, u) = \beta\sum_{\tilde s}p(\tilde s\mid s, u)
+  \bigl(v(\tilde s) - w(\tilde s)\bigr)\leq\beta\norm{v - w}_\infty ,
 \]
-because the $p(s'\mid s, u)$ are non-negative and sum to $1$. Hence
+because the $p(\tilde s\mid s, u)$ are non-negative and sum to $1$. Hence
 $q_v(s, u)\leq q_w(s, u) + \beta\norm{v - w}_\infty
 \leq(Tw)(s) + \beta\norm{v - w}_\infty$ for every $u$, and taking the
 maximum over $u$, $(Tv)(s)\leq(Tw)(s) + \beta\norm{v - w}_\infty$.
@@ -1063,13 +1122,13 @@ space $(\R^S, \norm\cdot_\infty)$ is complete
 \cref{norms-banach:thm:contraction} applies.
 \end{proof}
 
-The Bellman operator is not affine, because of the maximum: the
+The Bellman operator is in general not affine, because of the maximum: the
 contraction principle does not need linearity. And the choice of norm
 matters. With two states that both lead to the first one, whatever the
-action, the linear part of $T$ is
-$\beta\begin{bsmallmatrix}1 & 0\\1 & 0\end{bsmallmatrix}$, whose operator
-norm is $\beta$ for $\norm\cdot_\infty$ and $\beta\sqrt2$ for
-$\norm\cdot_2$ (it sends $e_1$ to $\beta(1, 1)$). For $\beta = 0.9$ it is
+action, $T$ is affine, and its linear part has the matrix
+$\beta\begin{bsmallmatrix}1 & 0\\1 & 0\end{bsmallmatrix}$. It sends $v$ to
+$\beta v_1(1, 1)$, so its operator norm is $\beta$ for $\norm\cdot_\infty$ and
+$\beta\sqrt2$ for $\norm\cdot_2$. For $\beta = 0.9$ it is
 a contraction for the first norm and not for the second.
 
 \section{What changes in infinite dimension}
@@ -1098,7 +1157,11 @@ they give an orthonormal sequence $(e_k)$. For $k\neq l$, $\norm{e_k - e_l}^2 =
 $(e_k)$ is a Cauchy sequence, and none converges.
 \end{proof}
 
-The useful spaces of functions are those that are complete.
+The same is true in every normed space of infinite dimension, by a theorem of
+F.~Riesz (\funcanbook{}, Theorem~1.20); it is not used here.
+
+Limits exist in the spaces of functions that are complete. Here is the first
+example.
 
 \begin{theorem}[$C^0$ with the sup norm is a Banach space]
 \label{norms-banach:thm:c0}
@@ -1117,7 +1180,8 @@ Let $(f_k)$ be a Cauchy sequence.
         f(t)}\leq\varepsilon$ for all $t$ and $k\geq N$.
   \item \emph{The limit is continuous.} Fix $t_0$ and $\varepsilon$, take
         $N$ as in step~2, and $\delta$ such that $\abs{f_N(t) -
-        f_N(t_0)}\leq\varepsilon$ for $\abs{t - t_0} < \delta$. Then
+        f_N(t_0)}\leq\varepsilon$ for all $t\in[a, b]$ with
+        $\abs{t - t_0} < \delta$. For these $t$,
         \[
           \abs{f(t) - f(t_0)}\leq\abs{f(t) - f_N(t)} + \abs{f_N(t) -
           f_N(t_0)} + \abs{f_N(t_0) - f(t_0)}\leq3\varepsilon .
@@ -1144,23 +1208,29 @@ $\norm{\bar A} = \norm A$.
 \begin{proof}
 Let $v\in V$ and $v_k\to v$ with $v_k\in D$. Then
 $\norm{Av_k - Av_l}\leq\norm A\norm{v_k - v_l}$, so $(Av_k)$ is a Cauchy
-sequence in $W$ and converges. If $v'_k\to v$ is another such sequence,
-$\norm{Av_k - Av'_k}\leq\norm A\norm{v_k - v'_k}\to0$, so the limit is the
-same; call it $\bar Av$. For $v\in D$ the constant sequence shows
-$\bar Av = Av$. Linearity follows by taking limits in
-$A(cv_k + v'_k) = cAv_k + Av'_k$, and
+sequence in $W$ and converges. If $\tilde v_k\to v$ is another such sequence,
+$\norm{Av_k - A\tilde v_k}\leq\norm A\norm{v_k - \tilde v_k}\to0$, so the limit
+is the same; call it $\bar Av$. For $v\in D$ the constant sequence shows
+$\bar Av = Av$.
+
+If $v_k\to v$ and $u_k\to u$ with $v_k, u_k\in D$, then
+$cv_k + u_k\to cv + u$, and the limit of $A(cv_k + u_k) = cAv_k + Au_k$ is
+$\bar A(cv + u) = c\bar Av + \bar Au$: the map $\bar A$ is linear. Moreover
 $\norm{\bar Av} = \lim\norm{Av_k}\leq\norm A\lim\norm{v_k}
 = \norm A\norm v$, so $\bar A$ is bounded with $\norm{\bar A}\leq\norm A$;
-the reverse inequality holds because $\bar A$ extends $A$. Two continuous
+the reverse inequality holds because $\bar A$ extends $A$.
+
+Two continuous
 maps that agree on $D$ agree on every limit of points of $D$, hence on
 $V$.
 \end{proof}
 
 \begin{intuition}
 A bounded linear map only needs to be defined on enough elements to
-approximate all the others; completeness of the target does the rest. This
-is how the integral is extended from simple functions to integrable ones
-in \cref{ch:lebesgue-integral}. The theorem says nothing for unbounded
+approximate all the others; completeness of the target does the rest. The
+integral of \cref{ch:lebesgue-integral}, constructed there in another way, is an
+extension of this kind, from the simple functions to the integrable ones
+(\cref{lebesgue-integral:rem:extension}). The theorem says nothing for unbounded
 maps: differentiation is defined on a dense subspace of
 $(C^0([0, 1]), \norm\cdot_\infty)$, dense because it contains the
 polynomials (Weierstrass' approximation theorem; Rudin,
@@ -1202,8 +1272,8 @@ unique point $p\in U$ closest to $v$, and $v - p$ is orthogonal to $U$.
         $\norm{v - p} = \lim\norm{v - u_k} = \delta$ by continuity of the
         norm.
   \item \emph{Uniqueness.} The inequality of step~2 with two closest
-        points $p, p'$ in place of $u_k, u_l$ gives $\norm{p - p'}^2\leq
-        2\delta^2 + 2\delta^2 - 4\delta^2 = 0$.
+        points $p, \tilde p$ in place of $u_k, u_l$ gives
+        $\norm{p - \tilde p}^2\leq 2\delta^2 + 2\delta^2 - 4\delta^2 = 0$.
   \item \emph{Orthogonality.} For $u\in U$ and $t\in\R$, $p + tu\in U$,
         so
         \[
@@ -1224,19 +1294,23 @@ and $\norm\phi_* = \norm u$.
 \end{theorem}
 
 \begin{proof}
-If $\phi = 0$ take $u = 0$. Otherwise $U = \ker\phi$ is a closed subspace
-(\cref{norms-banach:prop:closed}, since $\phi$ is continuous), hence
-complete: a Cauchy sequence of $U$ converges in $H$, and its limit is in
-$U$ since $U$ is closed, and $U\neq H$. Choose $v\notin U$ and let $a = v - p$,
+\emph{Existence.} If $\phi = 0$ take $u = 0$. Otherwise $U = \ker\phi\neq H$ is
+a closed subspace (\cref{norms-banach:prop:closed}, since $\phi$ is continuous),
+hence complete: a Cauchy sequence of $U$ converges in $H$, and its limit is in
+$U$ since $U$ is closed. Choose $v\notin U$ and let $a = v - p$,
 where $p$
 is the point of $U$ closest to $v$: by
 \cref{norms-banach:thm:projection}, $a\neq0$ and $a$ is orthogonal to $U$.
 For every $w\in H$, the vector $\phi(a)w - \phi(w)a$ is in $U$, so
 $\inner a{\phi(a)w - \phi(w)a} = 0$, that is,
 $\phi(w)\norm a^2 = \phi(a)\inner aw$. Hence $u = \phi(a)a/\norm a^2$
-represents $\phi$. If $u'$ also does, $\inner{u - u'}v = 0$ for all $v$,
-and $v = u - u'$ gives $\norm{u - u'}^2 = 0$, so $u = u'$. Finally, by
-the Cauchy--Schwarz inequality, $\phi(v) = \inner uv\leq\norm u\norm v
+represents $\phi$.
+
+\emph{Uniqueness.} If $\tilde u$ also represents $\phi$, then
+$\inner{u - \tilde u}v = 0$ for all $v$, and $v = u - \tilde u$ gives
+$\norm{u - \tilde u}^2 = 0$, so $u = \tilde u$.
+
+\emph{The norm.} By the Cauchy--Schwarz inequality, $\phi(v) = \inner uv\leq\norm u\norm v
 \leq\norm u$ for $\norm v\leq1$, so $\norm\phi_*\leq\norm u$; and for
 $u\neq0$ the vector $v = u/\norm u$ of norm $1$ gives
 $\phi(v) = \norm u^2/\norm u = \norm u$. Hence $\norm\phi_* = \norm u$.
@@ -1262,15 +1336,15 @@ $[0, 1]$, which is not in the space.
 A model class is a set of functions, and learning is a search in a space
 of functions. Which norm that space carries is part of the problem.
 \begin{itemize}
-  \item The squared loss measures the distance between a predictor and the
-        target in a norm of type $\norm\cdot_2$, weighted by the
+  \item The mean squared loss is the squared distance between a predictor and
+        the target in a norm of type $\norm\cdot_2$, weighted by the
         distribution of the data. \Cref{norms-banach:thm:projection} then
         gives the best predictor in a closed subspace as an orthogonal
         projection (\cref{ch:lp-spaces}).
   \item For $\norm\cdot_2$, evaluation at a point is not a bounded form
         (\cref{norms-banach:ex:unbounded}): two functions can be close in
         mean square and far apart at a given input. A small average error
-        says nothing about a particular prediction.
+        gives by itself no bound on the error of a particular prediction.
   \item A \emph{reproducing kernel Hilbert space} is a Hilbert space of
         functions on a set $\mathcal X$ in which every evaluation
         $\delta_x:f\mapsto f(x)$ \emph{is} bounded. By
@@ -1290,7 +1364,7 @@ values. \Cref{ch:differential} defines the differential of a map between
 normed affine spaces: by \cref{norms-banach:cor:finite}, in finite
 dimension the definition does not depend on the norms.
 \Cref{ch:contractions-newton,ch:inverse-implicit,ch:odes-flows} use the
-contraction principle to prove the convergence of Newton's method, the
+contraction principle to prove the convergence of gradient descent, the
 inverse function theorem and the existence of solutions of differential
 equations; in the last case the complete space is a space of continuous
 functions with the sup norm (\cref{norms-banach:thm:c0}).
@@ -1319,8 +1393,8 @@ with PyTorch in \notebook{04-norms-banach.ipynb}.
 
 \begin{chaptersummary}
 \begin{itemize}
-  \item A norm measures lengths; $\norm\cdot_1$ and $\norm\cdot_\infty$ do
-        not come from inner products. The dual norm of a covector is its
+  \item A norm measures lengths; $\norm\cdot_1$ and $\norm\cdot_\infty$ on
+        $\R^n$, $n\geq2$, do not come from inner products. The dual norm of a covector is its
         largest value on the unit ball; the duals of $\ell^1$,
         $\ell^2$, $\ell^\infty$ are $\ell^\infty$, $\ell^2$, $\ell^1$.
         Steepest descent for $\ell^\infty$ is sign descent.
@@ -1330,16 +1404,17 @@ with PyTorch in \notebook{04-norms-banach.ipynb}.
         complete if Cauchy sequences converge.
   \item In finite dimension all norms are equivalent: the topology is
         canonical, every linear map is continuous, closed bounded sets are
-        compact. Constants and rates still depend on the norm and on the
+        compact. The size of the errors, the Lipschitz constants and the
+        constants of equivalence still depend on the norm and on the
         dimension.
   \item A linear map is continuous if and only if it is bounded. The
-        operator norm is its Lipschitz constant, and
+        operator norm is its smallest Lipschitz constant, and
         $\norm{BA}\leq\norm B\norm A$: the Lipschitz constant of a network
         is bounded by a product of operator norms.
-  \item A contraction of a closed subset of a complete space has a unique
-        fixed point, reached by iteration at a geometric rate. Value
+  \item A contraction of a non-empty closed subset of a complete space into
+        itself has a unique fixed point, reached by iteration at a geometric rate. Value
         iteration is an example, for the sup norm.
-  \item In infinite dimension norms are not equivalent, spaces may be
+  \item In infinite dimension norms need not be equivalent, spaces may be
         incomplete, linear maps may be unbounded and balls need not be
         compact (they are not in an inner product space). In a Hilbert space,
         projection on closed subspaces and
@@ -1406,9 +1481,11 @@ Let $A = \begin{bsmallmatrix}0.5 & 1\\0 & 0.5\end{bsmallmatrix}$,
 $b = (1, 1)$ and $f(x) = Ax + b$ on $\R^2$.
 \begin{enumerate}
   \item Find the fixed point of $f$.
-  \item With the norm $\norm x' = \max(\abs{x_1}, 4\abs{x_2})$ and
-        $x_0 = (0, 0)$, use \cref{norms-banach:thm:contraction} to find a
-        $k$ that guarantees $\norm{x_k - x^*}'\leq10^{-6}$.
+  \item Let $a^*$ be this fixed point, $a_0 = (0, 0)$ and
+        $a_{k+1} = f(a_k)$. With the norm
+        $\norm x_D = \max(\abs{x_1}, 4\abs{x_2})$, use
+        \cref{norms-banach:thm:contraction} to find a
+        $k$ that guarantees $\norm{a_k - a^*}_D\leq10^{-6}$.
 \end{enumerate}
 \solutionlink{norms-banach:exr:6}
 \end{exercise}
