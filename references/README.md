@@ -69,7 +69,8 @@ ignored by git.
 | C. Eckart and G. Young, The approximation of one matrix by another of lower rank, *Psychometrika* 1(3), 211–218, 1936 | Ch. 5 | DOI 10.1007/BF02288367 | Commercial |
 | P. H. Schönemann, A generalized solution of the orthogonal Procrustes problem, *Psychometrika* 31(1), 1–10, 1966 | Ch. 5, 9 | DOI 10.1007/BF02289451 | Commercial |
 | L. Mirsky, Symmetric gauge functions and unitarily invariant norms, *Quart. J. Math.* 11(1), 50–59, 1960 | Ch. 5 | DOI 10.1093/qmath/11.1.50 | Commercial |
-| W. Kabsch, A solution for the best rotation to relate two sets of vectors, *Acta Cryst.* A32, 922–923, 1976, with the discussion in A34, 827–828, 1978 | Ch. 9 | DOI 10.1107/S0567739476001873 and DOI 10.1107/S0567739478001680 | Commercial |
+| W. Kabsch, A solution for the best rotation to relate two sets of vectors, *Acta Cryst.* A32, 922–923, 1976, with the discussion in A34, 827–828, 1978 | Ch. 5, 9 | DOI 10.1107/S0567739476001873 and DOI 10.1107/S0567739478001680 | Commercial |
+| S. Umeyama, Least-squares estimation of transformation parameters between two point patterns, *IEEE Trans. Pattern Anal. Mach. Intell.* 13(4), 376–380, 1991 | Ch. 5 | DOI 10.1109/34.88573 | Commercial |
 | I. J. Schoenberg, Remarks to Maurice Fréchet's article, *Annals of Mathematics* 36(3), 724–732, 1935 | Ch. 5 | DOI 10.2307/1968654 | Commercial |
 | W. S. Torgerson, Multidimensional scaling: I. Theory and method, *Psychometrika* 17(4), 401–419, 1952 | Ch. 5 | DOI 10.1007/BF02288916 | Commercial |
 | E. J. Hu, Y. Shen, P. Wallis, Z. Allen-Zhu, Y. Li, S. Wang, L. Wang and W. Chen, LoRA: low-rank adaptation of large language models, ICLR, 2022 | Ch. 5, 12 | [arXiv:2106.09685](https://arxiv.org/abs/2106.09685) | Free to read on arXiv |
