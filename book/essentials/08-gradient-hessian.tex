@@ -115,7 +115,7 @@ maximum). The same holds for maxima with ``negative'' in place of
 \end{essthm}
 
 \begin{essex}[2]{Classifying critical points}{gradient-hessian:ex:critical}
-$x^3-3x+y^2$ has Hessian $\mathrm{diag}(6x,2)$: a strict local minimum at
+$x^3-3x+y^2$ has Hessian matrix $\mathrm{diag}(6x,2)$: a strict local minimum at
 $(1,0)$, signature $(2,0)$, and a saddle at $(-1,0)$, signature $(1,1)$.
 \end{essex}
 
@@ -125,11 +125,11 @@ Let $f$ be $C^2$ on an open subset of an affine space of dimension $n$.
 \begin{steps}
   \item Solve $\dd f(a)=0$: the solutions are the critical points.
   \item Compute the matrix of second partial derivatives at $a$, in any
-        coordinates, and its signature $(p,m)$, by completing squares or
+        coordinates, and its signature $(n_+,n_-)$, by completing squares or
         from the signs of its eigenvalues; the signature does not depend on
         the coordinates (\bk{spectral-svd:thm:sylvester}).
   \item Signature $(n,0)$: strict local minimum; $(0,n)$: strict local
-        maximum; $p,m>0$: saddle point
+        maximum; $n_+,n_->0$: saddle point
         (\bk{gradient-hessian:thm:second-order}). When the form is degenerate
         and semidefinite, the second differential does not decide.
 \end{steps}
@@ -156,7 +156,7 @@ Let $f$ be a real function, differentiable on a convex open subset $U$ of a
 finite-dimensional affine space. Then $f$ is convex if and only if
 $f(b)\ge f(a)+\dd f(a)(b-a)$ for all $a,b\in U$; if $f$ is $C^2$, if and only if
 $D^2f(a)$ is positive semidefinite at every $a$. A critical point of a
-differentiable convex function is a global minimum
+differentiable convex function is a global minimizer
 (\bk{gradient-hessian:cor:global}).
 \end{essthm}
 
@@ -190,44 +190,44 @@ $0<\eta<2/L$, with the best guarantee for $\eta=1/L$
 \begin{essthm}[3]{Convergence of gradient descent}{gradient-hessian:thm:rates}
 Let $f$ be $L$-smooth on a whole Euclidean affine space and
 $a_{k+1}=a_k-\frac1L\nabla f(a_k)$. If $f$ is bounded below with infimum
-$f_*$, then $\min_{k<K}\norm{\nabla f(a_k)}^2\le2L(f(a_0)-f_*)/K$. If $f$
-is moreover $m$-strongly convex, it has a unique minimizer $a_*$ and
-$f(a_k)-f_*\le(1-m/L)^k(f(a_0)-f_*)$.
+$f_\star$, then $\min_{k<K}\norm{\nabla f(a_k)}^2\le2L(f(a_0)-f_\star)/K$. If
+$f$ is moreover $m$-strongly convex, it has a unique minimizer $a_\star$ and
+$f(a_k)-f_\star\le(1-m/L)^k(f(a_0)-f_\star)$.
 \end{essthm}
 
 \begin{essproof}[3]{the descent lemma, telescoped}{gradient-hessian:thm:rates}
 The setting is that of \bk{gradient-hessian:thm:rates}.
 \emph{Step 1.} Each step decreases $f$ by at least
 $\frac1{2L}\norm{\nabla f(a_k)}^2$ (\bk{gradient-hessian:cor:step}). Summing
-over $k<K$ telescopes to at most $f(a_0)-f_*$, and the smallest of $K$
+over $k<K$ telescopes to at most $f(a_0)-f_\star$, and the smallest of $K$
 terms is at most their average: this is the first bound.
 \emph{Step 2.} Strong convexity makes $f>f(a_0)$ outside a ball around
 $a_0$; $f$ has a minimum on that compact ball, which is a global
 minimizer, unique by the quadratic lower bound.
 \emph{Step 3.} Minimizing the lower bound of strong convexity over the
-increment gives $\norm{\nabla f(a)}^2\ge2m(f(a)-f_*)$.
-\emph{Step 4.} With step~1, $f(a_{k+1})-f_*\le(1-\frac mL)(f(a_k)-f_*)$.
+increment gives $\norm{\nabla f(a)}^2\ge2m(f(a)-f_\star)$.
+\emph{Step 4.} With step~1, $f(a_{k+1})-f_\star\le(1-\frac mL)(f(a_k)-f_\star)$.
 \end{essproof}
 
 \begin{essdef}[3]{Newton step}{gradient-hessian:def:newton}
 Let $f$ be a real function of class $C^2$ on an open subset of a
 finite-dimensional affine space with direction $V$, with $D^2f(a)$
 non-degenerate, and $\Phi_a\colon V\to V^*$ the map $h\mapsto
-D^2f(a)(h,\cdot)$. The Newton step is $n(a)=-\Phi_a^{-1}(\dd f(a))$, in
-coordinates $[n(a)]=-H^{-1}\gamma$, with $H$ the Hessian matrix and
+D^2f(a)(h,\cdot)$. The Newton step is $s(a)=-\Phi_a^{-1}(\dd f(a))$, in
+coordinates $[s(a)]=-H^{-1}\gamma$, with $H$ the Hessian matrix and
 $\gamma=[\dd f(a)]^\top$ the column of partial derivatives of $f$ at $a$;
-Newton's method iterates $a_{k+1}=a_k+n(a_k)$, as long as $a_k$ is in the
+Newton's method iterates $a_{k+1}=a_k+s(a_k)$, as long as $a_k$ is in the
 domain and $D^2f(a_k)$ is non-degenerate.
 \end{essdef}
 
 \begin{essthm}[3]{Properties of the Newton step}{gradient-hessian:prop:newton}
-In the setting of \bk{gradient-hessian:def:newton}, $n(a)$ is the unique
+In the setting of \bk{gradient-hessian:def:newton}, $s(a)$ is the unique
 critical point of the quadratic model $f(a)+\dd f(a)(h)+\frac12D^2f(a)(h,h)$,
 its minimizer when $D^2f(a)$ is positive definite; it is then minus the
 gradient for the inner product $D^2f(a)$; and it is affine invariant: for an
 affine isomorphism $\varphi$ with linear part $A$ and a point $x$ where
 $D^2f(\varphi(x))$ is non-degenerate, the Newton step of
-$f\circ\varphi$ at $x$ is $A^{-1}n(\varphi(x))$, so Newton's method does not
+$f\circ\varphi$ at $x$ is $A^{-1}s(\varphi(x))$, so Newton's method does not
 depend on the frame.
 \end{essthm}
 
