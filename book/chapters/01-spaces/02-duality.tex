@@ -11,8 +11,9 @@ returns a number: the change of the loss, to first order, when the
 parameters move by that displacement. Such a rule is linear, and it is
 \emph{not} a displacement. It is a different kind of object, a linear form
 or \emph{covector}, and the array that \texttt{backward()} writes into
-\texttt{.grad} holds its components. The optimizer then subtracts this
-array from the parameters, as if it held the components of a vector. This
+\texttt{.grad} holds its components. Gradient descent then subtracts a
+multiple of this array from the parameters, as if it held the components of a
+vector. This
 chapter studies covectors for their own sake, before any inner product is
 available to blur them with vectors. You will learn
 \begin{itemize}
@@ -71,54 +72,85 @@ $[v] = \begin{bsmallmatrix}3\\2\end{bsmallmatrix}$ is its column. In a
 product of matrices we often omit the brackets and write $Ax$ for $[A][x]$.
 
 \begin{definition}[Change of basis]\label{duality:def:change}
-Let $e' = (e'_1,\dots,e'_n)$ be a second basis of $V$. The \emph{change of
-basis matrix} from $e$ to $e'$ is the matrix $P$ whose $j$th
-column holds the components of $e'_j$ in the basis $e$:
+Let $\tilde e = (\tilde e_1,\dots,\tilde e_n)$ be a second basis of $V$. The
+\emph{change of basis matrix} from $e$ to $\tilde e$ is the matrix $P$ whose
+$j$th column holds the components of $\tilde e_j$ in the basis $e$:
 \[
-  e'_j = \sum_iP_{ij}e_i .
+  \tilde e_j = \sum_iP_{ij}e_i .
 \]
 \end{definition}
 
-The matrix $P$ is invertible. Let $P'$ be the change of basis matrix from
-$e'$ to $e$, so that $e_i = \sum_lP'_{li}e'_l$. Substituting into
-$e'_j = \sum_iP_{ij}e_i$ gives
+\begin{proposition}[Changes of basis and invertible matrices]
+\label{duality:prop:change-inverse}
+Let $e$ be a basis of $V$.
+\begin{enumerate}
+  \item The change of basis matrix $P$ from $e$ to a basis $\tilde e$ is
+        invertible, and $P^{-1}$ is the change of basis matrix from $\tilde e$
+        to $e$.
+  \item If $P$ is an invertible $n\times n$ matrix, the vectors
+        $\tilde e_j = \sum_iP_{ij}e_i$, $j = 1,\dots,n$, form a basis of $V$,
+        and $P$ is the change of basis matrix from $e$ to this basis.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $R$ be the change of basis matrix from
+$\tilde e$ to $e$, so that $e_i = \sum_lR_{li}\tilde e_l$. Substituting into
+$\tilde e_j = \sum_iP_{ij}e_i$ gives
 \[
-  e'_j = \sum_iP_{ij}\sum_lP'_{li}e'_l
-  = \sum_l\Bigl(\sum_iP'_{li}P_{ij}\Bigr)e'_l
-  = \sum_l(P'P)_{lj}\,e'_l .
+  \tilde e_j = \sum_iP_{ij}\sum_lR_{li}\tilde e_l
+  = \sum_l\Bigl(\sum_iR_{li}P_{ij}\Bigr)\tilde e_l
+  = \sum_l(RP)_{lj}\,\tilde e_l .
 \]
-The components of $e'_j$ in the basis $e'$ are unique, and they are $1$ in
-position $j$ and $0$ elsewhere; hence $(P'P)_{lj} = \delta_{lj}$, that is,
-$P'P = I$. The same substitution with the roles of $e$ and $e'$ exchanged
-gives $PP' = I$. So $P' = P^{-1}$.
+The components of $\tilde e_j$ in the basis $\tilde e$ are unique, and they
+are $1$ in position $j$ and $0$ elsewhere; hence $(RP)_{lj} = 1$ if $l = j$
+and $0$ if not, that is, $RP = I$. The same substitution with the roles of
+$e$ and $\tilde e$ exchanged gives $PR = I$. So $R = P^{-1}$.
+
+(2) Let $R = P^{-1}$. For every $l$,
+\[
+  \sum_jR_{jl}\tilde e_j = \sum_i\Bigl(\sum_jP_{ij}R_{jl}\Bigr)e_i
+  = \sum_i(PR)_{il}\,e_i = e_l .
+\]
+So the span of $\tilde e_1,\dots,\tilde e_n$ contains the basis $e$, and is
+$V$. Since $n$ vectors that span a space of dimension $n$ form a basis,
+$\tilde e$ is a basis of $V$. The matrix from $e$ to $\tilde e$ is $P$ by the
+definition of the $\tilde e_j$.
+\end{proof}
 
 \begin{proposition}[Vectors and maps under a change of basis]
 \label{duality:prop:vector-change}
-Let $P$ be the change of basis matrix from $e$ to $e'$ in $V$, and $Q$
-the one from $f$ to $f'$ in $W$. Write $[\,\cdot\,]$ for components and
-matrices in the old bases and $[\,\cdot\,]'$ in the new ones. Then
+Let $P$ be the change of basis matrix from $e$ to $\tilde e$ in $V$, and $Q$
+the one from $f$ to $\tilde f$ in $W$. Write $[\,\cdot\,]$ for components and
+matrices in the old bases, $[\,\cdot\,]_{\tilde e}$ and
+$[\,\cdot\,]_{\tilde f}$ for components in the new ones, and
+$[A]_{\tilde e,\tilde f}$ for the matrix in the new bases of a linear map
+$A:V\to W$. Then
 \[
-  [v]' = P^{-1}[v],
+  [v]_{\tilde e} = P^{-1}[v]\quad\text{for every }v\in V,
   \qquad
-  [A]' = Q^{-1}[A]P .
+  [A]_{\tilde e,\tilde f} = Q^{-1}[A]P .
 \]
 \end{proposition}
 
 \begin{proof}
-If $[v]' = x'$, then
-$v = \sum_jx'_je'_j = \sum_i\bigl(\sum_jP_{ij}x'_j\bigr)e_i$,
-so $[v] = Px'$, that is, $[v]' = P^{-1}[v]$. The same computation in
-$W$, for the vector $Av$ and the bases $f$ and $f'$, gives $[Av] =
-Q[Av]'$. By the definition of the matrix of $A$, $[Av] = [A][v]$, and
-$[v] = P[v]'$. Hence $Q[Av]' = [A]P[v]'$, that is, $[Av]' =
-Q^{-1}[A]P[v]'$ for every $v$. The matrix $[A]'$ is the one that sends
-$[v]'$ to $[Av]'$ for every $v$, so $[A]' = Q^{-1}[A]P$.
+Let $y_1,\dots,y_n$ be the components of $v$ in the basis $\tilde e$. Then
+$v = \sum_jy_j\tilde e_j = \sum_i\bigl(\sum_jP_{ij}y_j\bigr)e_i$,
+so $[v] = P[v]_{\tilde e}$, that is, $[v]_{\tilde e} = P^{-1}[v]$.
+
+The same computation in
+$W$, for the vector $Av$ and the bases $f$ and $\tilde f$, gives $[Av] =
+Q[Av]_{\tilde f}$. By the definition of the matrix of $A$, $[Av] = [A][v]$, and
+$[v] = P[v]_{\tilde e}$. Hence $Q[Av]_{\tilde f} = [A]P[v]_{\tilde e}$, that
+is, $[Av]_{\tilde f} = Q^{-1}[A]P[v]_{\tilde e}$ for every $v$. The matrix
+$[A]_{\tilde e,\tilde f}$ is the one that sends $[v]_{\tilde e}$ to
+$[Av]_{\tilde f}$ for every $v$, so $[A]_{\tilde e,\tilde f} = Q^{-1}[A]P$.
 \end{proof}
 
 \begin{example*}[A change of basis with numbers]\pagelabel{duality:exs:change-of-basis}
 In $\R^2$ let $e$ be the standard basis and
-$e' = \bigl((1, 0), (1, 1)\bigr)$. The columns of $P$ are those of the
-vectors of $e'$, and we take $v = (3, 2)$:
+$\tilde e = \bigl((1, 0), (1, 1)\bigr)$. The columns of $P$ are those of the
+vectors of $\tilde e$, and we take $v = (3, 2)$:
 \[
   P = \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix},
   \qquad
@@ -126,14 +158,14 @@ vectors of $e'$, and we take $v = (3, 2)$:
   \qquad
   [v] = \begin{bmatrix}3\\2\end{bmatrix}
   \ \Longrightarrow\
-  [v]' = P^{-1}[v] = \begin{bmatrix}1\\2\end{bmatrix} ,
+  [v]_{\tilde e} = P^{-1}[v] = \begin{bmatrix}1\\2\end{bmatrix} ,
 \]
 and indeed $1\cdot(1, 0) + 2\cdot(1, 1) = (3, 2)$. The operator
 $A(x, y) = (2x, y)$, with $[A] = \begin{bsmallmatrix}2 & 0\\0 & 1
 \end{bsmallmatrix}$ in the basis $e$ (used at both ends, so $Q = P$), has
-in the basis $e'$ the matrix
+in the basis $\tilde e$ the matrix
 \[
-  [A]' = P^{-1}[A]P
+  [A]_{\tilde e} = P^{-1}[A]P
   = \begin{bmatrix}1 & -1\\0 & 1\end{bmatrix}
     \begin{bmatrix}2 & 0\\0 & 1\end{bmatrix}
     \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix}
@@ -141,8 +173,8 @@ in the basis $e'$ the matrix
     \begin{bmatrix}1 & 1\\0 & 1\end{bmatrix}
   = \begin{bmatrix}2 & 1\\0 & 1\end{bmatrix} .
 \]
-Its second column says that $Ae'_2 = 1\cdot e'_1 + 1\cdot e'_2 = (2, 1)$,
-which is $A(1, 1)$.
+Its second column says that $A\tilde e_2 = 1\cdot\tilde e_1 + 1\cdot\tilde e_2 =
+(2, 1)$, which is $A(1, 1)$.
 \end{example*}
 
 \begin{intuition}
@@ -204,8 +236,9 @@ $V^*$ is a vector space.
         (the checkout counter of Hubbard and Hubbard, Example~1.3.3). The
         price list is a covector: it is of no use by itself, and turns a
         cart into a number.
-  \item \emph{A neuron.} The pre-activation of a unit, $x\mapsto
-        \sum_iw_ix_i$, is a linear form on the input space. In a layer
+  \item \emph{A neuron.} The pre-activation of a unit without bias,
+        $x\mapsto\sum_iw_ix_i$, is a linear form on the input space (with a
+        bias it is an affine form, see (5)). In a layer
         $x\mapsto Wx$, each \emph{row} of $W$ is that of a covector on
         the inputs, while each \emph{column} is that of a vector of the output
         space.
@@ -229,14 +262,14 @@ non-empty and of dimension $n-1$ by \cref{duality:prop:kernel} below), and
 by
 linearity they are evenly spaced: along a line $t\mapsto a + tv$ with
 $\phi(v)\neq0$, the value $\phi(a + tv) = \phi(a) + t\,\phi(v)$ increases
-by one each time $t$ increases by $1/\phi(v)$, so the levels
+by one each time $1/\phi(v)$ is added to $t$, so the levels
 $0, 1, 2,\dots$ are met at equal intervals. The number $\phi(v)$ is
 the number of unit levels that the arrow $v$ crosses, counted with a sign
 and with fractions (\cref{duality:fig:levels}). No length and no angle are
 involved in this picture.
 
 \begin{figure}[ht]
-\centering
+\noindent
 \begin{tikzpicture}[>=Stealth, scale=1.05]
   \begin{scope}
     \clip (-0.35,-0.35) rectangle (3.45,3.35);
@@ -250,24 +283,26 @@ involved in this picture.
   \node[bookdef, fill=white, inner sep=1.5pt] at (0.55,1.15) {$v$};
   \fill (0,0) circle (1.5pt);
   \node[anchor=north] at (1.6,-0.95) {$\phi(v) = 2.5$};
-  \begin{scope}[xshift=5.6cm]
-    \begin{scope}
-      \clip (-0.35,-0.35) rectangle (3.45,3.35);
-      \foreach \k in {0,...,9}
-        \draw[bookaccent, thick] (0.5*\k+0.2,-0.4) -- (0.5*\k-1.7,3.4);
-    \end{scope}
-    \foreach \k/\x in {0/0,2/1,4/2,6/3}
-      \node[bookaccent, font=\small, anchor=north] at (\x+0.36,-0.38)
-        {$2\phi{=}\k$};
-    \draw[->, very thick, bookdef] (0,0) -- (1.5,2);
-    \node[bookdef, fill=white, inner sep=1.5pt] at (0.55,1.15) {$v$};
-    \fill (0,0) circle (1.5pt);
-    \node[anchor=north] at (1.6,-0.95) {$(2\phi)(v) = 5$};
-  \end{scope}
 \end{tikzpicture}
-\caption{A covector is drawn as a stack of evenly spaced level sets; here
-$\phi(x, y) = x + \frac12y$ and $v = (1.5, 2)$. The value $\phi(v)$ counts
-the unit levels crossed by $v$. Doubling the covector halves the spacing: a
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.05]
+  \begin{scope}
+    \clip (-0.35,-0.35) rectangle (3.45,3.35);
+    \foreach \k in {0,...,9}
+      \draw[bookaccent, thick] (0.5*\k+0.2,-0.4) -- (0.5*\k-1.7,3.4);
+  \end{scope}
+  \foreach \k/\x in {0/0,2/1,4/2,6/3}
+    \node[bookaccent, font=\small, anchor=north] at (\x+0.36,-0.38)
+      {$2\phi{=}\k$};
+  \draw[->, very thick, bookdef] (0,0) -- (1.5,2);
+  \node[bookdef, fill=white, inner sep=1.5pt] at (0.55,1.15) {$v$};
+  \fill (0,0) circle (1.5pt);
+  \node[anchor=north] at (1.6,-0.95) {$(2\phi)(v) = 5$};
+\end{tikzpicture}
+\caption{A covector is drawn as a stack of evenly spaced level sets (blue).
+Left: the levels $0, 1, 2, 3, 4$ of $\phi(x, y) = x + \frac12y$. The vector
+$v = (1.5, 2)$ (green) crosses $\phi(v) = 2.5$ unit levels. Right: the
+levels of $2\phi$. Doubling the covector halves the spacing: a
 \emph{larger} covector has \emph{tighter} level sets.}
 \label{duality:fig:levels}
 \end{figure}
@@ -291,9 +326,9 @@ $v - \phi(v)v_0$ is in $\ker\phi$, so $\psi$ vanishes on it:
 $\psi(v) = \phi(v)\psi(v_0)$. Take $c = \psi(v_0)$.
 \end{proof}
 
-So a covector is determined by a hyperplane through $0$ (its zero level)
-and by the choice of which parallel hyperplane is its level $1$: if $\phi$
-and $\psi$ have the same kernel, then $\psi = c\phi$ by (2), and if they
+So a non-zero covector is determined by a hyperplane through $0$ (its zero
+level) and by the choice of which parallel hyperplane is its level $1$: if
+$\phi$ and $\psi$ have the same kernel, then $\psi = c\phi$ by (2), and if they
 also have a common point $v_1$ on their level $1$, then
 $1 = \psi(v_1) = c\,\phi(v_1) = c$, so $\psi = \phi$.
 
@@ -351,22 +386,22 @@ formula becomes a matrix product:
 
 \begin{proposition}[Covectors under a change of basis]
 \label{duality:prop:covector-change}
-Let $P$ be the change of basis matrix from $e$ to $e'$. Then
+Let $P$ be the change of basis matrix from $e$ to $\tilde e$. Then
 \[
-  [\phi]' = [\phi]P ,
+  [\phi]_{\tilde e} = [\phi]P ,
   \qquad
-  e'^{\,*}_i = \sum_j(P^{-1})_{ij}\,e_j^* ,
+  \tilde e_i^* = \sum_j(P^{-1})_{ij}\,e_j^* ,
 \]
-and the number $[\phi]'[v]' = [\phi]PP^{-1}[v] = [\phi][v]$ does not
-depend on the basis.
+and the number $[\phi]_{\tilde e}[v]_{\tilde e} = [\phi]PP^{-1}[v] = [\phi][v]$
+does not depend on the basis.
 \end{proposition}
 
 \begin{proof}
 The new components of $\phi$ are its values on the new basis vectors:
-$\phi(e'_j) = \sum_iP_{ij}\phi(e_i) = ([\phi]P)_j$. For the dual basis,
+$\phi(\tilde e_j) = \sum_iP_{ij}\phi(e_i) = ([\phi]P)_j$. For the dual basis,
 let $\theta_i = \sum_j(P^{-1})_{ij}e_j^*$. Then
-$\theta_i(e'_k) = \sum_j(P^{-1})_{ij}\sum_lP_{lk}e_j^*(e_l)
-= \sum_j(P^{-1})_{ij}P_{jk} = \delta_{ik}$, so $\theta_i = e'^{\,*}_i$.
+$\theta_i(\tilde e_k) = \sum_j(P^{-1})_{ij}\sum_lP_{lk}e_j^*(e_l)
+= \sum_j(P^{-1})_{ij}P_{jk} = \delta_{ik}$, so $\theta_i = \tilde e_i^*$.
 \end{proof}
 
 \begin{keyidea}
@@ -379,11 +414,11 @@ The pairing $\phi(v)$ is the same number in every basis.
 
 \begin{example}[Per-unit quantities are covectors]\label{duality:ex:units}
 Let $V$ be the one-dimensional space of displacements along a road, with
-basis $e = (\text{one metre})$, and let $e' = (\text{one centimetre})$, so
+basis $e = (\text{one metre})$, and let $\tilde e = (\text{one centimetre})$, so
 $P = [\frac1{100}]$. A piece of cable of three metres is the vector
-$v = 3e = 300e'$: its component is multiplied by $100$. The price of cable
+$v = 3e = 300\tilde e$: its component is multiplied by $100$. The price of cable
 is a covector $\phi$, with $\phi(e) = 2$ euros (per metre) and
-$\phi(e') = 0.02$ euros (per centimetre): its component is divided by
+$\phi(\tilde e) = 0.02$ euros (per centimetre): its component is divided by
 $100$. The price of the piece, $\phi(v) = 2\times3 = 0.02\times300 = 6$
 euros, does not depend on the unit.
 \end{example}
@@ -391,22 +426,22 @@ euros, does not depend on the unit.
 \begin{pitfall}[The form $e_1^*$ depends on the whole basis, not on $e_1$]\pagelabel{duality:box:dual-basis}
 The notation $e_1^*$ suggests an operation applied to the vector $e_1$.
 There is none. In $\R^2$, let $e = \bigl((1, 0), (0, 1)\bigr)$ and
-$e' = \bigl((1, 0), (1, 1)\bigr)$. The two bases have the same first
+$\tilde e = \bigl((1, 0), (1, 1)\bigr)$. The two bases have the same first
 vector, yet
 \[
-  e_1^*(x, y) = x , \qquad e'^{\,*}_1(x, y) = x - y ,
+  e_1^*(x, y) = x , \qquad \tilde e_1^*(x, y) = x - y ,
 \]
 because the first component of $(x, y) = (x - y)(1, 0) + y(1, 1)$ in the
-basis $e'$ is $x - y$. Conversely $e'_2\neq e_2$ but
-$e'^{\,*}_2 = e_2^*$. The level sets of $e_1^*$ are parallel to the
-\emph{other} basis vector (\cref{duality:fig:dual-basis}). A map
-$v\mapsto v^*$ from $V$ to $V^*$ does not exist until more structure is
-given; \cref{duality:sec:bidual} returns to this point.
+basis $\tilde e$ is $x - y$. Conversely $\tilde e_2\neq e_2$ but
+$\tilde e_2^* = e_2^*$. The level sets of $e_1^*$ are parallel to the
+\emph{other} basis vector (\cref{duality:fig:dual-basis}). Without more
+structure, nothing singles out a map $v\mapsto v^*$ from $V$ to $V^*$;
+\cref{duality:sec:bidual} returns to this point.
 \end{pitfall}
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=Stealth, scale=1.0]
+\begin{figure}[H]
+\noindent
+\begin{tikzpicture}[>=Stealth, scale=0.85]
   \begin{scope}
     \clip (-1.3,-0.8) rectangle (3.3,2.6);
     \foreach \k in {-1,...,3}
@@ -419,30 +454,34 @@ given; \cref{duality:sec:bidual} returns to this point.
   \fill (0,0) circle (1.5pt);
   \node[bookaccent, font=\small] at (2,2.85) {$e_1^* = 2$};
   \node[anchor=north] at (1,-1.0) {basis $e$: levels of $e_1^*$};
-  \begin{scope}[xshift=6cm]
-    \begin{scope}
-      \clip (-1.3,-0.8) rectangle (3.3,2.6);
-      \foreach \k in {-4,...,4}
-        \draw[bookaccent, thick] (\k-2,-2) -- (\k+3,3);
-    \end{scope}
-    \draw[->, very thick, bookdef] (0,0) -- (1,0);
-    \node[bookdef, fill=white, inner sep=1.5pt] at (0.5,-0.3) {$e'_1$};
-    \draw[->, very thick, bookdef] (0,0) -- (1,1);
-    \node[bookdef, fill=white, inner sep=1.5pt] at (0.25,0.75) {$e'_2$};
-    \fill (0,0) circle (1.5pt);
-    \node[anchor=north] at (1,-1.0) {basis $e'$: levels of $e'^{\,*}_1$};
-  \end{scope}
 \end{tikzpicture}
-\caption{Two bases with the same first vector have different first dual
-forms. The level sets of $e_1^*$ are parallel to $e_2$, and those of
-$e'^{\,*}_1$ are parallel to $e'_2$: the form that reads the first
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=0.85]
+  \begin{scope}
+    \clip (-1.3,-0.8) rectangle (3.3,2.6);
+    \foreach \k in {-4,...,4}
+      \draw[bookaccent, thick] (\k-2,-2) -- (\k+3,3);
+  \end{scope}
+  \draw[->, very thick, bookdef] (0,0) -- (1,0);
+  \node[bookdef, fill=white, inner sep=1.5pt] at (0.5,-0.3) {$\tilde e_1$};
+  \draw[->, very thick, bookdef] (0,0) -- (1,1);
+  \node[bookdef, fill=white, inner sep=1.5pt] at (0.25,0.75) {$\tilde e_2$};
+  \fill (0,0) circle (1.5pt);
+  \node[bookaccent, font=\small, anchor=west] at (3.3,2.3)
+    {$\tilde e_1^* = 1$};
+  \node[anchor=north] at (1,-1.0)
+    {basis $\tilde e$: levels of $\tilde e_1^*$};
+\end{tikzpicture}
+\caption{Two bases (green) with the same first vector have different first
+dual forms. The level sets (blue) of $e_1^*$ are parallel to $e_2$, and those of
+$\tilde e_1^*$ are parallel to $\tilde e_2$: the form that reads the first
 component is determined by the other basis vectors.}
 \label{duality:fig:dual-basis}
 \end{figure}
 
 \begin{proposition}[The dual basis in $\R^n$]\label{duality:prop:inverse}
 Let $e = (e_1,\dots,e_n)$ be a basis of $\R^n$ and $E$ the matrix whose
-columns are $e_1,\dots,e_n$. Then $e_i^*$ is the form
+columns are those of the vectors $e_1,\dots,e_n$. Then $e_i^*$ is the form
 $x\mapsto(\text{row }i\text{ of }E^{-1})\,x$.
 \end{proposition}
 
@@ -452,13 +491,13 @@ $E$ is the change of basis matrix from the standard basis to $e$. By
 are $E^{-1}x$, and $e_i^*(x)$ is the $i$th of them.
 \end{proof}
 
-For the basis $e' = \bigl((1, 0), (1, 1)\bigr)$ of the pitfall
+For the basis $\tilde e = \bigl((1, 0), (1, 1)\bigr)$ of the pitfall
 \emph{The form $e_1^*$ depends on the whole basis}
 (p.~\pageref{duality:box:dual-basis}),
 $E = \begin{bsmallmatrix}1 & 1\\0 & 1\end{bsmallmatrix}$ and
 $E^{-1} = \begin{bsmallmatrix}1 & -1\\0 & 1\end{bsmallmatrix}$: the rows
-$[1\ {-1}]$ and $[0\ 1]$ are the forms $e'^{\,*}_1(x, y) = x - y$ and
-$e'^{\,*}_2(x, y) = y$ found there.
+$[1\ {-1}]$ and $[0\ 1]$ are the forms $\tilde e_1^*(x, y) = x - y$ and
+$\tilde e_2^*(x, y) = y$ found there.
 
 \begin{mlthread}[Machine learning: rows, columns and \texttt{.grad}]
 A tensor library stores vectors and covectors in arrays of the same shape,
@@ -471,10 +510,12 @@ the present section.
         the weight, and the prediction is unchanged.
   \item For a scalar loss, the array \texttt{p.grad} produced by
         \texttt{backward()} holds the components of a covector on
-        parameter space: the linear part of the loss, in the sense of
-        \cref{duality:ex:forms}(5). It has the shape of \texttt{p} because
-        $V^*$ has the dimension of $V$, not because it is an element
-        of $V$.
+        parameter space. For an affine loss this covector is the linear part
+        of \cref{duality:ex:forms}(5); in general it is the linear part of
+        the affine function that approximates the loss to first order at the
+        current parameters (\cref{ch:differential}). The array has the shape of
+        \texttt{p} because $V^*$ has the dimension of $V$, not because it is an
+        element of $V$.
 \end{itemize}
 \end{mlthread}
 
@@ -511,8 +552,8 @@ V^* & W^* \arrow[l, "\dual A"']
 \end{center}
 
 \begin{intuition}
-The map $A$ pushes vectors forward, from $V$ to $W$. It cannot push
-covectors forward, but it pulls them back, from $W^*$ to $V^*$: to measure
+The map $A$ pushes vectors forward, from $V$ to $W$. Covectors go the other
+way: $A$ pulls them back, from $W^*$ to $V^*$. To measure
 a vector $v$ of $V$ with $\dual A\psi$, send $v$ to $W$ with $A$ and
 measure the result with $\psi$. Vectors travel with $A$ and covectors
 travel against it.
@@ -567,9 +608,9 @@ $(\dual A\psi)(v) = \psi(Av) = 2$.}
 \end{figure}
 
 \begin{proposition}[Rules for the dual operator]\label{duality:prop:rules}
-For linear maps $A, A':V\to W$ and $B:W\to X$, and $c\in\R$:
+For linear maps $A, C:V\to W$ and $B:W\to X$, and $c\in\R$:
 \begin{enumerate}
-  \item $\dual{(A + A')} = \dual A + \dual{A'}$ and
+  \item $\dual{(A + C)} = \dual A + \dual C$ and
         $\dual{(cA)} = c\,\dual A$;
   \item $\dual{(BA)} = \dual A\,\dual B$ (the order is reversed);
   \item $\dual{(\id_V)} = \id_{V^*}$, and if $A$ is invertible then so is
@@ -578,10 +619,12 @@ For linear maps $A, A':V\to W$ and $B:W\to X$, and $c\in\R$:
 \end{proposition}
 
 \begin{proof}
-(1) $\psi\circ(A + A') = \psi\circ A + \psi\circ A'$ and
+(1) $\psi\circ(A + C) = \psi\circ A + \psi\circ C$ and
 $\psi\circ(cA) = c(\psi\circ A)$, because $\psi$ is linear.
+
 (2) For $\chi\in X^*$, $\dual{(BA)}\chi = \chi\circ B\circ A
 = \dual A(\chi\circ B) = \dual A\,\dual B\chi$.
+
 (3) $\psi\circ\id_V = \psi$. If $A$ is invertible, (2) gives
 $\dual A\,\dual{(A^{-1})} = \dual{(A^{-1}A)} = \id_{V^*}$ and
 $\dual{(A^{-1})}\,\dual A = \dual{(AA^{-1})} = \id_{W^*}$.
@@ -651,9 +694,9 @@ $[A]^\top\begin{bsmallmatrix}1\\-1\end{bsmallmatrix}
 
 \subsection{A warning about notation}\label{duality:sec:notation}
 
-The dual operator is one of the worst places in mathematics for notation.
-There is no agreement on its symbol or even on its name, and the most
-common symbol, a star, is also the universal symbol for a \emph{different}
+The notation for the dual operator is not settled.
+There is no agreement on its symbol or even on its name, and a very
+common symbol, a star, is also the usual symbol for a \emph{different}
 operator, the adjoint of \cref{ch:inner-products}, which exists only when
 inner products are given and maps $W$ to $V$ instead of $W^*$ to $V^*$.
 
@@ -665,12 +708,13 @@ pp.~84--85); its matrix is the transpose, which they write $\mathbf t^*$
 $\theta:V\to V^*$, they form $\theta^{-1}\circ T^*\circ\theta$, an element
 of $\mathrm{Hom}(V)$, and state that in Hilbert space theory ``it is
 \emph{this} mapping that is called the adjoint of $T$'' and designated
-$T^*$ (\S5.4, p.~262). From that page on, the one symbol $T^*$ denotes the
+$T^*$ (\S5.4, p.~262). There the same symbol $T^*$ denotes the
 second operator. Both usages are standard and the book is careful, but a
 reader who opens it at Chapter~5 and one who opens it at Chapter~2 read
 the same symbol with two meanings.
 \end{pitfall}
 
+\Needspace{32\baselineskip}
 \Cref{duality:tab:notation} translates the conventions of some references
 into the one used here. This book writes $\dual A$ for the dual operator,
 after the transpose of its matrix, and keeps $\adj A$ for the adjoint.
@@ -680,7 +724,7 @@ says so: one should not write $T^*$ for the operator $Y'\to X'$, because
 the star would then mean one thing on a Hilbert space and another on a
 normed space.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \small
 \begin{tabular}{@{}p{4.6cm}p{1.4cm}p{4.2cm}p{3.2cm}@{}}
@@ -723,8 +767,8 @@ The word \emph{transpose} hides a second trap.
         operator $\dual A$ (\cref{duality:thm:transpose}). This is
         harmless: it involves no choice beyond the bases.
   \item Transposing a \emph{row} into a \emph{column} claims to turn a
-        covector into a vector. This is a map $V^*\to V$, and no such map
-        exists without extra structure (\cref{duality:sec:bidual}).
+        covector into a vector. This is a map $V^*\to V$, and nothing singles
+        out such a map without extra structure (\cref{duality:sec:bidual}).
         Hubbard and Hubbard, who define the gradient as the transpose of
         the row matrix of the derivative, warn that this transpose is
         ``not as innocent as it looks'' and is defined geometrically only
@@ -749,7 +793,8 @@ $[\delta][W]$.
 \begin{itemize}
   \item This is what automatic differentiation calls a
         \emph{vector--Jacobian product}: \texttt{torch.autograd.grad(z, x,
-        grad\_outputs=delta)} and \texttt{torch.func.vjp} return
+        grad\_outputs=delta)} and the function produced by
+        \texttt{torch.func.vjp} return the numbers of the row
         $[\delta][W]$. Despite the name, the ``vector'' is a covector.
   \item The rule $\dual{(BA)} = \dual A\,\dual B$ is the reason why the
         backward pass visits the layers in reverse order.
@@ -818,7 +863,8 @@ $\bigl(\dual{(\dual A)}\iota_V(v)\bigr)(\psi)
 
 \subsection{$V$ and $V^*$: three kinds of square arrays}
 
-There is no counterpart of $\iota$ between $V$ and $V^*$. Every basis
+There is no counterpart of $\iota$ between $V$ and $V^*$
+(\cref{duality:prop:no-natural} below). Every basis
 gives an isomorphism, and two bases give the same one exactly when the
 matrix $P$ between them satisfies $P^\top P = I$
 (\cref{duality:prop:identification}).
@@ -832,22 +878,46 @@ $G_{ij} = b(e_i, e_j)$.
 By bilinearity, $b(u, v) = \sum_{i,j}[u]_i[v]_jb(e_i, e_j)
 = [u]^\top G[v]$.
 
-\paragraph{A bilinear form as a map $V\to V^*$.}%
-\pagelabel{duality:par:bilinear-map}
-A bilinear form is the same thing as a linear map $\Phi:V\to V^*$: given
-$b$, put $\Phi(u) = b(u,\cdot)$; given $\Phi$, put
-$b(u, v) = \Phi(u)(v)$. The row of components of $\Phi(u)$ is
-$[u]^\top G$, because its $j$th component is
-$\Phi(u)(e_j) = b(u, e_j) = \sum_i[u]_iG_{ij}$. Likewise a linear map
-$\Psi:V^*\to V$ has an array $B$, defined by
-$\Psi(e_j^*) = \sum_iB_{ij}e_i$ (its $j$th column holds the components of
-the vector $\Psi(e_j^*)$); then, for $\phi = \sum_j\phi_je_j^*$,
-$\Psi\phi = \sum_i\bigl(\sum_jB_{ij}\phi_j\bigr)e_i$, that is,
-$[\Psi\phi] = B[\phi]^\top$.
+\begin{proposition}[A bilinear form as a map $V\to V^*$]
+\label{duality:prop:bilinear-map}\pagelabel{duality:par:bilinear-map}
+\begin{enumerate}
+  \item If $b$ is a bilinear form on $V$, then $\Phi(u) = b(u,\cdot)$ defines
+        a linear map $\Phi:V\to V^*$, and every linear map $V\to V^*$ is
+        obtained in this way from exactly one bilinear form. If $G$ is the
+        Gram matrix of $b$ in a basis $e$, then
+        $[\Phi(u)] = [u]^\top G$ for every $u\in V$.
+  \item Let $\Psi:V^*\to V$ be a linear map, and let $B$ be the matrix whose
+        $j$th column holds the components of the vector $\Psi(e_j^*)$, that
+        is, $\Psi(e_j^*) = \sum_iB_{ij}e_i$. Then
+        $[\Psi\phi] = B[\phi]^\top$ for every $\phi\in V^*$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For fixed $u$, the map $v\mapsto b(u, v)$ is linear, so $\Phi(u)\in V^*$;
+and $\Phi$ is linear because $b$ is linear in its first argument. Conversely,
+let $\Phi:V\to V^*$ be linear. The only map $b$ with $\Phi(u) = b(u,\cdot)$ for
+every $u$ is $b(u, v) = \Phi(u)(v)$, and this map is linear in $v$ because
+$\Phi(u)$ is a linear form, and linear in $u$ because $\Phi$ is linear.
+
+The $j$th component of $\Phi(u)$ is
+$\Phi(u)(e_j) = b(u, e_j) = \sum_i[u]_iG_{ij}$, which is the $j$th entry of
+the row $[u]^\top G$.
+
+(2) For $\phi = \sum_j\phi_je_j^*$,
+$\Psi\phi = \sum_j\phi_j\Psi(e_j^*)
+= \sum_i\bigl(\sum_jB_{ij}\phi_j\bigr)e_i$: the $i$th component of $\Psi\phi$
+is the $i$th entry of the column $B[\phi]^\top$.
+\end{proof}
+
+In what follows, the array that represents $\Phi$ is $G$: its $i$th row is
+that of the form $\Phi(e_i)$. (The matrix of $\Phi$ in the bases $e$ and
+$e^*$, whose $i$th \emph{column} holds these numbers, is $G^\top$; the two
+coincide when $b$ is symmetric.)
 
 \begin{proposition}[Three transformation rules]\label{duality:prop:three}
-Let $P$ be the change of basis matrix from $e$ to $e'$. An $n\times n$
-array of numbers attached to the basis $e$ becomes, in the basis $e'$:
+Let $P$ be the change of basis matrix from $e$ to $\tilde e$. An $n\times n$
+array of numbers attached to the basis $e$ becomes, in the basis $\tilde e$:
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -870,15 +940,15 @@ and of its negative eigenvalues.
   \item \emph{The three rules.} The first is
         \cref{duality:prop:vector-change} with $Q = P$. For the second,
         \[
-          b(e'_i, e'_j) = \sum_{k,l}P_{ki}P_{lj}\,b(e_k, e_l)
+          b(\tilde e_i, \tilde e_j) = \sum_{k,l}P_{ki}P_{lj}\,b(e_k, e_l)
           = (P^\top GP)_{ij} .
         \]
         For the third, by
         \cref{duality:prop:vector-change,duality:prop:covector-change},
         \[
-          [\Psi\phi]' = P^{-1}[\Psi\phi] = P^{-1}B[\phi]^\top
+          [\Psi\phi]_{\tilde e} = P^{-1}[\Psi\phi] = P^{-1}B[\phi]^\top
           = P^{-1}BP^{-\top}\bigl([\phi]P\bigr)^\top
-          = P^{-1}BP^{-\top}[\phi]'^\top .
+          = P^{-1}BP^{-\top}[\phi]_{\tilde e}^\top .
         \]
   \item \emph{Invariants of an operator.} They are those of the
         similarity class of its matrix: $\det(P^{-1}AP - tI) =
@@ -908,38 +978,55 @@ A square array of numbers does not say what it is. The Jacobian of an
 update map is an operator, a Hessian is a bilinear form, and a
 preconditioner is a map $V^*\to V$. They are stored alike and transform
 differently. In particular the \emph{eigenvalues} of a bilinear form have
-no meaning: under $G\mapsto P^\top GP$ only their signs survive
-(\cref{duality:exr:9}).
+no meaning: for a symmetric $G$, all that $G\mapsto P^\top GP$ keeps of them is
+how many are positive and how many are negative (\cref{duality:exr:9}).
 \end{keyidea}
+
+\begin{proposition}[No map $V\to V^*$ is the same in all bases]
+\label{duality:prop:no-natural}
+Let $\Phi:V\to V^*$ be a linear map whose array $G_{ij} = \Phi(e_i)(e_j)$ is
+the same in every basis $e$ of $V$. Then $\Phi = 0$.
+\end{proposition}
+
+\begin{proof}
+Let $e$ be a basis, and take the basis $\tilde e_j = 2e_j$, for which
+$P = 2I$. By \cref{duality:prop:three}, the array of $\Phi$ in the basis
+$\tilde e$ is $P^\top GP = 4G$. By hypothesis it is also $G$; therefore
+$4G = G$, so $G = 0$ and $\Phi = 0$.
+\end{proof}
+
+So, if $V\neq\{0\}$, an isomorphism $V\to V^*$ is never described by the same
+array in all bases: to write one down, something must be chosen. A basis is
+one possible choice.
 
 \begin{proposition}[The identification given by a basis]
 \label{duality:prop:identification}
 For a basis $e$ of $V$, let $\Phi_e:V\to V^*$ be the isomorphism with
 $\Phi_e(e_i) = e_i^*$, and $b_e(u, v) = \Phi_e(u)(v) = \sum_iu_iv_i$ the
 corresponding bilinear form, where $u_i, v_i$ are the components in $e$.
-Let $P$ be the change of basis matrix from $e$ to $e'$. Then
+Let $P$ be the change of basis matrix from $e$ to $\tilde e$. Then
 \[
-  \Phi_{e'} = \Phi_e \iff P^\top P = I .
+  \Phi_{\tilde e} = \Phi_e \iff P^\top P = I .
 \]
 \end{proposition}
 
 \begin{proof}
-The Gram matrix of $b_e$ in the basis $e$ is $I$, so in the basis $e'$ it
+The Gram matrix of $b_e$ in the basis $e$ is $I$, so in the basis $\tilde e$ it
 is $P^\top IP = P^\top P$ by \cref{duality:prop:three}. The Gram matrix of
-$b_{e'}$ in the basis $e'$ is $I$. Two bilinear forms are equal if and
-only if their Gram matrices in one basis are equal, since
-$b(u, v) = [u]^\top G[v]$; hence $b_e = b_{e'}$ if and only if
-$P^\top P = I$. Finally $\Phi_e = \Phi_{e'}$ if and only if
-$b_e = b_{e'}$, because $b_e(u, v) = \Phi_e(u)(v)$ and
-$b_{e'}(u, v) = \Phi_{e'}(u)(v)$ for all $u$ and $v$.
+$b_{\tilde e}$ in the basis $\tilde e$ is $I$. Two bilinear forms are equal if
+and only if their Gram matrices in one basis are equal, since
+$b(u, v) = [u]^\top G[v]$; hence $b_e = b_{\tilde e}$ if and only if
+$P^\top P = I$. Finally $\Phi_e = \Phi_{\tilde e}$ if and only if
+$b_e = b_{\tilde e}$, because $b_e(u, v) = \Phi_e(u)(v)$ and
+$b_{\tilde e}(u, v) = \Phi_{\tilde e}(u)(v)$ for all $u$ and $v$.
 \end{proof}
 
 So ``transpose the row into a column'', which is $\Phi_e^{-1}$ written in
 components, is a different map for each basis, except among bases related
 by matrices with $P^\top P = I$. Choosing one of these maps once and for
-all is choosing a symmetric bilinear form $b$; requiring $b(v, v) > 0$ for
-$v\neq0$ makes it an inner product. That choice, and what it buys, is the
-subject of \cref{ch:inner-products}.
+all is choosing one of the bilinear forms $b_e$. Such a form is symmetric, and
+$b_e(v, v) = \sum_iv_i^2 > 0$ for $v\neq0$: it is an inner product. That
+choice, and what it buys, is the subject of \cref{ch:inner-products}.
 
 \section{Annihilators and the four subspaces}\label{duality:sec:annihilators}
 
@@ -972,10 +1059,10 @@ $x_i = e_i^*(v) = 0$ for $i > k$, so $v\in U$.
 \end{proof}
 
 \begin{example}[The annihilator of a line]\label{duality:ex:annihilator}
-In $\R^3$ let $U$ be the line spanned by $u = (1, 1, 0)$. A form $\phi =
-[a\ b\ c]$ vanishes on $U$ if and only if $a + b = 0$, so $U^\circ$ is
-spanned by $[1\ {-1}\ 0]$ and $[0\ 0\ 1]$: dimension $3 - 1 = 2$. The
-vectors on which both forms vanish satisfy $x - y = 0$ and $z = 0$:
+In $\R^3$ let $U$ be the line spanned by $u = (1, 1, 0)$. A form $\phi$ with
+row $[a\ b\ c]$ vanishes on $U$ if and only if $a + b = 0$, so $U^\circ$ is
+spanned by the forms with rows $[1\ {-1}\ 0]$ and $[0\ 0\ 1]$: dimension $3 - 1
+= 2$. The vectors on which both forms vanish satisfy $x - y = 0$ and $z = 0$:
 they are the line $U$ again.
 \end{example}
 
@@ -1014,10 +1101,11 @@ Let $n = \dim V$ and $m = \dim W$.
 
 \begin{example}[A projection]\label{duality:ex:four}
 Let $A:\R^2\to\R^2$, $A(x, y) = (x, 0)$. Then $\im A$ is the first axis
-and $\ker A$ the second. The dual operator sends $\psi = [a\ b]$ to
-$[a\ b][A] = [a\ 0]$. Its kernel, the forms $[0\ b]$, are those that
-vanish on the first axis, $(\im A)^\circ$; its image, the forms
-$[a\ 0]$, are those that vanish on the second axis, $(\ker A)^\circ$.
+and $\ker A$ the second. The dual operator sends the form with row $[a\ b]$ to
+the form with row $[a\ b][A] = [a\ 0]$. Its kernel consists of the forms with
+row $[0\ b]$: they are those that vanish on the first axis, so the kernel is
+$(\im A)^\circ$. Its image consists of the forms with row $[a\ 0]$: they are
+those that vanish on the second axis, so the image is $(\ker A)^\circ$.
 \end{example}
 
 \begin{corollary}[Rank, injectivity, solvability]
@@ -1036,17 +1124,20 @@ $[a\ 0]$, are those that vanish on the second axis, $(\ker A)^\circ$.
 \begin{proof}
 \leavevmode
 \begin{enumerate}
-  \item \emph{(1).} Step~3 of the proof of the theorem gives $\dim\im
+  \item Step~3 of the proof of the theorem gives $\dim\im
         \dual A = \dim\im A$. For matrices: by \cref{duality:thm:transpose}
         the matrix of $\dual A$ is $[A]^\top$, whose columns are the rows
         of $[A]$. So the column space of $[A]^\top$, the row space of
         $[A]$, has the dimension of the column space of $[A]$.
-  \item \emph{(2).} $A$ is surjective iff $\im A = W$ iff $(\im
-        A)^\circ = \{0\}$ (by the dimension formula of
-        \cref{duality:prop:annihilator}) iff $\ker\dual A = \{0\}$. In
-        the same way, $A$ is injective iff $\ker A = \{0\}$ iff $(\ker
-        A)^\circ = V^*$ iff $\im\dual A = V^*$.
-  \item \emph{(3).} By \cref{duality:prop:annihilator} applied to $U =
+  \item By the dimension formula of
+        \cref{duality:prop:annihilator}, $\dim(\im A)^\circ = \dim W -
+        \dim\im A$. So $A$ is surjective if and only if $(\im A)^\circ =
+        \{0\}$, that is, $\ker\dual A = \{0\}$ by the theorem.
+
+        By the same formula, $\dim(\ker A)^\circ = \dim V - \dim\ker A$. So
+        $A$ is injective if and only if $(\ker A)^\circ = V^*$, that is,
+        $\im\dual A = V^*$ by the theorem.
+  \item By \cref{duality:prop:annihilator} applied to $U =
         \im A$, $w\in\im A$ if and only if every form of $(\im A)^\circ$
         vanishes on $w$, and $(\im A)^\circ = \ker\dual A$ by the
         theorem. \qedhere
@@ -1057,7 +1148,8 @@ $[a\ 0]$, are those that vanish on the second axis, $(\ker A)^\circ$.
 The equality of the row rank and the column rank is often presented as a
 surprise about arrays of numbers. Here it is a statement about a map and
 its dual: $A$ loses $\dim\ker A$ dimensions of vectors, and the covectors
-that can be pulled back are exactly those that vanish on what $A$ loses.
+on $V$ that are obtained by pull-back are exactly those that vanish on what
+$A$ loses.
 No inner product and no orthogonality were used: the ``orthogonal
 complement'' of the usual statement is an annihilator, a subspace of the
 dual.
@@ -1072,8 +1164,9 @@ describes the variation of $L$ at $\theta$ must vanish on $\ker X$, that
 is, belong to $(\ker X)^\circ = \im\dual X$: its row of components is a
 combination of the rows of $X$, which hold the data points. When $p > n$ (more
 parameters than data), $\ker X$ has dimension at least $p - n$, and the
-training signal lives in a subspace of $V^*$ of dimension at most $n$. The
-same holds for the input of any layer $z = Wx$: the pulled-back covector
+training signal lives in a subspace of $(\R^p)^*$ of dimension at most $n$.
+
+The same holds for the input of any layer $z = Wx$: the pulled-back covector
 $\dual W\delta$ vanishes on $\ker W$, the directions that the layer
 ignores.
 \end{mlthread}
@@ -1097,45 +1190,54 @@ products $[A][v]$ and $[\psi][A]$ pass the test, by
 formulas of interest are those that mix the two kinds of arrays.
 
 \paragraph{Gradient descent on raw partial derivatives.} Let $x$ be the
-column of coordinates of a parameter and let the loss have the linear part
-$\phi$ at that point, with row of components $[\phi]$ (for an affine loss
-$L(x) = [\phi]x + c$ these are exactly the partial derivatives
-$\partial L/\partial x_i$; \cref{ch:differential} shows that the same
-holds to first order for any differentiable loss). The array stored by the
-library is the column $\gamma = [\phi]^\top$, and the update is
+column of coordinates of a parameter in a frame whose origin stays fixed, and
+let the loss have the linear part $\phi$ at that point, with row of components
+$[\phi]$ (for an affine loss $L(x) = [\phi]x + c$ these are exactly the partial
+derivatives $\partial L/\partial x_i$; \cref{ch:differential} shows that the
+same holds to first order for any differentiable loss). The array stored by the
+library is the column $\gamma = [\phi]^\top$, and the update with step size
+$\eta > 0$ is
 \begin{equation}\label{duality:eq:gd}
   x_+ = x - \eta\,\gamma .
 \end{equation}
-In another basis, $x' = P^{-1}x$ and
-$\gamma' = [\phi]'^\top = \bigl([\phi]P\bigr)^\top = P^\top\gamma$.
+In another basis, $\tilde x = P^{-1}x$ and $\tilde\gamma =
+[\phi]_{\tilde e}^\top = \bigl([\phi]P\bigr)^\top = P^\top\gamma$.
 
 \begin{proposition}[Gradient descent in another basis]
 \label{duality:prop:gd}
-The update \eqref{duality:eq:gd} computed in the basis $e'$,
-$x'_+ = x' - \eta\gamma'$, is in the coordinates of the basis $e$
+The update \eqref{duality:eq:gd} computed in the basis $\tilde e$,
+$\tilde x_+ = \tilde x - \eta\tilde\gamma$, is in the coordinates of the basis
+$e$
 \[
   x_+ = x - \eta\,PP^\top\gamma .
 \]
 It coincides with the update computed in $e$ for every $\gamma$ if and
-only if $PP^\top = I$.
+only if $PP^\top = I$, which for a square matrix is equivalent to
+$P^\top P = I$.
 \end{proposition}
 
 \begin{proof}
-$x_+ = Px'_+ = P\bigl(P^{-1}x - \eta P^\top\gamma\bigr)
-= x - \eta PP^\top\gamma$. The two updates agree for all $\gamma$ iff
-$PP^\top\gamma = \gamma$ for all $\gamma$.
+$x_+ = P\tilde x_+ = P\bigl(P^{-1}x - \eta P^\top\gamma\bigr)
+= x - \eta PP^\top\gamma$. Since $\eta\neq0$, the two updates agree for all
+$\gamma$ if and only if $PP^\top\gamma = \gamma$ for all $\gamma$, that is,
+$PP^\top = I$. Each of the equalities $PP^\top = I$ and $P^\top P = I$ says
+that $P^\top$ is the inverse of the square matrix $P$.
 \end{proof}
 
 So \eqref{duality:eq:gd} fails the basis test. The reason is a type error:
 it adds the components of a covector to the components of a vector, which
-requires a map $V^*\to V$. The formula silently uses $\Phi_e^{-1}$, the
+requires a map $V^*\to V$.
+
+The formula silently uses $\Phi_e^{-1}$, the
 identification attached to the basis in which the computation is done
 (\cref{duality:prop:identification}), and $PP^\top$ is the array of
-$\Phi_{e'}^{-1}$ seen from the basis $e$: the map
-$\Phi_{e'}^{-1}:V^*\to V$ sends $e'^{\,*}_i$ to $e'_i$, so its array in the
-basis $e'$ is $B' = I$, and the third rule of \cref{duality:prop:three},
-$B' = P^{-1}BP^{-\top}$, gives its array in the basis $e$,
-$B = PB'P^\top = PP^\top$. Rotations and reflections
+$\Phi_{\tilde e}^{-1}$ seen from the basis $e$: the map
+$\Phi_{\tilde e}^{-1}:V^*\to V$ sends $\tilde e_i^*$ to $\tilde e_i$, so its
+array in the basis $\tilde e$ is $I$, and the third rule of
+\cref{duality:prop:three}, $I = P^{-1}BP^{-\top}$, gives its array in the basis
+$e$, $B = PIP^\top = PP^\top$.
+
+Rotations and reflections
 ($P^\top P = I$) do not change this identification; every other change of
 basis does.
 
@@ -1148,9 +1250,9 @@ with $P^{-1} = \frac1{100}$ along that axis, so $P = 100$ and
 $PP^\top = 10^4$. By \cref{duality:prop:gd}, the same learning rate now
 moves the model $10\,000$ times further along that weight. Nothing has
 changed in the problem: the same data, the same model, the same loss.
-This is the reason why features are standardized before gradient descent,
-and why methods that pass the basis test, such as Newton's method
-(\cref{ch:gradient-hessian}), do not need it.
+This is one reason why features are standardized before gradient descent.
+Methods that pass the basis test, such as Newton's method
+(\cref{ch:gradient-hessian}), take the same step whatever the units.
 \end{example}
 
 \paragraph{Coordinatewise methods.} Many optimizers transform the array
@@ -1161,7 +1263,7 @@ $\gamma$ one coordinate at a time. The simplest is \emph{sign descent},
 \end{equation}
 which is also the first step of Adam when its $\varepsilon$ is zero and no
 $\gamma_i$ vanishes. In
-the basis $e'$ the same recipe gives, back in the coordinates of $e$,
+the basis $\tilde e$ the same recipe gives, back in the coordinates of $e$,
 \[
   x_+ = x - \eta\,P\,\mathrm{sign}(P^\top\gamma) .
 \]
@@ -1185,68 +1287,107 @@ For comparison, \eqref{duality:eq:gd} gives $-\eta(2, 1)$ in $e$, the same
 step for the rotation, and $-\eta PP^\top\gamma = -\eta(8, 1)$ for the
 change of unit (\cref{duality:fig:basis-test}).
 \par\smallskip\noindent\begin{minipage}{\linewidth}
-\centering
+\noindent
 \begin{tikzpicture}[>=Stealth, scale=1.5]
-  \begin{scope}
-    \fill (0,0) circle (1.5pt) node[above right] {$x$};
-    \draw[->, very thick, bookaccent] (0,0) -- (-0.5,-0.25);
-    \node[bookaccent, anchor=north west, font=\small] at (-0.55,-0.3)
-      {$e$, and $e$ rotated};
-    \draw[->, very thick, bookpitfall] (0,0) -- (-2,-0.25);
-    \node[bookpitfall, anchor=south, font=\small] at (-1.6,-0.1)
-      {unit of $e_1$ doubled};
-    \node[anchor=north] at (-0.9,-1.0)
-      {gradient descent, $\eta = 0.25$};
-  \end{scope}
-  \begin{scope}[xshift=4.6cm]
-    \fill (0,0) circle (1.5pt) node[above right] {$x$};
-    \draw[->, very thick, bookaccent] (0,0) -- (-0.5,-0.5);
-    \node[bookaccent, anchor=north, font=\small] at (-0.35,-0.52) {$e$};
-    \draw[->, very thick, bookdef] (0,0) -- ({-0.5*sqrt(2)},0);
-    \node[bookdef, anchor=south, font=\small] at (-0.75,0.03)
-      {$e$ rotated};
-    \draw[->, very thick, bookpitfall] (0,0) -- (-1,-0.5);
-    \node[bookpitfall, anchor=north east, font=\small] at (-0.95,-0.5)
-      {unit of $e_1$ doubled};
-    \node[anchor=north] at (-0.6,-1.0) {sign descent, $\eta = 0.5$};
-  \end{scope}
+  \fill (0,0) circle (1.5pt) node[above right] {$x$};
+  \draw[->, very thick, bookaccent] (0,0) -- (-0.5,-0.25);
+  \node[bookaccent, anchor=north west, font=\small] at (-0.55,-0.3)
+    {$e$, and $e$ rotated};
+  \draw[->, very thick, bookpitfall] (0,0) -- (-2,-0.25);
+  \node[bookpitfall, anchor=south, font=\small] at (-1.6,-0.1)
+    {unit of $e_1$ doubled};
+  \node[anchor=north] at (-0.9,-1.0)
+    {gradient descent, $\eta = 0.25$};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[>=Stealth, scale=1.5]
+  \fill (0,0) circle (1.5pt) node[above right] {$x$};
+  \draw[->, very thick, bookaccent] (0,0) -- (-0.5,-0.5);
+  \node[bookaccent, anchor=north, font=\small] at (-0.35,-0.52) {$e$};
+  \draw[->, very thick, bookdef] (0,0) -- ({-0.5*sqrt(2)},0);
+  \node[bookdef, anchor=south, font=\small] at (-0.75,0.03)
+    {$e$ rotated};
+  \draw[->, very thick, bookpitfall] (0,0) -- (-1,-0.5);
+  \node[bookpitfall, anchor=north east, font=\small] at (-0.95,-0.5)
+    {unit of $e_1$ doubled};
+  \node[anchor=north] at (-0.6,-1.0) {sign descent, $\eta = 0.5$};
 \end{tikzpicture}
 \captionof{figure}{The step taken from the same point, for the same loss with
 $\gamma = (2, 1)$, when the computation is done in three different bases
-and the result is drawn in the first one. Gradient descent on raw partial
-derivatives is unchanged by the rotation and changed by the change of
-unit. Sign descent is changed by both.}
+and the result is drawn in the first one. Left: gradient descent on raw
+partial derivatives is unchanged by the rotation (one blue arrow for both)
+and changed by the change of unit (red). Right: sign descent in the basis $e$
+(blue) is changed by the rotation (green) and by the change of unit (red).}
 \label{duality:fig:basis-test}
 \end{minipage}
 \end{example}
 
 \begin{proposition}[What sign descent is invariant under]
 \label{duality:prop:sign}
-If $P$ is a signed permutation matrix (one non-zero entry, equal to $\pm1$,
-in each row and each column), then
-$P\,\mathrm{sign}(P^\top\gamma) = \mathrm{sign}(\gamma)$ for all $\gamma$:
-sign descent is unchanged by relabelling the coordinates and reversing
-some of them.
+Let $P$ be an invertible $n\times n$ matrix. Then
+\[
+  P\,\mathrm{sign}(P^\top\gamma) = \mathrm{sign}(\gamma)
+  \qquad\text{for every }\gamma
+\]
+if and only if $P$ is a signed permutation matrix (one non-zero entry, equal
+to $\pm1$, in each row and each column). In words: sign descent is unchanged by
+relabelling the coordinates and reversing some of them, and by no other change
+of basis.
 \end{proposition}
 
 \begin{proof}
-The entries of $P^\top\gamma$ are those of $\gamma$, permuted and
-multiplied by $\pm1$, and $\mathrm{sign}$ commutes with both operations:
-$\mathrm{sign}(P^\top\gamma) = P^\top\mathrm{sign}(\gamma)$. Moreover
-$PP^\top = I$ for a signed permutation matrix.
+\emph{Signed permutations leave the step unchanged.} The entries of
+$P^\top\gamma$ are those of $\gamma$, permuted and multiplied by $\pm1$, and
+$\mathrm{sign}$ commutes with both operations: $\mathrm{sign}(P^\top\gamma) =
+P^\top\mathrm{sign}(\gamma)$. Moreover $PP^\top = I$ for a signed permutation
+matrix; therefore $P\,\mathrm{sign}(P^\top\gamma) = PP^\top\mathrm{sign}(\gamma)
+= \mathrm{sign}(\gamma)$.
+
+\emph{Conversely}, suppose that the identity holds for every $\gamma$.
+
+\emph{Step 1: if all the entries of a column $s$ are $1$ or $-1$, so are all
+those of $Ps$.} Let $\gamma^{(0)}$ be the solution of $P^\top\gamma = s$, and
+let $\gamma$ be the column with entries $\gamma_i = \gamma^{(0)}_i + t$, where
+$t > 0$. For $t$ small enough, the entries of $P^\top\gamma$ have the signs of
+those of $s$, so $\mathrm{sign}(P^\top\gamma) = s$. Each
+$\gamma^{(0)}_i + t$ vanishes for at most one value of $t$, so $t$ can also be
+chosen such that no $\gamma_i$ is $0$. For this $\gamma$, the identity reads
+$Ps = \mathrm{sign}(\gamma)$, whose entries are $1$ or $-1$.
+
+\emph{Step 2: each row of $P$ has exactly one non-zero entry, equal to
+$\pm1$.} Fix a row $r$ and a column $i$ of $P$. Take $s$ as in step~1 with
+$s_i = 1$, and let $\bar s$ be the column obtained from $s$ by changing $s_i$
+into $-1$. The $r$th entry of $Ps - P\bar s$ is $2P_{ri}$. By step~1 it is the
+difference of two numbers equal to $\pm1$, so it is $-2$, $0$ or $2$, and
+$P_{ri}\in\{-1, 0, 1\}$.
+
+Now take $s_i = \mathrm{sign}(P_{ri})$ if $P_{ri}\neq0$ and $s_i = 1$
+otherwise. The $r$th entry of $Ps$ is $\sum_i\abs{P_{ri}}$, which is
+non-negative; by step~1 it is $1$. So exactly one of the integers
+$\abs{P_{ri}}$ is $1$ and the others are $0$.
+
+\emph{Step 3: each column has exactly one non-zero entry.} By step~2, $P$ has
+$n$ non-zero entries in all. None of its $n$ columns is zero, because $P$ is
+invertible; hence each column contains exactly one of these entries.
 \end{proof}
 
-\Cref{duality:ex:sign} shows that the proposition does not extend to
-rotations or to changes of unit. The step of sign descent is
+The rotation by $90^\circ$ in the plane is a signed permutation; the rotation
+by $45^\circ$ and the change of unit of \cref{duality:ex:sign} are not.
+
+The step of sign descent is
 $-\eta\sum_i\mathrm{sign}\bigl(\phi(e_i)\bigr)e_i$: a step of size
 $\eta$ along each basis vector on which $\phi$ does not vanish, in the
-direction that decreases the loss. It is built from
-the basis vectors themselves, and it is neither the component array of a
-vector nor that of a covector. The same is true of Adam, RMSProp and the
-other methods that divide or rescale coordinate by coordinate. These
-methods are popular because the coordinates of a network's parameters are
-not arbitrary (each one is the weight of a connection), but their
-behaviour is tied to that particular basis.
+direction that decreases the loss to first order. It is built from
+the basis vectors themselves: under a change of basis, the array
+$\mathrm{sign}(\gamma)$ is transformed neither like the components of a
+vector nor like those of a covector.
+
+The same is true of the arrays computed by Adam, RMSProp and the
+other methods that divide or rescale coordinate by coordinate. Such methods
+treat the given coordinates as meaningful. This can be defended for a
+network, where each coordinate is the weight of a connection, but the
+behaviour of these methods is tied to that particular basis.
+
 \Cref{duality:tab:tests} collects the verdicts of the origin test and of
 the basis test on these update rules.
 
@@ -1270,10 +1411,10 @@ those for Adam and AdamW are checked numerically in the notebook.}
 \end{table}
 
 \begin{pitfall}[Sharp and flat minima]
-At a minimum, the second-order behaviour of a loss is a bilinear form; in
-coordinates, $L(x)\approx\frac12x^\top Hx$. Under a change of basis its
-array becomes $P^\top HP$ (\cref{duality:prop:three}), and its eigenvalues
-change. With $H = I$ and $P = \begin{bsmallmatrix}0.1 & 0\\0 & 1
+At a minimum $x^*$, the second-order behaviour of a loss is a bilinear form;
+in coordinates, $L(x^* + h)\approx L(x^*) + \frac12h^\top Hh$. Under a change of
+basis its array becomes $P^\top HP$ (\cref{duality:prop:three}), and its
+eigenvalues change. With $H = I$ and $P = \begin{bsmallmatrix}0.1 & 0\\0 & 1
 \end{bsmallmatrix}$, the same minimum has the array
 $\begin{bsmallmatrix}0.01 & 0\\0 & 1\end{bsmallmatrix}$ and looks a hundred
 times flatter in one direction. Measures of the ``sharpness'' of a minimum
@@ -1292,8 +1433,9 @@ map $R_V:V\to V^*$ is a chosen identification, and defines the adjoint
 $\adj A = R_V^{-1}\circ\dual A\circ R_W$. The dual operator of this
 chapter then appears in three places: in the chain rule and
 backpropagation (\cref{ch:chain-rule-autodiff}), in the pull-back of
-differential forms (\cref{ch:differential-forms}), and, in infinite
-dimension, in the duality of function spaces (\cref{ch:norms-banach}).
+differential forms (\cref{ch:differential-forms}), and, for bounded operators
+between normed spaces of any dimension, in the comparison of the norms of $A$
+and $\dual A$ (\cref{ch:norms-banach}).
 
 \paragraph{Sources.} The dual space, annihilators and the dual operator
 are treated by Loomis and Sternberg in \S2.3 of \emph{Advanced Calculus},
@@ -1353,7 +1495,8 @@ claims of this chapter with PyTorch.
         Here $\dual A$ is the dual operator and $\adj A$ is reserved for
         the adjoint, which needs inner products.
   \item $V^{**}$ is naturally $V$. An isomorphism $V\to V^*$ is a choice,
-        equivalent to a bilinear form; the one attached to a basis changes
+        equivalent to that of a bilinear form with an invertible Gram matrix;
+        the one attached to a basis changes
         with the basis unless $P^\top P = I$.
   \item Square arrays represent three different kinds of objects, with
         rules $P^{-1}AP$, $P^\top GP$ and $P^{-1}BP^{-\top}$.
@@ -1361,7 +1504,8 @@ claims of this chapter with PyTorch.
         hence $A$ and $\dual A$ have the same rank.
   \item Gradient descent on raw partial derivatives fails the basis test
         (it becomes $x - \eta PP^\top\gamma$), and coordinatewise methods
-        fail it even for rotations.
+        fail it even for rotations: sign descent is unchanged only by signed
+        permutations of the coordinates.
 \end{itemize}
 \end{chaptersummary}
 
@@ -1396,10 +1540,10 @@ metres. The loss has partial derivatives $\gamma = (\gamma_1, \gamma_2)$
 with respect to $(w_1, w_2)$ at the current weights. The feature $x_1$ is
 now expressed in centimetres.
 \begin{enumerate}
-  \item Give the new weights $w'$ that make the same predictions, and the
+  \item Give the new weights $\tilde w$ that make the same predictions, and the
         change of basis matrix $P$ in parameter space.
-  \item Give the partial derivatives $\gamma'$ with respect to $w'$.
-  \item One step of \eqref{duality:eq:gd} is taken on $w'$ with learning
+  \item Give the partial derivatives $\tilde\gamma$ with respect to $\tilde w$.
+  \item One step of \eqref{duality:eq:gd} is taken on $\tilde w$ with learning
         rate $\eta$. Express the resulting model in the original weights
         and compare with a step taken on $w$.
 \end{enumerate}
@@ -1417,10 +1561,13 @@ elsewhere.
         components of $\phi_G$ in the dual basis.
   \item For $A\in\R^{p\times m}$ let $\Lambda_A:\R^{m\times n}\to
         \R^{p\times n}$, $X\mapsto AX$. Show that
-        $\dual{\Lambda_A}\phi_G = \phi_{A^\top G}$.
+        $\dual{\Lambda_A}\phi_G = \phi_{A^\top G}$ for every
+        $G\in\R^{p\times n}$, where $\phi_G$ is now the form
+        $Y\mapsto\tr(G^\top Y)$ on $\R^{p\times n}$.
   \item For $x\in\R^n$ let $\varepsilon_x:\R^{m\times n}\to\R^m$,
         $W\mapsto Wx$. Show that for a covector $\delta$ on $\R^m$ with
-        row $[\delta]$, $\dual{\varepsilon_x}\delta = \phi_G$ with
+        row $[\delta]$, $\dual{\varepsilon_x}\delta$ is the form $\phi_G$ of
+        (1) with
         $G = [\delta]^\top x^\top$.
 \end{enumerate}
 \solutionlink{duality:exr:4}
@@ -1445,11 +1592,11 @@ $Av = w$ has a solution. Check the two equalities of
 \end{exercise}
 
 \begin{exercise}\label{duality:exr:7}
-In $\R^2$ let $e$ be the standard basis and $e' = \bigl((1, 0), (1, 1)\bigr)$.
-Compute the array of the bilinear form $b_{e'}$ of
+In $\R^2$ let $e$ be the standard basis and $\tilde e = \bigl((1, 0), (1,
+1)\bigr)$. Compute the array of the bilinear form $b_{\tilde e}$ of
 \cref{duality:prop:identification} in the basis $e$, and the rows
-$[\Phi_{e'}(e_1)]$ and $[\Phi_{e'}(e_2)]$ in the basis $e^*$. Compare
-with $\Phi_e$.
+$[\Phi_{\tilde e}(e_1)]$ and $[\Phi_{\tilde e}(e_2)]$ in the basis $e^*$.
+Compare with $\Phi_e$.
 \solutionlink{duality:exr:7}
 \end{exercise}
 
@@ -1459,10 +1606,10 @@ Let $\gamma = (2, 1)$ and $P = \begin{bsmallmatrix}1 & 1\\0 & 1
 \begin{enumerate}
   \item Compute the step of \eqref{duality:eq:gd} and the step of
         \eqref{duality:eq:sign} when the computation is done in the basis
-        $e'$ defined by $P$, expressed in the coordinates of $e$.
+        $\tilde e$ defined by $P$, expressed in the coordinates of $e$.
   \item Find an invertible $P$, not a signed permutation matrix, and a
         $\gamma$ for which sign descent gives the same step in $e$ and
-        $e'$. Why does this not contradict
+        $\tilde e$. Why does this not contradict
         \cref{duality:ex:sign}?
 \end{enumerate}
 \solutionlink{duality:exr:8}
