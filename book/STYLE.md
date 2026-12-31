@@ -118,10 +118,13 @@ Boxes take an optional title: `\begin{pitfall}[Zero counts]`.
 | $H$, $\gamma$ | | Hessian matrix; column $[\mathrm d f(a)]^\top$ of the partial derivatives |
 | $s(a)$, $N(a) = a + s(a)$ | | Newton step, Newton map |
 | $N$, $n$ | | number of data or of layers; dimension of the space |
-| $\lambda$, $\mu_j$ | | multipliers of equality and of inequality constraints; $\mu$, $\nu$ are otherwise measures |
+| $\lambda$, $\mu_j$ | | multipliers of equality and of inequality constraints; $\mu$, $\nu$ are otherwise measures ($\nu$ is a second norm in Chapter 4) |
+| $M$, $G$ | | Gram matrix of the inner product: $M$ in Parts I and II, $G$ from Chapter 12 on, where $M$ is a manifold |
+| $(\rho, \theta)$, $(r, \theta)$ | | polar coordinates: the first up to Chapter 12, the second from Chapter 13 on |
 
 The transpose symbol is reserved for the dual operator and for the
-transpose of a matrix; the star is reserved for the adjoint. In an
+transpose of a matrix; the upper star on an operator is reserved for the
+adjoint. In an
 orthonormal basis the two have the same matrix, and the text says so each
 time it uses the fact. Many references write $A^*$ (or $A'$, $A^t$,
 ${}^t\!A$) for the dual operator: when a result is taken from another
